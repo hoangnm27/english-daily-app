@@ -14,7 +14,12 @@ import com.hoangnm27.englishdaily.data.Srs
 import com.hoangnm27.englishdaily.data.Stats
 import com.hoangnm27.englishdaily.data.dayStartMillis
 import com.hoangnm27.englishdaily.ui.screens.CALENDAR_WEEKS
+import com.hoangnm27.englishdaily.ui.screens.ChartData
+import com.hoangnm27.englishdaily.ui.screens.TestDelta
 import com.hoangnm27.englishdaily.ui.screens.Trend
+import com.hoangnm27.englishdaily.ui.screens.chartX
+import com.hoangnm27.englishdaily.ui.screens.roundedPercent
+import com.hoangnm27.englishdaily.ui.screens.testDeltaText
 import com.hoangnm27.englishdaily.ui.screens.calendarRows
 import com.hoangnm27.englishdaily.ui.screens.calendarStart
 import com.hoangnm27.englishdaily.ui.screens.calendarSummary
@@ -186,7 +191,67 @@ class ProgressLogicTest {
         assertEquals(listOf(4.0, 5.0, 6.0), listOf(flat.lo, flat.mid, flat.hi))
         val sec = chartAxis(listOf(2.34f, 3.91f), 1)
         assertEquals(2.3, sec.lo, 1e-9)
-        assertEquals(4.0, sec.hi, 1e-9)
+        assertEquals(4.1, sec.hi, 1e-9) // 4.0 would be an odd 17 steps
+    }
+
+    @Test fun middleGridlineLandsOnAStep() {
+        listOf(0, 1).forEach { digits ->
+            val step = if (digits == 0) 1.0 else 0.1
+            val k = if (digits == 0) 1.0 else 10.0
+            for (lo in 0..40) for (span in 0..25) {
+                val a = (lo + 0.37f) / k.toFloat()
+                val b = a + span * 0.31f
+                val axis = chartAxis(listOf(a, b), digits)
+                val steps = kotlin.math.round((axis.hi - axis.lo) / step).toLong()
+                assertEquals(0L, steps % 2, "even number of steps for $a..$b digits $digits")
+                assertEquals(axis.mid * k, kotlin.math.round(axis.mid * k).toDouble(), 1e-6, "mid on a step for $a..$b digits $digits")
+                assertTrue(axis.lo <= a + 1e-6 && axis.hi >= b - 1e-6)
+            }
+        }
+        // 2.3 .. 4.0 is 17 tenths: hi grows to 4.1 so the middle is 3.2, not 3.15.
+        val sec = chartAxis(listOf(2.34f, 3.91f), 1)
+        assertEquals(4.1, sec.hi, 1e-9)
+        assertEquals(3.2, sec.mid, 1e-9)
+    }
+
+    @Test fun testDeltaKeepsSmallChangesAndTheirSign() {
+        assertEquals("-0.3", testDeltaText(TestDelta("B1", -1), '.'))
+        assertEquals("-0.8", testDeltaText(TestDelta("B1", -3), '.'))
+        assertEquals("+0.3", testDeltaText(TestDelta("B1", 1), '.'))
+        assertEquals("+20.0", testDeltaText(TestDelta("B1", 80), '.'))
+        assertEquals("-2,5", testDeltaText(TestDelta("B1", -10), ','))
+        assertEquals("0", testDeltaText(TestDelta("B1", 0), '.'))
+        // One point lost in one skill is a drop, not "+0".
+        val t = { g: Int -> LevelTest(at = 1, kind = "weekly", cefr = "B1", grammar = g, vocab = 50, listening = 50, speaking = 50) }
+        val u = progressUi(checks, stats, listOf(t(59), t(60)), answers, cards, errors, profile, plan, sat, hcm)!!
+        assertEquals(-1, u.testDelta!!.rawDiff)
+    }
+
+    @Test fun percentRoundsHalfAwayFromZeroOnBothSides() {
+        listOf(0.4 to 0, 0.5 to 1, 0.6 to 1, 1.4 to 1, 1.5 to 2, 2.5 to 3, 12.0 to 12).forEach { (x, r) ->
+            assertEquals(r, roundedPercent(x), "+$x")
+            assertEquals(-r, roundedPercent(-x), "-$x")
+        }
+    }
+
+    @Test fun pointsSitAtTheirDayNotTheirIndex() {
+        assertEquals(0f, chartX(10, 10, 20))
+        assertEquals(0.3f, chartX(13, 10, 20), 1e-6f)
+        assertEquals(1f, chartX(20, 10, 20))
+        assertEquals(0f, chartX(10, 10, 10))
+        val c = ChartData(listOf(1f, 2f, 3f), listOf(sat - 8, sat - 7, sat))
+        assertEquals(listOf(0f, 0.125f, 1f), listOf(0, 1, 2).map { c.xFraction(it) })
+        assertEquals(9, c.spanDays)
+        // The check chart built by progressUi: a missed day leaves a gap on the axis.
+        val gap = listOf(sat - 4, sat - 3, sat).map { DayLog(it, xp = 10, checkScore = 60) }
+        val chart = progressUi(gap, stats, tests, answers, cards, errors, profile, plan, sat, hcm)!!.checkChart!!
+        assertEquals(listOf(sat - 4, sat - 3, sat), chart.days)
+        assertEquals(0.25f, chart.xFraction(1), 1e-6f)
+        // The reaction sparkline too: answers on days 0, 1 and 7 back.
+        val rows = listOf(0L, 1L, 7L).map { row(sat - it, 3000) }
+        val s = latencyTrend(rows, sat, hcm)!!.sparkline!!
+        assertEquals(listOf(sat - 7, sat - 1, sat), s.days)
+        assertEquals(6f / 7f, s.xFraction(1), 1e-6f)
     }
 
     @Test fun dates() {
@@ -294,7 +359,8 @@ class ProgressLogicTest {
     @Test fun levelCardComparesTheTwoNewestTests() {
         val u = ui()!!
         assertEquals(80, u.latestTest!!.grammar)
-        assertEquals(20, u.testDelta!!.points)
+        assertEquals(80, u.testDelta!!.rawDiff)
+        assertEquals(20.0, u.testDelta!!.averagePoints, 1e-9)
         assertEquals("B1", u.testDelta!!.previousCefr)
         assertNull(ui(tests = tests.take(1))!!.testDelta)
         assertNull(ui(tests = emptyList())!!.latestTest)

@@ -17,10 +17,11 @@ import com.hoangnm27.englishdaily.ui.twoDigits
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.pow
-import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlin.math.roundToLong
 
 // Pure logic of the Tiến bộ tab: what it shows, from which numbers, and when a card is hidden.
@@ -43,11 +44,21 @@ const val CALENDAR_WEEKS = 5
 /** The newest answers the fallback line averages. */
 const val RECENT_ANSWERS = 20
 
-/** Points of a chart in day order, with the first and last local day they cover. */
-data class ChartData(val values: List<Float>, val firstDay: Long, val lastDay: Long) {
+/** Points of a chart in day order: [values] and the local epoch [days] they belong to (same length, ascending). */
+data class ChartData(val values: List<Float>, val days: List<Long>) {
+    val firstDay: Long get() = days.first()
+    val lastDay: Long get() = days.last()
+
     /** Days from the first to the last point, both counted. */
     val spanDays: Int get() = (lastDay - firstDay + 1).toInt()
+
+    /** Where point [i] sits along the X axis, 0 (first day) to 1 (last day), by its day and not its index. */
+    fun xFraction(i: Int): Float = chartX(days[i], firstDay, lastDay)
 }
+
+/** Position of [day] between [firstDay] (0) and [lastDay] (1); a one-day chart puts it at 0. */
+fun chartX(day: Long, firstDay: Long, lastDay: Long): Float =
+    if (lastDay <= firstDay) 0f else (day - firstDay).toFloat() / (lastDay - firstDay).toFloat()
 
 /** The Y axis of a chart: [lo] at one end, [hi] at the other, [mid] between. Rounded to the decimals shown. */
 data class ChartAxis(val lo: Double, val hi: Double) {
@@ -64,6 +75,8 @@ fun chartAxis(values: List<Float>, digits: Int): ChartAxis {
     var lo = floor((values.minOrNull() ?: 0f) * k) / k
     var hi = ceil((values.maxOrNull() ?: 0f) * k) / k
     if (hi - lo < 2 * step) { lo -= step; hi += step }
+    // An even number of steps puts the middle gridline exactly on a step, so its rounded label is its value.
+    if ((((hi - lo) / step).roundToLong()) % 2L != 0L) hi += step
     return ChartAxis(lo, hi)
 }
 
@@ -116,6 +129,9 @@ data class LatencyTrend(
     val answers: Int,
 )
 
+/** Rounds half away from zero, so +x and -x give mirrored results (roundToInt rounds ties up, round() ties to even). */
+fun roundedPercent(raw: Double): Int = (sign(raw) * floor(abs(raw) + 0.5)).toInt()
+
 /**
  * Reaction speed from [rows] (answers with a real latency), on local days of [zone]. This week is [today]-6..[today],
  * last week [today]-13..[today]-7. Returns null when there are no answers at all.
@@ -133,7 +149,7 @@ fun latencyTrend(rows: List<LatencyRow>, today: Long, zone: TimeZone): LatencyTr
     val (thisN, thisAvg) = avg(today - 6, today)
     val (lastN, lastAvg) = avg(today - 13, today - 7)
     val headline = if (thisN >= MIN_WINDOW_ANSWERS && lastN >= MIN_WINDOW_ANSWERS) {
-        val pct = ((lastAvg - thisAvg) / lastAvg * 100).roundToInt()
+        val pct = roundedPercent((lastAvg - thisAvg) / lastAvg * 100)
         when {
             pct >= 1 -> LatencyHeadline(Trend.Faster, pct)
             pct <= -1 -> LatencyHeadline(Trend.Slower, -pct)
@@ -143,7 +159,7 @@ fun latencyTrend(rows: List<LatencyRow>, today: Long, zone: TimeZone): LatencyTr
     val daily = inRange.groupBy({ it.first }, { it.second.latencyMs / 1000.0 }).entries
         .sortedBy { it.key }.map { LatencyDay(it.key, it.value.average()) }
     val sparkline = if (daily.size >= MIN_CHART_POINTS) {
-        ChartData(daily.map { it.sec.toFloat() }, daily.first().day, daily.last().day)
+        ChartData(daily.map { it.sec.toFloat() }, daily.map { it.day })
     } else null
     return LatencyTrend(
         headline = headline,
@@ -214,8 +230,21 @@ fun vocabUi(cards: List<CardState>, today: Long): VocabUi? {
 
 // ---------- the tab ----------
 
-/** How the latest placement or weekly test compares with the one before it, in average points. */
-data class TestDelta(val previousCefr: String, val points: Int)
+/**
+ * How the latest placement or weekly test compares with the one before it. [rawDiff] is the difference of the four
+ * skill scores added up, so a small change is never lost to integer division; sign and colour come from it.
+ */
+data class TestDelta(val previousCefr: String, val rawDiff: Int) {
+    /** The change in the average score of the four skills. */
+    val averagePoints: Double get() = rawDiff / 4.0
+}
+
+/** "+2,5", "-0,3" or "0": the average change with its sign, from the raw difference. */
+fun testDeltaText(d: TestDelta, sep: Char = decimalSeparator()): String = when {
+    d.rawDiff > 0 -> "+" + fmtDecimal(d.averagePoints, 1, sep)
+    d.rawDiff < 0 -> fmtDecimal(d.averagePoints, 1, sep)
+    else -> "0"
+}
 
 data class ErrorBookUi(val count: Int, val preview: List<ErrorNote>)
 
@@ -272,7 +301,7 @@ fun progressUi(
     val prev = tests.getOrNull(1)
     val delta = if (latest != null && prev != null) {
         fun sum(t: LevelTest) = t.grammar + t.vocab + t.listening + t.speaking
-        TestDelta(prev.cefr, (sum(latest) - sum(prev)) / 4)
+        TestDelta(prev.cefr, sum(latest) - sum(prev))
     } else null
     val checks = days.filter { it.checkScore != null }.sortedBy { it.day }.takeLast(MAX_CHECK_POINTS)
     return ProgressUi(
@@ -285,7 +314,7 @@ fun progressUi(
         latestTest = latest,
         testDelta = delta,
         checkChart = if (newLearner || checks.size < MIN_CHART_POINTS) null
-        else ChartData(checks.map { it.checkScore!!.toFloat() }, checks.first().day, checks.last().day),
+        else ChartData(checks.map { it.checkScore!!.toFloat() }, checks.map { it.day }),
         latency = if (newLearner) null else latencyTrend(latency, today, zone),
         vocab = if (newLearner) null else vocabUi(cards, today),
         errors = if (newLearner || errors.isEmpty()) null else ErrorBookUi(errors.size, errors.take(ERROR_PREVIEW)),

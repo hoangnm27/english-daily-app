@@ -35,7 +35,8 @@ fun StatTile(icon: ImageVector, color: Color, value: String, label: String, modi
 
 /**
  * A line chart with three gridlines labelled on the Y axis (low, middle, high, rounded to [digits] decimals), the
- * first and last day on the X axis ("dd/MM"), and the last point's value written next to it. With [invert] the low
+ * first and last day on the X axis ("dd/MM"), and the last point's value written to its right on a halo. Points sit
+ * at their day, not at their index. With [invert] the low
  * values are at the top (for a time, where less is better). A screen reader gets [summary] as one node.
  */
 @Composable
@@ -50,6 +51,7 @@ fun LineChart(data: ChartData, color: Color, summary: String, invert: Boolean = 
     val first = dayMonthPadded(data.firstDay)
     val last = dayMonthPadded(data.lastDay)
     val lastValue = fmtDecimal(values.last().toDouble(), digits)
+    val halo = MaterialTheme.colorScheme.surfaceContainerLow
     val textHeightDp = with(LocalDensity.current) { measurer.measure("0", label).size.height.toDp() }
     Canvas(
         Modifier.fillMaxWidth().height(140.dp + textHeightDp * 2 + 14.dp)
@@ -61,11 +63,12 @@ fun LineChart(data: ChartData, color: Color, summary: String, invert: Boolean = 
         val top = labelH + 6.dp.toPx()
         val plotH = 140.dp.toPx()
         val left = gutter
-        val right = size.width - 6.dp.toPx()
-        val stepX = (right - left) / (values.size - 1)
+        val lastText = measurer.measure(lastValue, lastLabel)
+        // The last value is written to the right of the last point, where the line has already ended.
+        val right = size.width - lastText.size.width - 14.dp.toPx()
         fun frac(v: Double) = ((v - axis.lo) / (axis.hi - axis.lo)).toFloat()
         fun y(v: Double): Float = top + (if (invert) frac(v) else 1f - frac(v)) * plotH
-        fun x(i: Int) = left + i * stepX
+        fun x(i: Int) = left + data.xFraction(i) * (right - left)
 
         listOf(axis.lo, axis.mid, axis.hi).forEachIndexed { i, v ->
             val gy = y(v)
@@ -79,10 +82,14 @@ fun LineChart(data: ChartData, color: Color, summary: String, invert: Boolean = 
         values.forEachIndexed { i, v -> drawCircle(color, if (i == values.lastIndex) 5.dp.toPx() else 3.dp.toPx(), Offset(x(i), y(v.toDouble()))) }
 
         val lastY = y(values.last().toDouble())
-        val ml = measurer.measure(lastValue, lastLabel)
-        val lx = (right - ml.size.width).coerceAtLeast(left)
-        val ly = if (lastY - ml.size.height - 6.dp.toPx() >= 0f) lastY - ml.size.height - 6.dp.toPx() else lastY + 6.dp.toPx()
-        drawText(ml, topLeft = Offset(lx, ly))
+        val lx = right + 8.dp.toPx()
+        val ly = (lastY - lastText.size.height / 2f).coerceIn(0f, top + plotH - lastText.size.height / 2f)
+        drawRoundRect(
+            halo, Offset(lx - 3.dp.toPx(), ly - 1.dp.toPx()),
+            androidx.compose.ui.geometry.Size(lastText.size.width + 6.dp.toPx(), lastText.size.height + 2.dp.toPx()),
+            androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()),
+        )
+        drawText(lastText, topLeft = Offset(lx, ly))
 
         val mf = measurer.measure(first, label)
         val mx = measurer.measure(last, label)

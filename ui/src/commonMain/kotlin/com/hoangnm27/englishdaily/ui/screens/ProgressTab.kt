@@ -165,8 +165,8 @@ private fun LevelCard(ui: ProgressUi, go: (String) -> Unit) {
             SkillBar("Ngữ pháp", t.grammar); SkillBar("Từ vựng", t.vocab); SkillBar("Nghe", t.listening); SkillBar("Nói (ước lượng)", t.speaking)
             ui.testDelta?.let { d ->
                 Text(
-                    "So với lần trước (${d.previousCefr}): ${if (d.points >= 0) "+" else ""}${d.points} điểm trung bình",
-                    color = if (d.points >= 0) Good else Warn, modifier = Modifier.padding(top = 6.dp),
+                    "So với lần trước (${d.previousCefr}): ${testDeltaText(d)} điểm trung bình",
+                    color = when { d.rawDiff > 0 -> Good; d.rawDiff < 0 -> Warn; else -> MaterialTheme.colorScheme.onSurfaceVariant }, modifier = Modifier.padding(top = 6.dp),
                 )
             }
             Text(
