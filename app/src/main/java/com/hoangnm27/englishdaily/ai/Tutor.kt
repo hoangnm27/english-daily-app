@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import com.hoangnm27.englishdaily.core.LockedModel
 import com.hoangnm27.englishdaily.core.ModelDownloader
 import com.hoangnm27.englishdaily.core.ModelFile
 import com.hoangnm27.englishdaily.core.ModelVerifier
@@ -14,8 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -30,10 +29,34 @@ import java.io.File
 class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.englishdaily.ui.platform.AiPort {
     private val _status = MutableStateFlow<AiStatus>(AiStatus.Checking)
     override val status: StateFlow<AiStatus> = _status.asStateFlow()
-    private var llm: LlmInference? = null
     private var source = AiSource.NONE
-    private val lock = Mutex()
     var backend: String = "CPU"
+
+    /**
+     * The loaded LLM behind the one lock that also serialises completions. Never call a public locking method of the
+     * Tutor (refresh, reload, load, release, deleteModel, complete) from inside that lock: the lock is not reentrant,
+     * so inside it only [LockedModel.loadLocked] and [LockedModel.releaseLocked] are used (see [refreshLocked]).
+     */
+    private val slot = LockedModel<LlmInference>(
+        create = {
+            val be = if (backend == "GPU") LlmInference.Backend.GPU else LlmInference.Backend.CPU
+            LlmInference.createFromOptions(
+                context,
+                LlmInference.LlmInferenceOptions.builder()
+                    .setModelPath(modelFile.absolutePath)
+                    .setMaxTokens(1280)
+                    .setPreferredBackend(be)
+                    .build(),
+            )
+        },
+        close = { runCatching { it.close() } },
+        onLoading = { _status.value = AiStatus.Loading },
+        onReady = { source = AiSource.LOCAL_MODEL; _status.value = AiStatus.Ready(AiSource.LOCAL_MODEL) },
+        onFailed = { e ->
+            Log.e("Tutor", "load failed", e)
+            _status.value = AiStatus.Failed("Không nạp được model: ${e.message}")
+        },
+    )
 
     val modelFile: File get() = File(context.getExternalFilesDir("models"), MODEL_FILE)
 
@@ -49,6 +72,11 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     override suspend fun refresh() {
         val s = _status.value
         if (s is AiStatus.Ready || s is AiStatus.Downloading || s is AiStatus.Loading || s is AiStatus.Verifying) return
+        slot.withLock { refreshLocked() }
+    }
+
+    /** The body of [refresh] and [reload]; the caller holds the lock. */
+    private suspend fun refreshLocked() {
         _status.value = AiStatus.Checking
         if (nanoAvailable()) {
             source = AiSource.GEMINI_NANO
@@ -56,16 +84,18 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
             return
         }
         when {
-            ModelFile.isReady(modelFile) -> load()
-            verifier.hasUnverifiedCandidate() -> if (verifyExisting()) load()
+            ModelFile.isReady(modelFile) -> slot.loadLocked()
+            verifier.hasUnverifiedCandidate() -> if (verifyExisting()) slot.loadLocked()
             else -> _status.value = AiStatus.NeedDownload
         }
     }
 
     /** Hashes a model file that has no marker yet (once; see [ModelVerifier]). False means it was wrong and is deleted. */
     private suspend fun verifyExisting(): Boolean {
+        val prior = _status.value
         _status.value = AiStatus.Verifying
-        val ok = verifier.ensureVerified()
+        // A screen that started this and left must not leave the status on Verifying, which blocks every later refresh.
+        val ok = try { verifier.ensureVerified() } catch (e: CancellationException) { _status.value = prior; throw e }
         if (!ok) _status.value = AiStatus.NeedDownload
         return ok
     }
@@ -90,31 +120,19 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
         false
     }
 
-    private suspend fun load() = withContext(Dispatchers.Default) {
-        _status.value = AiStatus.Loading
-        try {
-            llm?.close()
-            val be = if (backend == "GPU") LlmInference.Backend.GPU else LlmInference.Backend.CPU
-            llm = LlmInference.createFromOptions(
-                context,
-                LlmInference.LlmInferenceOptions.builder()
-                    .setModelPath(modelFile.absolutePath)
-                    .setMaxTokens(1280)
-                    .setPreferredBackend(be)
-                    .build(),
-            )
-            source = AiSource.LOCAL_MODEL
-            _status.value = AiStatus.Ready(AiSource.LOCAL_MODEL)
-        } catch (e: Throwable) {
-            Log.e("Tutor", "load failed", e)
-            _status.value = AiStatus.Failed("Không nạp được model: ${e.message}")
-        }
+    /** Loads the model from its file (takes the lock). */
+    suspend fun load() { slot.load() }
+
+    suspend fun reload() = slot.withLock {
+        _status.value = AiStatus.Checking
+        if (ModelFile.isReady(modelFile)) slot.loadLocked() else refreshLocked()
     }
 
-    suspend fun reload() {
-        _status.value = AiStatus.Checking
-        if (ModelFile.isReady(modelFile)) load() else refresh()
-    }
+    /**
+     * Frees the model's memory; the next completion loads it again under the same lock and shows Loading meanwhile.
+     * Called from the application's onTrimMemory, in the app scope: a running completion holds the lock for seconds.
+     */
+    suspend fun release() = slot.release()
 
     /**
      * Starts the one-time model download with the system DownloadManager and follows its progress. One job per model:
@@ -130,13 +148,14 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
             onVerifying = { _status.value = AiStatus.Verifying },
         )
         when (result) {
-            ModelDownloader.Result.Verified -> load()
+            ModelDownloader.Result.Verified -> slot.load()
             is ModelDownloader.Result.Failed -> _status.value = AiStatus.Failed(result.message)
         }
     }
 
-    suspend fun deleteModel() {
-        llm?.close(); llm = null
+    suspend fun deleteModel() = slot.withLock {
+        slot.releaseLocked()
+        slot.forgetLocked()
         verifier.delete()
         downloader.forget()
         _status.value = AiStatus.NeedDownload
@@ -145,7 +164,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     fun isReady() = _status.value is AiStatus.Ready
 
     /** One completion. history is the recent conversation; the last item is the learner's message. */
-    suspend fun complete(system: String, history: List<ChatMsg>): String = lock.withLock {
+    suspend fun complete(system: String, history: List<ChatMsg>): String = slot.use { llm ->
         withContext(Dispatchers.Default) {
             when (source) {
                 AiSource.GEMINI_NANO -> {
@@ -157,7 +176,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
                     Generation.getClient().generateContent(prompt).candidates.firstOrNull()?.text?.trim().orEmpty()
                 }
                 AiSource.LOCAL_MODEL -> {
-                    val engine = llm ?: return@withContext ""
+                    val engine = llm ?: return@withContext "" // a failed reload: the status now says Failed
                     val prompt = buildString {
                         append("<|im_start|>system\n").append(system).append("<|im_end|>\n")
                         history.takeLast(6).forEach {

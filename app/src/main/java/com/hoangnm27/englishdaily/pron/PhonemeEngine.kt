@@ -5,16 +5,16 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.util.Log
+import com.hoangnm27.englishdaily.core.LockedModel
 import com.hoangnm27.englishdaily.core.ModelDownloader
 import com.hoangnm27.englishdaily.core.ModelFile
 import com.hoangnm27.englishdaily.core.ModelVerifier
 import com.hoangnm27.englishdaily.data.DevicePrefs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
@@ -55,9 +55,33 @@ data class SentenceResult(val words: List<WordResult>, val score: Int, val secon
 class PhonemeEngine(private val context: Context, device: DevicePrefs) {
     private val _status = MutableStateFlow<PronStatus>(PronStatus.NeedDownload)
     val status: StateFlow<PronStatus> = _status.asStateFlow()
-    private var env: OrtEnvironment? = null
-    private var session: OrtSession? = null
-    private val lock = Mutex()
+
+    /** The ONNX session with the environment it was made in. The environment is process-wide; only the session is closed. */
+    private class Loaded(val env: OrtEnvironment, val session: OrtSession)
+
+    /**
+     * The loaded session behind the one lock that also serialises scoring. Never call a public locking method of this
+     * class (refresh, load, release, deleteModel, logProbs and what calls it) from inside that lock: it is not
+     * reentrant, so inside it only [LockedModel.loadLocked] and [LockedModel.releaseLocked] are used.
+     */
+    private val slot = LockedModel<Loaded>(
+        create = {
+            val e = OrtEnvironment.getEnvironment()
+            // Belt and braces next to the manifest removal of TelemetryInitializer: no usage events.
+            runCatching { e.setTelemetry(false) }
+            val opts = OrtSession.SessionOptions().apply { setIntraOpNumThreads(4) }
+            val session = e.createSession(modelFile.absolutePath, opts)
+            lexicon.size // parse the dictionary now, not on the first scored sentence
+            Loaded(e, session)
+        },
+        close = { runCatching { it.session.close() } },
+        onLoading = { _status.value = PronStatus.Loading },
+        onReady = { _status.value = PronStatus.Ready },
+        onFailed = { t ->
+            Log.e("PhonemeEngine", "load failed", t)
+            _status.value = PronStatus.Failed("Không nạp được model chấm âm: ${t.message}")
+        },
+    )
 
     val modelFile: File get() = File(context.getExternalFilesDir("models"), MODEL_FILE)
 
@@ -91,17 +115,21 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
     suspend fun refresh() {
         val s = _status.value
         if (s is PronStatus.Ready || s is PronStatus.Downloading || s is PronStatus.Loading || s is PronStatus.Verifying) return
-        when {
-            ModelFile.isReady(modelFile) -> load()
-            verifier.hasUnverifiedCandidate() -> if (verifyExisting()) load()
-            else -> _status.value = PronStatus.NeedDownload
+        slot.withLock {
+            when {
+                ModelFile.isReady(modelFile) -> slot.loadLocked()
+                verifier.hasUnverifiedCandidate() -> if (verifyExisting()) slot.loadLocked()
+                else -> _status.value = PronStatus.NeedDownload
+            }
         }
     }
 
     /** Hashes a model file that has no marker yet (once; see [ModelVerifier]). False means it was wrong and is deleted. */
     private suspend fun verifyExisting(): Boolean {
+        val prior = _status.value
         _status.value = PronStatus.Verifying
-        val ok = verifier.ensureVerified()
+        // A screen that started this and left must not leave the status on Verifying, which blocks every later refresh.
+        val ok = try { verifier.ensureVerified() } catch (e: CancellationException) { _status.value = prior; throw e }
         if (!ok) _status.value = PronStatus.NeedDownload
         return ok
     }
@@ -121,23 +149,14 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
         }
     }
 
-    private suspend fun load() = withContext(Dispatchers.Default) {
-        _status.value = PronStatus.Loading
-        try {
-            val e = OrtEnvironment.getEnvironment()
-            // Belt and braces next to the manifest removal of TelemetryInitializer: no usage events.
-            runCatching { e.setTelemetry(false) }
-            val opts = OrtSession.SessionOptions().apply { setIntraOpNumThreads(4) }
-            session?.close()
-            session = e.createSession(modelFile.absolutePath, opts)
-            env = e
-            lexicon.size // parse the dictionary now, not on the first scored sentence
-            _status.value = PronStatus.Ready
-        } catch (t: Throwable) {
-            Log.e("PhonemeEngine", "load failed", t)
-            _status.value = PronStatus.Failed("Không nạp được model chấm âm: ${t.message}")
-        }
-    }
+    /** Loads the model from its file (takes the lock). */
+    suspend fun load() { slot.load() }
+
+    /**
+     * Frees the session's memory; the next scoring call loads it again under the same lock and shows Loading meanwhile.
+     * Called from the application's onTrimMemory, in the app scope.
+     */
+    suspend fun release() = slot.release()
 
     /**
      * One-time download through the system DownloadManager, then a SHA-256 check, then load. One job per model: called
@@ -153,23 +172,24 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
             onVerifying = { _status.value = PronStatus.Verifying },
         )
         when (result) {
-            ModelDownloader.Result.Verified -> load()
+            ModelDownloader.Result.Verified -> slot.load()
             is ModelDownloader.Result.Failed -> _status.value = PronStatus.Failed(result.message)
         }
     }
 
-    suspend fun deleteModel() = lock.withLock {
-        session?.close(); session = null
+    suspend fun deleteModel() = slot.withLock {
+        slot.releaseLocked()
+        slot.forgetLocked()
         verifier.delete()
         downloader.forget()
         _status.value = PronStatus.NeedDownload
     }
 
     /** Frame log-probabilities per phone class for a recording, or null when the model is not loaded. */
-    suspend fun logProbs(pcm: ShortArray): Array<FloatArray>? = lock.withLock {
+    suspend fun logProbs(pcm: ShortArray): Array<FloatArray>? = slot.use { loaded ->
         withContext(Dispatchers.Default) {
-            val s = session ?: return@withContext null
-            val e = env ?: return@withContext null
+            val s = loaded?.session ?: return@withContext null // never loaded, or a failed reload: the status says which
+            val e = loaded.env
             val x = PcmRecorder.normalize(pcm)
             if (x.size < PcmRecorder.RATE / 5) return@withContext Array(0) { FloatArray(0) }
             OnnxTensor.createTensor(e, FloatBuffer.wrap(x), longArrayOf(1, x.size.toLong())).use { input ->

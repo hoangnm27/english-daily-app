@@ -5,6 +5,7 @@ import kotlinx.coroutines.launch
 import com.hoangnm27.englishdaily.ai.Tutor
 import com.hoangnm27.englishdaily.core.AudioPlayer
 import com.hoangnm27.englishdaily.core.CrashLog
+import com.hoangnm27.englishdaily.core.shouldReleaseModels
 import com.hoangnm27.englishdaily.core.Tts
 import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.data.BackupRepository
@@ -87,6 +88,20 @@ class EnglishDailyApp : Application() {
         // Parse the course JSON off the main thread at start-up, so the first screens open without a stall.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
             with(container.content) { grammar; vocab; listening; shadowing; speaking; ipa; sources; global; phrasebank; placement; accents; personas; kids }
+        }
+    }
+
+    /**
+     * When the system asks for memory and the app is no longer in front, the two AI models are closed. The next use loads
+     * them again (the Tutor is also reached through Speaking and Email, so a per-screen timer would miss uses). Launched
+     * in the app scope: a running completion holds the model lock for seconds and the main thread must not wait for it.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (!shouldReleaseModels(level) || !::shared.isInitialized) return
+        appScope.launch {
+            runCatching { shared.tutor.release() }
+            runCatching { shared.pron.release() }
         }
     }
 

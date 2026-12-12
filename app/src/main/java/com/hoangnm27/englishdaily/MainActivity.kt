@@ -142,6 +142,7 @@ class MainActivity : ComponentActivity() {
         ticker?.cancel()
         ticker = null
         app.container.tts.stop()
+        app.container.audio.stop() // a recorded clip must not go on playing behind a locked screen or another app
         lastSave = null
         clock.pause(now())
         // Always refresh the widget on pause, after the save that the pause started (a flush of 0 seconds saves nothing).
