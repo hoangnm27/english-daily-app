@@ -13,16 +13,16 @@ import java.net.URL
  * Plays human recordings: bundled assets (accent pack) and Tatoeba sentence audio, which is downloaded once
  * into private storage and played offline afterwards. One clip at a time.
  */
-class AudioPlayer(private val context: Context) {
+class AudioPlayer(private val context: Context) : com.hoangnm27.englishdaily.ui.platform.AudioClips {
     private var player: MediaPlayer? = null
     private val cacheDir = File(context.filesDir, "audio/tatoeba").apply { mkdirs() }
 
-    fun stop() {
+    override fun stop() {
         player?.runCatching { stop(); release() }
         player = null
     }
 
-    fun playAsset(path: String, onDone: () -> Unit = {}) {
+    override fun playAsset(path: String, onDone: () -> Unit) {
         stop()
         runCatching {
             context.assets.openFd(path).use { fd ->
@@ -37,7 +37,7 @@ class AudioPlayer(private val context: Context) {
     fun cached(enId: Long): File = File(cacheDir, "$enId.mp3")
 
     /** Plays a Tatoeba recording; downloads it first if needed. Returns false when it cannot be played (offline). */
-    suspend fun playTatoeba(enId: Long, onDone: () -> Unit = {}): Boolean {
+    override suspend fun playTatoeba(enId: Long, onDone: () -> Unit): Boolean {
         val f = cached(enId)
         if (!f.exists() && !download(enId, f)) return false
         stop()

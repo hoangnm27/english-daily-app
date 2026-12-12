@@ -114,7 +114,7 @@ private fun tiles(age: AgeGroup): List<Tile> {
 
 @Composable
 fun KidsApp() {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val scope = rememberCoroutineScope()
     val nav = rememberNavController()
     val kid = app.profile
@@ -180,7 +180,7 @@ fun KidBar(title: String, back: (() -> Unit)?) {
 
 @Composable
 private fun KidsHome(usedMin: Int, bonusMin: Int, go: (String) -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val kid = app.profile
     val p by app.prefs.profile.collectAsState(initial = null)
     val stickers = p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0
@@ -229,7 +229,7 @@ private fun KidsHome(usedMin: Int, bonusMin: Int, go: (String) -> Unit) {
 
 @Composable
 private fun TimeUpScreen(onUnlock: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val switch = LocalProfileSwitcher.current
     var gate by remember { mutableStateOf(false) }
     var toAdult by remember { mutableStateOf(false) }
@@ -254,7 +254,7 @@ private fun TimeUpScreen(onUnlock: () -> Unit) {
 
 @Composable
 private fun ParentArea(usedMin: Int, bonusMin: Int, back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val switch = LocalProfileSwitcher.current
     val state by app.profiles.state.collectAsState()
     val lessons by app.progress.lessons.collectAsState(initial = emptyList())

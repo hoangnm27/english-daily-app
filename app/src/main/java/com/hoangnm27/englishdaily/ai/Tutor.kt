@@ -17,17 +17,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** Where the on-device AI comes from. */
-enum class AiSource { NONE, GEMINI_NANO, LOCAL_MODEL }
-
-sealed interface AiStatus {
-    data object Checking : AiStatus
-    data object NeedDownload : AiStatus
-    data class Downloading(val percent: Int) : AiStatus
-    data object Loading : AiStatus
-    data class Ready(val source: AiSource) : AiStatus
-    data class Failed(val message: String) : AiStatus
-}
 
 /**
  * On-device AI tutor. Order of preference:
@@ -36,9 +25,9 @@ sealed interface AiStatus {
  *    It is downloaded once (about 1.6 GB) into the app's own storage.
  * Nothing leaves the phone once the model is on it.
  */
-class Tutor(private val context: Context) {
+class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platform.AiPort {
     private val _status = MutableStateFlow<AiStatus>(AiStatus.Checking)
-    val status: StateFlow<AiStatus> = _status.asStateFlow()
+    override val status: StateFlow<AiStatus> = _status.asStateFlow()
     private var llm: LlmInference? = null
     private var source = AiSource.NONE
     private val lock = Mutex()
@@ -46,7 +35,7 @@ class Tutor(private val context: Context) {
 
     val modelFile: File get() = File(context.getExternalFilesDir("models"), MODEL_FILE)
 
-    suspend fun refresh() {
+    override suspend fun refresh() {
         if (_status.value is AiStatus.Ready || _status.value is AiStatus.Downloading || _status.value is AiStatus.Loading) return
         _status.value = AiStatus.Checking
         if (nanoAvailable()) {
@@ -231,7 +220,7 @@ class Tutor(private val context: Context) {
     }
 
     /** Short feedback on one spoken answer, used by role-play and stories. */
-    suspend fun feedback(question: String, answer: String, sample: String, level: String): String {
+    override suspend fun feedback(question: String, answer: String, sample: String, level: String): String {
         val system = """
             You are an English teacher for a Vietnamese learner (CEFR $level). Be brief and kind.
             Reply in at most 3 short lines:
@@ -244,7 +233,7 @@ class Tutor(private val context: Context) {
     }
 
     /** Comments on a work email the learner wrote for [situation]. Short lines, explanations in Vietnamese. */
-    suspend fun emailFeedback(situation: String, email: String, level: String): String {
+    override suspend fun emailFeedback(situation: String, email: String, level: String): String {
         val system = """
             You are an English teacher for a Vietnamese office worker (CEFR $level). Be brief and kind.
             The learner wrote a work email. Reply in at most 5 short lines:

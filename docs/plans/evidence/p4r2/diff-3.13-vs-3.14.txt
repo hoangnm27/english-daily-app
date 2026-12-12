@@ -1,0 +1,72 @@
+accents1       changed   0.00%  bbox None
+dk-gram        changed   0.00%  bbox None
+dk-gram-fb     changed   0.00%  bbox None
+dk-home        changed   0.00%  bbox None
+dk-set         changed   0.00%  bbox None
+email1         changed   0.00%  bbox None
+global1        changed   0.00%  bbox None
+gram-exit      changed   0.00%  bbox None
+gram-fb        changed   0.00%  bbox None
+gram-q2        changed   0.00%  bbox None
+gram1          changed   0.00%  bbox None
+gram2          changed   0.00%  bbox None
+home           changed   0.00%  bbox None
+home1          changed   0.00%  bbox None
+home2          changed   0.00%  bbox None
+ipa1           changed   0.00%  bbox None
+ipa2           changed   0.00%  bbox None
+kid-confirm    changed   0.00%  bbox None
+kid-game       changed   0.00%  bbox None
+kid-home       changed   0.00%  bbox None
+kidconfirm     changed   0.00%  bbox None
+kidhome1       changed   0.00%  bbox None
+learn1         changed   0.00%  bbox None
+learn2         changed   0.00%  bbox None
+listen1        changed   0.00%  bbox None
+onb1           changed   0.00%  bbox None
+onb2           changed   0.00%  bbox None
+onb3           changed   0.00%  bbox None
+onb4           changed   0.00%  bbox None
+pd             changed   0.00%  bbox None
+personas1      changed   0.00%  bbox None
+place1         changed   0.00%  bbox None
+place2         changed   0.00%  bbox None
+prac1          changed   0.00%  bbox None
+prac2          changed   8.06%  bbox (42, 6, 1038, 1994)
+prac3          changed   0.00%  bbox None
+profiles1      changed   0.00%  bbox None
+prog1          changed   0.00%  bbox None
+prog2          changed   0.00%  bbox None
+pronlab1       changed   0.00%  bbox None
+quick1         changed   1.36%  bbox (85, 432, 817, 656)
+role1          changed   0.00%  bbox None
+s1             changed   0.00%  bbox None
+s2             changed   2.32%  bbox (51, 222, 1035, 2207)
+s3             changed   0.00%  bbox None
+s4             changed   0.01%  bbox (244, 2074, 264, 2103)
+s5             changed   0.01%  bbox (244, 2074, 264, 2103)
+set-ai         changed   2.00%  bbox (45, 198, 1035, 1059)
+set-limits     changed   0.00%  bbox None
+set-rate       changed   0.00%  bbox None
+set-theme      changed   3.08%  bbox (45, 198, 1035, 1507)
+set-tracks     changed   0.00%  bbox None
+set-voice      changed   0.00%  bbox None
+set1           changed   0.00%  bbox None
+set2           changed   5.83%  bbox (43, 198, 1037, 2207)
+set3           changed   0.01%  bbox (244, 2074, 264, 2103)
+sh-ai          changed   0.80%  bbox (53, 217, 1035, 1059)
+sh-hes         changed   0.00%  bbox None
+sh-limits      changed   0.00%  bbox None
+sh-pron        changed   5.20%  bbox (43, 198, 1037, 1813)
+sh-rate        changed   0.00%  bbox None
+sh-sources     changed   0.00%  bbox None
+sh-theme       changed   3.49%  bbox (45, 198, 1035, 1507)
+sh-time        changed   1.11%  bbox (53, 224, 996, 2180)
+sh-tracks      changed   0.00%  bbox None
+sh-voice       changed   0.00%  bbox None
+shadow1        changed   0.00%  bbox None
+story1         changed   0.00%  bbox None
+story2         changed   0.00%  bbox None
+tutor1         changed   0.00%  bbox None
+vien1          changed   1.04%  bbox (64, 471, 921, 1185)
+vocab1         changed   0.00%  bbox None

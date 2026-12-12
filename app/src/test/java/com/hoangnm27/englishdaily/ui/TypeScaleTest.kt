@@ -66,7 +66,7 @@ class TypeScaleTest {
     }
 
     @Test fun everyStatTileRowSharesOneHeight() {
-        val s = File("src/main/java/com/hoangnm27/englishdaily/ui/screens").listFiles()!!
+        val s = UiSources.files("ui/screens")
             .filter { it.name.endsWith("Tab.kt") }.joinToString("\n") { it.readText() }
         val calls = Regex("StatTile\\(Icons[^\n]*").findAll(s).map { it.value }.toList()
         assertEquals(3, calls.size)
@@ -74,7 +74,7 @@ class TypeScaleTest {
     }
 
     @Test fun wordOrderBankReplacesTheSelectedChips() {
-        val s = File("src/main/java/com/hoangnm27/englishdaily/ui/screens/Study.kt").readText()
+        val s = UiSources.read("ui/screens/Study.kt")
         val body = s.substringAfter("fun ExerciseBody(").substringBefore("\n}\n")
         assertTrue(body.contains("orderBank("))
         assertFalse("used words are no longer shown as selected in the bank", body.contains("selected = used"))

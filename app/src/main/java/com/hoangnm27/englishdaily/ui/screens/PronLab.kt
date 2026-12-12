@@ -1,7 +1,8 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.AppContainer
+import com.hoangnm27.englishdaily.AndroidPlatform
 import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
-import com.hoangnm27.englishdaily.ui.components.rememberMicPermission
 import androidx.compose.runtime.rememberUpdatedState
 import android.Manifest
 import android.media.MediaPlayer
@@ -79,7 +80,6 @@ import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.Pill
 import com.hoangnm27.englishdaily.ui.components.Screen
 import com.hoangnm27.englishdaily.ui.components.SectionTitle
-import com.hoangnm27.englishdaily.ui.components.hasMic
 import com.hoangnm27.englishdaily.ui.components.scoreColor
 import com.hoangnm27.englishdaily.ui.theme.Bad
 import com.hoangnm27.englishdaily.ui.theme.Good
@@ -144,7 +144,7 @@ private val PAIRS = listOf(
 
 @Composable
 fun PronLabScreen(back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val scope = rememberCoroutineScope()
     val status by app.pron.status.collectAsState()
     LaunchedEffect(Unit) { app.pron.refresh() }
@@ -203,7 +203,7 @@ private fun ModelCard(status: PronStatus, onDownload: () -> Unit, onRetry: () ->
 /** Records 16 kHz audio with a level meter; [onDone] gets the trimmed samples. */
 @Composable
 private fun RecordButton(label: String, enabled: Boolean = true, onDone: (ShortArray) -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val recorder = remember { PcmRecorder() }
@@ -222,12 +222,12 @@ private fun RecordButton(label: String, enabled: Boolean = true, onDone: (ShortA
         Unit
     }
     // A grant from the prompt starts recording at once, unless the button went busy meanwhile.
-    val mic = rememberMicPermission(onGranted = { if (isEnabled && !recording) start() })
+    val mic = app.platform.rememberMicPermission(onGranted = { if (isEnabled && !recording) start() })
     Column {
         Button(
             enabled = enabled,
             onClick = {
-                if (!hasMic(ctx)) { mic.request(); return@Button }
+                if (!AndroidPlatform.hasMic(ctx)) { mic.request(); return@Button }
                 if (recording) { recorder.stop(); return@Button }
                 start()
             },
@@ -260,7 +260,7 @@ private fun WordResult.worst(): PhoneVerdict = when {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SentenceLab() {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var set by remember { mutableIntStateOf(0) }
@@ -493,7 +493,7 @@ private fun MelodyCard(text: String, refShape: FloatArray, myShape: FloatArray) 
 
 @Composable
 private fun PairLab() {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val scope = rememberCoroutineScope()
     var i by remember { mutableIntStateOf(0) }
     val (target, other) = PAIRS[i % PAIRS.size]

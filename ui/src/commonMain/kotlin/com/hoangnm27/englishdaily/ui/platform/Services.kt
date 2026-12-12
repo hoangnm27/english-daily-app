@@ -1,0 +1,153 @@
+package com.hoangnm27.englishdaily.ui.platform
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.hoangnm27.englishdaily.ai.AiStatus
+import com.hoangnm27.englishdaily.core.ListenState
+import com.hoangnm27.englishdaily.core.SpeechResult
+import com.hoangnm27.englishdaily.core.VoiceOption
+import com.hoangnm27.englishdaily.data.AppDb
+import com.hoangnm27.englishdaily.data.BackupRepository
+import com.hoangnm27.englishdaily.data.ContentRepository
+import com.hoangnm27.englishdaily.data.LearnerProfile
+import com.hoangnm27.englishdaily.data.Prefs
+import com.hoangnm27.englishdaily.data.ProfileStore
+import com.hoangnm27.englishdaily.data.ProgressRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * Everything the shared screens reach for the active profile. Android implements it with AppContainer, iOS with
+ * IosContainer. Switching profile builds a new one.
+ */
+interface AppServices {
+    val profile: LearnerProfile
+    val db: AppDb
+    val content: ContentRepository
+    val prefs: Prefs
+    val progress: ProgressRepository
+    val backup: BackupRepository
+    val profiles: ProfileStore
+    val tts: Speaker
+    val audio: AudioClips
+    /** The on-device AI tutor, or null where the platform has none. */
+    val ai: AiPort?
+    val platform: Platform
+    /** Outlives a screen: saving a finished lesson or a setting while the screen closes. */
+    val scope: CoroutineScope
+}
+
+/** Text to speech, as the shared screens use it. */
+interface Speaker {
+    val speaking: StateFlow<Boolean>
+    var accent: String
+    var rate: Float
+    var voiceName: String
+    var pitch: Float
+    /** The country of the voice used for the last line, for the "Giọng ..." label of the accents drill. */
+    val lastVoiceCountry: String
+    /** [voiceTag] picks a voice by language tag; [speaker] picks the voice of one person in a dialogue (0, 1, ...). */
+    fun speak(text: String, slow: Boolean = false, voiceTag: String? = null, speaker: Int? = null, onDone: (() -> Unit)? = null)
+    fun stop()
+    fun voicesFor(country: String): List<VoiceOption>
+    fun preview(name: String, text: String)
+    fun englishVoiceCountries(): List<String>
+}
+
+/** Recorded audio: the human-voice clips shipped with the app and Tatoeba sentence audio. */
+interface AudioClips {
+    fun playAsset(path: String, onDone: () -> Unit = {})
+    suspend fun playTatoeba(enId: Long, onDone: () -> Unit = {}): Boolean
+    fun stop()
+}
+
+/** What the shared screens ask the on-device AI. Downloading and managing the model stay with the platform. */
+interface AiPort {
+    val status: StateFlow<AiStatus>
+    suspend fun refresh()
+    suspend fun feedback(question: String, answer: String, sample: String, level: String): String
+    suspend fun emailFeedback(situation: String, email: String, level: String): String
+}
+
+/** Speech recognition for one screen. */
+interface SpeechListener {
+    val state: StateFlow<ListenState>
+    val partial: StateFlow<String>
+    /** Input level 0..1 while listening, for the mic animation. */
+    val level: StateFlow<Float>
+    /** True when the phone has no offline English recognizer, so answers go to an online service. */
+    val onlineOnly: StateFlow<Boolean>
+    val lastError: String
+    fun available(): Boolean
+    fun start(onResult: (SpeechResult) -> Unit, onFail: (String) -> Unit = {}, expected: String? = null)
+    fun stop()
+    fun cancel()
+    fun destroy()
+}
+
+/** Records the learner's own voice so it can be played back next to the model. */
+interface Recorder {
+    val recording: StateFlow<Boolean>
+    val playing: StateFlow<Boolean>
+    fun hasRecording(): Boolean
+    fun start()
+    fun stop()
+    fun play()
+    fun stopPlay()
+    fun release()
+}
+
+/** Microphone permission for one button. [request] asks the system; [blocked] means only the settings page helps. */
+@Stable
+class MicPermission {
+    var launch: () -> Unit = {}
+    var blocked by mutableStateOf(false)
+    fun request() = launch()
+}
+
+/** What differs between platforms beyond the services: features, permissions, links, messages. */
+interface Platform {
+    val features: Features
+    val versionName: String
+    val isDebug: Boolean
+    fun listener(): SpeechListener
+    fun recorder(): Recorder
+    fun hasMic(): Boolean
+    /** A grant from the prompt runs [onGranted] at once; a permanent denial sets [MicPermission.blocked]. */
+    @Composable fun rememberMicPermission(onGranted: () -> Unit): MicPermission
+    /** The permissions asked at the end of onboarding. Returns the function that asks them; [onDone] runs after. */
+    @Composable fun rememberStartupPermissions(onDone: () -> Unit): () -> Unit
+    fun openAppSettings()
+    /** Opens the system's text-to-speech voice settings, where the learner can add voices. */
+    fun openSpeechSetup()
+    fun openUrl(url: String)
+    fun shareText(text: String)
+    fun toast(text: String, long: Boolean = false)
+    fun crashLog(): String
+    fun clearCrashLog()
+    /** The settings store of a profile, by [com.hoangnm27.englishdaily.data.LearnerProfile.prefsName]. */
+    fun prefsFor(prefsName: String): com.hoangnm27.englishdaily.data.Prefs
+    /** Deletes a profile that is not active, with its database and settings. */
+    suspend fun deleteProfile(id: Int)
+}
+
+/** Features a platform has. On Android every one is on. */
+data class Features(
+    val tutor: Boolean,
+    val pronLab: Boolean,
+    val kids: Boolean,
+    val widget: Boolean,
+    val reminders: Boolean,
+    val backupFiles: Boolean,
+    val speech: Boolean,
+    val offlineModelDownload: Boolean,
+    /** The system has a text-to-speech settings page the app can open (Android). */
+    val voiceSettings: Boolean,
+) {
+    companion object {
+        val All = Features(true, true, true, true, true, true, true, true, true)
+    }
+}

@@ -506,6 +506,18 @@ Result (2026-12-12, emulator Pixel 7 API 34, 3.12.0 and 3.13.0 on the same data,
    - `kids/`, `PronLab` and `WindowTheme` stay in `:app`. `Pronunciation.kt` moves whole: it has no `app.pron` reference (grep); `app.pron.*` is used only by PronLab.kt and the Settings pronunciation section, both Android-side.
 4. Add `App()` and `AppNav(extraRoutes)`, and slim MainActivity. Then version, CHANGELOG, regression check, PR, release.
 
+Result (2026-12-12, emulator Pixel 7 API 34, 3.13.0 and 3.14.0 on the same data, `install -r`):
+
+- 71 screens compared pixel by pixel (status bar cropped): 57 are identical. The 14 that differ are the same screens shifted by a few pixels of scroll, a sheet or dialog caught at a slightly different point of its open animation, or random content (quick question, Việt -> Anh sentence, the practice grid scrolled to another row). Side-by-sides for the largest: `evidence/p4r2/`, full list `evidence/p4r2/diff-3.13-vs-3.14.txt`.
+- Checked as in R1: onboarding on a fresh install, the four tabs, Settings with every sheet and dialog, lessons, practice screens, profiles and the PIN gate, kids home and the card game, dark theme with font scale 1.3, process death in a lesson, the exit dialog. 0 FATAL in both runs.
+- Tests: 87 app unit tests and 7 `:ui` tests (shared logic on JVM, source scans) pass; `:ui` compiles for iOS; lint 0 errors. The release classpath keeps every androidx version of 3.13.0; only the JetBrains Compose Multiplatform wrappers are new.
+- Differences from this plan, all deliberate:
+  - The voice still goes through `app.tts` (the `Speaker` interface keeps that name), so screens did not need renaming.
+  - `SettingsExtras` has more slots than planned (rows inside the voice and look groups, extra groups after them, sheets, dialogs and an overlay), because the Android-only rows sit inside existing groups, not only below them.
+  - On iOS, vocab cards get no "Bỏ qua" under the typed field: the card's own buttons already move on.
+  - `routeFor(route, features)` sends "tutor" to quick questions and "pronlab" to the IPA sounds when the feature is off, for every `go` and `goNext`; a source-scan test keeps new calls gated.
+  - Local builds ran on JDK 21 (JetBrains Runtime) because JDK 17 was removed from the build laptop; CI stays on Temurin 17.
+
 ### I1
 
 1. In `iosMain`: `IosContainer`, `IosPlatform`, `IosSessionClock`, TTS, audio, the crash hook, storage and content.

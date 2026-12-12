@@ -1,5 +1,7 @@
 package com.hoangnm27.englishdaily.ui.kids
 
+import com.hoangnm27.englishdaily.AppContainer
+import com.hoangnm27.englishdaily.AndroidPlatform
 import android.Manifest
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -73,7 +75,6 @@ import com.hoangnm27.englishdaily.data.Emoji
 import com.hoangnm27.englishdaily.data.KidWord
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.MicButton
-import com.hoangnm27.englishdaily.ui.components.hasMic
 import com.hoangnm27.englishdaily.ui.components.rememberListener
 import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.theme.KidCoral
@@ -84,13 +85,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
-private val band @Composable get() = LocalApp.current.profile.age.band
-private val young @Composable get() = LocalApp.current.profile.age == AgeGroup.KID_3_5
+private val band @Composable get() = (LocalApp.current as AppContainer).profile.age.band
+private val young @Composable get() = (LocalApp.current as AppContainer).profile.age == AgeGroup.KID_3_5
 
 /** Big round "listen" button. */
 @Composable
 internal fun HearButton(text: String, slow: Boolean = false, size: Int = 64, turtle: Boolean = slow) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(KidSky).clickable { app.tts.speak(text, slow = slow) },
         contentAlignment = Alignment.Center,
@@ -108,7 +109,7 @@ internal fun HearButton(text: String, slow: Boolean = false, size: Int = 64, tur
  */
 @Composable
 private fun SayIt(target: String, onPass: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val ctx = LocalContext.current
     if (young) {
         val rec = remember { VoiceRecorder(ctx.applicationContext) }
@@ -118,7 +119,7 @@ private fun SayIt(target: String, onPass: () -> Unit) {
         val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = {
-                if (!hasMic(ctx)) { perm.launch(Manifest.permission.RECORD_AUDIO); return@Button }
+                if (!AndroidPlatform.hasMic(ctx)) { perm.launch(Manifest.permission.RECORD_AUDIO); return@Button }
                 if (recording) { rec.stop(); has = rec.hasRecording(); if (has) onPass() } else { app.tts.stop(); rec.start() }
             }) {
                 Icon(if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord, null)
@@ -147,7 +148,7 @@ private fun SayIt(target: String, onPass: () -> Unit) {
 
 @Composable
 fun KidTopicsScreen(back: () -> Unit, go: (String) -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val topics = app.content.kids.topics(band)
     Column(Modifier.fillMaxSize()) {
         KidBar("Từ và tranh", back)
@@ -167,7 +168,7 @@ fun KidTopicsScreen(back: () -> Unit, go: (String) -> Unit) {
 
 @Composable
 fun KidWordsScreen(topicId: String, back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val topic = app.content.kids.pack.words.first { it.id == topicId }
@@ -210,7 +211,7 @@ fun KidWordsScreen(topicId: String, back: () -> Unit) {
 /** Hear a word, tap the right picture of three. Five right answers earn a sticker. */
 @Composable
 fun KidListenGame(back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val b = band
@@ -272,7 +273,7 @@ private fun storyImage(id: String, n: Int): androidx.compose.ui.graphics.ImageBi
 
 @Composable
 fun KidStoriesScreen(back: () -> Unit, go: (String) -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val stories = app.content.kids.stories(band)
     val lessons by app.progress.lessons.collectAsState(initial = emptyList())
     val read = lessons.map { it.id }.toSet()
@@ -295,7 +296,7 @@ fun KidStoriesScreen(back: () -> Unit, go: (String) -> Unit) {
 /** One page at a time: picture, text, read aloud. Ages 3-5 hear it page by page automatically. */
 @Composable
 fun KidStoryReader(id: String, back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val s = app.content.kids.stories.first { it.id == id }
@@ -348,7 +349,7 @@ fun KidStoryReader(id: String, back: () -> Unit) {
 
 @Composable
 fun KidRhymesScreen(back: () -> Unit, go: (String) -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val rhymes = app.content.kids.rhymes(band)
     Column(Modifier.fillMaxSize()) {
         KidBar("Đồng dao", back)
@@ -369,7 +370,7 @@ fun KidRhymesScreen(back: () -> Unit, go: (String) -> Unit) {
 /** Line by line: the voice says a line, the child says it back. */
 @Composable
 fun KidRhymeScreen(id: String, back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val r = app.content.kids.pack.rhymes.first { it.id == id }
@@ -409,7 +410,7 @@ fun KidRhymeScreen(id: String, back: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KidPhonicsScreen(back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val phases = app.content.kids.phonics(band)
@@ -477,7 +478,7 @@ private fun highlight(word: String, grapheme: String) = androidx.compose.ui.text
 /** Hear a word, pick its spelling from three that look alike (cat, cot, cut). */
 @Composable
 private fun BlendGame(onWin: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val scope = rememberCoroutineScope()
     val sets = app.content.kids.pack.blend
     var set by remember { mutableStateOf(sets.random()) }
@@ -514,7 +515,7 @@ private fun BlendGame(onWin: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KidSightScreen(back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val lists = app.content.kids.pack.sight
@@ -580,7 +581,7 @@ fun KidSightScreen(back: () -> Unit) {
 
 @Composable
 fun KidPhrasesScreen(back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val list = app.content.kids.phrases(band)
@@ -613,7 +614,7 @@ fun KidPhrasesScreen(back: () -> Unit) {
 
 @Composable
 fun KidStickersScreen(back: () -> Unit) {
-    val app = LocalApp.current
+    val app = (LocalApp.current as AppContainer)
     val p by app.prefs.profile.collectAsState(initial = null)
     val owned = p?.stickers?.split(',')?.filter { it.isNotBlank() }?.toSet().orEmpty()
     Column(Modifier.fillMaxSize()) {

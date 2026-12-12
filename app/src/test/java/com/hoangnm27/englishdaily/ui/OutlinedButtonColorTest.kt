@@ -9,7 +9,6 @@ import java.io.File
  * passes its colours (appOutlinedColors() or its own), so the labels stay in the primary colour (3.13.0).
  */
 class OutlinedButtonColorTest {
-    private val root = File("src/main/java/com/hoangnm27/englishdaily")
 
     /** The argument list of each OutlinedButton( call, found by matching parentheses. */
     private fun calls(src: String): List<String> = Regex("""\bOutlinedButton\(""").findAll(src).map { m ->
@@ -19,8 +18,8 @@ class OutlinedButtonColorTest {
     }.toList()
 
     @Test fun everyOutlinedButtonSetsItsColours() {
-        val files = root.walkTopDown().filter { it.extension == "kt" }.toList()
-        assertTrue("no sources found under $root", files.isNotEmpty())
+        val files = UiSources.files()
+        assertTrue("no sources found under ${UiSources.roots}", files.isNotEmpty())
         val all = files.flatMap { f -> calls(f.readText()).map { f.name to it } }
         assertTrue("no OutlinedButton calls found", all.size >= 20)
         val missing = all.filterNot { "colors" in it.second }.map { it.first }

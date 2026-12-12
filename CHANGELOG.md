@@ -2,6 +2,15 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.14.0] - 2026-12-12
+
+Internal: the adult screens now live in shared code that the iPhone version will use. Screens and behaviour stay the same on Android.
+
+### Changed
+- The adult app (theme, Bitter font, components, tabs, lessons, practice, profiles, Settings) moved to a shared Compose Multiplatform module behind platform interfaces for voice, speech, recording, sharing and files.
+- Settings is one shared screen; the Android-only rows (offline speech pack, reminder, widget, AI tutor and pronunciation models, backup) plug into it.
+- AI tutor and Phòng phát âm stay Android-only routes; where a platform lacks them, links open Hỏi nhanh and IPA 44 âm instead.
+
 ## [3.13.0] - 2026-12-12
 
 Internal: newer interface libraries, the first step towards the iPhone version. Screens and behaviour stay the same.

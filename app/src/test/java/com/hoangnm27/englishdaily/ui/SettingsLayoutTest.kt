@@ -19,16 +19,18 @@ import java.io.File
  * must name a row that exists.
  */
 class SettingsLayoutTest {
-    private val src = File("src/main/java/com/hoangnm27/englishdaily/ui")
-    private fun read(path: String) = File(src, path).readText()
+    private fun read(path: String) = UiSources.read("ui/$path")
+
+    /** The Settings screen: its shared part and the Android rows, sheets and dialogs. */
+    private val settingsText by lazy { read("screens/Settings.kt") + "\n" + read("screens/SettingsAndroid.kt") }
 
     /** Route patterns registered with composable("..."), without the "?arg=" part. */
     private val routes: Set<String> by lazy {
-        Regex("""composable\(\s*"([^"]+)"""").findAll(read("AppNav.kt")).map { it.groupValues[1].substringBefore('?') }.toSet()
+        Regex("""composable\(\s*"([^"]+)"""").findAll(read("AppNav.kt") + read("AndroidRoutes.kt")).map { it.groupValues[1].substringBefore('?') }.toSet()
     }
 
     @Test fun everyPracticeTileOpensARegisteredRoute() {
-        val tiles = practiceSections.flatMap { it.second }
+        val tiles = practiceSections(com.hoangnm27.englishdaily.ui.platform.Features.All).flatMap { it.second }
         assertEquals(13, tiles.size)
         tiles.forEach { assertTrue("no route for tile ${it.title}: ${it.route}", it.route in routes) }
         assertEquals(tiles.size, tiles.map { it.route }.toSet().size)
@@ -44,7 +46,7 @@ class SettingsLayoutTest {
 
     /** The controls of the 3.5.0 Settings page (S1-S31 in the 3.6.0 plan, S26 removed), by a label each one shows. */
     @Test fun noSettingsControlWasLost() {
-        val settings = read("screens/Settings.kt")
+        val settings = settingsText
         val labels = listOf(
             "Hồ sơ người học và mã PIN", "\"Tên\"", "Mục tiêu mỗi ngày", "Cấp độ đang học", "Chưa chọn: app đang cho học mọi lĩnh vực",
             "TrackPicker(", "\"Anh\"", "\"Mỹ\"", "\"Nhiều nước\"", "Nghe thử", "VoicePicker(", "Mỗi câu một giọng khác nhau",
@@ -62,17 +64,16 @@ class SettingsLayoutTest {
 
     /** Downloads must not run in a composable scope that a closing sheet or screen cancels. */
     @Test fun aiDownloadRunsInTheAppScope() {
-        listOf("screens/Settings.kt", "screens/Speaking.kt").forEach { f ->
+        listOf("screens/SettingsAndroid.kt", "screens/TutorScreen.kt").forEach { f ->
             val text = read(f)
-            assertFalse("$f: download in a composable scope", "scope.launch { app.tutor.download() }" in text)
-            assertTrue("$f: download not in the app scope", "appScope.launch { app.tutor.download() }" in text)
+            assertFalse("$f: download in a composable scope", Regex("""(?<!app\.)scope\.launch \{ app\.tutor\.download\(\) \}""").containsMatchIn(text))
+            assertTrue("$f: download not in the app scope", "app.scope.launch { app.tutor.download() }" in text)
         }
     }
 
     @Test fun textsPointToRowsThatExist() {
-        val settings = read("screens/Settings.kt")
-        val all = src.walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() } +
-            File("src/main/java/com/hoangnm27/englishdaily/core/Voice.kt").readText()
+        val settings = settingsText
+        val all = UiSources.files("ui").joinToString("\n") { it.readText() } + UiSources.read("core/Voice.kt")
         val pointers = Regex("""Cài đặt -> ([^."\n)]+)""").findAll(all).map { it.groupValues[1].substringBefore(" ->").trim() }.toList()
         assertTrue(pointers.isNotEmpty())
         pointers.forEach { assertTrue("pointer to a missing Settings row: $it", "\"$it" in settings) }
