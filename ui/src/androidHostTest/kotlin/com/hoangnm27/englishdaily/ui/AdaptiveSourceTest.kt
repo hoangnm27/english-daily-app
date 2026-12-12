@@ -88,4 +88,39 @@ class AdaptiveSourceTest {
         assertTrue("iOS observes the notification", "UIAccessibilityReduceMotionStatusDidChangeNotification" in ios)
         assertTrue("iOS reads the setting", "UIAccessibilityIsReduceMotionEnabled()" in ios)
     }
+
+    @Test fun nextLessonIdSurvivesRotation() {
+        assertTrue("NavMotion is not saved", "rememberSaveable(saver = NavMotion.Saver) { NavMotion() }" in code("AppNav.kt"))
+    }
+
+    @Test fun howToStateLivesAtScreenScopeNotInALazyItem() {
+        val card = code("components/HowTo.kt")
+        val holder = card.substringAfter("fun rememberHowTo(").substringBefore("fun HowToCard(")
+        assertTrue("one-shot read is not saveable", "rememberSaveable(key) { mutableStateOf<Int?>(null) }" in holder)
+        assertTrue("open is not saved", "var open by rememberSaveable(key)" in holder)
+        assertTrue("mark-seen is not in rememberHowTo", "DisposableEffect(key)" in holder && "markHowToSeen" in holder)
+        assertTrue("HowToCard must not own effects", "DisposableEffect" !in card.substringAfter("fun HowToCard("))
+        listOf("Study", "Listening", "Speaking", "Pronunciation", "Email", "Global").forEach { f ->
+            val text = code("screens/$f.kt")
+            Regex("""val howTo = rememberHowTo\("(\w+)"\)""").findAll(text).forEach { m ->
+                val after = text.substring(m.range.last)
+                val key = m.groupValues[1]
+                assertTrue("$f: HowToCard($key) is missing", "HowToCard(howTo," in after)
+                assertTrue("$f: rememberHowTo must come before the LazyColumn", after.indexOf("LazyColumn(") > 0)
+            }
+        }
+        listOf("grammar", "listen", "story", "ipa", "shadow", "email", "global").forEach { k ->
+            assertEquals("rememberHowTo(\"$k\") calls", 1, UI_FILES.sumOf { Regex("""rememberHowTo\("$k"\)""").findAll(code(it)).count() })
+        }
+    }
+
+    @Test fun listsStartUnloadedSoNoFrameReadsZeroOfN() {
+        listOf("Study", "Listening", "Speaking", "Pronunciation", "Email", "Global").forEach { f ->
+            val text = code("screens/$f.kt")
+            assertTrue("$f still starts its lessons with an empty list", "lessons.collectAsState(initial = emptyList())" !in text)
+        }
+        assertTrue("IPA profile starts null", "prefs.profile.collectAsState(initial = null)" in code("screens/Pronunciation.kt"))
+    }
+
+    private val UI_FILES = listOf("Study", "Listening", "Speaking", "Pronunciation", "Email", "Global").map { "screens/$it.kt" }
 }

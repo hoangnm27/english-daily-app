@@ -52,6 +52,18 @@ class ListStateTest {
         assertEquals("Chợ, đã luyện", rowDescription("Chợ", RowState(true, null), "đã luyện"))
     }
 
+    @Test fun rowSentenceKeepsTheOtherLinesOfTheRow() {
+        val d = listOf("Thì hiện tại đơn", "A1", "Unit 1", "")
+        assertEquals("Present simple, Thì hiện tại đơn, A1, Unit 1, đã xong, 85 phần trăm", rowDescription("Present simple", RowState(true, 85), details = d))
+        assertEquals("Present simple, Thì hiện tại đơn, A1, Unit 1, chưa học", rowDescription("Present simple", RowState(false, null), details = d))
+        assertEquals("Mini story 1, B1, 8 câu hỏi, đã xong", rowDescription("Mini story 1", RowState(true, null), details = listOf("B1", "8 câu hỏi")))
+    }
+
+    @Test fun beforeTheProgressHasLoadedTheRowSaysNothingAboutState() {
+        assertEquals("Present simple, Thì hiện tại đơn, A1", rowDescription("Present simple", null, details = listOf("Thì hiện tại đơn", "A1")))
+        assertEquals("sh, nhóm phụ âm", ipaTileDescription(IpaSound("c1", "ʃ", "consonant", listOf("sh"), ""), null, false))
+    }
+
     @Test fun headerCountsTheRowsTheListShows() {
         assertEquals(2, doneCount(listOf("g1", "g9", "r1"), best))
         assertEquals(0, doneCount(emptyList(), best))
@@ -80,5 +92,14 @@ class ListStateTest {
         assertEquals(4, ipaColumns(599.9.dp))
         assertEquals(6, ipaColumns(600.dp))
         assertEquals(6, ipaColumns(1024.dp))
+    }
+
+    @Test fun ipaColumnsDropToThreeOnPhonesWhenTheFontIsVeryLarge() {
+        assertEquals(4, ipaColumns(411.dp, 1.0f))
+        assertEquals(4, ipaColumns(411.dp, 1.5f))
+        assertEquals(3, ipaColumns(411.dp, 1.51f))
+        assertEquals(3, ipaColumns(320.dp, 2.0f))
+        // A wide window has room for six whatever the font scale.
+        assertEquals(6, ipaColumns(600.dp, 2.0f))
     }
 }

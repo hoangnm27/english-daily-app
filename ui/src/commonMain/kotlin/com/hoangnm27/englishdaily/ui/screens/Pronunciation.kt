@@ -1,5 +1,7 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import androidx.compose.ui.platform.LocalDensity
+import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -114,22 +116,23 @@ import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 @Composable
 fun IpaListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
+    val howTo = rememberHowTo("ipa")
+    // Both start null: until they have loaded, no ring, no done marks and no "Hôm nay" labels are drawn.
+    val done by app.progress.lessons.collectAsState(initial = null)
     val profile by app.prefs.profile.collectAsState(initial = null)
-    val ids = done.map { it.id }.toSet()
+    val ids = done?.map { it.id }?.toSet()
     val level = profile?.level
     // The same function as today's plan, so the tiles marked "Hôm nay" are the sounds the plan asks for.
-    val today = if (level == null) emptyList() else nextSounds(app.content.ipa, ids, level)
-    val todayIds = today.map { it.id }.toSet()
+    val todayIds = if (ids == null || level == null) emptySet() else nextSounds(app.content.ipa, ids, level).map { it.id }.toSet()
     val fromB2 = level != null && Cefr.rank(level) >= Cefr.rank("B2")
     val total = app.content.ipa.size
-    val doneN = ipaDoneCount(app.content.ipa, ids)
+    val doneN = ids?.let { ipaDoneCount(app.content.ipa, it) } ?: 0
     Screen("IPA - 44 âm", back) { pad ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(pad)) {
-            val cols = ipaColumns(maxWidth)
+            val cols = ipaColumns(maxWidth, LocalDensity.current.fontScale)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
                 item {
-                    HowToCard("ipa", "Giai đoạn 1 - phát âm đúng từng âm") {
+                    HowToCard(howTo, "Giai đoạn 1 - phát âm đúng từng âm") {
                         Text("Phát âm có thể chưa hay nhưng phải rõ ràng. Học đúng chuẩn 44 âm, mỗi ngày 3 âm.", style = MaterialTheme.typography.bodySmall)
                         Spacer(Modifier.height(8.dp))
                         VideoChip("Rachel's English - IPA (giọng Mỹ)", "https://www.youtube.com/playlist?list=PL76E3034895AF6FF4")
@@ -137,7 +140,7 @@ fun IpaListScreen(back: () -> Unit, go: (String) -> Unit) {
                         VideoChip("English with Lucy - British pronunciation", "https://www.youtube.com/playlist?list=PLzMXToX8KzqgABZmT_LcYdED98Ixuc2Fx")
                     }
                 }
-                item {
+                if (ids != null) item {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
@@ -148,7 +151,7 @@ fun IpaListScreen(back: () -> Unit, go: (String) -> Unit) {
                             Text(ipaRingText(doneN, total), style = MaterialTheme.typography.labelMedium)
                         }
                         Spacer(Modifier.width(16.dp))
-                        Text(
+                        if (level != null) Text(
                             if (fromB2) IPA_B2_NOTE else IPA_DAILY_NOTE,
                             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
                         )
@@ -161,7 +164,7 @@ fun IpaListScreen(back: () -> Unit, go: (String) -> Unit) {
                             app.content.ipa.filter { it.group == g }.chunked(cols).forEach { row ->
                                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     row.forEach { s ->
-                                        IpaTile(s, ipaDone(s, ids), s.id in todayIds, Modifier.weight(1f).fillMaxHeight()) { go("ipa/${s.id}") }
+                                        IpaTile(s, ids?.let { ipaDone(s, it) }, s.id in todayIds, Modifier.weight(1f).fillMaxHeight()) { go("ipa/${s.id}") }
                                     }
                                     // The last row of a group keeps its tiles the same width as the rows above it.
                                     repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
@@ -177,12 +180,12 @@ fun IpaListScreen(back: () -> Unit, go: (String) -> Unit) {
 
 /** One sound: symbol at 24 sp, example word at 14 sp on one line, a check when done, "Hôm nay" when the plan asks for it. */
 @Composable
-private fun IpaTile(s: IpaSound, done: Boolean, today: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun IpaTile(s: IpaSound, done: Boolean?, today: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     val scheme = MaterialTheme.colorScheme
     val bg = when {
         today -> scheme.primaryContainer
-        done -> Good.copy(alpha = 0.12f)
+        done == true -> Good.copy(alpha = 0.12f)
         else -> scheme.surfaceContainerHigh
     }
     Box(
@@ -196,13 +199,13 @@ private fun IpaTile(s: IpaSound, done: Boolean, today: Boolean, modifier: Modifi
                 .clearAndSetSemantics { contentDescription = ipaTileDescription(s, done, today) },
         ) {
             if (today) Text("Hôm nay", style = MaterialTheme.typography.labelSmall, color = scheme.primary, maxLines = 1)
-            Text("/${s.symbol}/", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text("/${s.symbol}/", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 s.examples.firstOrNull().orEmpty(), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 color = scheme.onSurfaceVariant,
             )
         }
-        if (done) Icon(
+        if (done == true) Icon(
             Icons.Filled.CheckCircle, null, tint = Good,
             modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(16.dp),
         )
@@ -362,8 +365,9 @@ fun RecordCompare(text: String, showText: Boolean = true) {
 fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     var lvl by rememberLevelFilter()
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val best = done.associate { it.id to it.bestScore }
+    val howTo = rememberHowTo("shadow")
+    val done by app.progress.lessons.collectAsState(initial = null)
+    val best = done?.associate { it.id to it.bestScore }
     val tv = trackView(app.content.shadowing) { it.tracks }
     val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Shadowing - ngữ điệu", back) { pad ->
@@ -373,7 +377,7 @@ fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                HowToCard("shadow", "Giai đoạn 2 - đọc cho hay") {
+                HowToCard(howTo, "Giai đoạn 2 - đọc cho hay") {
                     Text("Nghe 1 câu -> bấm dừng -> nhại lại y chang: lên xuống, nhanh chậm, cảm xúc. Thu âm giọng mình rồi so với băng.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                     VideoChip("English Singsing - Theme playlist", "https://www.youtube.com/playlist?list=PLii5rkhsE0LecNHNQfsrFcxoG0ki_KVo_")
@@ -381,9 +385,12 @@ fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
             }
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            best?.let { b -> item { ListProgressHeader(doneCount(shown.map { it.id }, b), shown.size) } }
             items(shown, key = { it.id }) { s ->
-                StateRow(s.theme, rowState(ListKind.Shadowing, s.id, best), onClick = { go("shadow/${s.id}") }) {
+                StateRow(
+                    s.theme, best?.let { rowState(ListKind.Shadowing, s.id, it) }, onClick = { go("shadow/${s.id}") },
+                    details = listOf(s.themeVi, s.keyPhrase, s.level),
+                ) {
                     Text(s.theme, style = MaterialTheme.typography.titleMedium)
                     Text("${s.themeVi} - ${s.keyPhrase}", style = MaterialTheme.typography.bodySmall)
                 }

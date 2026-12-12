@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.components.HowToCard
 import com.hoangnm27.englishdaily.ui.components.ListKind
 import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
@@ -109,8 +110,10 @@ import kotlinx.coroutines.launch
 fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     var lvl by rememberLevelFilter()
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val best = done.associate { it.id to it.bestScore }
+    val howTo = rememberHowTo("grammar")
+    // Null until the progress has loaded: no header and no marks for that frame.
+    val done by app.progress.lessons.collectAsState(initial = null)
+    val best = done?.associate { it.id to it.bestScore }
     val shown = app.content.grammar.filter { lvl == null || it.level == lvl }
     Screen("Ngữ pháp A1 - C1", back) { pad ->
         LazyColumn(
@@ -119,7 +122,7 @@ fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                HowToCard("grammar", "Mất gốc: Elementary (A1-A2) là đủ để nói chuyện.") {
+                HowToCard(howTo, "Mất gốc: Elementary (A1-A2) là đủ để nói chuyện.") {
                     Text(
                         "A1-A2 theo Essential Grammar in Use, đúng như video. Vững rồi thì lên B1-B2 (Grammar in Use Intermediate) " +
                             "và C1 (Advanced Grammar in Use). Mỗi bài 1 điểm ngữ pháp: đọc giải thích, xem ví dụ, làm 8 câu.",
@@ -128,9 +131,12 @@ fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
                 }
             }
             item { LevelChips(lvl, { lvl = it }, app.content.grammar.groupingBy { it.level }.eachCount()) }
-            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            best?.let { b -> item { ListProgressHeader(doneCount(shown.map { it.id }, b), shown.size) } }
             items(shown, key = { it.id }) { g ->
-                StateRow(g.title, rowState(ListKind.Grammar, g.id, best), onClick = { go("grammar/${g.id}") }) {
+                StateRow(
+                    g.title, best?.let { rowState(ListKind.Grammar, g.id, it) }, onClick = { go("grammar/${g.id}") },
+                    details = listOf(g.titleVi, g.level, g.unitRef),
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Pill(g.level, pillarColor(Pillar.GRAMMAR))
                         if (g.unitRef.isNotBlank()) Text("  ${g.unitRef}", style = MaterialTheme.typography.labelSmall)

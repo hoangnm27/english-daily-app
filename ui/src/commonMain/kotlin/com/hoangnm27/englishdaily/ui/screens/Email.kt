@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.components.HowToCard
 import com.hoangnm27.englishdaily.ui.components.ListKind
 import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
@@ -62,8 +63,9 @@ import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 fun EmailListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     var lvl by rememberLevelFilter()
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val best = done.associate { it.id to it.bestScore }
+    val howTo = rememberHowTo("email")
+    val done by app.progress.lessons.collectAsState(initial = null)
+    val best = done?.associate { it.id to it.bestScore }
     val tv = trackView(app.content.emails) { it.tracks }
     val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Viết email công việc", back) { pad ->
@@ -73,7 +75,7 @@ fun EmailListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                HowToCard("email", "Email ngắn, rõ, lịch sự") {
+                HowToCard(howTo, "Email ngắn, rõ, lịch sự") {
                     Text(
                         "Đọc mẫu, nghe đọc to, học các câu hay dùng, rồi tự viết lại theo tình huống của bạn. " +
                             "Câu đầu nói mục đích, có số liệu cụ thể (mã hàng, số lượng, ngày), cuối thư cảm ơn và ký tên.",
@@ -83,10 +85,13 @@ fun EmailListScreen(back: () -> Unit, go: (String) -> Unit) {
             }
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            best?.let { b -> item { ListProgressHeader(doneCount(shown.map { it.id }, b), shown.size) } }
             items(shown, key = { it.id }) { e ->
                 // Email always saves 100, so the row shows done or not started and no score.
-                StateRow(e.title, rowState(ListKind.Email, e.id, best), onClick = { go("email/${e.id}") }) {
+                StateRow(
+                    e.title, best?.let { rowState(ListKind.Email, e.id, it) }, onClick = { go("email/${e.id}") },
+                    details = listOf(e.titleVi, e.level),
+                ) {
                     Pill(e.level, MaterialTheme.colorScheme.primary)
                     Text(e.title, style = MaterialTheme.typography.titleMedium)
                     Text(e.titleVi, style = MaterialTheme.typography.bodySmall)

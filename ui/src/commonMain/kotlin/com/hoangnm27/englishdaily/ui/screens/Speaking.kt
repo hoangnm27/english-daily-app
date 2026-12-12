@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.components.HowToCard
 import com.hoangnm27.englishdaily.ui.components.ListKind
 import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
@@ -137,8 +138,8 @@ private fun AnswerDetail(a: Answer, sample: String, hesitationSec: Int, onAskAi:
 fun RoleplayListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     var lvl by rememberLevelFilter()
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val best = done.associate { it.id to it.bestScore }
+    val done by app.progress.lessons.collectAsState(initial = null)
+    val best = done?.associate { it.id to it.bestScore }
     val tv = trackView(app.content.speaking.roleplays) { it.tracks }
     val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Role-play", back) { pad ->
@@ -149,11 +150,14 @@ fun RoleplayListScreen(back: () -> Unit, go: (String) -> Unit) {
         ) {
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            best?.let { b -> item { ListProgressHeader(doneCount(shown.map { it.id }, b), shown.size) } }
             shown.groupBy { it.category }.forEach { (cat, list) ->
                 item { Text(catVi(cat), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
                 items(list, key = { it.id }) { r ->
-                    StateRow(r.situation, rowState(ListKind.Roleplay, r.id, best), onClick = { go("roleplay/${r.id}") }) {
+                    StateRow(
+                        r.situation, best?.let { rowState(ListKind.Roleplay, r.id, it) }, onClick = { go("roleplay/${r.id}") },
+                        details = listOf(r.situationVi, r.partnerRole),
+                    ) {
                         Text(r.situation, style = MaterialTheme.typography.titleMedium)
                         Text("${r.situationVi} - với ${r.partnerRole}", style = MaterialTheme.typography.bodySmall)
                     }
@@ -259,8 +263,9 @@ fun RoleplayScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
 fun StoryListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     var lvl by rememberLevelFilter()
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val best = done.associate { it.id to it.bestScore }
+    val howTo = rememberHowTo("story")
+    val done by app.progress.lessons.collectAsState(initial = null)
+    val best = done?.associate { it.id to it.bestScore }
     val tv = trackView(app.content.speaking.stories) { it.tracks }
     val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Mini story", back) { pad ->
@@ -270,7 +275,7 @@ fun StoryListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                HowToCard("story", "Phương pháp mini story") {
+                HowToCard(howTo, "Phương pháp mini story") {
                     Text("Nghe một chuyện ngắn, rồi trả lời liên tục nhiều câu hỏi dễ - trả lời nhanh, câu ngắn. Học tầm 10 bài là phản xạ nhanh hơn rõ.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                     VideoChip("A.J. Hoge - Effortless English (kênh chính chủ)", "https://www.youtube.com/channel/UCfYYi6aJNg70mFYnbBKcMQw")
@@ -278,9 +283,12 @@ fun StoryListScreen(back: () -> Unit, go: (String) -> Unit) {
             }
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            best?.let { b -> item { ListProgressHeader(doneCount(shown.map { it.id }, b), shown.size) } }
             items(shown, key = { it.id }) { s ->
-                StateRow(s.title, rowState(ListKind.Story, s.id, best), onClick = { go("story/${s.id}") }) {
+                StateRow(
+                    s.title, best?.let { rowState(ListKind.Story, s.id, it) }, onClick = { go("story/${s.id}") },
+                    details = listOf(s.level, "${s.questions.size} câu hỏi"),
+                ) {
                     Text(s.title, style = MaterialTheme.typography.titleMedium)
                     Text("${s.level} - ${s.questions.size} câu hỏi", style = MaterialTheme.typography.bodySmall)
                 }

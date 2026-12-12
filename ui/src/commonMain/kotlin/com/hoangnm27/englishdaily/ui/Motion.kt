@@ -51,7 +51,17 @@ fun isNextLesson(initialId: String?, targetId: String?, recorded: String?): Bool
     recorded != null && (initialId == recorded || targetId == recorded)
 
 /** The back-stack entry that "next lesson" created last. Not state: only the transition lambdas read it. */
-class NavMotion { var nextLessonEntryId: String? = null }
+class NavMotion {
+    var nextLessonEntryId: String? = null
+
+    companion object {
+        /** Keeps the id across a rotation or a process restart; "" stands for none. */
+        val Saver: androidx.compose.runtime.saveable.Saver<NavMotion, String> = androidx.compose.runtime.saveable.Saver(
+            save = { it.nextLessonEntryId.orEmpty() },
+            restore = { id -> NavMotion().also { m -> m.nextLessonEntryId = id.ifEmpty { null } } },
+        )
+    }
+}
 
 fun enterFor(kind: TransitionKind): EnterTransition = when (kind) {
     TransitionKind.TabFade -> fadeIn(tween(TAB_FADE_MS))

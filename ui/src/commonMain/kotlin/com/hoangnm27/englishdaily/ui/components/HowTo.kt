@@ -18,10 +18,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,25 +46,46 @@ fun howToState(loaded: Boolean, seen: Set<String>, key: String): HowToState = wh
 }
 
 /**
- * The "how this works" card of a list screen. The first visit shows it open. The key is stored when the screen leaves
- * composition (through the app scope, which outlives the screen), so the card never collapses under the reader; if the
- * process dies before that, it shows open once more. Later visits show a "Cách học" row that opens it again.
+ * What a list screen holds for its "Cách học" card. Created by [rememberHowTo] at screen scope, outside the LazyColumn:
+ * a lazy item that scrolls away leaves composition, and that must neither mark the card seen nor reset it.
+ */
+class HowToHolder(val state: HowToState, val open: Boolean, val toggle: () -> Unit)
+
+/**
+ * The card's state for the screen [key]. The stored value is read once, while the saved state is still null, so
+ * scrolling the card away and back, rotation and a return from a lesson keep it as it was. The key is stored when
+ * the screen leaves composition (through the app scope, which outlives the screen), so the card never collapses
+ * under the reader; if the process dies before that, it shows open once more. [open] is saved too.
  */
 @Composable
-fun HowToCard(key: String, title: String, body: @Composable ColumnScope.() -> Unit) {
+fun rememberHowTo(key: String): HowToHolder {
     val app = LocalApp.current
-    val initial by produceState(HowToState.Hidden, key) { value = howToState(true, app.prefs.howToSeen.first(), key) }
+    // Null until the first DataStore read; the ordinal of a HowToState after it.
+    var initial by rememberSaveable(key) { mutableStateOf<Int?>(null) }
+    var open by rememberSaveable(key) { mutableStateOf(false) }
+    if (initial == null) LaunchedEffect(key) {
+        val st = howToState(true, app.prefs.howToSeen.first(), key)
+        open = st == HowToState.Expanded
+        initial = st.ordinal
+    }
     DisposableEffect(key) {
         onDispose { app.scope.launch { app.prefs.markHowToSeen(key) } }
     }
-    if (initial == HowToState.Hidden) return
-    var open by remember(key, initial) { mutableStateOf(initial == HowToState.Expanded) }
+    val st = initial?.let { HowToState.entries[it] } ?: HowToState.Hidden
+    return HowToHolder(st, open) { open = !open }
+}
+
+/** The "how this works" card of a list screen: a "Cách học" row that opens and closes it. Draws nothing until loaded. */
+@Composable
+fun HowToCard(howTo: HowToHolder, title: String, body: @Composable ColumnScope.() -> Unit) {
+    if (howTo.state == HowToState.Hidden) return
+    val open = howTo.open
     InfoCard {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 .semantics { stateDescription = if (open) "đang mở" else "đang đóng" }
-                .clickable(role = Role.Button) { open = !open },
+                .clickable(role = Role.Button) { howTo.toggle() },
         ) {
             Icon(Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))

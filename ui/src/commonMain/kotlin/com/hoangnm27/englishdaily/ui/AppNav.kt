@@ -1,7 +1,7 @@
 package com.hoangnm27.englishdaily.ui
 
 import androidx.navigation.NavBackStackEntry
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
@@ -134,7 +134,7 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
     val features = com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.features
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val motion = remember { NavMotion() }
+    val motion = rememberSaveable(saver = NavMotion.Saver) { NavMotion() }
     val reduce by com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.reduceMotion.collectAsState()
     val showBar = tabs.any { it.route == route }
     // One NavHost in a fixed place for every width, filling the window at all times: a rotation or a Split View resize

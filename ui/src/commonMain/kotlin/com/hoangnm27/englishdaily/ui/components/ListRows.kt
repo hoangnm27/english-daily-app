@@ -44,11 +44,19 @@ fun rowState(kind: ListKind, doneKey: String, best: Map<String, Int>): RowState 
     return RowState(true, if (kind.scored) b else null)
 }
 
-/** What a screen reader says for a row: "<tên>, đã xong, 85 phần trăm" or "<tên>, chưa học". */
-fun rowDescription(name: String, state: RowState, doneWord: String = "đã xong"): String = when {
-    !state.done -> "$name, chưa học"
-    state.score != null -> "$name, $doneWord, ${state.score} phần trăm"
-    else -> "$name, $doneWord"
+/**
+ * What a screen reader says for a row: "<tên>, <chi tiết>, đã xong, 85 phần trăm" or "<tên>, <chi tiết>, chưa học".
+ * [details] are the other lines the row shows (Vietnamese title, level, unit, count), so the one sentence loses nothing.
+ * A null [state] is a list whose progress has not loaded yet: the state is left out.
+ */
+fun rowDescription(name: String, state: RowState?, doneWord: String = "đã xong", details: List<String> = emptyList()): String {
+    val head = (listOf(name) + details.filter { it.isNotBlank() }).joinToString(", ")
+    return when {
+        state == null -> head
+        !state.done -> "$head, chưa học"
+        state.score != null -> "$head, $doneWord, ${state.score} phần trăm"
+        else -> "$head, $doneWord"
+    }
 }
 
 /** How many of the rows (by the key their done state is looked up with) are done. */
@@ -84,29 +92,31 @@ fun ScoreBadge(score: Int, modifier: Modifier = Modifier) {
 
 /**
  * One tappable list row: the state mark, the content, and the score badge or [trailing] label. A screen reader gets one
- * sentence for the whole row ([rowDescription]).
+ * sentence for the whole row ([rowDescription]). [state] null = not loaded yet.
  */
 @Composable
 fun StateRow(
     name: String,
-    state: RowState,
+    state: RowState?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     doneWord: String = "đã xong",
+    details: List<String> = emptyList(),
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     InfoCard(modifier = modifier, onClick = onClick) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = rowDescription(name, state, doneWord) },
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = rowDescription(name, state, doneWord, details) },
         ) {
-            DoneMark(state.done)
+            // Until the progress has loaded no mark is drawn, but its space is kept so the rows do not shift.
+            if (state != null) DoneMark(state.done) else Spacer(Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), content = content)
-            val s = state.score
+            val s = state?.score
             if (s != null) { Spacer(Modifier.width(8.dp)); ScoreBadge(s) }
-            else if (trailing != null && state.done) { Spacer(Modifier.width(8.dp)); trailing() }
+            else if (trailing != null && state?.done == true) { Spacer(Modifier.width(8.dp)); trailing() }
         }
     }
 }
