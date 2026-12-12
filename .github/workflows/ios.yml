@@ -66,10 +66,14 @@ jobs:
       - name: Device build and unsigned IPA
         run: |
           set -o pipefail
+          # The Release framework link of the shared UI needs more than the 4 GB heap the project uses
+          # locally; stop the simulator-step daemon so only one Gradle JVM holds memory.
+          ./gradlew --stop
+          mkdir -p ~/.gradle && echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
           xcodebuild -project iosApp/BiKid.xcodeproj -scheme BiKid -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd \
             MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build-dev.log 2>&1 || { grep -E ": error:|Undefined symbol|ld: " build-dev.log | sort -u | head -40; exit 1; }
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build-dev.log 2>&1 || { grep -E ": error:|Undefined symbol|ld: |^e: |FAILURE|What went wrong|OutOfMemory|Killed" build-dev.log | sort -u | head -40; tail -80 build-dev.log; exit 1; }
           APP=$(find build/dd/Build/Products -path '*iphoneos*' -name 'BiKid.app' | head -1)
           mkdir -p out/Payload && cp -R "$APP" out/Payload/
           (cd out && zip -qry "BiKids-English-$VERSION-unsigned.ipa" Payload)
