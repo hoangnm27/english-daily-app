@@ -41,7 +41,10 @@ fun App(services: AppServices, settingsExtras: SettingsExtras = SettingsExtras.N
         EnglishDailyTheme(darkMode = p?.darkMode ?: "system") {
             // Decided once, when the profile is first read: later profile edits must not reset navigation.
             val startOnboarding = remember(p != null) { p?.onboarded == false }
-            if (p != null) AppNav(startOnboarding = startOnboarding, settingsExtras = settingsExtras, extraRoutes = extraRoutes)
+            StudyActivityRoot {
+                StudyAudioActivity(services)
+                if (p != null) AppNav(startOnboarding = startOnboarding, settingsExtras = settingsExtras, extraRoutes = extraRoutes)
+            }
         }
     }
 }

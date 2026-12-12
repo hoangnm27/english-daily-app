@@ -59,6 +59,8 @@ interface Speaker {
 
 /** Recorded audio: the human-voice clips shipped with the app and Tatoeba sentence audio. */
 interface AudioClips {
+    /** True while a clip is playing, so the study clock knows the learner is listening without touching the screen. */
+    val playing: StateFlow<Boolean>
     fun playAsset(path: String, onDone: () -> Unit = {})
     suspend fun playTatoeba(enId: Long, onDone: () -> Unit = {}): Boolean
     fun stop()

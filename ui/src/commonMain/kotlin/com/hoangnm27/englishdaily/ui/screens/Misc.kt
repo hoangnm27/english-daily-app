@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ui.screens
 
 
+import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.SpokenFeedback
 import com.hoangnm27.englishdaily.ui.components.HostState
 import com.hoangnm27.englishdaily.ui.components.StateHost
@@ -225,7 +226,7 @@ fun CheckScreen(back: () -> Unit, goNext: (String) -> Unit) {
                         SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Chậm") { app.tts.speak(it.sentence, slow = true) }
                     }
                     OutlinedTextField(
-                        lTyped, { lTyped = it }, modifier = Modifier.fillMaxWidth(), enabled = lRes == null, minLines = 2,
+                        lTyped, studyInput { lTyped = it }, modifier = Modifier.fillMaxWidth(), enabled = lRes == null, minLines = 2,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                     )
                 }

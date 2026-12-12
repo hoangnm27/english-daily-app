@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.LessonScaffold
 import com.hoangnm27.englishdaily.ui.components.LessonActions
 import com.hoangnm27.englishdaily.ui.components.MainAction
@@ -173,7 +174,7 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
             Column(Modifier.padding(12.dp)) {
                 MicButton(listener, allowTyping = false, enabled = !thinking, beforeStart = { app.tts.stop() }) { res -> send(res.text, res.latencyMs) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text("Hoặc gõ tiếng Anh...") }, singleLine = true)
+                    OutlinedTextField(input, studyInput { input = it }, Modifier.weight(1f), placeholder = { Text("Hoặc gõ tiếng Anh...") }, singleLine = true)
                     IconButton(onClick = { send(input, 0) }, enabled = !thinking) { Icon(Icons.AutoMirrored.Filled.Send, "Gửi") }
                 }
             }

@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.kids
 
+import com.hoangnm27.englishdaily.ui.StudyActivityWhile
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,6 +107,8 @@ private fun SayIt(target: String, onPass: () -> Unit) {
         val rec = remember { app.platform.recorder() }
         DisposableEffect(Unit) { onDispose { rec.release() } }
         val recording by rec.recording.collectAsState()
+        val hearing by rec.playing.collectAsState()
+        StudyActivityWhile(hearing)
         var has by remember(target) { mutableStateOf(false) }
         val perm = app.platform.rememberMicPermission { }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {

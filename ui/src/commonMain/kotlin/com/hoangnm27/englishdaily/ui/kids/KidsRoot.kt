@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.hoangnm27.englishdaily.ui.ExtraRoutes
+import com.hoangnm27.englishdaily.ui.StudyActivityRoot
+import com.hoangnm27.englishdaily.ui.StudyAudioActivity
 import com.hoangnm27.englishdaily.ui.applyProfileVoice
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.platform.AppServices
@@ -24,6 +26,11 @@ fun KidsRoot(services: AppServices, extraRoutes: ExtraRoutes = { _, _ -> }, pron
         if (p != null) services.tts.applyProfileVoice(p, kid = true)
     }
     CompositionLocalProvider(LocalApp provides services) {
-        KidsTheme { if (p != null) KidsApp(extraRoutes, pronLabReady) }
+        KidsTheme {
+            StudyActivityRoot {
+                StudyAudioActivity(services)
+                if (p != null) KidsApp(extraRoutes, pronLabReady)
+            }
+        }
     }
 }

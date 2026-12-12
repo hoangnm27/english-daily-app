@@ -32,6 +32,7 @@ import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.ui.App
+import com.hoangnm27.englishdaily.ui.LocalStudyActivity
 import com.hoangnm27.englishdaily.ui.LocalStudyClock
 import com.hoangnm27.englishdaily.ui.SessionClock
 import com.hoangnm27.englishdaily.ui.kids.KidsRoot
@@ -84,7 +85,13 @@ class IosRootState {
     val message = MutableStateFlow<String?>(null)
     private var messageJob: Job? = null
 
-    val clock = SessionClock<IosContainer> { c, sec -> c.scope.launch { c.progress.addSeconds(sec) } }
+    // Adults: time without a touch, key press or audio for 5 minutes stops counting. Kids: real time in front, for the daily limit.
+    val clock = SessionClock<IosContainer>(
+        { c, sec -> c.scope.launch { c.progress.addSeconds(sec) } },
+        { c -> if (c.profile.age.isKid) null else SessionClock.IDLE_MS },
+    )
+    /** Reported by the UI on every touch, key press, typed character and while audio plays. */
+    val activity: () -> Unit = { clock.activity(now()) }
     private fun now(): Long = platform.uptimeMillis()
     private var ticker: Job? = null
 
@@ -162,7 +169,7 @@ fun IosRoot(root: IosRootState) {
     DisposableEffect(Unit) { root.startClock(); onDispose { } }
     val switcher: (Int) -> Unit = { id -> root.scope.launch { root.switchProfile(id) } }
     Box(Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalProfileSwitcher provides switcher, LocalStudyClock provides root.clock) {
+        CompositionLocalProvider(LocalProfileSwitcher provides switcher, LocalStudyClock provides root.clock, LocalStudyActivity provides root.activity) {
             // A new composition per profile: a fresh back stack, as the new activity gives on Android.
             key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c) }
         }

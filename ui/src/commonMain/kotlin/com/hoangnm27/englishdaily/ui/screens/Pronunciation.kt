@@ -2,6 +2,7 @@ package com.hoangnm27.englishdaily.ui.screens
 
 import androidx.compose.ui.platform.LocalDensity
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
+import com.hoangnm27.englishdaily.ui.StudyActivityWhile
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -330,6 +331,7 @@ fun RecordCompare(text: String, showText: Boolean = true) {
     DisposableEffect(Unit) { onDispose { recorder.release() } }
     val recording by recorder.recording.collectAsState()
     val playing by recorder.playing.collectAsState()
+    StudyActivityWhile(playing)
     // Keyed by the sentence: moving to the next sentence must not offer the previous recording.
     var has by remember(text) { mutableStateOf(false) }
     val mic = app.platform.rememberMicPermission(onGranted = { app.tts.stop(); recorder.start() })

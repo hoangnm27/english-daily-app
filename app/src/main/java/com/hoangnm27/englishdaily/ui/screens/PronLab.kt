@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.AppContainer
 import com.hoangnm27.englishdaily.AndroidPlatform
 import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
@@ -303,7 +304,7 @@ private fun SentenceLab() {
         }
     }
     OutlinedTextField(
-        value = custom, onValueChange = { custom = it.take(400) }, singleLine = true,
+        value = custom, onValueChange = studyInput { custom = it.take(400) }, singleLine = true,
         label = { Text("Hoặc gõ câu của bạn (tiếng Anh)") }, modifier = Modifier.fillMaxWidth(),
     )
     RecordButton("Thu âm và chấm", enabled = !busy) { pcm ->

@@ -25,6 +25,7 @@ import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.theme.EnglishDailyTheme
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.SessionClock
+import com.hoangnm27.englishdaily.ui.LocalStudyActivity
 import com.hoangnm27.englishdaily.ui.LocalStudyClock
 import com.hoangnm27.englishdaily.ui.androidKidsRoutes
 import com.hoangnm27.englishdaily.ui.kids.KidsRoot
@@ -43,13 +44,18 @@ class MainActivity : ComponentActivity() {
 
     // Study time: counted from resume to pause and saved every minute, to the container (profile) it belongs to.
     // The kids' daily limit reads it through LocalStudyClock. The widget is refreshed after the save on pause.
-    private val clock = SessionClock<AppContainer> { c, sec ->
-        val refreshWidget = pausing
-        c.scope.launch {
-            c.progress.addSeconds(sec)
-            if (refreshWidget) BikidWidget.refresh(applicationContext)
-        }
-    }
+    // Adults: time without a touch, key press or audio for 5 minutes stops counting. Kids: real time in front, for the daily limit.
+    private val clock = SessionClock<AppContainer>(
+        { c, sec ->
+            val refreshWidget = pausing
+            c.scope.launch {
+                c.progress.addSeconds(sec)
+                if (refreshWidget) BikidWidget.refresh(applicationContext)
+            }
+        },
+        { c -> if (c.profile.age.isKid) null else SessionClock.IDLE_MS },
+    )
+    private val studyActivity: () -> Unit = { clock.activity(now()) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,7 +107,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }
-            CompositionLocalProvider(LocalApp provides c, LocalProfileSwitcher provides switchProfile, LocalStudyClock provides clock) {
+            CompositionLocalProvider(LocalApp provides c, LocalProfileSwitcher provides switchProfile, LocalStudyClock provides clock, LocalStudyActivity provides studyActivity) {
                 if (c.profile.age.isKid) {
                     // Adults: App() applies the voice settings; KidsRoot applies the child's, with the optional higher pitch.
                     KidsRoot(c, androidKidsRoutes, pronLabReady = { c.pron.modelFile.length() == PhonemeEngine.MODEL_BYTES })
