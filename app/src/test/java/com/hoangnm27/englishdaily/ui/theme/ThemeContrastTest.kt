@@ -50,4 +50,40 @@ class ThemeContrastTest {
     @Test fun darkTokensReadOnDarkSurfaces() = with(DarkScheme) {
         check("dark", DarkExt, listOf(background, surface, surfaceContainerLow, surfaceContainer, surfaceContainerHigh))
     }
+
+    // 3.16.0: what Lộ trình and Practice draw. All of these are graphics, so 3:1.
+    private fun composite(top: Color, alpha: Float, over: Color): Color = Color(
+        red = top.red * alpha + over.red * (1 - alpha), green = top.green * alpha + over.green * (1 - alpha),
+        blue = top.blue * alpha + over.blue * (1 - alpha), alpha = 1f,
+    )
+
+    private fun checkRoadmap(name: String, s: androidx.compose.material3.ColorScheme, p: PillarColors) {
+        // The Hôm nay card's 2 dp primary border on its lifted surface.
+        assertTrue("$name primary border on surfaceContainerHigh: ${contrast(s.primary, s.surfaceContainerHigh)}", contrast(s.primary, s.surfaceContainerHigh) >= 3.0)
+        p.all.forEach { c ->
+            // A pillar icon over its own 16% tint, on a card (Practice tiles and the suggestion card).
+            listOf(s.surfaceContainerLow, s.surfaceContainerHigh).forEach { card ->
+                val tint = composite(c, 0.16f, card)
+                assertTrue("$name pillar $c over its 16% tint on $card: ${contrast(c, tint)}", contrast(c, tint) >= 3.0)
+            }
+            // The progress bar on its track.
+            assertTrue("$name pillar bar $c on surfaceVariant: ${contrast(c, s.surfaceVariant)}", contrast(c, s.surfaceVariant) >= 3.0)
+        }
+    }
+
+    @Test fun lightRoadmapGraphicsReadOnTheirSurfaces() = checkRoadmap("light", LightScheme, LightExt.pillars)
+
+    @Test fun darkRoadmapGraphicsReadOnTheirSurfaces() = checkRoadmap("dark", DarkScheme, DarkExt.pillars)
+
+    /**
+     * The greyed nodes and the connector are outlineVariant on the background. They are recorded, not required: the
+     * greyed state is also carried by text ("Chưa có bài ở cấp này", "Bỏ qua từ B2"), so a low ratio is not a failure.
+     */
+    @Test fun outlineVariantNodesAreRecorded() {
+        listOf("light" to LightScheme, "dark" to DarkScheme).forEach { (name, s) ->
+            val r = contrast(s.outlineVariant, s.background)
+            println("RECORD $name outlineVariant on background: ${"%.2f".format(r)}:1")
+            assertTrue("$name outlineVariant is invisible on the background: $r", r > 1.0)
+        }
+    }
 }

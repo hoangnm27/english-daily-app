@@ -156,7 +156,8 @@ fun PronLabScreen(back: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (status !is PronStatus.Ready) {
-                ModelCard(status, onDownload = { scope.launch { app.pron.download() } }, onRetry = { scope.launch { app.pron.refresh() } })
+                // The download outlives this screen; a composable scope would cancel its progress loop on leaving.
+                ModelCard(status, onDownload = { app.scope.launch { app.pron.download() } }, onRetry = { scope.launch { app.pron.refresh() } })
                 return@Column
             }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

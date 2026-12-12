@@ -62,6 +62,9 @@ class PhonemeEngine(private val context: Context) {
 
     val modelFile: File get() = File(context.getExternalFilesDir("models"), MODEL_FILE)
 
+    /** Where a download writes before the check and the rename to [modelFile]. */
+    val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
+
     val classes: Gop.Classes by lazy {
         val text = context.assets.open("pron/phoneme-vocab.json").bufferedReader().use { it.readText() }
         Gop.Classes(Json.parseToJsonElement(text).jsonObject.mapValues { it.value.jsonPrimitive.int })
@@ -99,7 +102,7 @@ class PhonemeEngine(private val context: Context) {
     suspend fun download() {
         val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         modelFile.parentFile?.mkdirs()
-        val tmp = File(modelFile.parentFile, "$MODEL_FILE.part")
+        val tmp = partFile
         tmp.delete()
         val req = DownloadManager.Request(MODEL_URL.toUri())
             .setTitle("BiKid's English - pronunciation model")

@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import com.hoangnm27.englishdaily.core.CrashLog
 import com.hoangnm27.englishdaily.core.Listener
 import com.hoangnm27.englishdaily.core.VoiceRecorder
+import com.hoangnm27.englishdaily.core.modelBadge
 import com.hoangnm27.englishdaily.ui.platform.Features
 import com.hoangnm27.englishdaily.ui.platform.MicPermission
 import com.hoangnm27.englishdaily.ui.platform.Platform
@@ -111,6 +112,7 @@ class AndroidPlatform(private val app: EnglishDailyApp) : Platform {
     override fun clearCrashLog() = CrashLog.clear(app)
     override fun prefsFor(prefsName: String) = com.hoangnm27.englishdaily.data.Prefs(com.hoangnm27.englishdaily.data.PrefsStores.get(app, prefsName))
     override suspend fun deleteProfile(id: Int) = app.deleteProfile(id)
+    override suspend fun practiceBadge(route: String): String? = modelBadge(app, route)
 
     companion object {
         fun hasMic(ctx: Context) =

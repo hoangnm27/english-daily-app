@@ -44,6 +44,27 @@ class DataLayerTest {
         assertEquals(1, dao.dueCount(today()).first())
     }
 
+    @Test fun attemptsSinceReturnsOnlyTheWindowNewestFirst() = runBlocking {
+        val dao = db.dao()
+        dao.insertAttempt(SpeechAttempt(at = 1_000, kind = "quick", target = "a", heard = "a", score = 100, latencyMs = 1))
+        dao.insertAttempt(SpeechAttempt(at = 5_000, kind = "vien", target = "b", heard = "b", score = 90, latencyMs = 2))
+        dao.insertAttempt(SpeechAttempt(at = 9_000, kind = "shadow", target = "c", heard = "c", score = 80, latencyMs = 3))
+        assertEquals(listOf("shadow", "vien"), dao.attemptsSince(5_000).first().map { it.kind })
+        assertEquals(emptyList<String>(), dao.attemptsSince(9_001).first().map { it.kind })
+        assertEquals(listOf("shadow", "vien", "quick"), progress().attemptsSince(0).first().map { it.kind })
+    }
+
+    @Test fun errorsReviewedDayLivesOutsideTheProfileAndTheBackup() = runBlocking {
+        assertEquals(0L, prefs.errorsReviewedDay.first())
+        prefs.setErrorsReviewedDay(20_799)
+        // profile updates and a restore leave it alone
+        prefs.update { it.copy(name = "x") }
+        assertEquals(20_799L, prefs.errorsReviewedDay.first())
+        BackupRepository(db, prefs).restore(backup("new"))
+        assertEquals(20_799L, prefs.errorsReviewedDay.first())
+        assertEquals("new", prefs.current().name)
+    }
+
     @Test fun xpOfAPlanTaskStartsTheStreak() = runBlocking {
         val p = progress()
         p.addXp(10, "vocab")

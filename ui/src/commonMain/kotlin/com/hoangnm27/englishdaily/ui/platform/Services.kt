@@ -150,6 +150,11 @@ interface Platform {
     fun prefsFor(prefsName: String): com.hoangnm27.englishdaily.data.Prefs
     /** Deletes a profile that is not active, with its database and settings. */
     suspend fun deleteProfile(id: Int)
+    /**
+     * A short status for the Practice tile at [route] ("Sẵn sàng", "Cần tải 357 MB", ...), or null for a tile with
+     * none. Only Android has tiles that need a downloaded model.
+     */
+    suspend fun practiceBadge(route: String): String? = null
 }
 
 /** Features a platform has. On Android every one is on. */
