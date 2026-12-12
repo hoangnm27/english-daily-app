@@ -49,6 +49,8 @@ class AndroidPlatform(private val app: EnglishDailyApp) : Platform {
     override fun listener(): SpeechListener = Listener(app)
     override fun recorder(): Recorder = VoiceRecorder(app)
     override fun hasMic(): Boolean = hasMic(app)
+    override fun assetBytes(path: String): ByteArray? = runCatching { app.assets.open(path).use { it.readBytes() } }.getOrNull()
+    override fun uptimeMillis(): Long = android.os.SystemClock.elapsedRealtime()
 
     @Composable
     override fun rememberMicPermission(onGranted: () -> Unit): MicPermission {

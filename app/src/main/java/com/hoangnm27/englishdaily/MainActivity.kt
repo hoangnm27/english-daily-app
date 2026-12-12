@@ -5,7 +5,6 @@ import com.hoangnm27.englishdaily.ui.androidRoutes
 import com.hoangnm27.englishdaily.ui.screens.androidSettingsExtras
 import android.content.Intent
 import android.os.Bundle
-import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
@@ -24,27 +23,33 @@ import com.hoangnm27.englishdaily.notify.Reminder
 import com.hoangnm27.englishdaily.ui.AppNav
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.theme.EnglishDailyTheme
-import com.hoangnm27.englishdaily.ui.theme.KidsTheme
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
-import com.hoangnm27.englishdaily.ui.kids.KidsApp
+import com.hoangnm27.englishdaily.ui.SessionClock
+import com.hoangnm27.englishdaily.ui.LocalStudyClock
+import com.hoangnm27.englishdaily.ui.androidKidsRoutes
+import com.hoangnm27.englishdaily.ui.kids.KidsRoot
+import com.hoangnm27.englishdaily.pron.PhonemeEngine
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import com.hoangnm27.englishdaily.ui.theme.WindowTheme
 import kotlinx.coroutines.launch
 
-/** When the app came to the foreground (elapsed realtime), 0 while in the background; kids' time limit reads it. */
-object Session {
-    @Volatile var resumedAt = 0L
-}
-
 class MainActivity : ComponentActivity() {
-    private var resumedAt = 0L
-    // The container (profile) that the foreground time belongs to. Switching profile replaces
-    // app.container before this activity pauses, so onPause must not read app.container.
-    private var resumedContainer: AppContainer? = null
     private var ticker: Job? = null
     private var switching = false
+    private var pausing = false
+    private fun now() = android.os.SystemClock.elapsedRealtime()
+
+    // Study time: counted from resume to pause and saved every minute, to the container (profile) it belongs to.
+    // The kids' daily limit reads it through LocalStudyClock. The widget is refreshed after the save on pause.
+    private val clock = SessionClock<AppContainer> { c, sec ->
+        val refreshWidget = pausing
+        c.scope.launch {
+            c.progress.addSeconds(sec)
+            if (refreshWidget) BikidWidget.refresh(applicationContext)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,11 +64,9 @@ class MainActivity : ComponentActivity() {
         val switchProfile: (Int) -> Unit = sw@{ id ->
             if (!switching) switching = true else return@sw
             lifecycleScope.launch {
-                // Time so far belongs to the profile being left: save it before the container changes.
-                val now = SystemClock.elapsedRealtime()
-                if (resumedAt > 0) c.progress.addSeconds(((now - resumedAt) / 1000).toInt().coerceAtMost(3 * 3600))
-                resumedAt = now
                 app.switchProfile(id)
+                // Time so far belongs to the profile being left; the clock saves it, then counts for the new one.
+                clock.switchTo(now(), app.container)
                 // The next activity's window is drawn before it reads any setting: give it the new profile's
                 // colour now. Read through app.container (the new profile), never through c (the old one).
                 val next = app.container
@@ -80,15 +83,6 @@ class MainActivity : ComponentActivity() {
             val profile by c.prefs.profile.collectAsState(initial = null)
             val p = profile
             LaunchedEffect(p?.aiBackend) { if (p != null) c.tutor.backend = p.aiBackend }
-            // Adults: App() applies the voice settings. Kids keep their own, with the optional higher pitch.
-            if (c.profile.age.isKid) LaunchedEffect(p?.accent, p?.speechRate, p?.voice, p?.highPitch) {
-                if (p != null) {
-                    c.tts.accent = p.accent
-                    c.tts.rate = p.speechRate
-                    c.tts.voiceName = p.voice
-                    c.tts.pitch = if (p.highPitch) 1.25f else 1f
-                }
-            }
             LaunchedEffect(p?.reminderOn, p?.reminderHour, p?.reminderMinute) {
                 // Reminders belong to the adult who installed the app, not to a child's profile.
                 if (p != null && p.onboarded && !c.profile.age.isKid) Reminder.schedule(this@MainActivity, p.reminderHour, p.reminderMinute, p.reminderOn)
@@ -107,9 +101,10 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }
-            CompositionLocalProvider(LocalApp provides c, LocalProfileSwitcher provides switchProfile) {
+            CompositionLocalProvider(LocalApp provides c, LocalProfileSwitcher provides switchProfile, LocalStudyClock provides clock) {
                 if (c.profile.age.isKid) {
-                    KidsTheme { if (p != null) KidsApp() }
+                    // Adults: App() applies the voice settings; KidsRoot applies the child's, with the optional higher pitch.
+                    KidsRoot(c, androidKidsRoutes, pronLabReady = { c.pron.modelFile.length() == PhonemeEngine.MODEL_BYTES })
                 } else {
                     App(c, settingsExtras, androidRoutes)
                 }
@@ -119,43 +114,30 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        (application as EnglishDailyApp).currentActivity = this
-        resumedAt = SystemClock.elapsedRealtime()
-        resumedContainer = (application as EnglishDailyApp).container
-        Session.resumedAt = resumedAt
+        val app = application as EnglishDailyApp
+        app.currentActivity = this
+        clock.resume(now(), app.container)
         // Save the time every minute too, so a killed process (crash, force stop, update) loses at most
         // a minute of a child's daily limit instead of the whole session.
         ticker?.cancel()
         ticker = lifecycleScope.launch {
             while (true) {
-                delay(60_000)
-                val app = application as EnglishDailyApp
-                if (resumedContainer !== app.container) break
-                val now = SystemClock.elapsedRealtime()
-                val sec = ((now - resumedAt) / 1000).toInt()
-                resumedAt = now
-                Session.resumedAt = now
-                app.container.progress.addSeconds(sec)
+                delay(SessionClock.TICK_MS)
+                clock.tick(now())
             }
         }
     }
 
     override fun onPause() {
         super.onPause()
-        (application as EnglishDailyApp).let { if (it.currentActivity === this) it.currentActivity = null }
+        val app = application as EnglishDailyApp
+        if (app.currentActivity === this) app.currentActivity = null
         ticker?.cancel()
         ticker = null
-        val app = application as EnglishDailyApp
-        val c = resumedContainer ?: app.container
-        val sec = ((SystemClock.elapsedRealtime() - resumedAt) / 1000).toInt().coerceAtMost(3 * 3600)
-        Session.resumedAt = 0L
-        c.tts.stop()
-        // After a profile switch the time was already saved for the profile that was left.
-        if (c !== app.container) return
-        app.appScope.launch {
-            c.progress.addSeconds(sec)
-            BikidWidget.refresh(applicationContext)
-        }
+        app.container.tts.stop()
+        pausing = true
+        clock.pause(now())
+        pausing = false
     }
 }
 

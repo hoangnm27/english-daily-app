@@ -134,6 +134,10 @@ interface Platform {
     fun listener(): SpeechListener
     fun recorder(): Recorder
     fun hasMic(): Boolean
+    /** The bytes of a file shipped with the app, by its path under the assets folder ("kids/stories/x/01.webp"), or null. */
+    fun assetBytes(path: String): ByteArray?
+    /** Milliseconds from a monotonic clock that keeps counting while the app is in the background. */
+    fun uptimeMillis(): Long
     /** A grant from the prompt runs [onGranted] at once; a permanent denial sets [MicPermission.blocked]. */
     @Composable fun rememberMicPermission(onGranted: () -> Unit): MicPermission
     /** The permissions asked at the end of onboarding. Returns the function that asks them; [onDone] runs after. */

@@ -6,10 +6,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.platform.Speaker
 import com.hoangnm27.englishdaily.ui.platform.AppServices
 import com.hoangnm27.englishdaily.ui.screens.SettingsExtras
 import com.hoangnm27.englishdaily.ui.theme.EnglishDailyTheme
+
+/** Applies the profile's voice settings. Adults always read at normal pitch; kids read higher when [Profile.highPitch]. */
+fun Speaker.applyProfileVoice(p: Profile, kid: Boolean) {
+    accent = p.accent
+    rate = p.speechRate
+    voiceName = p.voice
+    pitch = if (kid && p.highPitch) KID_PITCH else 1f
+}
+
+/** The raised pitch of a kid's voice (the phone has no child voice; an adult voice is lifted a little). */
+const val KID_PITCH = 1.25f
 
 /**
  * The adult app, shared by Android and iOS (docs/plans/phase-4a-ios-app.md): applies the voice settings, picks the
@@ -21,10 +34,7 @@ fun App(services: AppServices, settingsExtras: SettingsExtras = SettingsExtras.N
     val p = profile
     LaunchedEffect(p?.accent, p?.speechRate, p?.voice) {
         if (p != null) {
-            services.tts.accent = p.accent
-            services.tts.rate = p.speechRate
-            services.tts.voiceName = p.voice
-            services.tts.pitch = 1f
+            services.tts.applyProfileVoice(p, kid = false)
         }
     }
     CompositionLocalProvider(LocalApp provides services) {

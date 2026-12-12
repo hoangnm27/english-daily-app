@@ -32,7 +32,9 @@ import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.ui.App
+import com.hoangnm27.englishdaily.ui.LocalStudyClock
 import com.hoangnm27.englishdaily.ui.SessionClock
+import com.hoangnm27.englishdaily.ui.kids.KidsRoot
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.platform.AppServices
 import com.hoangnm27.englishdaily.ui.platform.Platform
@@ -51,7 +53,6 @@ import okio.Path.Companion.toPath
 import platform.AVFAudio.AVAudioSessionInterruptionNotification
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
-import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationWillResignActiveNotification
 import platform.UIKit.UIViewController
@@ -83,8 +84,8 @@ class IosRootState {
     val message = MutableStateFlow<String?>(null)
     private var messageJob: Job? = null
 
-    private val clock = SessionClock<IosContainer> { c, sec -> c.scope.launch { c.progress.addSeconds(sec) } }
-    private fun now(): Long = (NSProcessInfo.processInfo.systemUptime * 1000).toLong()
+    val clock = SessionClock<IosContainer> { c, sec -> c.scope.launch { c.progress.addSeconds(sec) } }
+    private fun now(): Long = platform.uptimeMillis()
     private var ticker: Job? = null
 
     fun toast(text: String, long: Boolean) {
@@ -161,9 +162,9 @@ fun IosRoot(root: IosRootState) {
     DisposableEffect(Unit) { root.startClock(); onDispose { } }
     val switcher: (Int) -> Unit = { id -> root.scope.launch { root.switchProfile(id) } }
     Box(Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalProfileSwitcher provides switcher) {
+        CompositionLocalProvider(LocalProfileSwitcher provides switcher, LocalStudyClock provides root.clock) {
             // A new composition per profile: a fresh back stack, as the new activity gives on Android.
-            key(c.profile.id) { App(c) }
+            key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c) }
         }
         AnimatedVisibility(
             message != null, enter = fadeIn(), exit = fadeOut(),

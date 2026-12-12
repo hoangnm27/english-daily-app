@@ -4,7 +4,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.hoangnm27.englishdaily.ui.screens.VoicePicker
 import androidx.compose.material3.Switch
-import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,8 +58,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.hoangnm27.englishdaily.AppContainer
-import com.hoangnm27.englishdaily.Session
 import com.hoangnm27.englishdaily.data.AgeGroup
 import com.hoangnm27.englishdaily.data.Emoji
 import com.hoangnm27.englishdaily.data.today
@@ -68,7 +65,10 @@ import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.screens.Avatar
 import com.hoangnm27.englishdaily.ui.screens.PinDialog
-import com.hoangnm27.englishdaily.ui.screens.PronLabScreen
+import com.hoangnm27.englishdaily.ui.ExtraRoutes
+import com.hoangnm27.englishdaily.ui.LocalStudyClock
+import com.hoangnm27.englishdaily.ui.platform.AppServices
+import androidx.savedstate.read
 import com.hoangnm27.englishdaily.ui.screens.displayName
 import com.hoangnm27.englishdaily.ui.theme.KidCoral
 import com.hoangnm27.englishdaily.ui.theme.KidGrape
@@ -80,11 +80,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
+/** Seconds of the current stretch in front, from the study clock's [resumedAt] (0 while the app is not in front). */
+internal fun kidLiveSeconds(resumedAt: Long, now: Long): Int = if (resumedAt > 0) ((now - resumedAt) / 1000).toInt() else 0
+
+/** Minutes of today shown against the daily limit: what the clock has saved plus the stretch not yet saved. */
+internal fun kidUsedMinutes(savedSeconds: Int, liveSeconds: Int): Int = (savedSeconds + liveSeconds) / 60
+
 /** Shows a sticker reward over any kids screen. */
 val LocalReward = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 /** Gives the next sticker the child does not have yet; returns its code point, or null when all are collected. */
-suspend fun AppContainer.awardSticker(activityId: String): String? {
+suspend fun AppServices.awardSticker(activityId: String): String? {
     progress.completeLesson("kid:$activityId", "kid", 100, xp = 5)
     val all = content.kids.pack.stickers
     val owned = prefs.current().stickers.split(',').filter { it.isNotBlank() }
@@ -112,19 +118,23 @@ private fun tiles(age: AgeGroup): List<Tile> {
     }
 }
 
+/**
+ * The kids app. [extraRoutes] adds screens only one platform has (Android: Phòng phát âm); [pronLabReady] says whether
+ * the "k/pronlab" tile shows (Android: the model is downloaded), so iOS shows none.
+ */
 @Composable
-fun KidsApp() {
-    val app = (LocalApp.current as AppContainer)
+fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean = { false }) {
+    val app = LocalApp.current
     val scope = rememberCoroutineScope()
     val nav = rememberNavController()
     val kid = app.profile
     val prefsState by app.prefs.profile.collectAsState(initial = null)
     val log by app.progress.todayLog.collectAsState(initial = null)
     var reward by remember { mutableStateOf<String?>(null) }
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(Unit) { while (true) { delay(15_000); now = SystemClock.elapsedRealtime() } }
-    val live = if (Session.resumedAt > 0) ((now - Session.resumedAt) / 1000).toInt() else 0
-    val usedMin = ((log?.seconds ?: 0) + live) / 60
+    var now by remember { mutableLongStateOf(app.platform.uptimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { delay(15_000); now = app.platform.uptimeMillis() } }
+    val clock = LocalStudyClock.current
+    val usedMin = kidUsedMinutes(log?.seconds ?: 0, kidLiveSeconds(clock?.resumedAt ?: 0L, now))
     val p = prefsState
     val bonus = if (p != null && p.bonusDay == today()) p.bonusMinutes else 0
     val timeUp = kid.dailyLimitMin > 0 && usedMin >= kid.dailyLimitMin + bonus
@@ -136,23 +146,23 @@ fun KidsApp() {
             } else NavHost(nav, startDestination = "k/home") {
                 val back: () -> Unit = { nav.popBackStack() }
                 val go: (String) -> Unit = { nav.navigate(it) }
-                composable("k/home") { KidsHome(usedMin, bonus, go) }
+                composable("k/home") { KidsHome(usedMin, bonus, pronLabReady, go) }
                 composable("k/words") { KidTopicsScreen(back, go) }
-                composable("k/words/{id}") { e -> KidWordsScreen(e.arguments?.getString("id")!!, back) }
+                composable("k/words/{id}") { e -> KidWordsScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
                 composable("k/listen") { KidListenGame(back) }
                 composable("k/games") { KidGamesScreen(back, go) }
                 composable("k/memory") { KidMemoryGame(back) }
                 composable("k/bubbles") { KidBubbleGame(back) }
                 composable("k/spell") { KidSpellGame(back) }
                 composable("k/stories") { KidStoriesScreen(back, go) }
-                composable("k/story/{id}") { e -> KidStoryReader(e.arguments?.getString("id")!!, back) }
+                composable("k/story/{id}") { e -> KidStoryReader(e.arguments?.read { getStringOrNull("id") }!!, back) }
                 composable("k/rhymes") { KidRhymesScreen(back, go) }
-                composable("k/rhyme/{id}") { e -> KidRhymeScreen(e.arguments?.getString("id")!!, back) }
+                composable("k/rhyme/{id}") { e -> KidRhymeScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
                 composable("k/phonics") { KidPhonicsScreen(back) }
                 composable("k/sight") { KidSightScreen(back) }
                 composable("k/phrases") { KidPhrasesScreen(back) }
                 composable("k/stickers") { KidStickersScreen(back) }
-                composable("k/pronlab") { PronLabScreen(back) }
+                extraRoutes(go, back)
                 composable("k/parent") { ParentArea(usedMin, bonus, back) }
             }
         }
@@ -179,8 +189,8 @@ fun KidBar(title: String, back: (() -> Unit)?) {
 }
 
 @Composable
-private fun KidsHome(usedMin: Int, bonusMin: Int, go: (String) -> Unit) {
-    val app = (LocalApp.current as AppContainer)
+private fun KidsHome(usedMin: Int, bonusMin: Int, pronLabReady: () -> Boolean, go: (String) -> Unit) {
+    val app = LocalApp.current
     val kid = app.profile
     val p by app.prefs.profile.collectAsState(initial = null)
     val stickers = p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0
@@ -209,7 +219,7 @@ private fun KidsHome(usedMin: Int, bonusMin: Int, go: (String) -> Unit) {
             Text("Hôm nay còn $left phút chơi học", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // The pronunciation lab only shows when an adult has already downloaded its model.
-        val labReady = app.pron.modelFile.length() == com.hoangnm27.englishdaily.pron.PhonemeEngine.MODEL_BYTES
+        val labReady = pronLabReady()
         items(tiles(kid.age).filter { it.route != "k/pronlab" || labReady }) { t ->
             Column(
                 Modifier.aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(t.color.copy(alpha = 0.16f))
@@ -229,7 +239,7 @@ private fun KidsHome(usedMin: Int, bonusMin: Int, go: (String) -> Unit) {
 
 @Composable
 private fun TimeUpScreen(onUnlock: () -> Unit) {
-    val app = (LocalApp.current as AppContainer)
+    val app = LocalApp.current
     val switch = LocalProfileSwitcher.current
     var gate by remember { mutableStateOf(false) }
     var toAdult by remember { mutableStateOf(false) }
@@ -254,7 +264,7 @@ private fun TimeUpScreen(onUnlock: () -> Unit) {
 
 @Composable
 private fun ParentArea(usedMin: Int, bonusMin: Int, back: () -> Unit) {
-    val app = (LocalApp.current as AppContainer)
+    val app = LocalApp.current
     val switch = LocalProfileSwitcher.current
     val state by app.profiles.state.collectAsState()
     val lessons by app.progress.lessons.collectAsState(initial = emptyList())
