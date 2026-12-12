@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.theme.levelColor
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
@@ -144,7 +145,7 @@ fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
             item {
                 HowToCard(howTo, "Mất gốc: Elementary (A1-A2) là đủ để nói chuyện.") {
                     Text(
-                        "A1-A2 theo Essential Grammar in Use, đúng như video. Vững rồi thì lên B1-B2 (Grammar in Use Intermediate) " +
+                        "A1-A2 theo Essential Grammar in Use. Vững rồi thì lên B1-B2 (Grammar in Use Intermediate) " +
                             "và C1 (Advanced Grammar in Use). Mỗi bài 1 điểm ngữ pháp: đọc giải thích, xem ví dụ, làm 8 câu.",
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -158,7 +159,7 @@ fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
                     details = listOf(g.titleVi, g.level, g.unitRef),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Pill(g.level, pillarColor(Pillar.GRAMMAR))
+                        Pill(g.level, levelColor(g.level))
                         if (g.unitRef.isNotBlank()) Text("  ${g.unitRef}", style = MaterialTheme.typography.labelSmall)
                     }
                     Text(g.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))

@@ -48,6 +48,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayCircle
@@ -82,6 +85,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -243,6 +247,15 @@ fun StepProgress(current: Int, total: Int, modifier: Modifier = Modifier, onPrev
 /** "n / N" for the item at 0-based [current]: the first item reads "1 / N", never "0 / N". */
 fun stepLabel(current: Int, total: Int): String = "${(current + 1).coerceIn(if (total == 0) 0 else 1, total)} / $total"
 
+/** Colours of every filter chip: a selected chip is primaryContainer with onPrimaryContainer text, so it reads as chosen on both themes. */
+@Composable
+fun appFilterChipColors() = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+)
+
 /**
  * Colours for an outlined button with its label in the primary colour. Material 3 1.4 changed the default label colour
  * of outlined buttons to onSurfaceVariant; the app keeps primary so the buttons look as they did before.
@@ -250,12 +263,17 @@ fun stepLabel(current: Int, total: Int): String = "${(current + 1).coerceIn(if (
 @Composable
 fun appOutlinedColors() = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
 
-/** One answer option of a multiple-choice question. state: null = not answered, true = correct, false = wrong choice. */
+/**
+ * One answer option of a multiple-choice question. state: null = not answered, true = correct, false = wrong choice.
+ * The text is onSurface (the brand red reads as wrong); before checking a radio circle leads and the border is the outline
+ * colour, after checking the border keeps its right or wrong colour and a check or a cross leads. A screen reader gets a
+ * radio button with its selected state.
+ */
 @Composable
 fun OptionButton(text: String, state: Boolean?, enabled: Boolean, selected: Boolean = false, onClick: () -> Unit) {
     val border = when (state) {
         true -> Good; false -> Bad
-        null -> if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+        null -> if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     }
     val bg = when (state) {
         true -> Good.copy(alpha = 0.10f); false -> Bad.copy(alpha = 0.10f)
@@ -264,12 +282,27 @@ fun OptionButton(text: String, state: Boolean?, enabled: Boolean, selected: Bool
     OutlinedButton(
         onClick = onClick, enabled = enabled,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            .semantics { this.selected = selected },
+            .semantics {
+                role = androidx.compose.ui.semantics.Role.RadioButton
+                this.selected = selected
+                if (state != null) stateDescription = if (state) "đúng" else "sai"
+            },
         border = BorderStroke(if (selected || state != null) 2.dp else 1.5.dp, border),
         shape = RoundedCornerShape(14.dp),
         colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = bg, disabledContainerColor = bg,
-            contentColor = MaterialTheme.colorScheme.primary, disabledContentColor = MaterialTheme.colorScheme.onSurface),
-    ) { Text(text, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), textAlign = TextAlign.Start) }
+            contentColor = MaterialTheme.colorScheme.onSurface, disabledContentColor = MaterialTheme.colorScheme.onSurface),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val mark = when (state) {
+                true -> Icons.Filled.Check
+                false -> Icons.Filled.Close
+                null -> if (selected) Icons.Filled.RadioButtonChecked else Icons.Filled.RadioButtonUnchecked
+            }
+            Icon(mark, null, Modifier.size(22.dp), tint = if (state != null || selected) border else MaterialTheme.colorScheme.outline)
+            Spacer(Modifier.width(12.dp))
+            Text(text, modifier = Modifier.weight(1f).padding(vertical = 6.dp), textAlign = TextAlign.Start)
+        }
+    }
 }
 
 /**
@@ -343,9 +376,10 @@ fun TappableSentence(text: String, modifier: Modifier = Modifier, style: TextSty
 fun scoreColor(score: Int): Color = when { score >= 80 -> Good; score >= 50 -> Warn; else -> Bad }
 
 @Composable
-fun SpeakButton(icon: ImageVector = Icons.AutoMirrored.Filled.VolumeUp, label: String? = null, onClick: () -> Unit) {
+fun SpeakButton(icon: ImageVector = Icons.AutoMirrored.Filled.VolumeUp, label: String? = null, description: String? = null, onClick: () -> Unit) {
     if (label == null) {
-        IconButton(onClick = onClick) { Icon(icon, stringResource(Res.string.listen)) }
+        // [description] tells a screen reader apart two icon buttons that sit side by side ("Nghe" and "Nghe chậm").
+        IconButton(onClick = onClick) { Icon(icon, description ?: stringResource(Res.string.listen)) }
     } else {
         OutlinedButton(colors = appOutlinedColors(), onClick = onClick, shape = RoundedCornerShape(50)) {
             Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(label)
@@ -623,13 +657,29 @@ fun rememberLevelFilter(): MutableState<String?> {
  */
 @Composable
 fun rememberToday(): Long {
-    val day by androidx.compose.runtime.produceState(com.hoangnm27.englishdaily.data.today()) {
+    var day by remember { androidx.compose.runtime.mutableLongStateOf(com.hoangnm27.englishdaily.data.today()) }
+    // Runs only while the screen is started: a phone in the pocket does not wake every minute, and the day is read at once when it starts.
+    LaunchedWhileStarted {
+        day = com.hoangnm27.englishdaily.data.today()
         while (true) {
             kotlinx.coroutines.delay(com.hoangnm27.englishdaily.data.millisToNextDay().coerceIn(1_000L, 60_000L))
-            value = com.hoangnm27.englishdaily.data.today()
+            day = com.hoangnm27.englishdaily.data.today()
         }
     }
     return day
+}
+
+/**
+ * Runs [block] while the lifecycle is at least STARTED: it starts again after each return to the front and is cancelled when
+ * the app goes to the background, so a polling loop never runs for an app nobody is looking at. [block] reads the clock first,
+ * so what it shows is current as soon as the app is back.
+ */
+@Composable
+fun LaunchedWhileStarted(key: Any? = Unit, block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) {
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, key) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED, block)
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -641,11 +691,11 @@ fun LevelChips(selected: String?, onSelect: (String?) -> Unit, counts: Map<Strin
     androidx.compose.runtime.LaunchedEffect(empty) { if (empty) onSelect(null) }
     // One scrollable line instead of wrapping onto a second row.
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        androidx.compose.material3.FilterChip(selected == null, { onSelect(null) }, { Text(stringResource(Res.string.all_levels)) })
+        androidx.compose.material3.FilterChip(selected == null, { onSelect(null) }, { Text(stringResource(Res.string.all_levels)) }, colors = appFilterChipColors())
         com.hoangnm27.englishdaily.data.Cefr.levels.forEach { l ->
             val n = counts[l]
             if (counts.isEmpty() || (n ?: 0) > 0) {
-                androidx.compose.material3.FilterChip(selected == l, { onSelect(l) }, { Text(if (n != null) "$l ($n)" else l) })
+                androidx.compose.material3.FilterChip(selected == l, { onSelect(l) }, { Text(if (n != null) "$l ($n)" else l) }, colors = appFilterChipColors())
             }
         }
     }
@@ -667,8 +717,8 @@ fun <T> trackView(all: List<T>, tracksOf: (T) -> List<String>): TrackView<T> {
     if (mine.size == all.size) return TrackView(all, null)
     return TrackView(if (showAll) all else mine) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            androidx.compose.material3.FilterChip(!showAll, { showAll = false }, { Text("Lĩnh vực của tôi (${mine.size})") })
-            androidx.compose.material3.FilterChip(showAll, { showAll = true }, { Text("Mọi lĩnh vực (${all.size})") })
+            androidx.compose.material3.FilterChip(!showAll, { showAll = false }, { Text("Lĩnh vực của tôi (${mine.size})") }, colors = appFilterChipColors())
+            androidx.compose.material3.FilterChip(showAll, { showAll = true }, { Text("Mọi lĩnh vực (${all.size})") }, colors = appFilterChipColors())
         }
     }
 }

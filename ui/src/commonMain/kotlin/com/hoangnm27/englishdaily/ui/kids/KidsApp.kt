@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -68,6 +69,7 @@ import com.hoangnm27.englishdaily.data.AgeGroup
 import com.hoangnm27.englishdaily.data.Emoji
 import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ui.components.LaunchedWhileStarted
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.screens.Avatar
@@ -88,7 +90,7 @@ import kotlinx.coroutines.launch
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 /** Seconds of the current stretch in front, from the study clock's [resumedAt] (0 while the app is not in front). */
-internal fun kidLiveSeconds(resumedAt: Long, now: Long): Int = if (resumedAt > 0) ((now - resumedAt) / 1000).toInt() else 0
+internal fun kidLiveSeconds(resumedAt: Long, now: Long): Int = if (resumedAt > 0) ((now - resumedAt) / 1000).toInt().coerceAtLeast(0) else 0
 
 /** Minutes of today shown against the daily limit: what the clock has saved plus the stretch not yet saved. */
 internal fun kidUsedMinutes(savedSeconds: Int, liveSeconds: Int): Int = (savedSeconds + liveSeconds) / 60
@@ -144,12 +146,23 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     var reward by remember { mutableStateOf<String?>(null) }
     var parentUnlocked by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(app.platform.uptimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(15_000); now = app.platform.uptimeMillis(); day = today() } }
+    // The 15 second loop runs only while the app is started, and reads the clock and the day first when it starts again.
+    LaunchedWhileStarted {
+        now = app.platform.uptimeMillis(); day = today()
+        while (true) { delay(15_000); now = app.platform.uptimeMillis(); day = today() }
+    }
     val clock = LocalStudyClock.current
     val usedMin = kidUsedMinutes(log?.seconds ?: 0, kidLiveSeconds(clock?.resumedAt ?: 0L, now))
     val p = prefsState
     val bonus = if (p != null && p.bonusDay == day) p.bonusMinutes else 0
-    val timeUp = kid.dailyLimitMin > 0 && usedMin >= kid.dailyLimitMin + bonus
+    // Latched: the lock only clears when a grant, a new limit or a new day changes the key (see kidLocked).
+    var latched by remember(day, kid.dailyLimitMin, bonus) { mutableStateOf(false) }
+    val timeUp = kidLocked(latched, usedMin, kid.dailyLimitMin, bonus)
+    LaunchedEffect(timeUp) { if (timeUp) latched = true }
+    // While the lock screen shows, the study clock is held, so the minutes spent locked do not eat a grant.
+    LaunchedEffect(timeUp, clock) { clock?.hold(app.platform.uptimeMillis(), timeUp) }
+    DisposableEffect(clock) { onDispose { clock?.hold(app.platform.uptimeMillis(), false) } }
+    val usedNow by rememberUpdatedState(usedMin)
 
     androidx.compose.runtime.CompositionLocalProvider(LocalReward provides { s -> reward = s }) {
         // The reward is a sibling of the padded content, so its scrim covers the system bars too. While it shows, a screen
@@ -160,7 +173,16 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
                     .then(if (reward != null) Modifier.clearAndSetSemantics { } else Modifier),
             ) {
                 if (timeUp) {
-                    TimeUpScreen(onUnlock = { scope.launch { app.prefs.update { it.copy(bonusDay = today(), bonusMinutes = bonus + 15) } } })
+                    TimeUpScreen(onUnlock = {
+                        val used = usedNow
+                        scope.launch {
+                            val cur = app.prefs.current()
+                            val day0 = today()
+                            val given = if (cur.bonusDay == day0) cur.bonusMinutes else 0
+                            app.prefs.update { it.copy(bonusDay = day0, bonusMinutes = kidGrantedBonus(given, used, kid.dailyLimitMin)) }
+                            app.platform.toast("Thêm $KID_GRANT_MIN phút")
+                        }
+                    })
                 } else NavHost(nav, startDestination = "k/home") {
                     val back: () -> Unit = { nav.popBackStack() }
                     val go: (String) -> Unit = { nav.navigate(it) }
@@ -242,7 +264,7 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
                 }
             }
             if (time != null) item(span = { GridItemSpan(columns) }) { KidTimeBar(time, rememberKidNight(p?.kidNight == true)) }
-            items(list) { t ->
+            items(list, key = { it.route }) { t ->
                 Column(
                     Modifier.heightIn(min = tileHeight).clip(RoundedCornerShape(28.dp)).background(t.color.copy(alpha = 0.16f))
                         .kidClick("Mở ${t.title}") { go(t.route) }

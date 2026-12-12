@@ -225,7 +225,7 @@ fun practiceSections(f: Features): List<Pair<String, List<PracticeItem>>> = allP
 val allPracticeSections: List<Pair<String, List<PracticeItem>>> = listOf(
     "Nói phản xạ" to listOf(
         PracticeItem(Icons.Filled.Bolt, "Hỏi nhanh", "Câu hỏi ngắn, trả lời ngay", "quick"),
-        PracticeItem(Icons.Filled.Translate, "Việt -> Anh", "Thấy tiếng Việt, nói tiếng Anh", "vien"),
+        PracticeItem(Icons.Filled.Translate, "Việt sang Anh", "Thấy tiếng Việt, nói tiếng Anh", "vien"),
         PracticeItem(Icons.Filled.TheaterComedy, "Role-play", "Tình huống công việc, đời sống", "roleplay"),
         PracticeItem(Icons.Filled.AutoStories, "Mini story", "Nghe chuyện, trả lời liên tục", "story"),
         PracticeItem(Icons.Filled.SmartToy, "AI tutor", "Nói tự do, AI sửa câu", "tutor"),
@@ -251,8 +251,7 @@ private fun PracticeTile(t: PracticeItem, pillar: Pillar, badge: String?, go: (S
     InfoCard(modifier = modifier, onClick = { go(t.route) }) {
         TintedIcon(t.icon, pillar)
         Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
-        // The badge takes the subtitle's second line.
-        Text(t.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (badge != null) 1 else 2, overflow = TextOverflow.Ellipsis)
+        Text(t.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (badge != null) Text(badge, style = MaterialTheme.typography.labelMedium, color = badgeColor(badge), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -26,11 +26,11 @@ fun TrackPicker(selected: Set<String>?, onChange: (Set<String>) -> Unit) {
             style = MaterialTheme.typography.bodySmall,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected?.isEmpty() == true, { onChange(emptySet()) }, label = { Text("${Emoji.of("1F3E1")} Chỉ giao tiếp đời sống") })
+            FilterChip(selected?.isEmpty() == true, { onChange(emptySet()) }, label = { Text("${Emoji.of("1F3E1")} Chỉ giao tiếp đời sống") }, colors = appFilterChipColors())
             Tracks.jobs.forEach { t ->
                 val cur = selected.orEmpty()
                 val on = t.id in cur
-                FilterChip(on, { onChange(if (on) cur - t.id else cur + t.id) }, label = { Text("${Emoji.of(t.icon)} ${t.labelVi}") })
+                FilterChip(on, { onChange(if (on) cur - t.id else cur + t.id) }, label = { Text("${Emoji.of(t.icon)} ${t.labelVi}") }, colors = appFilterChipColors())
             }
         }
     }

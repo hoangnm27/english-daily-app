@@ -92,15 +92,19 @@ fun KidGamesScreen(back: () -> Unit, go: (String) -> Unit) {
     }
     Column(Modifier.fillMaxSize()) {
         KidBar("Trò chơi", back)
+        // The tiles take the height the screen has left (like the home grid), so there is no empty band under them.
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val square = (maxWidth - 32.dp - 14.dp) / 2
+        val tileHeight = kidTileHeight(maxHeight, (games.size + 1) / 2, 0.dp, square)
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            itemsIndexed(games) { _, g ->
+            itemsIndexed(games, key = { _, g -> g.route }) { _, g ->
                 Column(
-                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(g.color.copy(alpha = 0.22f))
+                    Modifier.height(tileHeight).clip(RoundedCornerShape(28.dp)).background(g.color.copy(alpha = 0.22f))
                         .kidClick("Mở trò ${g.title}") { go(g.route) }
                         .semantics { contentDescription = "${g.title}. ${g.sub}" }.padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -111,6 +115,7 @@ fun KidGamesScreen(back: () -> Unit, go: (String) -> Unit) {
                     Text(g.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                 }
             }
+        }
         }
     }
 }
@@ -242,9 +247,8 @@ fun KidBubbleGame(back: () -> Unit) {
             HearButton(target.en, size = 64)
         }
         Text("Chạm vào bong bóng có tranh bé vừa nghe", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(8.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(8.dp).clip(RoundedCornerShape(24.dp)).background(KidSky.copy(alpha = 0.10f))) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(8.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
             val size = 110.dp
-            val laneW = maxWidth / n
             bubbles.forEachIndexed { i, w ->
                 // Each bubble has its own lane, speed and starting height, and always stays inside the box:
                 // f goes from 1 (bottom) to 0 (top), then the bubble fades out and comes back at the bottom.
@@ -253,7 +257,7 @@ fun KidBubbleGame(back: () -> Unit) {
                 val fade = minOf(1f, f * 8f, (1f - f) * 8f).coerceAtLeast(0.3f)
                 val isPopped = popped == w.emoji
                 Box(
-                    Modifier.offset(x = laneW * i + (laneW - size) / 2, y = (maxHeight - size) * f)
+                    Modifier.offset(x = bubbleX(maxWidth, n, i, size), y = (maxHeight - size) * f)
                         .size(size).graphicsLayer { alpha = fade }.clip(CircleShape)
                         .background(if (wrong == w.emoji) KidCoral.copy(alpha = 0.5f) else colors[i % colors.size].copy(alpha = if (isPopped) 0f else 0.35f))
                         .border(3.dp, colors[i % colors.size].copy(alpha = if (isPopped) 0f else 0.8f), CircleShape)

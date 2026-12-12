@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.theme.levelColor
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
@@ -103,7 +104,7 @@ fun EmailListScreen(back: () -> Unit, go: (String) -> Unit) {
                     e.title, best?.let { rowState(ListKind.Email, e.id, it) }, onClick = { go("email/${e.id}") },
                     details = listOf(e.titleVi, e.level),
                 ) {
-                    Pill(e.level, MaterialTheme.colorScheme.primary)
+                    Pill(e.level, levelColor(e.level))
                     Text(e.title, style = MaterialTheme.typography.titleMedium)
                     Text(e.titleVi, style = MaterialTheme.typography.bodySmall)
                 }

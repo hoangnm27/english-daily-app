@@ -3,6 +3,7 @@ package com.hoangnm27.englishdaily.ui.kids
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.core.weekdayOf
@@ -10,6 +11,7 @@ import com.hoangnm27.englishdaily.data.DayLog
 import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.ProfilesState
 import com.hoangnm27.englishdaily.data.nowMillis
+import com.hoangnm27.englishdaily.ui.components.LaunchedWhileStarted
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -63,6 +65,34 @@ internal fun kidTimeLeft(limitMin: Int, bonusMin: Int, usedMin: Int): KidTimeLef
     return KidTimeLeft(left, left.toFloat() / total)
 }
 
+/**
+ * The kids lock, latched: once the time is up it stays up until the caller resets [prev] (a grant, a new limit or a new day
+ * changes its key). Holding the clock saves the live seconds through an asynchronous write, so the used minutes can dip for
+ * a moment; without the latch that dip would show the home grid again.
+ */
+internal fun kidLocked(prev: Boolean, usedMin: Int, limitMin: Int, bonusMin: Int): Boolean =
+    limitMin > 0 && (prev || usedMin >= limitMin + bonusMin)
+
+/** Minutes of extra time a parent's grant adds. */
+internal const val KID_GRANT_MIN = 15
+
+/**
+ * The bonus to store for today after a grant: the bonus already given today, or the overshoot past the limit when the
+ * child went over, plus [KID_GRANT_MIN]. So a grant always gives that many minutes from now, never fewer.
+ */
+internal fun kidGrantedBonus(currentBonusToday: Int, usedMin: Int, limitMin: Int): Int =
+    maxOf(currentBonusToday, usedMin - limitMin) + KID_GRANT_MIN
+
+/**
+ * Left edge of the bubble in lane [lane] of [lanes] in an arena [arenaWidth] wide: centred in its lane, then kept inside the
+ * arena (a lane narrower than the bubble would push it past the edge).
+ */
+internal fun bubbleX(arenaWidth: Dp, lanes: Int, lane: Int, size: Dp): Dp {
+    val laneW = arenaWidth / lanes.coerceAtLeast(1)
+    val x = laneW * lane + (laneW - size) / 2
+    return x.coerceIn(0.dp, maxOf(0.dp, arenaWidth - size))
+}
+
 /** The emoji at the start of the home time bar: a sun by day, a crescent moon while the night scheme shows. */
 internal fun kidTimeIcon(night: Boolean): String = if (night) "1F319" else "1F31E"
 
@@ -112,10 +142,13 @@ internal fun kidNightFlow(on: Boolean, hour: () -> Int, tick: suspend () -> Unit
     }
 }.distinctUntilChanged()
 
-/** True while the kids night scheme should show: switched on by the parent and between 19:00 and 06:00. Checked every minute. */
+/**
+ * True while the kids night scheme should show: switched on by the parent and between 19:00 and 06:00. Checked every minute
+ * while the app is started, and at once when it comes back to the front.
+ */
 @Composable
 fun rememberKidNight(on: Boolean): Boolean {
-    val flow = androidx.compose.runtime.remember(on) { kidNightFlow(on, { kidLocalHour() }, { delay(60_000) }) }
-    val night by flow.collectAsState(initial = isKidNight(kidLocalHour(), on))
+    var night by androidx.compose.runtime.remember(on) { androidx.compose.runtime.mutableStateOf(isKidNight(kidLocalHour(), on)) }
+    LaunchedWhileStarted(on) { kidNightFlow(on, { kidLocalHour() }, { delay(60_000) }).collect { night = it } }
     return night
 }

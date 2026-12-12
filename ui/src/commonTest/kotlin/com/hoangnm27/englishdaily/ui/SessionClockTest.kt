@@ -116,4 +116,64 @@ class SessionClockTest {
         c.pause(70_000)
         assertEquals(0L, c.resumedAt)
     }
+
+    @Test fun holdSavesTheTimeSoFarAndStopsCounting() {
+        val c = clock()
+        c.resume(0, "kid")
+        c.hold(10 * min, true)
+        assertEquals(10 * 60, total("kid"))
+        assertEquals(0L, c.resumedAt, "a held clock reads as not in front")
+        c.pause(40 * min)
+        assertEquals(10 * 60, total("kid"), "the held 30 minutes are not saved")
+    }
+
+    @Test fun tickAndActivityWhileHeldSaveNothing() {
+        val c = clock()
+        c.resume(0, "kid")
+        c.hold(5 * min, true)
+        c.tick(6 * min)
+        c.activity(7 * min)
+        c.tick(8 * min)
+        assertEquals(5 * 60, total("kid"))
+        assertEquals(1, saved.size)
+    }
+
+    @Test fun releasingTheHoldStartsAFreshStretch() {
+        val c = clock()
+        c.resume(0, "kid")
+        c.hold(5 * min, true)
+        c.hold(25 * min, false)
+        assertEquals(25 * min, c.resumedAt)
+        c.pause(27 * min)
+        assertEquals(7 * 60, total("kid"), "5 minutes before the hold plus 2 after the release")
+    }
+
+    @Test fun resumeAndSwitchWhileHeldStayHeld() {
+        val c = clock()
+        c.resume(0, "kid")
+        c.hold(1 * min, true)
+        c.pause(2 * min)
+        c.resume(3 * min, "kid")
+        assertEquals(0L, c.resumedAt)
+        c.switchTo(4 * min, "kid2")
+        assertEquals(0L, c.resumedAt)
+        c.tick(10 * min)
+        assertEquals(1 * 60, total("kid"))
+        assertEquals(0, total("kid2"))
+        c.hold(20 * min, false)
+        assertEquals(20 * min, c.resumedAt)
+        c.pause(21 * min)
+        assertEquals(60, total("kid2"))
+    }
+
+    @Test fun holdingTwiceOrReleasingWithoutAHoldChangesNothing() {
+        val c = clock()
+        c.resume(7_000, "kid")
+        c.hold(1 * min, false)
+        assertEquals(7_000L, c.resumedAt, "releasing a clock that is not held leaves the stretch alone")
+        c.hold(2 * min, true)
+        c.hold(3 * min, true)
+        c.pause(4 * min)
+        assertEquals(113, total("kid"), "the second hold call does not flush again")
+    }
 }
