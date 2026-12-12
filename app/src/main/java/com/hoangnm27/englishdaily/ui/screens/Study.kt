@@ -49,6 +49,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateMapOf
@@ -219,6 +223,9 @@ class ExerciseState(val ex: Exercise) {
     val shuffled = ex.words.indices.shuffled()
     val accepted = ex.accepted()
 
+    /** The sentence built so far in a word-order exercise. */
+    fun builtText(): String = picked.joinToString(" ") { ex.words[it] }
+
     val canCheck: Boolean
         get() = answered == null && when (ex.type) {
             "mcq" -> selected != null
@@ -231,12 +238,15 @@ class ExerciseState(val ex: Exercise) {
         given = when (ex.type) {
             "mcq" -> selected!!
             "fill" -> typed.trim()
-            else -> picked.joinToString(" ") { ex.words[it] }
+            else -> builtText()
         }
         answered = if (ex.type == "mcq") accepted.any { it.equals(given, true) } else accepted.any { Scoring.sameText(it, given) }
         app.tts.speak(if (ex.type == "mcq") ex.prompt.replace("___", accepted.first()).replace("_", "") else accepted.first())
     }
 }
+
+/** Word-order bank: the words not placed yet, in their shuffled order, so a word taken back returns to its slot. */
+internal fun orderBank(shuffled: List<Int>, picked: List<Int>): List<Int> = shuffled.filter { it !in picked }
 
 @Composable
 fun rememberExerciseState(ex: Exercise, key: String): ExerciseState = remember(key) { ExerciseState(ex) }
@@ -283,17 +293,43 @@ fun ExerciseBody(st: ExerciseState) {
         else -> {
             Text("Sắp xếp thành câu đúng", style = MaterialTheme.typography.labelLarge)
             if (ex.vi.isNotBlank()) Text(ex.vi, style = MaterialTheme.typography.titleMedium)
+            // The sentence being built: tap a word to take it back. After "Kiểm tra" it stays at full contrast
+            // (not disabled chips) so the learner can compare it with the answer.
             InfoCard {
-                Text(st.picked.joinToString(" ") { ex.words[it] }.replaceFirstChar { it.uppercase() }.ifBlank { "..." }, style = MaterialTheme.typography.titleLarge)
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                st.shuffled.forEach { i ->
-                    val used = i in st.picked
-                    InputChip(
-                        selected = used, enabled = open, onClick = { if (used) st.picked.remove(i) else st.picked += i },
-                        label = { Text(ex.words[i], fontSize = 18.sp) },
+                if (st.picked.isEmpty()) {
+                    Text(
+                        "Chạm từ bên dưới để ghép câu", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.heightIn(min = 32.dp).wrapContentHeight(),
                     )
+                } else FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    st.picked.toList().forEach { i ->
+                        key(i) {
+                            if (open) InputChip(
+                                selected = true, onClick = { st.picked.remove(i) },
+                                label = { Text(ex.words[i], fontSize = 18.sp) },
+                            ) else Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.secondaryContainer) {
+                                Text(
+                                    ex.words[i], fontSize = 18.sp, color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
+                    }
                 }
+            }
+            val bank = orderBank(st.shuffled, st.picked)
+            if (open && bank.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    bank.forEach { i ->
+                        key(i) {
+                            InputChip(selected = false, onClick = { st.picked += i }, label = { Text(ex.words[i], fontSize = 18.sp) })
+                        }
+                    }
+                }
+                Text(
+                    "Chạm từ để thêm vào câu, chạm từ trong câu để bỏ ra.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

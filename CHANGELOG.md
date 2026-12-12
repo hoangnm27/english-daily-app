@@ -2,6 +2,17 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.10.0] - 2026-12-12
+
+Readable small text and a clearer word-order exercise.
+
+### Changed
+- Instructions, captions and counters are bigger: small body text 12 -> 14sp, small labels 11 -> 12sp, medium labels 12 -> 13sp, and pills 12 -> 13sp. Labels keep their medium weight. Kids screens are unchanged.
+- Grammar word order: the sentence you build is a row of word chips, and tapping one puts it back. The bank shows only the words not used yet, and a word taken back returns to its old place. After "Kiểm tra" your sentence stays fully readable next to the answer.
+
+### Fixed
+- Layouts that the bigger text would break: the Home "Học tiếp" button grows instead of cutting its second line, stat, practice and completion tiles share one height when a label wraps, the vocabulary stages on Tiến bộ get equal columns, and the pronunciation legend wraps.
+
 ## [3.9.0] - 2026-12-11
 
 The lesson loop, part 2: the speaking and pronunciation practice moves to the same frame as the other lessons.

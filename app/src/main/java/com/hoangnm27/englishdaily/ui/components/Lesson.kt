@@ -1,5 +1,7 @@
 package com.hoangnm27.englishdaily.ui.components
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
@@ -384,10 +386,10 @@ fun LessonComplete(
         ) {
             Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.ext.good, modifier = Modifier.size(64.dp))
             Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (xp != null) CompleteTile("+$xp", "XP", Modifier.weight(1f))
-                if (score != null) CompleteTile(score, "kết quả", Modifier.weight(1f))
-                CompleteTile("${stats?.streak ?: 0}", "chuỗi ngày", Modifier.weight(1f), fire = true)
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (xp != null) CompleteTile("+$xp", "XP", Modifier.weight(1f).fillMaxHeight())
+                if (score != null) CompleteTile(score, "kết quả", Modifier.weight(1f).fillMaxHeight())
+                CompleteTile("${stats?.streak ?: 0}", "chuỗi ngày", Modifier.weight(1f).fillMaxHeight(), fire = true)
             }
             if (stats != null && !stats!!.todayCounts) Text(
                 "Hoàn thành 1 bài trong kế hoạch hoặc đạt 10 XP để tính ngày hôm nay vào chuỗi.",
@@ -411,7 +413,7 @@ private fun CompleteTile(value: String, label: String, modifier: Modifier = Modi
                 if (fire) Icon(Icons.Filled.LocalFireDepartment, null, tint = Warn, modifier = Modifier.size(22.dp))
                 Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, textAlign = TextAlign.Center)
         }
     }
 }

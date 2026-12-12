@@ -152,7 +152,7 @@ fun InfoCard(modifier: Modifier = Modifier, color: Color? = null, onClick: (() -
 fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
     // Text is pulled toward the theme's text colour so muted pillar colours stay readable on both themes.
     Text(
-        text, color = lerp(color, MaterialTheme.colorScheme.onSurface, 0.35f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        text, color = lerp(color, MaterialTheme.colorScheme.onSurface, 0.35f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         modifier = modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
