@@ -51,6 +51,7 @@ import com.hoangnm27.englishdaily.ui.components.SpeakButton
 import com.hoangnm27.englishdaily.ui.components.rememberLevelFilter
 import com.hoangnm27.englishdaily.ui.components.trackView
 import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 @Composable
 fun EmailListScreen(back: () -> Unit, go: (String) -> Unit) {
@@ -209,7 +210,7 @@ fun EmailScreen(id: String, back: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth()) { Text("Xong") }
+                OutlinedButton(colors = appOutlinedColors(), onClick = back, modifier = Modifier.fillMaxWidth()) { Text("Xong") }
             }
         }
     }

@@ -2,6 +2,14 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.13.0] - 2026-12-12
+
+Internal: newer interface libraries, the first step towards the iPhone version. Screens and behaviour stay the same.
+
+### Changed
+- Compose 1.11 and Material 3 1.4 (from 1.7 and 1.3), navigation 2.9, lifecycle 2.10: the versions that the shared iPhone code builds on.
+- Outlined buttons keep their red labels; Material 3 1.4 would have turned them grey.
+
 ## [3.12.0] - 2026-12-12
 
 Home shows one next step and how today is going; switching tabs and profiles behaves.

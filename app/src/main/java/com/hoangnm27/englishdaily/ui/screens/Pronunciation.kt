@@ -89,6 +89,7 @@ import com.hoangnm27.englishdaily.ui.components.scoreColor
 import com.hoangnm27.englishdaily.ui.components.youtube
 import com.hoangnm27.englishdaily.ui.theme.Good
 import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 private fun groupVi(g: String) = when (g) {
     "short_vowel" -> "Nguyên âm ngắn"
@@ -159,7 +160,7 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (
             title = "Xong âm /${s.symbol}/", xp = 5, score = if (results.isEmpty()) null else "$avg",
             taskId = "pron", saved = saver.done, goNext = goNext, onDone = back,
         ) {
-            if (next != null) OutlinedButton(
+            if (next != null) OutlinedButton(colors = appOutlinedColors(), 
                 onClick = { back(); go("ipa/${next.id}") }, enabled = saver.done, modifier = Modifier.fillMaxWidth(),
             ) { Text("Học âm tiếp: /${next.symbol}/") }
         }
@@ -214,7 +215,7 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (
                 SectionTitle("2. Cặp từ dễ nhầm - nghe và chọn")
                 s.pairs.forEach { p ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        p.forEach { w -> OutlinedButton(onClick = { app.tts.speak(w) }) { Text(w) } }
+                        p.forEach { w -> OutlinedButton(colors = appOutlinedColors(), onClick = { app.tts.speak(w) }) { Text(w) } }
                     }
                 }
                 FilledTonalButton(onClick = {
@@ -259,7 +260,7 @@ fun RecordCompare(text: String, showText: Boolean = true) {
             Spacer(Modifier.height(8.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { app.tts.speak(text) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Text(" Mẫu") }
+            OutlinedButton(colors = appOutlinedColors(), onClick = { app.tts.speak(text) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Text(" Mẫu") }
             Button(onClick = {
                 if (!hasMic(ctx)) { mic.request(); return@Button }
                 if (recording) { recorder.stop(); has = recorder.hasRecording() } else { app.tts.stop(); recorder.start() }
@@ -267,7 +268,7 @@ fun RecordCompare(text: String, showText: Boolean = true) {
                 Icon(if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord, null)
                 Text(if (recording) " Dừng" else " Thu âm")
             }
-            OutlinedButton(onClick = { if (playing) recorder.stopPlay() else recorder.play() }, enabled = has && !recording) {
+            OutlinedButton(colors = appOutlinedColors(), onClick = { if (playing) recorder.stopPlay() else recorder.play() }, enabled = has && !recording) {
                 Icon(Icons.Filled.PlayArrow, null); Text(" Giọng mình")
             }
         }

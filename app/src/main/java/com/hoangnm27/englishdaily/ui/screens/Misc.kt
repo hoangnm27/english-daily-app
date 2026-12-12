@@ -18,7 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -76,6 +76,7 @@ import com.hoangnm27.englishdaily.ui.components.scoreColor
 import com.hoangnm27.englishdaily.ui.theme.Good
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 // ======================= DAILY CHECK =======================
 
@@ -309,7 +310,7 @@ fun ErrorReviewScreen(back: () -> Unit, goNext: (String) -> Unit) {
             title = "Xong lượt ôn hôm nay", xp = 5, score = "$right/${q.size} đúng", taskId = null, saved = saver.done,
             goNext = goNext, onDone = back,
         ) {
-            OutlinedButton(onClick = { showBook = true }, modifier = Modifier.fillMaxWidth()) { Text("Xem sổ lỗi (${all.size})") }
+            OutlinedButton(colors = appOutlinedColors(), onClick = { showBook = true }, modifier = Modifier.fillMaxWidth()) { Text("Xem sổ lỗi (${all.size})") }
         }
         return
     }
@@ -382,7 +383,7 @@ fun SourcesScreen(back: () -> Unit) {
                             Text(s.author, style = MaterialTheme.typography.labelMedium)
                             Text(s.noteVi, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                         }
-                        Icon(Icons.Filled.OpenInNew, null)
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, null)
                     }
                 }
             }

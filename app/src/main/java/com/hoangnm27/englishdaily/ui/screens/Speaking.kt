@@ -89,6 +89,7 @@ import com.hoangnm27.englishdaily.ui.components.scoreColor
 import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.theme.Warn
 import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 private fun catVi(c: String) = when (c) {
     "standup" -> "Daily standup"
@@ -643,7 +644,7 @@ fun AiStatusCard(st: AiStatus, onDownload: () -> Unit, onRetry: () -> Unit) {
                 Text("Đang tải model: ${st.percent}%")
                 LinearProgressIndicator(progress = { st.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
             }
-            is AiStatus.Failed -> { Text(st.message, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = onRetry) { Text("Thử lại") } }
+            is AiStatus.Failed -> { Text(st.message, color = MaterialTheme.colorScheme.error); OutlinedButton(colors = appOutlinedColors(), onClick = onRetry) { Text("Thử lại") } }
             is AiStatus.Ready -> Text("Sẵn sàng")
         }
     }

@@ -205,7 +205,7 @@ fun RowScope.MainAction(text: String, enabled: Boolean = true, onClick: () -> Un
 /** Secondary button of [LessonActions]. */
 @Composable
 fun RowScope.SecondaryAction(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(text) }
+    OutlinedButton(colors = appOutlinedColors(), onClick = onClick, enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(text) }
 }
 
 /**
@@ -260,7 +260,7 @@ fun FeedbackPanel(
                     Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = detail)
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (secondaryText != null) OutlinedButton(
+                    if (secondaryText != null) OutlinedButton(colors = appOutlinedColors(), 
                         onClick = onSecondary, modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     ) { Text(secondaryText, color = fg) }
                     Button(onClick = onAction, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(actionText) }
@@ -365,15 +365,15 @@ fun LessonComplete(
                             Text("Bài tiếp theo: ${task.title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (onRetry != null) OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) { Text(retryText) }
-                            OutlinedButton(onClick = onDone, modifier = Modifier.weight(1f)) { Text("Xong") }
+                            if (onRetry != null) OutlinedButton(colors = appOutlinedColors(), onClick = onRetry, modifier = Modifier.weight(1f)) { Text(retryText) }
+                            OutlinedButton(colors = appOutlinedColors(), onClick = onDone, modifier = Modifier.weight(1f)) { Text("Xong") }
                         }
                     } else {
                         Button(
                             onClick = onDone, enabled = saved,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         ) { Text(if (loaded) "Xong - hết bài hôm nay" else "Xong") }
-                        if (onRetry != null) OutlinedButton(onClick = onRetry, enabled = saved, modifier = Modifier.fillMaxWidth()) { Text(retryText) }
+                        if (onRetry != null) OutlinedButton(colors = appOutlinedColors(), onClick = onRetry, enabled = saved, modifier = Modifier.fillMaxWidth()) { Text(retryText) }
                     }
                 }
             }

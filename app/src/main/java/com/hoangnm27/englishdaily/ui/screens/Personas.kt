@@ -25,6 +25,7 @@ import com.hoangnm27.englishdaily.ui.components.Pill
 import com.hoangnm27.englishdaily.ui.components.Screen
 import com.hoangnm27.englishdaily.ui.components.SpeakButton
 import com.hoangnm27.englishdaily.ui.theme.RetroTeal
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 /** People the learner works with, by country: how they tend to speak, their expressions, role-plays, AI chat. */
 @Composable
@@ -93,7 +94,7 @@ fun PersonaScreen(id: String, back: () -> Unit, go: (String) -> Unit) {
             }
             item { Text("Luyện với ${p.nameEn}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
             items(roleplays, key = { it.id }) { r ->
-                OutlinedButton(onClick = { go("roleplay/${r.id}") }, modifier = Modifier.fillMaxWidth()) { Text("${r.level} - ${r.situationVi}") }
+                OutlinedButton(colors = appOutlinedColors(), onClick = { go("roleplay/${r.id}") }, modifier = Modifier.fillMaxWidth()) { Text("${r.level} - ${r.situationVi}") }
             }
             item {
                 Button(onClick = { go("tutor?persona=${p.id}") }, modifier = Modifier.fillMaxWidth()) { Text("Trò chuyện tự do với ${p.nameEn} (AI)") }

@@ -78,6 +78,7 @@ import com.hoangnm27.englishdaily.ui.theme.KidSun
 import com.hoangnm27.englishdaily.ui.theme.KidTeal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 /** Shows a sticker reward over any kids screen. */
 val LocalReward = staticCompositionLocalOf<(String) -> Unit> { {} }
@@ -279,7 +280,7 @@ private fun ParentArea(usedMin: Int, bonusMin: Int, back: () -> Unit) {
             }
             Text("Chuyển sang hồ sơ", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
             state.profiles.filter { it.id != kid.id }.forEach { other ->
-                OutlinedButton(onClick = { switch(other.id) }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(colors = appOutlinedColors(), onClick = { switch(other.id) }, modifier = Modifier.fillMaxWidth()) {
                     Text(Emoji.of(other.avatar) + "  " + other.displayName() + " (" + other.age.labelVi + ")")
                 }
             }

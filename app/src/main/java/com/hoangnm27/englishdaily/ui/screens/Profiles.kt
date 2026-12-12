@@ -62,6 +62,7 @@ import com.hoangnm27.englishdaily.ui.components.Screen
 import com.hoangnm27.englishdaily.ui.components.SectionTitle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 /** Name to show: profile 1 started without a name in the profile list, so fall back to a neutral word. */
 fun LearnerProfile.displayName() = name.ifBlank { if (id == 1) "Bạn" else "Hồ sơ $id" }
@@ -138,10 +139,10 @@ fun ProfilesScreen(back: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
             )
             if (!state.hasPin) {
-                OutlinedButton(onClick = { pinMode = "set" }) { Text("Đặt PIN") }
+                OutlinedButton(colors = appOutlinedColors(), onClick = { pinMode = "set" }) { Text("Đặt PIN") }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { pinMode = "change" }) { Text("Đổi PIN") }
+                    OutlinedButton(colors = appOutlinedColors(), onClick = { pinMode = "change" }) { Text("Đổi PIN") }
                     TextButton(onClick = { pinMode = "clear" }) { Text("Tắt PIN") }
                 }
             }

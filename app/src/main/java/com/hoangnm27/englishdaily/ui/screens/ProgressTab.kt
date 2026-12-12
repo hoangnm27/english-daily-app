@@ -43,6 +43,7 @@ import com.hoangnm27.englishdaily.ui.theme.Gold
 import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.theme.Warn
 import java.time.LocalDate
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 // ======================= PROGRESS =======================
 
@@ -89,8 +90,8 @@ fun ProgressScreen(go: (String) -> Unit) {
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 } ?: Text("Chưa có bài kiểm tra - trình độ đang lấy theo lựa chọn lúc đầu")
-                if (tests.isEmpty()) OutlinedButton(onClick = { go("test/placement") }, modifier = Modifier.padding(top = 8.dp)) { Text("Làm bài kiểm tra đầu vào") }
-                else OutlinedButton(onClick = { go("test/weekly") }, modifier = Modifier.padding(top = 8.dp)) { Text("Kiểm tra lại ngay") }
+                if (tests.isEmpty()) OutlinedButton(colors = appOutlinedColors(), onClick = { go("test/placement") }, modifier = Modifier.padding(top = 8.dp)) { Text("Làm bài kiểm tra đầu vào") }
+                else OutlinedButton(colors = appOutlinedColors(), onClick = { go("test/weekly") }, modifier = Modifier.padding(top = 8.dp)) { Text("Kiểm tra lại ngay") }
             }
         }
         item {
