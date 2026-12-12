@@ -243,7 +243,7 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
         // Columns with 16 dp padding and a 14 dp gap (two on a phone): the old tile was this square. The tile now grows with the window.
         val columns = kidColumns(maxWidth)
         val square = (maxWidth - 32.dp - 14.dp * (columns - 1)) / columns
-        val tileHeight = kidTileHeight(maxHeight, (list.size + columns - 1) / columns, KID_HOME_HEADER + if (time != null) KID_HOME_TIME_ROW else 0.dp, square)
+        val tileHeight = kidTileHeight(maxHeight, (list.size + columns - 1) / columns, KID_HOME_HEADER + if (time != null) KID_HOME_TIME_ROW else 0.dp, square, tablet = maxWidth >= 600.dp)
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             contentPadding = PaddingValues(16.dp),
@@ -270,7 +270,7 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
                         .kidClick("Mở ${t.title}") { go(t.route) }
                         .semantics { contentDescription = "${t.title}. ${t.sub}" }.padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Top,
+                    verticalArrangement = if (maxWidth >= 600.dp) Arrangement.Center else Arrangement.Top,
                 ) {
                     Text(Emoji.of(t.icon), fontSize = 56.sp)
                     Spacer(Modifier.height(6.dp))

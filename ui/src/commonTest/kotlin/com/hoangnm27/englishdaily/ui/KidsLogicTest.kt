@@ -28,6 +28,8 @@ import com.hoangnm27.englishdaily.ui.kids.isKidNight
 import com.hoangnm27.englishdaily.ui.kids.kidColumns
 import com.hoangnm27.englishdaily.ui.kids.kidFrom
 import com.hoangnm27.englishdaily.ui.kids.kidNightFlow
+import com.hoangnm27.englishdaily.ui.kids.kidPictureSide
+import com.hoangnm27.englishdaily.ui.kids.kidSplit
 import com.hoangnm27.englishdaily.ui.kids.kidTileHeight
 import com.hoangnm27.englishdaily.ui.kids.kidTimeLeft
 import com.hoangnm27.englishdaily.ui.kids.lastSevenDays
@@ -197,6 +199,49 @@ class KidsLogicTest {
         assertEquals(200.dp, memoryGrid(8, 1000.dp, 1200.dp).cardWidth)
         // The card keeps its shape.
         assertEquals(0.85f, portrait.cardWidth / portrait.cardHeight, 0.001f)
+    }
+
+    @Test fun theMemoryGridFitsAnIpadAirInBothOrientations() {
+        // iPad Air 5 upright: 820 x 1180 pt less the bar, the counter and the padding is about 788 x 1000 dp.
+        val upright = memoryGrid(8, 788.dp, 1000.dp, minColumns = 2)
+        val uprightRows = (8 + upright.columns - 1) / upright.columns
+        assertTrue(upright.cardHeight * uprightRows + 12.dp * (uprightRows - 1) <= 1000.dp, "${uprightRows} rows of ${upright.cardHeight} do not fit")
+        assertTrue(upright.cardWidth * upright.columns + 12.dp * (upright.columns - 1) <= 788.dp)
+        // Sideways: 1180 x 820 pt is about 1148 x 640 dp for the grid.
+        val sideways = memoryGrid(8, 1148.dp, 640.dp, minColumns = 2)
+        val sidewaysRows = (8 + sideways.columns - 1) / sideways.columns
+        assertTrue(sideways.cardHeight * sidewaysRows + 12.dp * (sidewaysRows - 1) <= 640.dp, "${sidewaysRows} rows of ${sideways.cardHeight} do not fit")
+        assertTrue(sideways.cardWidth * sideways.columns + 12.dp * (sideways.columns - 1) <= 1148.dp)
+        // The 12-card deal (3 columns at least) fits as well.
+        val twelve = memoryGrid(12, 1148.dp, 640.dp, minColumns = 3)
+        val twelveRows = (12 + twelve.columns - 1) / twelve.columns
+        assertTrue(twelve.cardHeight * twelveRows + 12.dp * (twelveRows - 1) <= 640.dp)
+    }
+
+    @Test fun aPictureScreenSplitsOnlyWhenItIsClearlyWiderThanTall() {
+        // iPad Air landscape and upright, a phone sideways and upright.
+        assertTrue(kidSplit(1148.dp, 700.dp))
+        assertTrue(!kidSplit(788.dp, 1000.dp))
+        assertTrue(kidSplit(700.dp, 330.dp))
+        assertTrue(!kidSplit(360.dp, 700.dp))
+        // Too narrow for two halves, or nearly square: stacked.
+        assertTrue(!kidSplit(500.dp, 200.dp))
+        assertTrue(!kidSplit(900.dp, 800.dp))
+        // The picture takes what the height leaves, at most just under half the width, at least 120 dp.
+        assertEquals(500.dp, kidPictureSide(1148.dp, 700.dp))
+        assertEquals(546.dp, kidPictureSide(1148.dp, 746.dp))
+        assertEquals(272.dp, kidPictureSide(600.dp, 700.dp))
+        assertEquals(130.dp, kidPictureSide(700.dp, 330.dp))
+        assertEquals(120.dp, kidPictureSide(700.dp, 250.dp))
+    }
+
+    @Test fun homeTilesOnATabletMayGrowToTwoAndAHalfTimesTheSquare() {
+        // iPad Air upright, 8 tiles in 4 columns (2 rows) under a 118 dp header: the share is 508 dp, not capped at 1.5 x 186 = 279 dp.
+        val square = 186.dp
+        assertEquals(279.dp, kidTileHeight(1180.dp, 2, 118.dp, square))
+        assertEquals(465.dp, kidTileHeight(1180.dp, 2, 118.dp, square, tablet = true))
+        // A phone keeps the old cap.
+        assertEquals(240.dp, kidTileHeight(900.dp, 3, 78.dp, 160.dp, tablet = false))
     }
 
     @Test fun aListenButtonNamesTheWordOnlyWhereItIsOnScreen() {

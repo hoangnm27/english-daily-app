@@ -53,6 +53,19 @@ internal fun memoryGrid(count: Int, width: Dp, height: Dp, minColumns: Int = 2, 
     return best
 }
 
+/**
+ * True when a picture screen (a word, a phrase, a story page) lays the picture beside its text: the window is at least 560 dp
+ * wide and clearly wider than tall (a tablet or a phone sideways). Stacked, the picture would fill the height and push the
+ * word and the buttons off the screen. A phone or a tablet upright is never split.
+ */
+internal fun kidSplit(width: Dp, height: Dp): Boolean = width >= 560.dp && width > height * 1.25f
+
+/**
+ * Side of the square picture in the split layout: what the window leaves below the bar, the counter and the navigation
+ * buttons (about 200 dp), at most just under half the width, at least 120 dp.
+ */
+internal fun kidPictureSide(width: Dp, height: Dp): Dp = minOf(height - 200.dp, (width - 56.dp) / 2).coerceAtLeast(120.dp)
+
 /** What the kids home needs above its tiles: the avatar row, and the time bar row when the profile has a limit. */
 internal val KID_HOME_HEADER = 78.dp
 internal val KID_HOME_TIME_ROW = 40.dp
@@ -62,11 +75,12 @@ private val KID_HOME_GAP = 14.dp
 /**
  * Height of one home tile so that [rows] rows of tiles use the height of the window below a [header]: at least 140 dp (a short
  * phone scrolls instead of squashing), at most 1.5 times [square], the old square tile, so a tall phone gets taller tiles and
- * the lower third is no longer empty.
+ * the lower third is no longer empty. On a [tablet] (600 dp wide or more) the ceiling is 2.5 times [square], so the tiles
+ * share the whole height instead of leaving the bottom third empty.
  */
-internal fun kidTileHeight(maxHeight: Dp, rows: Int, header: Dp, square: Dp): Dp {
+internal fun kidTileHeight(maxHeight: Dp, rows: Int, header: Dp, square: Dp, tablet: Boolean = false): Dp {
     val floor = 140.dp
-    val ceiling = maxOf(floor, square * 1.5f)
+    val ceiling = maxOf(floor, square * if (tablet) 2.5f else 1.5f)
     val share = (maxHeight - header - KID_HOME_PADDING - KID_HOME_GAP * (rows - 1).coerceAtLeast(0)) / rows.coerceAtLeast(1)
     return share.coerceIn(floor, ceiling)
 }

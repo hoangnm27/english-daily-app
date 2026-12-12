@@ -25,6 +25,12 @@ Fixes from a self-test of the app: a crafted backup can no longer break the star
 - Screen readers: the listen buttons in the kids quizzes and games (listen and choose, "Nghe đúng từ", "Đố bé", spelling, bubbles) no longer say the answer word.
 - Microphone: when the permission is refused a short note says what to do (a note for the parent on kids profiles). The IPA lesson shows "Đang nghe bạn nói" and scrolls the mic into view while listening.
 - Small items: IPA symbols never break across lines, the two "Nghe" buttons in the IPA lesson say what they play, selected filter chips share one colour, and kids screens keep rows aligned with Trước/Tiếp at the bottom.
+- Kids word, phrase and story pages on a tablet or a phone held sideways: the picture sits on the left and the word, the translation and the buttons on the right, so nothing is pushed off the screen.
+- Kids parent area on a tablet: the content keeps a comfortable width in the middle instead of stretching across the whole screen.
+- Kids home on a tablet: the tiles share the height of the screen, with their content centred, so the bottom third is no longer empty.
+- New profile dialog: the name field fills the dialog.
+- Luyện tập on a wide screen keeps the same width as Lộ trình and Tiến bộ.
+- Setup chips (minutes a day, accent, reminder time) are 48 dp tall, easier to tap.
 
 ### Changed
 - The Phòng phát âm tile on the kids home reads the model's marker once per resume instead of the file on every redraw.

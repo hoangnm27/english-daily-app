@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -227,6 +228,10 @@ fun KidWordsScreen(topicId: String, back: () -> Unit) {
             app.awardSticker("words:$topicId")?.let(reward)
         }
     }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Sideways on a tablet or a phone the picture would fill the height and push the word and the buttons off the screen: it goes left, the rest right.
+    val split = kidSplit(maxWidth, maxHeight)
+    val side = kidPictureSide(maxWidth, maxHeight)
     Column(Modifier.fillMaxSize()) {
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar(topic.titleVi, back)
@@ -234,18 +239,42 @@ fun KidWordsScreen(topicId: String, back: () -> Unit) {
             KidDoneCard(size, "từ", p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0, onAgain = { i = 0 }, onList = back)
         } else {
             Text("${i + 1} / $size", style = MaterialTheme.typography.bodyMedium)
-            Box(
-                Modifier.padding(16.dp).fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(32.dp))
-                    .background(KidTeal.copy(alpha = 0.12f)).kidClick("Nghe từ ${w.en}") { app.tts.speak(w.en) },
-                contentAlignment = Alignment.Center,
-            ) { Text(Emoji.of(w.emoji), fontSize = 140.sp) }
-            Text(w.en, fontSize = 44.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text(w.vi, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            KidHearRow(w.en)
-            SayIt(w.en) { scope.launch { app.progress.logSpeech("kid", w.en, "", 100, 0) } }
+            val picture: @Composable (Modifier) -> Unit = { m ->
+                Box(
+                    m.clip(RoundedCornerShape(32.dp)).background(KidTeal.copy(alpha = 0.12f)).kidClick("Nghe từ ${w.en}") { app.tts.speak(w.en) },
+                    contentAlignment = Alignment.Center,
+                ) { Text(Emoji.of(w.emoji), fontSize = if (split) 110.sp else 140.sp) }
+            }
+            val details: @Composable ColumnScope.() -> Unit = {
+                Text(w.en, fontSize = 44.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(w.vi, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                KidHearRow(w.en)
+                SayIt(w.en) { scope.launch { app.progress.logSpeech("kid", w.en, "", 100, 0) } }
+            }
+            if (split) KidSplitRow(picture = { picture(Modifier.size(side)) }, details = details)
+            else {
+                picture(Modifier.padding(16.dp).fillMaxWidth().aspectRatio(1.2f))
+                details()
+            }
         }
     }
     if (w != null) KidNavButtons(i, size, onPrev = { i-- }, onNext = { i++ })
+    }
+    }
+}
+
+/**
+ * The sideways layout of a picture screen: the picture on the left, [details] centred on the right, both half the width.
+ * The row has no fixed height, so it sits inside the screen's scrolling column like the stacked layout does.
+ */
+@Composable
+internal fun KidSplitRow(picture: @Composable () -> Unit, details: @Composable ColumnScope.() -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { picture() }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { details() }
     }
 }
 
@@ -392,15 +421,31 @@ fun KidStoryReader(id: String, back: () -> Unit) {
         if (page == last) app.awardSticker("story:$id")?.let(reward)
     }
     DisposableEffect(Unit) { onDispose { app.tts.stop() } }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Sideways, the square picture would be as tall as the screen is wide: it goes left and the text and buttons right.
+    val split = kidSplit(maxWidth, maxHeight)
+    val side = kidPictureSide(maxWidth, maxHeight)
     Column(Modifier.fillMaxSize()) {
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar(s.title, back)
         if (page < s.pages.size) {
-            StoryPicture(s.id, page + 1, ContentScale.Fit, Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
-            Text(
-                s.pages[page], fontSize = if (isYoung) 26.sp else 22.sp, lineHeight = if (isYoung) 36.sp else 31.sp,
-                textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp).kidClick("Nghe lại trang này", shape = RoundedCornerShape(12.dp)) { readPage(page) },
-            )
+            val details: @Composable ColumnScope.() -> Unit = {
+                Text(
+                    s.pages[page], fontSize = if (isYoung) 26.sp else 22.sp, lineHeight = if (isYoung) 36.sp else 31.sp,
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp).kidClick("Nghe lại trang này", shape = RoundedCornerShape(12.dp)) { readPage(page) },
+                )
+                Text("${minOf(page + 1, last)} / $last", style = MaterialTheme.typography.bodyMedium)
+                FilledTonalButton(onClick = { auto = !auto; if (auto) readPage(page) else app.tts.stop() }, modifier = Modifier.padding(top = 8.dp)) {
+                    Text(if (auto) "Dừng kể" else "Kể cả truyện cho bé nghe")
+                }
+            }
+            if (split) KidSplitRow(
+                picture = { StoryPicture(s.id, page + 1, ContentScale.Fit, Modifier.size(side).clip(RoundedCornerShape(24.dp))) },
+                details = details,
+            ) else {
+                StoryPicture(s.id, page + 1, ContentScale.Fit, Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+                details()
+            }
         } else {
             Text(Emoji.of("1F389"), fontSize = 96.sp, modifier = Modifier.padding(top = 24.dp))
             Text("Hết truyện!", style = MaterialTheme.typography.headlineMedium)
@@ -409,16 +454,14 @@ fun KidStoryReader(id: String, back: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp),
             )
         }
-        Text("${minOf(page + 1, last)} / $last", style = MaterialTheme.typography.bodyMedium)
-        if (page < s.pages.size) FilledTonalButton(onClick = { auto = !auto; if (auto) readPage(page) else app.tts.stop() }, modifier = Modifier.padding(top = 8.dp)) {
-            Text(if (auto) "Dừng kể" else "Kể cả truyện cho bé nghe")
-        }
+        if (page >= s.pages.size) Text("${minOf(page + 1, last)} / $last", style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(24.dp))
     }
     KidNavButtons(
         page, last, onPrev = { auto = false; app.tts.stop(); page-- }, onNext = { auto = false; app.tts.stop(); page++ },
         middle = { if (page < s.pages.size) HearButton(s.pages[page], slow = isYoung, size = 56, turtle = false) },
     )
+    }
     }
 }
 
@@ -672,6 +715,8 @@ fun KidPhrasesScreen(back: () -> Unit) {
     val p by app.prefs.profile.collectAsState(initial = null)
     val ph = list.getOrNull(i)
     LaunchedEffect(i) { if (ph != null) app.tts.speak(ph.en) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val split = kidSplit(maxWidth, maxHeight)
     Column(Modifier.fillMaxSize()) {
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar("Nói câu", back)
@@ -679,17 +724,25 @@ fun KidPhrasesScreen(back: () -> Unit) {
             KidDoneCard(list.size, "câu", p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0, onAgain = { i = 0 }, onList = back)
         } else {
             Text("${i + 1} / ${list.size}", style = MaterialTheme.typography.bodyMedium)
-            Text(Emoji.of(ph.emoji), fontSize = 110.sp, modifier = Modifier.padding(12.dp))
-            Text(ph.en, fontSize = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp))
-            Text(ph.vi, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
-            KidHearRow(ph.en)
-            SayIt(ph.en) {
-                passed++
-                if (passed == 5) scope.launch { app.awardSticker("phrases")?.let(reward) }
+            val picture: @Composable () -> Unit = { Text(Emoji.of(ph.emoji), fontSize = 110.sp, modifier = Modifier.padding(12.dp)) }
+            val details: @Composable ColumnScope.() -> Unit = {
+                Text(ph.en, fontSize = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(ph.vi, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
+                KidHearRow(ph.en)
+                SayIt(ph.en) {
+                    passed++
+                    if (passed == 5) scope.launch { app.awardSticker("phrases")?.let(reward) }
+                }
+            }
+            if (split) KidSplitRow(picture, details)
+            else {
+                picture()
+                details()
             }
         }
     }
     if (ph != null) KidNavButtons(i, list.size, onPrev = { i-- }, onNext = { i++ })
+    }
     }
 }
 

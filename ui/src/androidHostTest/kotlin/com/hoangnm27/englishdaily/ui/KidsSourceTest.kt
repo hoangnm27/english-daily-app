@@ -60,6 +60,25 @@ class KidsSourceTest {
         assertTrue("the memory game is not a scrolling grid any more", "LazyVerticalGrid" !in memory)
     }
 
+    @Test fun theTabletAndSidewaysScreensAreAdapted() {
+        val acts = code(kids.single { it.name == "KidActivities.kt" })
+        // Word, phrase and story pages put the picture beside the text when the window is wide and short.
+        assertEquals(3, Regex("""kidSplit\(maxWidth, maxHeight\)""").findAll(acts).count())
+        assertEquals(3, Regex("""KidSplitRow\(""").findAll(acts).count() - 1)
+        val parent = code(kids.single { it.name == "KidParent.kt" })
+        assertTrue("the parent area keeps the reading width", ".centeredColumn()" in parent)
+        val app = code(kids.single { it.name == "KidsApp.kt" })
+        assertTrue("home tiles share the tablet height", "tablet = maxWidth >= 600.dp" in app)
+        val profiles = File("src/commonMain/kotlin/com/hoangnm27/englishdaily/ui/screens/Profiles.kt").readText()
+        val add = profiles.substring(profiles.indexOf("private fun AddProfileDialog("), profiles.indexOf("fun NewPinDialog("))
+        assertTrue("the name field fills the dialog", Regex("""OutlinedTextField\(name,[^\n]*modifier = Modifier\.fillMaxWidth\(\)""").containsMatchIn(add))
+        val onboarding = File("src/commonMain/kotlin/com/hoangnm27/englishdaily/ui/screens/Onboarding.kt").readText()
+        val chips = Regex("""FilterChip\(""").findAll(onboarding).count()
+        assertEquals("every onboarding chip is a 48 dp touch target", chips, Regex("""FilterChip\([^\n]*heightIn\(min = TOUCH_TARGET\)""").findAll(onboarding).count())
+        val adaptive = File("src/commonMain/kotlin/com/hoangnm27/englishdaily/ui/Adaptive.kt").readText()
+        assertTrue("Practice keeps the same width cap as the other tabs", "val PracticeMax = ReadingMax" in adaptive)
+    }
+
     @Test fun theThreeAnswerGamesShakeOnAWrongPick() {
         val acts = code(kids.single { it.name == "KidActivities.kt" })
         assertEquals(3, Regex("""shakeOnWrong\(""").findAll(acts).count())

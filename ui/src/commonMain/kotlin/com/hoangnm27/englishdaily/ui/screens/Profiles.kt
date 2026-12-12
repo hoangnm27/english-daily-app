@@ -242,8 +242,8 @@ private fun AddProfileDialog(store: ProfileStore, onDismiss: () -> Unit, onCreat
         onDismissRequest = onDismiss,
         title = { Text("Hồ sơ mới") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it.take(20) }, label = { Text("Tên") }, singleLine = true)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(name, { name = it.take(20) }, label = { Text("Tên") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("Dành cho")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AgeGroup.entries.filter { kids || !it.isKid }.forEach { g -> FilterChip(age == g, { age = g }, label = { Text(g.labelVi) }, colors = appFilterChipColors()) }

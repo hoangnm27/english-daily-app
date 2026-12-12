@@ -67,7 +67,7 @@ fun sideGutter(available: Dp, max: Dp): Dp = ((available - max) / 2).coerceAtLea
 
 /** Comfortable reading width for text and lesson content. Wider than any phone in portrait. */
 val ReadingMax = 720.dp
-val PracticeMax = 1040.dp
+val PracticeMax = ReadingMax
 val HomeWideMax = 1200.dp
 
 /** Provided by AppNav from its own constraints. Readers recompose only when the class changes. */
