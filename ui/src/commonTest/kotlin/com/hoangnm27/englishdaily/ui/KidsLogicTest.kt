@@ -12,7 +12,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import androidx.compose.ui.unit.dp
+import com.hoangnm27.englishdaily.core.weekdayShortVi
+import com.hoangnm27.englishdaily.data.AgeGroup
+import com.hoangnm27.englishdaily.data.DayLog
+import com.hoangnm27.englishdaily.data.ProfileStore
+import com.hoangnm27.englishdaily.ui.kids.KidTimeLeft
+import com.hoangnm27.englishdaily.ui.kids.kidFrom
+import com.hoangnm27.englishdaily.ui.kids.kidTileHeight
+import com.hoangnm27.englishdaily.ui.kids.kidTimeLeft
+import com.hoangnm27.englishdaily.ui.kids.lastSevenDays
+import com.hoangnm27.englishdaily.ui.kids.listenOptionHeight
+import com.hoangnm27.englishdaily.ui.kids.weekChartSummary
+import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 
 class KidsLogicTest {
     @Test fun storyPicturePathPadsThePageToTwoDigits() {
@@ -78,5 +94,53 @@ class KidsLogicTest {
         assertEquals(a, confettiDots("1F436"))
         assertNotEquals(a, confettiDots("1F431"))
         assertTrue(a.all { it.x in 0f..1f && it.y0 <= 0f && it.color in 0..5 })
+    }
+
+    @Test fun listenOptionsShareWhatTheScreenLeavesBetween88And120() {
+        assertEquals(120.dp, listenOptionHeight(800.dp))
+        assertEquals(120.dp, listenOptionHeight(656.dp))
+        assertEquals(100.dp, listenOptionHeight(596.dp))
+        assertEquals(88.dp, listenOptionHeight(500.dp))
+        assertEquals(88.dp, listenOptionHeight(0.dp))
+    }
+
+    @Test fun homeTilesGrowWithATallWindowAndKeepAFloorOnAShortOne() {
+        val square = 160.dp
+        // A tall phone, three rows: the share is 254 dp, capped at 1.5 times the old square.
+        assertEquals(240.dp, kidTileHeight(900.dp, 3, 78.dp, square))
+        // Four rows and a time bar: the share is 177 dp, between the floor and the cap.
+        assertEquals(177.dp, kidTileHeight(900.dp, 4, 118.dp, square))
+        // A short phone: never below 140 dp (the grid scrolls instead).
+        assertEquals(140.dp, kidTileHeight(600.dp, 4, 118.dp, square))
+        // A narrow window whose square is under the floor still gets a valid range.
+        assertEquals(150.dp, kidTileHeight(2000.dp, 2, 78.dp, 100.dp))
+    }
+
+    @Test fun timeLeftIsTheShareOfTheDayAndNothingWithoutALimit() {
+        assertNull(kidTimeLeft(0, 0, 12))
+        assertEquals(KidTimeLeft(15, 0.5f), kidTimeLeft(20, 10, 15))
+        assertEquals(KidTimeLeft(0, 0f), kidTimeLeft(20, 0, 25))
+        assertEquals(KidTimeLeft(20, 1f), kidTimeLeft(20, 0, 0))
+    }
+
+    @Test fun lastSevenDaysEndsToday_andMissingDaysAreZero() {
+        val today = 20000L // a Friday
+        val bars = lastSevenDays(listOf(DayLog(20000, seconds = 600), DayLog(19998, seconds = 125), DayLog(19000, seconds = 3600)), today)
+        assertEquals((19994L..20000L).toList(), bars.map { it.day })
+        assertEquals(listOf(0, 0, 0, 0, 2, 0, 10), bars.map { it.minutes })
+        assertEquals(1, bars.count { it.isToday })
+        assertTrue(bars.last().isToday)
+        assertEquals(4, bars.last().weekday)
+        assertEquals(5, bars.first().weekday)
+        assertEquals("Phút học 7 ngày: T7 0, CN 0, T2 0, T3 0, T4 2, T5 0, T6 10", weekChartSummary(bars, weekdayShortVi))
+    }
+
+    @Test fun kidFromSeesANewLimitAtOnce() = runTest {
+        val store = ProfileStore("/data/profiles.json".toPath(), FakeFileSystem())
+        val kid = store.add("Bi", AgeGroup.KID_6_8, "1F98A")
+        assertEquals(20, kidFrom(store.state.value, kid.id)?.dailyLimitMin)
+        store.update { s -> s.copy(profiles = s.profiles.map { if (it.id == kid.id) it.copy(dailyLimitMin = 45) else it }) }
+        assertEquals(45, kidFrom(store.state.value, kid.id)?.dailyLimitMin)
+        assertNull(kidFrom(store.state.value, 99))
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -136,7 +138,7 @@ private fun SayIt(target: String, onPass: () -> Unit) {
         result?.let {
             Text(
                 if (it >= 50) "${Emoji.of("2B50")} Giỏi quá!" else "Gần đúng rồi, nghe lại rồi nói lần nữa nhé.",
-                color = if (it >= 50) Good else KidCoral, style = MaterialTheme.typography.titleMedium,
+                color = if (it >= 50) Good else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium,
             )
         }
     }
@@ -228,37 +230,42 @@ fun KidListenGame(back: () -> Unit) {
     var picked by remember { mutableStateOf<KidWord?>(null) }
     var score by remember { mutableIntStateOf(0) }
     LaunchedEffect(r) { delay(300); app.tts.speak(r.first.en) }
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        KidBar("Nghe và chọn", back)
-        Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(8.dp))
-        HearButton(r.first.en, size = 88)
-        Text("Tranh nào là từ bé vừa nghe?", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
-        r.second.forEach { opt ->
-            val state = when { picked == null -> null; opt == r.first -> true; opt == picked -> false; else -> null }
-            Box(
-                Modifier.shakeOnWrong(state == false, haptic = !young).padding(horizontal = 24.dp, vertical = 8.dp).fillMaxWidth().height(120.dp).clip(RoundedCornerShape(28.dp))
-                    .background(when (state) { true -> Good.copy(alpha = 0.3f); false -> KidCoral.copy(alpha = 0.25f); null -> KidSun.copy(alpha = 0.16f) })
-                    .semantics { if (state != null) stateDescription = if (state) "đúng" else "chưa đúng" }
-                    .kidClick("Chọn tranh", enabled = picked == null) {
-                        picked = opt
-                        if (opt == r.first) {
-                            score++
-                            scope.launch {
-                                delay(900)
-                                if (score >= 5) { score = 0; app.awardSticker("listen")?.let(reward) }
-                                picked = null; r = round()
+    // The boxes share what the rest of the screen leaves (88..120 dp each); on a short phone or at font scale 2.0 the column
+    // scrolls instead of pushing the last box off the screen.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val optionHeight = listenOptionHeight(maxHeight)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            KidBar("Nghe và chọn", back)
+            Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(8.dp))
+            HearButton(r.first.en, size = 88)
+            Text("Tranh nào là từ bé vừa nghe?", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
+            r.second.forEach { opt ->
+                val state = when { picked == null -> null; opt == r.first -> true; opt == picked -> false; else -> null }
+                Box(
+                    Modifier.shakeOnWrong(state == false, haptic = !young).padding(horizontal = 24.dp, vertical = 8.dp).fillMaxWidth().heightIn(min = optionHeight).clip(RoundedCornerShape(28.dp))
+                        .background(when (state) { true -> Good.copy(alpha = 0.3f); false -> KidCoral.copy(alpha = 0.25f); null -> KidSun.copy(alpha = 0.16f) })
+                        .semantics { if (state != null) stateDescription = if (state) "đúng" else "chưa đúng" }
+                        .kidClick("Chọn tranh", enabled = picked == null) {
+                            picked = opt
+                            if (opt == r.first) {
+                                score++
+                                scope.launch {
+                                    delay(900)
+                                    if (score >= 5) { score = 0; app.awardSticker("listen")?.let(reward) }
+                                    picked = null; r = round()
+                                }
+                            } else {
+                                app.tts.speak(r.first.en)
+                                scope.launch { delay(1400); picked = null }
                             }
-                        } else {
-                            app.tts.speak(r.first.en)
-                            scope.launch { delay(1400); picked = null }
-                        }
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Emoji.of(opt.emoji), fontSize = 72.sp)
-                    if (state == true) Text("  ${opt.en}", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(Emoji.of(opt.emoji), fontSize = 72.sp)
+                        if (state == true) Text("  ${opt.en}", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
@@ -446,7 +453,7 @@ fun KidPhonicsScreen(back: () -> Unit) {
         }
         val s = sounds[sel]
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(s.grapheme.replace("_", "-"), fontSize = 96.sp, fontWeight = FontWeight.Bold, color = KidCoral)
+            Text(s.grapheme.replace("_", "-"), fontSize = 96.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             s.examples.forEach { ex ->
                 Row(
                     Modifier.padding(6.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
@@ -455,7 +462,7 @@ fun KidPhonicsScreen(back: () -> Unit) {
                 ) {
                     Text(if (ex.emoji.isNotEmpty()) Emoji.of(ex.emoji) else Emoji.of("1F524"), fontSize = 44.sp)
                     Spacer(Modifier.size(14.dp))
-                    Text(highlight(ex.word, s.grapheme), fontSize = 32.sp, modifier = Modifier.weight(1f))
+                    Text(highlight(ex.word, s.grapheme, MaterialTheme.colorScheme.primary), fontSize = 32.sp, modifier = Modifier.weight(1f))
                     HearButton(ex.word, slow = true, size = 48)
                 }
             }
@@ -468,8 +475,8 @@ fun KidPhonicsScreen(back: () -> Unit) {
 }
 
 /** The word with the letters of the sound in red, e.g. "sh" in "ship"; "a_e" marks both a and e. */
-private fun highlight(word: String, grapheme: String) = androidx.compose.ui.text.buildAnnotatedString {
-    val red = androidx.compose.ui.text.SpanStyle(color = KidCoral, fontWeight = FontWeight.Bold)
+private fun highlight(word: String, grapheme: String, color: Color) = androidx.compose.ui.text.buildAnnotatedString {
+    val red = androidx.compose.ui.text.SpanStyle(color = color, fontWeight = FontWeight.Bold)
     val marks = BooleanArray(word.length)
     if (grapheme.contains('_')) {
         val (a, e) = grapheme.split('_')

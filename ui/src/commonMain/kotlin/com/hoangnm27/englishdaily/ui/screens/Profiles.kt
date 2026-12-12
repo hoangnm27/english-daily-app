@@ -97,6 +97,22 @@ fun Avatar(cp: String, size: Int = 44, selected: Boolean = false, description: S
     ) { Text(Emoji.of(cp), fontSize = (size * 0.55f).sp) }
 }
 
+/** The daily-limit chips of a kid's profile (10, 15, 20, 30, 45 minutes or none). A change reaches the profile store at once. */
+@Composable
+fun LimitChips(profile: LearnerProfile, modifier: Modifier = Modifier) {
+    val app = LocalApp.current
+    val scope = rememberCoroutineScope()
+    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf(10, 15, 20, 30, 45, 0).forEach { m ->
+            FilterChip(
+                selected = profile.dailyLimitMin == m,
+                onClick = { scope.launch { app.profiles.update { s -> s.copy(profiles = s.profiles.map { if (it.id == profile.id) it.copy(dailyLimitMin = m) else it }) } } },
+                label = { Text(if (m == 0) "Không giới hạn" else "$m phút") },
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfilesScreen(back: () -> Unit) {
@@ -141,17 +157,7 @@ fun ProfilesScreen(back: () -> Unit) {
                     if (!active && p.id != 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = { deleting = p }) { Text("Xoá") }
                     }
-                    if (p.age.isKid) {
-                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf(10, 15, 20, 30, 45, 0).forEach { m ->
-                                FilterChip(
-                                    selected = p.dailyLimitMin == m,
-                                    onClick = { scope.launch { app.profiles.update { s -> s.copy(profiles = s.profiles.map { if (it.id == p.id) it.copy(dailyLimitMin = m) else it }) } } },
-                                    label = { Text(if (m == 0) "Không giới hạn" else "$m phút") },
-                                )
-                            }
-                        }
-                    }
+                    if (p.age.isKid) LimitChips(p, Modifier.padding(top = 8.dp))
                 }
             }
             confirmKid?.let { k -> KidSwitchConfirm(k, state.hasPin, onDismiss = { confirmKid = null }) { confirmKid = null; switch(k.id) } }
