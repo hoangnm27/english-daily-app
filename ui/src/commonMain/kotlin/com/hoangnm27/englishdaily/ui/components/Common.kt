@@ -1,5 +1,18 @@
 package com.hoangnm27.englishdaily.ui.components
 
+import com.hoangnm27.englishdaily.ui.res.Res
+import com.hoangnm27.englishdaily.ui.res.back
+import com.hoangnm27.englishdaily.ui.res.previous_step
+import com.hoangnm27.englishdaily.ui.res.listen
+import com.hoangnm27.englishdaily.ui.res.speak
+import com.hoangnm27.englishdaily.ui.res.mic_listening
+import com.hoangnm27.englishdaily.ui.res.mic_idle
+import com.hoangnm27.englishdaily.ui.res.type_instead
+import com.hoangnm27.englishdaily.ui.res.type_placeholder
+import com.hoangnm27.englishdaily.ui.res.send
+import com.hoangnm27.englishdaily.ui.res.stop_speaking
+import com.hoangnm27.englishdaily.ui.res.all_levels
+import org.jetbrains.compose.resources.stringResource
 import com.hoangnm27.englishdaily.ui.StudyActivityWhile
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.fmtDecimal
@@ -126,7 +139,7 @@ fun Screen(
                 TopAppBar(
                     title = { Text(title, maxLines = 1, style = MaterialTheme.typography.titleLarge) },
                     navigationIcon = {
-                        if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại") }
+                        if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) }
                     },
                     actions = { actions() },
                 )
@@ -215,13 +228,13 @@ fun StepProgress(current: Int, total: Int, modifier: Modifier = Modifier, onPrev
     Column(modifier.fillMaxWidth()) {
         LinearProgressIndicator(
             progress = { if (total == 0) 0f else current.toFloat() / total },
-            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(8.dp)),
+            modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(10.dp)),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stepLabel(current, total), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp).weight(1f))
             // Learning screens pass onPrev so the learner can go back to the previous item; tests do not.
             if (onPrev != null && current > 0) TextButton(onClick = onPrev, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                Text("< Câu trước", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(Res.string.previous_step), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -332,7 +345,7 @@ fun scoreColor(score: Int): Color = when { score >= 80 -> Good; score >= 50 -> W
 @Composable
 fun SpeakButton(icon: ImageVector = Icons.AutoMirrored.Filled.VolumeUp, label: String? = null, onClick: () -> Unit) {
     if (label == null) {
-        IconButton(onClick = onClick) { Icon(icon, "Nghe") }
+        IconButton(onClick = onClick) { Icon(icon, stringResource(Res.string.listen)) }
     } else {
         OutlinedButton(colors = appOutlinedColors(), onClick = onClick, shape = RoundedCornerShape(50)) {
             Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(label)
@@ -405,14 +418,14 @@ fun MicButton(
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
                 ),
-            ) { Icon(if (active) Icons.Filled.Stop else Icons.Filled.Mic, "Nói", Modifier.size(36.dp)) }
+            ) { Icon(if (active) Icons.Filled.Stop else Icons.Filled.Mic, stringResource(Res.string.speak), Modifier.size(36.dp)) }
         }
         Text(
             when (state) {
-                ListenState.LISTENING -> "Đang nghe... nói đi"
+                ListenState.LISTENING -> stringResource(Res.string.mic_listening)
                 ListenState.HEARING -> partial.ifBlank { "..." }
                 ListenState.ERROR -> listener.lastError
-                ListenState.IDLE -> listener.lastError.ifBlank { "Bấm micro rồi nói tiếng Anh" }
+                ListenState.IDLE -> listener.lastError.ifBlank { stringResource(Res.string.mic_idle) }
             },
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
@@ -445,7 +458,7 @@ fun MicButton(
         var typing by remember { mutableStateOf(false) }
         var typed by remember { mutableStateOf("") }
         if (!allowTyping) Unit else if (!typing) {
-            TextButton(onClick = { typing = true }, enabled = enabled && !active) { Text("Không nói được? Gõ thay") }
+            TextButton(onClick = { typing = true }, enabled = enabled && !active) { Text(stringResource(Res.string.type_instead)) }
         } else {
             val send = {
                 val t = typed.trim()
@@ -454,12 +467,12 @@ fun MicButton(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 OutlinedTextField(
                     typed, studyInput { typed = it }, Modifier.weight(1f), singleLine = true,
-                    placeholder = { Text("Gõ câu trả lời tiếng Anh") },
+                    placeholder = { Text(stringResource(Res.string.type_placeholder)) },
                     // The keyboard's own action key sends, so the answer goes even when the keyboard covers "Gửi".
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { send() }),
                 )
-                TextButton(onClick = send, enabled = enabled) { Text("Gửi") }
+                TextButton(onClick = send, enabled = enabled) { Text(stringResource(Res.string.send)) }
             }
         }
     }
@@ -496,7 +509,7 @@ fun MicIconButton(
         enabled = enabled, modifier = Modifier.size(TOUCH_TARGET),
     ) {
         Icon(
-            if (active) Icons.Filled.Stop else Icons.Filled.Mic, if (active) "Dừng nói" else "Nói",
+            if (active) Icons.Filled.Stop else Icons.Filled.Mic, stringResource(if (active) Res.string.stop_speaking else Res.string.speak),
             tint = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
         )
     }
@@ -523,11 +536,11 @@ private fun NoSpeechInput(enabled: Boolean, allowTyping: Boolean, onUnavailable:
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 OutlinedTextField(
                     typed, studyInput { typed = it }, Modifier.weight(1f), singleLine = true,
-                    placeholder = { Text("Gõ câu trả lời tiếng Anh") },
+                    placeholder = { Text(stringResource(Res.string.type_placeholder)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { send() }),
                 )
-                TextButton(onClick = send, enabled = enabled) { Text("Gửi") }
+                TextButton(onClick = send, enabled = enabled) { Text(stringResource(Res.string.send)) }
             }
         } else if (onUnavailable != null) {
             TextButton(onClick = onUnavailable, enabled = enabled) { Text("Bỏ qua") }
@@ -628,7 +641,7 @@ fun LevelChips(selected: String?, onSelect: (String?) -> Unit, counts: Map<Strin
     androidx.compose.runtime.LaunchedEffect(empty) { if (empty) onSelect(null) }
     // One scrollable line instead of wrapping onto a second row.
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        androidx.compose.material3.FilterChip(selected == null, { onSelect(null) }, { Text("Tất cả") })
+        androidx.compose.material3.FilterChip(selected == null, { onSelect(null) }, { Text(stringResource(Res.string.all_levels)) })
         com.hoangnm27.englishdaily.data.Cefr.levels.forEach { l ->
             val n = counts[l]
             if (counts.isEmpty() || (n ?: 0) > 0) {

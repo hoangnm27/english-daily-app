@@ -1,5 +1,22 @@
 package com.hoangnm27.englishdaily.ui.components
 
+import com.hoangnm27.englishdaily.ui.res.Res
+import com.hoangnm27.englishdaily.ui.res.exit_title
+import com.hoangnm27.englishdaily.ui.res.exit_stay
+import com.hoangnm27.englishdaily.ui.res.exit_leave
+import com.hoangnm27.englishdaily.ui.res.exit_close
+import com.hoangnm27.englishdaily.ui.res.say_again
+import com.hoangnm27.englishdaily.ui.res.you_said
+import com.hoangnm27.englishdaily.ui.res.not_heard
+import com.hoangnm27.englishdaily.ui.res.retry
+import com.hoangnm27.englishdaily.ui.res.next_lesson
+import com.hoangnm27.englishdaily.ui.res.done
+import com.hoangnm27.englishdaily.ui.res.done_all_today
+import com.hoangnm27.englishdaily.ui.res.tile_xp
+import com.hoangnm27.englishdaily.ui.res.tile_result
+import com.hoangnm27.englishdaily.ui.res.tile_streak
+import com.hoangnm27.englishdaily.ui.res.streak_hint
+import org.jetbrains.compose.resources.stringResource
 import com.hoangnm27.englishdaily.ui.KeepScreenOn
 import com.hoangnm27.englishdaily.ui.PlatformBackHandler
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -97,7 +114,7 @@ const val DEFAULT_EXIT_TEXT = "Tiến độ bài này sẽ không được lưu.
  * leaves at once.
  */
 @Composable
-fun rememberExitGuard(dirty: Boolean, onExit: () -> Unit, text: String = DEFAULT_EXIT_TEXT, title: String = "Thoát bài?"): () -> Unit {
+fun rememberExitGuard(dirty: Boolean, onExit: () -> Unit, text: String = DEFAULT_EXIT_TEXT, title: String = stringResource(Res.string.exit_title)): () -> Unit {
     var ask by remember { mutableStateOf(false) }
     PlatformBackHandler(enabled = dirty) { ask = true }
     if (ask) AlertDialog(
@@ -105,8 +122,8 @@ fun rememberExitGuard(dirty: Boolean, onExit: () -> Unit, text: String = DEFAULT
         onDismissRequest = { ask = false },
         title = { Text(title) },
         text = { Text(text) },
-        confirmButton = { Button(onClick = { ask = false }) { Text("Ở lại") } },
-        dismissButton = { TextButton(onClick = { ask = false; onExit() }) { Text("Thoát") } },
+        confirmButton = { Button(onClick = { ask = false }) { Text(stringResource(Res.string.exit_stay)) } },
+        dismissButton = { TextButton(onClick = { ask = false; onExit() }) { Text(stringResource(Res.string.exit_leave)) } },
     )
     return { if (dirty) ask = true else onExit() }
 }
@@ -137,7 +154,7 @@ fun LessonScaffold(
         topBar = {
             Column {
                 TopAppBar(
-                    navigationIcon = { IconButton(onClick = exit) { Icon(Icons.Filled.Close, "Thoát bài") } },
+                    navigationIcon = { IconButton(onClick = exit) { Icon(Icons.Filled.Close, stringResource(Res.string.exit_close)) } },
                     title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium) },
                     actions = {
                         actions()
@@ -262,7 +279,7 @@ fun SpokenFeedback(
     heard: String?,
     actionText: String,
     onAction: () -> Unit,
-    secondaryText: String? = "Nói lại",
+    secondaryText: String? = stringResource(Res.string.say_again),
     onSecondary: () -> Unit = {},
     detail: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -271,7 +288,7 @@ fun SpokenFeedback(
         secondaryText = secondaryText, onSecondary = onSecondary,
         titleColor = if (score != null) scoreColor(score) else Color.Unspecified,
     ) {
-        if (heard != null) Text("Bạn nói: ${heard.ifBlank { "(không nghe ra)" }}")
+        if (heard != null) Text(stringResource(Res.string.you_said, heard.ifBlank { stringResource(Res.string.not_heard) }))
         detail()
     }
 }
@@ -319,7 +336,7 @@ fun LessonComplete(
     goNext: (String) -> Unit,
     onDone: () -> Unit,
     onRetry: (() -> Unit)? = null,
-    retryText: String = "Làm lại",
+    retryText: String = stringResource(Res.string.retry),
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val app = LocalApp.current
@@ -343,17 +360,17 @@ fun LessonComplete(
                     val (loaded, task) = next
                     if (loaded && task != null) {
                         Button(onClick = { goNext(task.route) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                            Text("Bài tiếp theo: ${task.title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(stringResource(Res.string.next_lesson, task.title), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (onRetry != null) OutlinedButton(colors = appOutlinedColors(), onClick = onRetry, modifier = Modifier.weight(1f)) { Text(retryText) }
-                            OutlinedButton(colors = appOutlinedColors(), onClick = onDone, modifier = Modifier.weight(1f)) { Text("Xong") }
+                            OutlinedButton(colors = appOutlinedColors(), onClick = onDone, modifier = Modifier.weight(1f)) { Text(stringResource(Res.string.done)) }
                         }
                     } else {
                         Button(
                             onClick = onDone, enabled = saved,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                        ) { Text(if (loaded) "Xong - hết bài hôm nay" else "Xong") }
+                        ) { Text(stringResource(if (loaded) Res.string.done_all_today else Res.string.done)) }
                         if (onRetry != null) OutlinedButton(colors = appOutlinedColors(), onClick = onRetry, enabled = saved, modifier = Modifier.fillMaxWidth()) { Text(retryText) }
                     }
                 }
@@ -368,12 +385,12 @@ fun LessonComplete(
             Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.ext.good, modifier = Modifier.size(64.dp))
             Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (xp != null) CompleteTile("+$xp", "XP", Modifier.weight(1f).fillMaxHeight())
-                if (score != null) CompleteTile(score, "kết quả", Modifier.weight(1f).fillMaxHeight())
-                CompleteTile(stats?.streakText ?: "0", "chuỗi ngày", Modifier.weight(1f).fillMaxHeight(), fire = true)
+                if (xp != null) CompleteTile("+$xp", stringResource(Res.string.tile_xp), Modifier.weight(1f).fillMaxHeight())
+                if (score != null) CompleteTile(score, stringResource(Res.string.tile_result), Modifier.weight(1f).fillMaxHeight())
+                CompleteTile(stats?.streakText ?: "0", stringResource(Res.string.tile_streak), Modifier.weight(1f).fillMaxHeight(), fire = true)
             }
             if (stats != null && !stats!!.todayCounts) Text(
-                "Hoàn thành 1 bài trong kế hoạch hoặc đạt 10 XP để tính ngày hôm nay vào chuỗi.",
+                stringResource(Res.string.streak_hint),
                 style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
