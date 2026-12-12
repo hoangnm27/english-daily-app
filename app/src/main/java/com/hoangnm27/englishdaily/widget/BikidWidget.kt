@@ -46,7 +46,7 @@ import kotlinx.coroutines.withContext
 
 /** What the widget shows. Loaded once per update, off the main thread. */
 data class WidgetData(
-    val streak: Int,
+    val streak: String,
     val todayXp: Int,
     val doneToday: Boolean,
     val en: String,
@@ -80,7 +80,7 @@ class BikidWidget : GlanceAppWidget() {
         val hidden = c.db.dao().hiddenKeys("phrase").first().toSet()
         val phrase = PhraseOfDay.pick(c.content.phrasebank.phrases, profile.level, today(), hidden)
         WidgetData(
-            streak = stats.streak,
+            streak = stats.streakText,
             todayXp = stats.todayXp,
             doneToday = stats.todayCounts,
             en = phrase?.en ?: "Practice a little every day.",

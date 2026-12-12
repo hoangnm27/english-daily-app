@@ -56,7 +56,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import kotlinx.datetime.toLocalDateTime
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,6 +80,7 @@ import com.hoangnm27.englishdaily.core.TestPrompt
 import com.hoangnm27.englishdaily.core.WeekDot
 import com.hoangnm27.englishdaily.core.goalProgress
 import com.hoangnm27.englishdaily.core.homeUi
+import com.hoangnm27.englishdaily.core.weekdayShortVi
 import com.hoangnm27.englishdaily.data.Emoji
 import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.ProfilesState
@@ -89,17 +89,16 @@ import com.hoangnm27.englishdaily.data.today
 import com.hoangnm27.englishdaily.ui.LocalTabNavigator
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
+import com.hoangnm27.englishdaily.ui.components.DelayedSkeleton
 import com.hoangnm27.englishdaily.ui.components.Pill
 import com.hoangnm27.englishdaily.ui.components.RetroStripes
 import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.theme.TitanRed
 import com.hoangnm27.englishdaily.ui.theme.Warn
 import com.hoangnm27.englishdaily.ui.theme.pillarColor
-import kotlinx.coroutines.delay
 
 // ======================= HOME =======================
 
-private val weekdayShort = listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN")
 private val weekdayLong = listOf("thứ 2", "thứ 3", "thứ 4", "thứ 5", "thứ 6", "thứ 7", "chủ nhật")
 
 @Composable
@@ -111,18 +110,16 @@ fun HomeScreen(go: (String) -> Unit) {
     val plan by remember { app.progress.plan() }.collectAsState(initial = null)
     val tests by app.progress.tests.collectAsState(initial = null)
     val days by app.progress.recentDays.collectAsState(initial = null)
+    val stats by app.progress.stats.collectAsState(initial = null)
     val levelProg by remember { app.progress.levelProgress() }.collectAsState(initial = null)
     val errors by app.progress.errors.collectAsState(initial = null)
     val profiles by app.profiles.state.collectAsState()
-    val ui = homeUi(profile, plan, tests, days, levelProg, errors?.size, today(), nowMillis())
+    val ui = homeUi(profile, plan, tests, days, stats, levelProg, errors?.size, today(), nowMillis())
 
     // A skeleton only when loading is slow enough to be seen; a short load shows the plain background.
-    var slow by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(200); slow = true }
     Crossfade(targetState = ui != null, label = "home") { ready ->
         if (ready && ui != null) HomeContent(ui, profiles, go)
-        else if (slow) HomeSkeleton()
-        else Box(Modifier.fillMaxSize())
+        else DelayedSkeleton { HomeSkeleton() }
     }
 }
 
@@ -231,7 +228,7 @@ private fun TodaySummary(ui: HomeUi, openProgress: () -> Unit) {
                     Icon(Icons.Filled.LocalFireDepartment, null, tint = Warn, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        if (ui.streak > 0) "Chuỗi ${ui.streak} ngày" else "Bắt đầu chuỗi hôm nay",
+                        if (ui.streak > 0) "Chuỗi ${ui.streakText} ngày" else "Bắt đầu chuỗi hôm nay",
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
@@ -252,7 +249,7 @@ private fun WeekStrip(week: List<WeekDot>) {
         week.forEach { d ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    weekdayShort[d.weekday], style = MaterialTheme.typography.labelSmall,
+                    weekdayShortVi[d.weekday], style = MaterialTheme.typography.labelSmall,
                     color = if (d.isToday) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = if (d.isToday) FontWeight.Bold else null,
                 )
@@ -378,12 +375,12 @@ private fun ProfileSheet(profiles: ProfilesState, myName: String, onDismiss: () 
     }
 }
 
-/** Grey shapes where the summary, hero and rows will be; shown only when loading takes over 200 ms. */
+/** Grey shapes where the summary, hero and rows will be; [DelayedSkeleton] shows them only when loading is slow. */
 @Composable
 private fun HomeSkeleton() {
     val c = MaterialTheme.colorScheme.surfaceVariant
     BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
-        Column(Modifier.fillMaxSize().padding(tabPadding(maxWidth, ReadingMax)).clearAndSetSemantics { contentDescription = "Đang tải" }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().padding(tabPadding(maxWidth, ReadingMax)), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.fillMaxWidth(0.6f).height(32.dp).clip(RoundedCornerShape(8.dp)).background(c))
             Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(16.dp)).background(c))
             Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(16.dp)).background(c))
