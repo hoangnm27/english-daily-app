@@ -241,7 +241,7 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
                     IconButton(onClick = { gate = true }) { Icon(Icons.Filled.Lock, "Khu phụ huynh", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
-            if (time != null) item(span = { GridItemSpan(columns) }) { KidTimeBar(time) }
+            if (time != null) item(span = { GridItemSpan(columns) }) { KidTimeBar(time, rememberKidNight(p?.kidNight == true)) }
             items(list) { t ->
                 Column(
                     Modifier.heightIn(min = tileHeight).clip(RoundedCornerShape(28.dp)).background(t.color.copy(alpha = 0.16f))
@@ -261,9 +261,9 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
     if (gate) PinDialog(app.profiles, onDismiss = { gate = false }) { gate = false; onParentUnlocked(); go("k/parent") }
 }
 
-/** Today's time left: a sun, a 16 dp bar of the remaining share and "Còn N phút". A screen reader gets one progress value. */
+/** Today's time left: a sun (a moon at night), a 16 dp bar of the remaining share and "Còn N phút". A screen reader gets one progress value. */
 @Composable
-private fun KidTimeBar(t: KidTimeLeft) {
+private fun KidTimeBar(t: KidTimeLeft, night: Boolean) {
     val text = "Còn ${t.minutes} phút"
     Row(
         Modifier.fillMaxWidth().heightIn(min = 32.dp).clearAndSetSemantics {
@@ -272,7 +272,8 @@ private fun KidTimeBar(t: KidTimeLeft) {
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(Emoji.of("1F31E"), fontSize = 24.sp)
+        // The row speaks for the emoji: one sentence with the minutes left, whether it is a sun or a moon.
+        Text(Emoji.of(kidTimeIcon(night)), fontSize = 24.sp)
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f).height(16.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(t.fraction).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.tertiary))

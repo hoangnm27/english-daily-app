@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.data
 
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.ForwardingFileSystem
@@ -124,5 +125,44 @@ class ProfilesTest {
     @Test fun emojiRejectsWhatIsNotACharacter() {
         assertFailsWith<IllegalArgumentException> { Emoji.of("110000") }
         assertFailsWith<IllegalArgumentException> { Emoji.of("D800") }
+    }
+
+    @Test fun renameTrimsAndNeverBlanksAName() = runTest {
+        val st = store()
+        st.rename(1, "  Henry ")
+        assertEquals("Henry", st.state.value.profiles.single().name)
+        st.rename(1, "   ")
+        assertEquals("Henry", st.state.value.profiles.single().name)
+        st.rename(99, "Nobody")
+        assertEquals(1, st.state.value.profiles.size)
+    }
+
+    @Test fun aBlankNameInTheListIsFilledFromThatProfilesOwnSettings() = runTest {
+        val fs = FakeFileSystem()
+        val st = store(fs)
+        val kid = st.add("Bi", AgeGroup.KID_6_8, "1F98A")
+        // Profile 1 has no name in the list; its settings hold "Henry" (set in onboarding). The kid already has one.
+        st.repairBlankNames { p -> if (p.id == 1) "Henry" else "Other" }
+        assertEquals(listOf("Henry", "Bi"), st.state.value.profiles.map { it.name })
+        assertEquals("Henry", st.state.value.profiles.first { it.id == 1 }.let { it.name })
+        assertEquals(kid.id, st.state.value.profiles[1].id)
+        // It survives a restart, and a second repair changes nothing.
+        st.repairBlankNames { "Changed" }
+        assertEquals("Henry", store(fs).state.value.profiles.first().name)
+    }
+
+    @Test fun theListFollowsAnameSavedInSettings() = runTest {
+        val st = store()
+        val names = kotlinx.coroutines.flow.MutableStateFlow("")
+        val job = backgroundScope.launch { st.followName(1, names) }
+        testScheduler.runCurrent()
+        assertEquals("", st.state.value.profiles.single().name)
+        names.value = "Henry"
+        testScheduler.runCurrent()
+        assertEquals("Henry", st.state.value.profiles.single().name)
+        names.value = "Henri"
+        testScheduler.runCurrent()
+        assertEquals("Henri", st.state.value.profiles.single().name)
+        job.cancel()
     }
 }

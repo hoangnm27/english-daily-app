@@ -84,4 +84,13 @@ class KidsSourceTest {
         val profiles = File("src/commonMain/kotlin/com/hoangnm27/englishdaily/ui/screens/Profiles.kt").readText()
         assertTrue("the sum field has no label", "label = { Text(\"Đáp án\") }" in profiles)
     }
+
+    @Test fun profileNamesAreSyncedFromBothRootsAndTheTimeBarPicksItsIcon() {
+        val ui = File("src/commonMain/kotlin/com/hoangnm27/englishdaily/ui")
+        assertTrue("App syncs names", "ProfileNameSync(services)" in File(ui, "App.kt").readText())
+        assertTrue("KidsRoot syncs names", "ProfileNameSync(services)" in code(kids.single { it.name == "KidsRoot.kt" }))
+        val app = code(kids.single { it.name == "KidsApp.kt" })
+        assertTrue("the time bar icon follows the night scheme", "kidTimeIcon(night)" in app && "rememberKidNight(" in app)
+        assertTrue("the bar speaks the minutes left", "contentDescription = text" in app)
+    }
 }

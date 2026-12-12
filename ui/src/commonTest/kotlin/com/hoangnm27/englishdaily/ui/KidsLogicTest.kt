@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui
 
+import com.hoangnm27.englishdaily.ui.kids.kidTimeIcon
 import com.hoangnm27.englishdaily.core.VoiceOption
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.ui.kids.confettiDots
@@ -195,5 +196,10 @@ class KidsLogicTest {
         val bars = lastSevenDays(listOf(DayLog(20000, seconds = 600)), 20000L, todayMinutes = 13)
         assertEquals(13, bars.last().minutes)
         assertEquals(10, lastSevenDays(listOf(DayLog(20000, seconds = 600)), 20000L).last().minutes)
+    }
+
+    @Test fun theTimeBarShowsAMoonAtNightAndASunByDay() {
+        assertEquals("1F319", kidTimeIcon(true))
+        assertEquals("1F31E", kidTimeIcon(false))
     }
 }

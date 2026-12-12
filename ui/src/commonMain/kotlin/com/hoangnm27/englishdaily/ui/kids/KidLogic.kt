@@ -63,6 +63,9 @@ internal fun kidTimeLeft(limitMin: Int, bonusMin: Int, usedMin: Int): KidTimeLef
     return KidTimeLeft(left, left.toFloat() / total)
 }
 
+/** The emoji at the start of the home time bar: a sun by day, a crescent moon while the night scheme shows. */
+internal fun kidTimeIcon(night: Boolean): String = if (night) "1F319" else "1F31E"
+
 /** One bar of the parent chart: a day, its weekday (0 = Monday) and the minutes studied. */
 internal data class DayBar(val day: Long, val weekday: Int, val minutes: Int, val isToday: Boolean)
 
