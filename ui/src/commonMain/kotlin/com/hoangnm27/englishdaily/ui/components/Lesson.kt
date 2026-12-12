@@ -387,8 +387,8 @@ fun LessonComplete(
 private fun CompleteTile(value: String, label: String, modifier: Modifier = Modifier, fire: Boolean = false) {
     Surface(
         modifier, shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        // A result block: tonal, no border (InfoCard's Tonal style).
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(Modifier.padding(vertical = 14.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically) {

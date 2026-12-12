@@ -72,6 +72,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
@@ -154,21 +155,47 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier.padding(top = 12.dp, bottom = 6.dp))
 }
 
+/**
+ * How an [InfoCard] sits on the page. [Outlined] is the list card of every screen. [Tonal] has no border and a lifted
+ * fill, for a banner, a hero or a result block. [Elevated] floats 1 dp above the page, for a result card.
+ */
+enum class CardStyle { Outlined, Tonal, Elevated }
+
 @Composable
 fun InfoCard(
     modifier: Modifier = Modifier,
     color: Color? = null,
     onClick: (() -> Unit)? = null,
     border: BorderStroke? = null,
+    style: CardStyle = CardStyle.Outlined,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        // A tappable card is one button for a screen reader.
-        modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onClick() } else Modifier),
-        shape = MaterialTheme.shapes.large,
-        border = border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors = CardDefaults.cardColors(containerColor = color ?: MaterialTheme.colorScheme.surfaceContainerLow),
-    ) { Column(Modifier.padding(16.dp)) { content() } }
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
+    val colors = when (style) {
+        CardStyle.Outlined -> CardDefaults.cardColors(containerColor = color ?: scheme.surfaceContainerLow)
+        CardStyle.Tonal -> CardDefaults.cardColors(containerColor = color ?: scheme.surfaceContainerHigh)
+        CardStyle.Elevated -> CardDefaults.elevatedCardColors(containerColor = color ?: scheme.surfaceContainerLow)
+    }
+    val elevation = if (style == CardStyle.Elevated) CardDefaults.elevatedCardElevation(defaultElevation = 1.dp) else CardDefaults.cardElevation()
+    // A control's edge meets 3:1 (outline), a plain card keeps the quiet outlineVariant, a tonal or elevated one has none.
+    val edge = border ?: when {
+        style != CardStyle.Outlined -> null
+        onClick != null -> BorderStroke(1.dp, scheme.outline)
+        else -> BorderStroke(1.dp, scheme.outlineVariant)
+    }
+    if (onClick != null) {
+        // Card(onClick) clips the ripple to the shape; it adds no role, so a tappable card is announced as a button here.
+        Card(
+            onClick = onClick,
+            modifier = modifier.fillMaxWidth().semantics { role = androidx.compose.ui.semantics.Role.Button },
+            shape = shape, border = edge, colors = colors, elevation = elevation,
+        ) { Column(Modifier.padding(16.dp)) { content() } }
+    } else {
+        Card(modifier = modifier.fillMaxWidth(), shape = shape, border = edge, colors = colors, elevation = elevation) {
+            Column(Modifier.padding(16.dp)) { content() }
+        }
+    }
 }
 
 @Composable

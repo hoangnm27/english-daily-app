@@ -234,14 +234,16 @@ fun EnglishDailyTheme(darkMode: String = "system", content: @Composable () -> Un
 
 // Kids: the same retro family, warmer and brighter, always light, with bigger type and rounder shapes.
 // High contrast text on cream keeps it easy to read for early readers.
-val KidCoral = Color(0xFFD9543F)
+// Coral and teal carry white text and are also drawn as text on the cream background: both reach 4.5:1 for either use
+// (KidsContrastTest). The 3.20.0 values (0xFFD9543F, 0xFF23897C) gave white on coral 3.97:1 and on teal 4.25:1.
+val KidCoral = Color(0xFFC2402B)
 val KidSun = Color(0xFFF0B13A)
-val KidTeal = Color(0xFF23897C)
+val KidTeal = Color(0xFF1C7A6D)
 val KidSky = Color(0xFF3F7FBF)
 val KidGrape = Color(0xFF8A5BB8)
 val KidLeaf = Color(0xFF5E9E3A)
 
-private val KidsLight = lightColorScheme(
+internal val KidsLight = lightColorScheme(
     primary = KidCoral,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFFFDCD3),

@@ -8,7 +8,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -47,6 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -97,7 +98,8 @@ fun KidGamesScreen(back: () -> Unit, go: (String) -> Unit) {
             itemsIndexed(games) { _, g ->
                 Column(
                     Modifier.aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(g.color.copy(alpha = 0.22f))
-                        .clickable { go(g.route) }.padding(12.dp),
+                        .kidClick("Mở trò ${g.title}") { go(g.route) }
+                        .semantics { contentDescription = "${g.title}. ${g.sub}" }.padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -154,7 +156,7 @@ fun KidMemoryGame(back: () -> Unit) {
                     Modifier.aspectRatio(0.85f).clip(RoundedCornerShape(20.dp))
                         .background(if (matched) Good.copy(alpha = 0.25f) else if (faceUp) KidSun.copy(alpha = 0.25f) else KidGrape.copy(alpha = 0.55f))
                         .border(2.dp, if (faceUp) KidSun else KidGrape, RoundedCornerShape(20.dp))
-                        .clickable(enabled = !faceUp && !busy) {
+                        .kidClick("Lật thẻ", enabled = !faceUp && !busy) {
                             open += c.id
                             app.tts.speak(c.word.en)
                             if (open.size == 2) {
@@ -242,7 +244,7 @@ fun KidBubbleGame(back: () -> Unit) {
                         .size(size).graphicsLayer { alpha = fade }.clip(CircleShape)
                         .background(if (wrong == w.emoji) KidCoral.copy(alpha = 0.5f) else colors[i % colors.size].copy(alpha = if (isPopped) 0f else 0.35f))
                         .border(3.dp, colors[i % colors.size].copy(alpha = if (isPopped) 0f else 0.8f), CircleShape)
-                        .clickable(enabled = popped == null) {
+                        .kidClick("Chạm bong bóng", enabled = popped == null) {
                             if (w.emoji == target.emoji) {
                                 popped = w.emoji
                                 score++
@@ -329,7 +331,7 @@ fun KidSpellGame(back: () -> Unit) {
                 Box(
                     Modifier.size(58.dp).clip(RoundedCornerShape(14.dp))
                         .background(if (isUsed) Color.Transparent else KidTeal.copy(alpha = 0.35f))
-                        .clickable(enabled = !isUsed) {
+                        .kidClick("Chọn chữ $ch", enabled = !isUsed) {
                             if (ch == target[typed.length]) {
                                 used += i; typed += ch; misses = 0
                                 if (typed == target) {
