@@ -295,6 +295,7 @@ private fun PinField(value: String, label: String, onChange: (String) -> Unit) {
                 Icon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, if (shown) "Ẩn PIN" else "Hiện PIN")
             }
         },
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
@@ -334,16 +335,16 @@ fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onD
         onDismissRequest = onDismiss,
         title = { Text(if (forgot) "Quên PIN" else if (hasPin) title else "Dành cho người lớn") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
                     forgot -> {
                         Text("Nhập mã khôi phục bạn đã ghi lại khi đặt PIN. PIN sẽ được tắt để đặt PIN mới.")
-                        OutlinedTextField(code, { code = it.take(12) }, label = { Text("Mã khôi phục") }, singleLine = true)
+                        OutlinedTextField(code, { code = it.take(12) }, label = { Text("Mã khôi phục") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     }
                     hasPin -> PinField(pin, "PIN") { pin = it; wrong = false }
                     else -> {
                         Text("$x + $y = ?", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(3); wrong = false }, label = { Text("Đáp án") }, singleLine = true,
+                        OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(3); wrong = false }, label = { Text("Đáp án") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                     }
                 }
