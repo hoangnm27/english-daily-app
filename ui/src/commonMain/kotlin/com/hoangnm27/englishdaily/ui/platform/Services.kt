@@ -120,6 +120,12 @@ interface Platform {
     @Composable fun rememberMicPermission(onGranted: () -> Unit): MicPermission
     /** The permissions asked at the end of onboarding. Returns the function that asks them; [onDone] runs after. */
     @Composable fun rememberStartupPermissions(onDone: () -> Unit): () -> Unit
+    /** Shown under the mic when the permission can only be turned on in the system settings. */
+    val micBlockedText: String
+        get() = "Micro đang bị tắt cho app. Bật lại trong cài đặt Android: Quyền -> Micro -> Cho phép."
+    /** Shown under the mic when answers go to an online recognizer because the phone has no offline one. */
+    val onlineOnlyText: String
+        get() = "Máy chưa có gói nhận giọng tiếng Anh offline nên đang nhận giọng qua mạng (chậm và hay lỗi khi sóng yếu). Khi có Wi-Fi: Cài đặt -> Tải gói nhận diện giọng nói offline."
     fun openAppSettings()
     /** Opens the system's text-to-speech voice settings, where the learner can add voices. */
     fun openSpeechSetup()

@@ -1,12 +1,18 @@
 package com.hoangnm27.englishdaily.ui
 
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import platform.UIKit.UIApplication
 
-// iOS has no system back button; leaving a lesson goes through the screen's own close button and its exit guard.
+// The iOS left-edge swipe is the back gesture: a lesson in progress asks before leaving, as on Android.
 @Composable
-actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) {}
+@OptIn(ExperimentalComposeUiApi::class)
+actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) {
+    // The iOS edge swipe arrives here once the view controller enables the back gesture (MainViewController).
+    BackHandler(enabled, onBack)
+}
 
 private var keepOnCount = 0
 
