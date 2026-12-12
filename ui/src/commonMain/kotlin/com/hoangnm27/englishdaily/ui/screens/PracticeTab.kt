@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import androidx.compose.ui.platform.LocalDensity
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.platform.Features
 import androidx.compose.runtime.getValue
@@ -43,10 +44,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.hoangnm27.englishdaily.ui.PracticeMax
-import com.hoangnm27.englishdaily.ui.practiceContentWidth
+import com.hoangnm27.englishdaily.ui.practiceColumns
 import com.hoangnm27.englishdaily.ui.tabInsets
 import com.hoangnm27.englishdaily.ui.tabPadding
-import com.hoangnm27.englishdaily.ui.tilesPerRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -124,7 +124,7 @@ fun PracticeScreen(go: (String) -> Unit) {
 
     BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
         // Tiles per row from the width the tiles actually get (the rail is already outside this box).
-        val per = tilesPerRow(practiceContentWidth(maxWidth))
+        val per = practiceColumns(maxWidth, LocalDensity.current.fontScale)
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = tabPadding(maxWidth, PracticeMax),
@@ -250,7 +250,7 @@ val allPracticeSections: List<Pair<String, List<PracticeItem>>> = listOf(
 private fun PracticeTile(t: PracticeItem, pillar: Pillar, badge: String?, go: (String) -> Unit, modifier: Modifier = Modifier) {
     InfoCard(modifier = modifier, onClick = { go(t.route) }) {
         TintedIcon(t.icon, pillar)
-        Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+        Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
         // The badge takes the subtitle's second line.
         Text(t.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (badge != null) 1 else 2, overflow = TextOverflow.Ellipsis)
         if (badge != null) Text(badge, style = MaterialTheme.typography.labelMedium, color = badgeColor(badge), maxLines = 1, overflow = TextOverflow.Ellipsis)

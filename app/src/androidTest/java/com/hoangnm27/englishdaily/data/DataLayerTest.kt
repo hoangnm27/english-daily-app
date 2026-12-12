@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -104,6 +105,17 @@ class DataLayerTest {
         BackupRepository(db, prefs).restore(backup("new"))
         assertEquals(20_799L, prefs.errorsReviewedDay.first())
         assertEquals("new", prefs.current().name)
+    }
+
+    @Test fun howToSeenLivesOutsideTheProfileAndTheBackup() = runBlocking {
+        assertEquals(emptySet<String>(), prefs.howToSeen.first())
+        prefs.markHowToSeen("grammar")
+        prefs.markHowToSeen("ipa")
+        assertEquals(setOf("grammar", "ipa"), prefs.howToSeen.first())
+        val json = BackupRepository(db, prefs).export("test")
+        assertFalse("how_to_seen" in json)
+        BackupRepository(db, prefs).restore(backup("restored"))
+        assertEquals(setOf("grammar", "ipa"), prefs.howToSeen.first())
     }
 
     @Test fun xpOfAPlanTaskStartsTheStreak() = runBlocking {

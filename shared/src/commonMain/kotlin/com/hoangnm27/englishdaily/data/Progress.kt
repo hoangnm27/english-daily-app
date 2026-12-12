@@ -89,6 +89,16 @@ data class Stats(
     val streakText: String get() = if (streakCapped) "${ProgressRepository.STATS_DAYS}+" else "$streak"
 }
 
+/** Sounds a learner works on each day. */
+const val SOUNDS_PER_DAY = 3
+
+/**
+ * The next [SOUNDS_PER_DAY] IPA sounds not yet finished ([doneIds] holds lesson ids, so a sound is done when
+ * "ipa:<id>" is in it). Empty from B2: the roadmap then moves on to intonation. Used by the daily plan and by the IPA list.
+ */
+fun nextSounds(ipa: List<IpaSound>, doneIds: Set<String>, level: String): List<IpaSound> =
+    if (Cefr.rank(level) >= Cefr.rank("B2")) emptyList() else ipa.filter { "ipa:${it.id}" !in doneIds }.take(SOUNDS_PER_DAY)
+
 class ProgressRepository(
     private val dao: AppDao,
     private val content: ContentRepository,
@@ -243,7 +253,7 @@ class ProgressRepository(
 
         // 1. Pronunciation: IPA first (3 sounds a day), shadowing once all sounds are seen
         // IPA comes first for A1-B1, as the video says; from B2 the learner goes straight to intonation work.
-        val nextSounds = if (cur >= Cefr.rank("B2")) emptyList() else content.ipa.filter { "ipa:${it.id}" !in ids }.take(3)
+        val nextSounds = nextSounds(content.ipa, ids, profile.level)
         if (nextSounds.isNotEmpty()) {
             list += PlanTask(
                 "pron", Pillar.PRONUNCIATION, "Phát âm: ${nextSounds.joinToString("  ") { "/${it.symbol}/" }}",

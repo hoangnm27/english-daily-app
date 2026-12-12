@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.core.DataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -58,6 +59,8 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
         val tracks = stringPreferencesKey("tracks")
         /** UI state, not part of [Profile] and so not in backups: the epoch day the error review was last finished. */
         val errorsReviewedDay = longPreferencesKey("errors_reviewed_day")
+        /** UI state, not part of [Profile] and so not in backups: the "Cách học" cards the learner has already seen. */
+        val howToSeen = stringSetPreferencesKey("how_to_seen")
     }
 
     val profile: Flow<Profile> = dataStore.data.map { it.toProfile() }
@@ -69,6 +72,13 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setErrorsReviewedDay(day: Long) {
         dataStore.edit { it[K.errorsReviewedDay] = day }
+    }
+
+    /** Keys of the "Cách học" cards already seen (one per list screen). Kept outside [Profile], so backups skip it. */
+    val howToSeen: Flow<Set<String>> = dataStore.data.map { it[K.howToSeen] ?: emptySet() }
+
+    suspend fun markHowToSeen(key: String) {
+        dataStore.edit { it[K.howToSeen] = (it[K.howToSeen] ?: emptySet()) + key }
     }
 
     private fun Preferences.toProfile() = Profile(
