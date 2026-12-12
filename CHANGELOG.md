@@ -2,6 +2,32 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.22.0] - 2026-12-13
+
+Fixes from a self-test of the app: a crafted backup can no longer break the start-up, downloaded AI models are checked, the kids lock and extra time behave, weak lessons say so, and the screens read better at large text sizes.
+
+### Security
+- Backup import: every setting is clamped to the range Settings offers (reminder hour 0-23, hesitation 2-10 seconds, speech rate 0.5-1.3, and so on), also for values already stored, so a file with a reminder hour of 99 no longer crashes the app at every start. A file over 20 MB, or with more than 200 000 rows, is refused. The file is read and parsed off the main thread.
+- The reminder scheduler never throws; a failure goes to the crash log.
+- AI models: both downloads are pinned to a fixed Hugging Face commit. The tutor model is now checked by SHA-256 after the download (the pronunciation model already was), and the result of the file rename is checked. A checked file gets a marker next to it. Models downloaded by an earlier version are checked once in the background after the update; a file that does not match is deleted and the usual download prompt appears.
+- One download job per model, also after the app is killed and reopened: the running job is followed instead of started again.
+- The parent gate's wrong-answer lock (30 seconds after five misses, doubling up to 15 minutes) is kept on the phone, so closing the app no longer resets it. The sum asked when no PIN is set counts too.
+
+### Fixed
+- Kids: the daily limit stops counting while the time-up screen or the parent gate shows, so "15 more minutes" gives 15 minutes from the tap. The lock no longer flips back to the home screen for a moment after the last minute is saved.
+- A grammar lesson finished with a score under 50 shows "Cần ôn" in amber, in the list and on Hôm nay, instead of a green tick. It still counts as done for the path and the plan.
+- Lesson progress bar: the track is visible and question 1 shows a first segment.
+- Answer options are neutral before checking, with a radio circle; the colour only appears after "Kiểm tra". The info icon on banners is no longer red.
+- Font size 150%: the Hôm nay ring label stays inside the ring and row subtitles take two lines.
+- Wording: "Việt sang Anh", "Lên A2: 6%", "Thời gian chờ gợi ý", "Giai đoạn 2 - đọc tự nhiên", and no repeated prefixes in Hôm nay rows.
+- Small items: IPA symbols never break across lines, the two "Nghe" buttons in the IPA lesson say what they play, selected filter chips share one colour, and kids screens keep rows aligned with Trước/Tiếp at the bottom.
+
+### Changed
+- The Phòng phát âm tile on the kids home reads the model's marker once per resume instead of the file on every redraw.
+- The two AI models free their memory when Android asks apps to give memory back, and load again on the next use (the chat shows "Đang nạp model" for a few seconds).
+- Leaving the app also stops a recorded clip that was still playing.
+- Kids story pictures decode off the main thread.
+
 ## [3.14.0] - 2026-12-12
 
 Internal: the adult screens now live in shared code that the iPhone version will use. Screens and behaviour stay the same on Android.

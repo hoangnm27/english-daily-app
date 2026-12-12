@@ -40,6 +40,22 @@ class EngineSourceTest {
         assertEquals("one onTrimMemory", 1, Regex("""override fun onTrimMemory""").findAll(app).count())
     }
 
+    @Test fun theKidsLabTileReadsTheMarkerOncePerResume() {
+        val main = src("MainActivity.kt")
+        assertTrue("a state, not a file read in the lambda", "pronLabReady = { pronLabReady }" in main)
+        assertTrue("no file length read in MainActivity", "modelFile.length()" !in main)
+        val resume = main.substringAfter("override fun onResume()").substringBefore("override fun onPause()")
+        assertTrue("refreshed on resume", "pronLabReady = app.shared.pron.labReady()" in resume)
+        val pron = src("pron/PhonemeEngine.kt")
+        assertTrue("the marker decides, a legacy sized file counts until the start-up check ends",
+            "ModelFile.isReady(modelFile) || (!legacyChecked && modelFile.length() == MODEL_BYTES)" in pron)
+    }
+
+    @Test fun theVersionIs322() {
+        val gradle = File("build.gradle.kts").readText()
+        assertTrue("versionCode = 32200" in gradle && "versionName = \"3.22.0\"" in gradle)
+    }
+
     @Test fun onPauseStopsTheAudioPlayerToo() {
         val main = src("MainActivity.kt")
         val pause = main.substringAfter("override fun onPause()").substringBefore("BikidWidget.refresh")

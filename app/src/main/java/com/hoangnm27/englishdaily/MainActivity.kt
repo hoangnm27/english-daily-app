@@ -15,6 +15,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.lifecycleScope
 import com.hoangnm27.englishdaily.widget.BikidWidget
@@ -32,7 +34,6 @@ import com.hoangnm27.englishdaily.ui.kids.KidsRoot
 import com.hoangnm27.englishdaily.ui.kids.isKidNight
 import com.hoangnm27.englishdaily.ui.kids.kidLocalHour
 import com.hoangnm27.englishdaily.ui.kids.rememberKidNight
-import com.hoangnm27.englishdaily.pron.PhonemeEngine
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -44,6 +45,8 @@ class MainActivity : ComponentActivity() {
     private var switching = false
     // The latest save the clock started, so the widget refresh on pause can wait for it.
     private var lastSave: Job? = null
+    // Whether the kids' Phòng phát âm tile shows: read from the model's marker once per resume, not on every recomposition.
+    private var pronLabReady by mutableStateOf(false)
     private fun now() = android.os.SystemClock.elapsedRealtime()
 
     // Study time: counted from resume to pause and saved every minute, to the container (profile) it belongs to.
@@ -60,6 +63,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val app = application as EnglishDailyApp
         val c = app.container
+        pronLabReady = app.shared.pron.labReady()
         // Switching profile rebuilds the container, then starts a fresh activity so every screen gets the new
         // one. Not recreate(): that restores the old navigation back stack, which could put a child straight
         // into the parent area, or keep an adult on the screen they switched from.
@@ -111,7 +115,7 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalApp provides c, LocalProfileSwitcher provides switchProfile, LocalStudyClock provides clock, LocalStudyActivity provides studyActivity) {
                 if (c.profile.age.isKid) {
                     // Adults: App() applies the voice settings; KidsRoot applies the child's, with the optional higher pitch.
-                    KidsRoot(c, androidKidsRoutes, pronLabReady = { c.pron.modelFile.length() == PhonemeEngine.MODEL_BYTES })
+                    KidsRoot(c, androidKidsRoutes, pronLabReady = { pronLabReady })
                 } else {
                     App(c, settingsExtras, androidRoutes)
                 }
@@ -123,6 +127,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         val app = application as EnglishDailyApp
         app.currentActivity = this
+        pronLabReady = app.shared.pron.labReady()
         clock.resume(now(), app.container)
         // Save the time every minute too, so a killed process (crash, force stop, update) loses at most
         // a minute of a child's daily limit instead of the whole session.
