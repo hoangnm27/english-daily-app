@@ -406,9 +406,10 @@ private fun SentenceLab() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Legend() {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 10.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 10.dp)) {
         listOf(Good to "Tốt", Warn to "Gần đúng", Bad to "Cần sửa", MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f) to "Không chấm").forEach { (c, t) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).clip(RoundedCornerShape(50)).background(c))

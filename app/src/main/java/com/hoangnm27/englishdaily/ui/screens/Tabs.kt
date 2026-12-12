@@ -1,5 +1,9 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.runtime.setValue
@@ -117,7 +121,7 @@ fun HomeScreen(go: (String) -> Unit) {
             val next = plan.firstOrNull { !it.done }
             androidx.compose.material3.Button(
                 onClick = { go(next?.route ?: "errors") },
-                modifier = Modifier.fillMaxWidth().height(64.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
                 shape = MaterialTheme.shapes.large,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = com.hoangnm27.englishdaily.ui.theme.TitanRed,
@@ -129,15 +133,16 @@ fun HomeScreen(go: (String) -> Unit) {
                         if (next != null) (if (doneCount == 0) "Bắt đầu học hôm nay" else "Học tiếp") else "Xong bài hôm nay - ôn lỗi cũ",
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    if (next != null) Text("${next.title} - ${next.minutes} phút", style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                    if (next != null) Text("${next.title} - ${next.minutes} phút", style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile(Icons.Filled.LocalFireDepartment, Warn, "${stats?.streak ?: 0}", "chuỗi ngày", Modifier.weight(1f))
-                StatTile(Icons.Filled.Bolt, Gold, "${stats?.todayXp ?: 0}", "XP hôm nay", Modifier.weight(1f))
-                StatTile(Icons.Filled.CheckCircle, Good, "$doneCount/${plan.size}", "bài hôm nay", Modifier.weight(1f))
+            // Tiles share one height when a label wraps to two lines.
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(Icons.Filled.LocalFireDepartment, Warn, "${stats?.streak ?: 0}", "chuỗi ngày", Modifier.weight(1f).fillMaxHeight())
+                StatTile(Icons.Filled.Bolt, Gold, "${stats?.todayXp ?: 0}", "XP hôm nay", Modifier.weight(1f).fillMaxHeight())
+                StatTile(Icons.Filled.CheckCircle, Good, "$doneCount/${plan.size}", "bài hôm nay", Modifier.weight(1f).fillMaxHeight())
             }
         }
         if (tests.isEmpty()) item {
@@ -206,7 +211,7 @@ private fun StatTile(icon: ImageVector, color: Color, value: String, label: Stri
     InfoCard(modifier) {
         Icon(icon, null, tint = color)
         Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
     }
 }
 
@@ -327,8 +332,8 @@ fun PracticeScreen(go: (String) -> Unit) {
         practiceSections.forEach { (title, tiles) ->
             item(key = title) { SectionTitle(title) }
             items(tiles.chunked(2), key = { row -> row.first().route }) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { t -> PracticeTile(t, go, Modifier.weight(1f)) }
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { t -> PracticeTile(t, go, Modifier.weight(1f).fillMaxHeight()) }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
@@ -392,10 +397,10 @@ fun ProgressScreen(go: (String) -> Unit) {
     ) {
         item { Text("Tiến bộ", style = MaterialTheme.typography.headlineMedium) }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile(Icons.Filled.LocalFireDepartment, Warn, "${stats?.streak ?: 0}", "chuỗi ngày", Modifier.weight(1f))
-                StatTile(Icons.Filled.Bolt, Gold, "${stats?.totalXp ?: 0}", "tổng XP", Modifier.weight(1f))
-                StatTile(Icons.Filled.CheckCircle, Good, "${stats?.daysLearned ?: 0}", "ngày đã học", Modifier.weight(1f))
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(Icons.Filled.LocalFireDepartment, Warn, "${stats?.streak ?: 0}", "chuỗi ngày", Modifier.weight(1f).fillMaxHeight())
+                StatTile(Icons.Filled.Bolt, Gold, "${stats?.totalXp ?: 0}", "tổng XP", Modifier.weight(1f).fillMaxHeight())
+                StatTile(Icons.Filled.CheckCircle, Good, "${stats?.daysLearned ?: 0}", "ngày đã học", Modifier.weight(1f).fillMaxHeight())
             }
         }
         item {
@@ -448,9 +453,9 @@ fun ProgressScreen(go: (String) -> Unit) {
                 val byStage = cards.groupBy { if (it.stage >= Srs.MASTERED) 6 else it.stage }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     (1..6).forEach { s ->
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("${byStage[s]?.size ?: 0}", fontWeight = FontWeight.Bold)
-                            Text(Srs.stageLabel(s), style = MaterialTheme.typography.labelSmall)
+                            Text(Srs.stageLabel(s), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, minLines = 2)
                         }
                     }
                 }

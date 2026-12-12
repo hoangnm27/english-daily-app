@@ -168,13 +168,19 @@ private val Display = FontFamily(
     Font(R.font.bitter, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
     Font(R.font.bitter, FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
 )
-private val AppTypography = Typography(
+// Small roles start from the Material 3 defaults (weights and line-height style kept) and are raised for an
+// A2 reader: 11-12sp instructions and captions are the text most likely to be skipped.
+private val M3 = Typography()
+internal val AppTypography = Typography(
     headlineLarge = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 30.sp),
     headlineMedium = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 26.sp),
     titleLarge = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 21.sp),
     titleMedium = TextStyle(fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
     bodyLarge = TextStyle(fontSize = 17.sp, lineHeight = 25.sp),
     bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 22.sp),
+    bodySmall = M3.bodySmall.copy(fontFamily = FontFamily.Default, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.25.sp),
+    labelMedium = M3.labelMedium.copy(fontFamily = FontFamily.Default, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.5.sp),
+    labelSmall = M3.labelSmall.copy(fontFamily = FontFamily.Default, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp),
 )
 
 private val AppShapes = Shapes(
@@ -227,7 +233,7 @@ private val KidsLight = lightColorScheme(
     error = BadFill,
 )
 
-private val KidsTypography = Typography(
+internal val KidsTypography = Typography(
     headlineLarge = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 34.sp),
     headlineMedium = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 28.sp),
     titleLarge = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 24.sp),
