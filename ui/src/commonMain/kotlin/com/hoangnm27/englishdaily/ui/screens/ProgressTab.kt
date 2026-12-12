@@ -176,9 +176,7 @@ private fun LevelCard(ui: ProgressUi, go: (String) -> Unit) {
             )
         } else Text("Chưa có bài kiểm tra - trình độ đang lấy theo lựa chọn lúc đầu")
         // The one filled primary button of the tab (the empty card's action is a text button).
-        Button(onClick = { go(if (t == null) "test/placement" else "test/weekly") }, modifier = Modifier.padding(top = 8.dp)) {
-            Text(if (t == null) "Làm bài kiểm tra đầu vào" else "Kiểm tra lại ngay")
-        }
+        Button(onClick = { go(ui.levelAction.route) }, modifier = Modifier.padding(top = 8.dp)) { Text(ui.levelAction.label) }
     }
 }
 

@@ -260,6 +260,8 @@ data class ProgressUi(
     val startRoute: String,
     val level: String,
     val latestTest: LevelTest?,
+    /** The level card's one filled button: the placement test for a learner who has none, else the weekly retake. */
+    val levelAction: LevelCardAction,
     val testDelta: TestDelta?,
     val checkChart: ChartData?,
     val latency: LatencyTrend?,
@@ -312,6 +314,7 @@ fun progressUi(
         startRoute = plan.firstOrNull { !it.done }?.route ?: "quick",
         level = profile.level,
         latestTest = latest,
+        levelAction = levelCardAction(tests),
         testDelta = delta,
         checkChart = if (newLearner || checks.size < MIN_CHART_POINTS) null
         else ChartData(checks.map { it.checkScore!!.toFloat() }, checks.map { it.day }),
