@@ -115,6 +115,7 @@ fun Screen(
     Scaffold(
         // Edge-to-edge ignores adjustResize, so shrink the screen above the keyboard ourselves.
         modifier = Modifier.imePadding(),
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             Column {
                 TopAppBar(
