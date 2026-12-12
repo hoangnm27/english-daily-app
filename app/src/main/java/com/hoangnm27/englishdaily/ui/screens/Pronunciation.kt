@@ -1,5 +1,16 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.LessonScaffold
+import com.hoangnm27.englishdaily.ui.components.LessonActions
+import com.hoangnm27.englishdaily.ui.components.MainAction
+import com.hoangnm27.englishdaily.ui.components.SecondaryAction
+import com.hoangnm27.englishdaily.ui.components.LessonComplete
+import com.hoangnm27.englishdaily.ui.components.SpokenFeedback
+import com.hoangnm27.englishdaily.ui.components.stepLabel
+import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
+import com.hoangnm27.englishdaily.ui.components.rememberMicPermission
+import androidx.compose.runtime.key
+import androidx.compose.ui.text.style.TextAlign
 import com.hoangnm27.englishdaily.ui.components.rememberExitGuard
 import com.hoangnm27.englishdaily.ui.components.rememberOnceSaver
 import com.hoangnm27.englishdaily.ui.components.TappableSentence
@@ -124,7 +135,7 @@ fun IpaListScreen(back: () -> Unit, go: (String) -> Unit) {
 }
 
 @Composable
-fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit) {
+fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (String) -> Unit) {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
     val profile by app.prefs.profile.collectAsState(initial = Profile())
@@ -136,13 +147,30 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit) {
     // minimal pair listening quiz
     var quizWord by remember(id) { mutableStateOf<String?>(null) }
     var quizPick by remember(id) { mutableStateOf<String?>(null) }
+    var finished by remember(id) { mutableStateOf(false) }
+    val saver = rememberOnceSaver(id)
 
-    val exit = rememberExitGuard(dirty = results.isNotEmpty(), onExit = back)
-    Screen("/${s.symbol}/", exit) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+    if (finished) {
+        // Pays even with no attempt (avg 60), as before: the sound page itself is the lesson.
+        val avg = if (results.isEmpty()) 60 else results.values.map { it.score }.average().toInt()
+        LaunchedEffect(saver) { saver.run { app.progress.completeLesson("ipa:${s.id}", "ipa", avg, xp = 5, taskId = "pron") } }
+        val next = sounds.getOrNull(sounds.indexOf(s) + 1)
+        LessonComplete(
+            title = "Xong âm /${s.symbol}/", xp = 5, score = if (results.isEmpty()) null else "$avg",
+            taskId = "pron", saved = saver.done, goNext = goNext, onDone = back,
         ) {
+            if (next != null) OutlinedButton(
+                onClick = { back(); go("ipa/${next.id}") }, enabled = saver.done, modifier = Modifier.fillMaxWidth(),
+            ) { Text("Học âm tiếp: /${next.symbol}/") }
+        }
+        return
+    }
+
+    LessonScaffold(
+        title = "/${s.symbol}/", progress = null, progressLabel = null,
+        dirty = results.isNotEmpty(), onExit = back,
+        bottomBar = { LessonActions { MainAction("Xong âm này") { app.tts.stop(); finished = true } } },
+    ) {
             InfoCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("/${s.symbol}/", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -205,21 +233,6 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit) {
 
             SectionTitle("3. Thu âm giọng mình, so với mẫu")
             RecordCompare(text = s.examples.joinToString(", "))
-
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = {
-                    val avg = if (results.isEmpty()) 60 else results.values.map { it.score }.average().toInt()
-                    scope.launch {
-                        app.progress.completeLesson("ipa:${s.id}", "ipa", avg, xp = 5, taskId = "pron")
-                        val next = sounds.getOrNull(sounds.indexOf(s) + 1)
-                        back()
-                        if (next != null) go("ipa/${next.id}")
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Xong âm này - sang âm tiếp") }
-        }
     }
 }
 
@@ -239,7 +252,7 @@ fun RecordCompare(text: String, showText: Boolean = true) {
     val playing by recorder.playing.collectAsState()
     // Keyed by the sentence: moving to the next sentence must not offer the previous recording.
     var has by remember(text) { mutableStateOf(false) }
-    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val mic = rememberMicPermission(onGranted = { app.tts.stop(); recorder.start() })
     InfoCard {
         if (showText) {
             Text(text, style = MaterialTheme.typography.titleMedium)
@@ -248,7 +261,7 @@ fun RecordCompare(text: String, showText: Boolean = true) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { app.tts.speak(text) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Text(" Mẫu") }
             Button(onClick = {
-                if (!hasMic(ctx)) { perm.launch(Manifest.permission.RECORD_AUDIO); return@Button }
+                if (!hasMic(ctx)) { mic.request(); return@Button }
                 if (recording) { recorder.stop(); has = recorder.hasRecording() } else { app.tts.stop(); recorder.start() }
             }) {
                 Icon(if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord, null)
@@ -262,6 +275,7 @@ fun RecordCompare(text: String, showText: Boolean = true) {
             "Nghe mẫu -> thu âm -> nghe lại giọng mình -> tìm chỗ khác mẫu -> sửa và thu lại.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp),
         )
+        if (mic.blocked) MicBlockedNotice()
     }
 }
 
@@ -306,7 +320,7 @@ fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
 }
 
 @Composable
-fun ShadowScreen(id: String, back: () -> Unit) {
+fun ShadowScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
     val set = app.content.shadowing.first { it.id == id }
@@ -316,71 +330,74 @@ fun ShadowScreen(id: String, back: () -> Unit) {
     val scores = remember(id) { mutableStateMapOf<Int, Int>() }
     var last by remember(id) { mutableStateOf<MatchResult?>(null) }
     var showVi by remember(id) { mutableStateOf(false) }
+    var compare by remember(id) { mutableStateOf(false) }
     // Saved once, when the set is first finished; "Luyện lại" is practice and does not pay again.
     val saver = rememberOnceSaver(id)
-    val exit = rememberExitGuard(dirty = scores.isNotEmpty() && idx < set.sentences.size, onExit = back)
+    val n = set.sentences.size
 
-    Screen(set.theme, exit) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    if (idx >= n) {
+        val avg = if (scores.isEmpty()) 0 else scores.values.average().toInt()
+        LaunchedEffect(saver) { saver.run { app.progress.completeLesson(set.id, "shadowing", avg, 10, "pron") } }
+        LessonComplete(
+            title = "Xong: ${set.theme}", xp = 10, score = "$avg", taskId = "pron", saved = saver.done,
+            goNext = goNext, onDone = back, onRetry = { idx = 0; scores.clear(); last = null; showVi = false },
+            retryText = "Luyện lại",
         ) {
-            if (set.videoId.isNotBlank()) VideoChip("Xem video gốc: ${set.theme} (English Singsing)", youtube(set.videoId))
-            else {
-                Text(
-                    "Cấp ${set.level}: nghe giọng đọc của app từng câu, dừng, nhại lại y chang cả lên xuống giọng. " +
-                        "Muốn nghe người bản xứ nói tự nhiên ở tốc độ thật: kênh Rachel's English.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                VideoChip("Rachel's English - hội thoại thật", "https://www.youtube.com/@rachelsenglish")
-            }
-            if (idx >= set.sentences.size) {
-                val avg = if (scores.isEmpty()) 0 else scores.values.average().toInt()
-                InfoCard {
-                    Text("Hoàn thành!", style = MaterialTheme.typography.titleLarge)
-                    Text("Điểm rõ ràng trung bình: $avg", color = scoreColor(avg), fontWeight = FontWeight.Bold)
-                    Text("Mẹo: luyện lại tới khi đọc y như băng, kể cả lên xuống giọng.", style = MaterialTheme.typography.bodySmall)
-                }
-                LaunchedEffect(Unit) { saver.run { app.progress.completeLesson(set.id, "shadowing", avg, 10, "pron") } }
-                Button(onClick = back, enabled = saver.done, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (saver.done) "Đã lưu - Xong" else "Đang lưu...")
-                }
-                OutlinedButton(onClick = { idx = 0; scores.clear(); last = null }, modifier = Modifier.fillMaxWidth()) { Text("Luyện lại") }
-                return@Column
-            }
-            StepProgress(idx, set.sentences.size, onPrev = { idx--; last = null; showVi = false })
-            val sen = set.sentences[idx]
-            InfoCard {
-                TappableSentence(sen.en, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp))
-                TextButton(onClick = { showVi = !showVi }) { Text(if (showVi) sen.vi else "Xem nghĩa") }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Nghe") { app.tts.speak(sen.en) }
-                    SpeakButton(Icons.Filled.SlowMotionVideo, "Chậm") { app.tts.speak(sen.en, slow = true) }
-                }
-            }
-            Text("Bước 1 - nhại lại y chang rồi bấm micro để chấm độ rõ:", style = MaterialTheme.typography.bodyMedium)
-            MicButton(listener, allowTyping = false, expected = sen.en, beforeStart = { app.tts.stop() }) { res ->
-                val (heard, m) = Scoring.bestMatch(sen.en, res.alternatives)
-                last = m
-                scope.launch { app.progress.logSpeech("shadow", sen.en, heard, m.score, res.latencyMs) }
-            }
-            last?.let { m ->
-                InfoCard {
-                    Text("${m.score} - ${Scoring.verdict(m.score)}", color = scoreColor(m.score), fontWeight = FontWeight.Bold)
-                    WordMarks(m.marks)
-                    if (m.marks.any { !it.ok }) Text("Từ đỏ: máy chưa nghe ra - nghe mẫu chậm rồi nói lại rõ hơn.", style = MaterialTheme.typography.bodySmall)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { last = null }) { Text("Thử lại") }
-                    Button(onClick = { scores[idx] = m.score; last = null; showVi = false; idx++ }) { Text("Câu tiếp") }
-                }
-            }
-            // Optional second step, collapsed by default so there is one obvious recording control.
-            var compare by remember(id) { mutableStateOf(false) }
-            TextButton(onClick = { compare = !compare }) {
-                Text(if (compare) "Ẩn phần tự so giọng" else "Bước 2 (tuỳ chọn) - thu âm, nghe lại giọng mình so với mẫu")
-            }
-            if (compare) RecordCompare(sen.en, showText = false)
+            Text(
+                "Điểm là độ rõ trung bình. Luyện lại tới khi đọc y như băng, kể cả lên xuống giọng.",
+                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+            )
         }
+        return
+    }
+
+    val sen = set.sentences[idx]
+    LessonScaffold(
+        title = set.theme, progress = idx.toFloat() / n, progressLabel = stepLabel(idx, n),
+        dirty = scores.isNotEmpty() || last != null, onExit = back,
+        bottomBar = {
+            val m = last
+            if (m != null) key(idx) {
+                SpokenFeedback(
+                    title = "Rõ ràng ${m.score} - ${Scoring.verdict(m.score)}", score = m.score, heard = null,
+                    actionText = "Câu tiếp", onAction = { scores[idx] = m.score; last = null; showVi = false; compare = false; idx++ },
+                    secondaryText = "Thử lại", onSecondary = { last = null },
+                ) {
+                    WordMarks(m.marks)
+                    if (m.marks.any { !it.ok }) Text("Từ đỏ: máy chưa nghe ra - nghe mẫu chậm rồi nói lại rõ hơn.")
+                }
+            } else if (idx > 0) LessonActions {
+                SecondaryAction("Câu trước") { idx--; last = null; showVi = false; compare = false }
+            }
+        },
+    ) {
+        if (set.videoId.isNotBlank()) VideoChip("Xem video gốc: ${set.theme} (English Singsing)", youtube(set.videoId))
+        else {
+            Text(
+                "Cấp ${set.level}: nghe giọng đọc của app từng câu, dừng, nhại lại y chang cả lên xuống giọng. " +
+                    "Muốn nghe người bản xứ nói tự nhiên ở tốc độ thật: kênh Rachel's English.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            VideoChip("Rachel's English - hội thoại thật", "https://www.youtube.com/@rachelsenglish")
+        }
+        InfoCard {
+            TappableSentence(sen.en, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp))
+            TextButton(onClick = { showVi = !showVi }) { Text(if (showVi) sen.vi else "Xem nghĩa") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Nghe") { app.tts.speak(sen.en) }
+                SpeakButton(Icons.Filled.SlowMotionVideo, "Chậm") { app.tts.speak(sen.en, slow = true) }
+            }
+        }
+        Text("Bước 1 - nhại lại y chang rồi bấm micro để chấm độ rõ:", style = MaterialTheme.typography.bodyMedium)
+        MicButton(listener, enabled = last == null, allowTyping = false, expected = sen.en, beforeStart = { app.tts.stop() }) { res ->
+            val (heard, m) = Scoring.bestMatch(sen.en, res.alternatives)
+            last = m
+            scope.launch { app.progress.logSpeech("shadow", sen.en, heard, m.score, res.latencyMs) }
+        }
+        // Optional second step, collapsed by default so there is one obvious recording control.
+        TextButton(onClick = { compare = !compare }) {
+            Text(if (compare) "Ẩn phần tự so giọng" else "Bước 2 (tuỳ chọn) - thu âm, nghe lại giọng mình so với mẫu")
+        }
+        if (compare) RecordCompare(sen.en, showText = false)
     }
 }

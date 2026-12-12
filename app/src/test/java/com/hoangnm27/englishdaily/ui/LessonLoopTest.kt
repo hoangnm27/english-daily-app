@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards the lesson loop of docs/plans/v3.8.0-lesson-loop.md. */
+/** Guards the lesson loop of docs/plans/v3.8.0-lesson-loop.md and v3.9.0-lesson-loop-2.md. */
 class LessonLoopTest {
     private val src = File("src/main/java/com/hoangnm27/englishdaily/ui")
     private fun read(path: String) = File(src, path).readText()
@@ -44,6 +44,7 @@ class LessonLoopTest {
         "ViEnScreen" to "screens/ViEn.kt",
         "IpaSoundScreen" to "screens/Pronunciation.kt",
         "ShadowScreen" to "screens/Pronunciation.kt",
+        "ErrorReviewScreen" to "screens/Misc.kt",
     )
 
     private fun body(file: String, fn: String): String {
@@ -71,6 +72,61 @@ class LessonLoopTest {
         }
     }
 
+    /** 3.9.0 flows: shared frame and completion, and a "Bài tiếp theo" route. */
+    private val flows390 = listOf("RoleplayScreen", "StoryScreen", "QuickScreen", "ViEnScreen", "IpaSoundScreen", "ShadowScreen", "ErrorReviewScreen")
+
+    @Test fun speakingAndPronunciationFlowsUseTheSharedFrame() {
+        val nav = read("AppNav.kt")
+        flows390.forEach { fn ->
+            val b = body(stepFlows.getValue(fn), fn)
+            assertTrue("$fn does not use LessonScaffold", "LessonScaffold(" in b)
+            assertTrue("$fn does not use LessonComplete", "LessonComplete(" in b)
+            assertTrue("$fn takes no goNext", "goNext: (String) -> Unit" in b.substringBefore('\n'))
+            assertTrue("AppNav does not pass goNext to $fn", Regex("""$fn\([^\n]*goNext\)""").containsMatchIn(nav))
+        }
+    }
+
+    @Test fun everySaveInTheseFlowsRunsOnce() {
+        flows390.forEach { fn ->
+            val b = body(stepFlows.getValue(fn), fn)
+            Regex("""\b(completeLesson|addXp)\(""").findAll(b).forEach { m ->
+                val at = m.range.first
+                assertTrue("$fn saves outside saver.run at ${b.substring(at, minOf(b.length, at + 40))}", b.lastIndexOf("saver.run", at) in (at - 400) until at)
+            }
+        }
+    }
+
+    @Test fun saversLiveAtTheTopOfTheFlowNotInsideTheCompletionBranch() {
+        // A saver remembered inside the completion branch is recreated when the branch leaves and comes back (the
+        // error review's notebook does that), and the new one pays again.
+        flows390.filter { it != "QuickScreen" }.forEach { fn ->
+            val b = body(stepFlows.getValue(fn), fn)
+            val line = b.lines().firstOrNull { "rememberOnceSaver(" in it }
+            assertTrue("$fn has no saver", line != null)
+            assertTrue("$fn remembers its saver inside a branch: $line", line!!.startsWith("    val saver") )
+        }
+    }
+
+    @Test fun retriesThatPayAgainStartANewRound() {
+        listOf("RoleplayScreen", "ViEnScreen").forEach { fn ->
+            val b = body(stepFlows.getValue(fn), fn)
+            assertTrue("$fn saver is not keyed by round", Regex("""rememberOnceSaver\([^)]*round""").containsMatchIn(b))
+            assertTrue("$fn retry does not start a new round", "round++" in b)
+        }
+    }
+
+    @Test fun lateAiRepliesGoOnlyToTheAnswerTheyWereAskedFor() {
+        assertTrue("answer === pending" in body("screens/Speaking.kt", "RoleplayScreen"))
+        assertTrue("retell == t" in body("screens/Speaking.kt", "StoryScreen"))
+    }
+
+    @Test fun errorReviewNotebookIsNotInsideTheLessonColumn() {
+        val b = body("screens/Misc.kt", "ErrorReviewScreen")
+        val scaffold = b.indexOf("LessonScaffold(")
+        assertTrue("LazyColumn must be outside the scaffold", b.indexOf("LazyColumn(") in 0 until scaffold)
+        assertFalse("XP must not be paid from a list item", Regex("""item \{[^}]*addXp""").containsMatchIn(b))
+    }
+
     @Test fun dictationAndShadowSaveOnceNotFromAButton() {
         listOf("DictationScreen" to "screens/Listening.kt", "ShadowScreen" to "screens/Pronunciation.kt").forEach { (fn, file) ->
             val b = body(file, fn)
@@ -96,5 +152,11 @@ class LessonLoopTest {
         assertTrue("Mở cài đặt" in common)
         assertTrue("ACTION_APPLICATION_DETAILS_SETTINGS" in common)
         assertFalse("the dead-end Toast is back", "Cần quyền micro để luyện nói\", Toast" in common)
+        // Every adult record button goes through the shared helper; no launcher that ignores the answer is left.
+        listOf("screens/Pronunciation.kt", "screens/PronLab.kt").forEach { f ->
+            val s = read(f)
+            assertFalse("$f still has a launcher that ignores the answer", Regex("""RequestPermission\(\)\)\s*\{\s*\}""").containsMatchIn(s))
+            assertTrue("$f does not use rememberMicPermission", "rememberMicPermission(" in s)
+        }
     }
 }

@@ -57,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -138,6 +139,7 @@ fun LessonScaffold(
     dirty: Boolean,
     onExit: () -> Unit,
     exitText: String = DEFAULT_EXIT_TEXT,
+    actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -152,6 +154,7 @@ fun LessonScaffold(
                     navigationIcon = { IconButton(onClick = exit) { Icon(Icons.Filled.Close, "Thoát bài") } },
                     title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium) },
                     actions = {
+                        actions()
                         if (progressLabel != null) Text(
                             progressLabel, style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp),
@@ -216,6 +219,7 @@ fun FeedbackPanel(
     onAction: () -> Unit,
     secondaryText: String? = null,
     onSecondary: () -> Unit = {},
+    titleColor: Color = Color.Unspecified,
     detail: @Composable ColumnScope.() -> Unit = {},
 ) {
     val ext = MaterialTheme.ext
@@ -249,7 +253,7 @@ fun FeedbackPanel(
                             null, Modifier.size(28.dp),
                         )
                         Spacer(Modifier.size(10.dp))
-                        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = titleColor)
                     }
                     Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = detail)
                 }
@@ -261,6 +265,32 @@ fun FeedbackPanel(
                 }
             }
         }
+    }
+}
+
+/**
+ * Result of a spoken answer: a neutral [FeedbackPanel] (the scores are estimates, not right or wrong), the title
+ * coloured by [score] when there is one, then what the app heard and the flow's own [detail].
+ * Render it inside `key(step)` so it slides in again for every step.
+ */
+@Composable
+fun SpokenFeedback(
+    title: String,
+    score: Int?,
+    heard: String?,
+    actionText: String,
+    onAction: () -> Unit,
+    secondaryText: String? = "Nói lại",
+    onSecondary: () -> Unit = {},
+    detail: @Composable ColumnScope.() -> Unit = {},
+) {
+    FeedbackPanel(
+        correct = null, title = title, actionText = actionText, onAction = onAction,
+        secondaryText = secondaryText, onSecondary = onSecondary,
+        titleColor = if (score != null) scoreColor(score) else Color.Unspecified,
+    ) {
+        if (heard != null) Text("Bạn nói: ${heard.ifBlank { "(không nghe ra)" }}")
+        detail()
     }
 }
 
@@ -300,13 +330,14 @@ internal fun nextTask(plan: List<PlanTask>, taskId: String?): PlanTask? = plan.f
 @Composable
 fun LessonComplete(
     title: String,
-    xp: Int,
+    xp: Int?,
     score: String?,
     taskId: String?,
     saved: Boolean,
     goNext: (String) -> Unit,
     onDone: () -> Unit,
     onRetry: (() -> Unit)? = null,
+    retryText: String = "Làm lại",
     extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val app = LocalApp.current
@@ -332,7 +363,7 @@ fun LessonComplete(
                             Text("Bài tiếp theo: ${task.title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (onRetry != null) OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) { Text("Làm lại") }
+                            if (onRetry != null) OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) { Text(retryText) }
                             OutlinedButton(onClick = onDone, modifier = Modifier.weight(1f)) { Text("Xong") }
                         }
                     } else {
@@ -340,7 +371,7 @@ fun LessonComplete(
                             onClick = onDone, enabled = saved,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         ) { Text(if (loaded) "Xong - hết bài hôm nay" else "Xong") }
-                        if (onRetry != null) OutlinedButton(onClick = onRetry, enabled = saved, modifier = Modifier.fillMaxWidth()) { Text("Làm lại") }
+                        if (onRetry != null) OutlinedButton(onClick = onRetry, enabled = saved, modifier = Modifier.fillMaxWidth()) { Text(retryText) }
                     }
                 }
             }
@@ -354,7 +385,7 @@ fun LessonComplete(
             Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.ext.good, modifier = Modifier.size(64.dp))
             Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CompleteTile("+$xp", "XP", Modifier.weight(1f))
+                if (xp != null) CompleteTile("+$xp", "XP", Modifier.weight(1f))
                 if (score != null) CompleteTile(score, "kết quả", Modifier.weight(1f))
                 CompleteTile("${stats?.streak ?: 0}", "chuỗi ngày", Modifier.weight(1f), fire = true)
             }

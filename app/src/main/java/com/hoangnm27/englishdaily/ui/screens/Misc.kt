@@ -1,6 +1,10 @@
 package com.hoangnm27.englishdaily.ui.screens
 
 
+import com.hoangnm27.englishdaily.ui.components.SpokenFeedback
+import androidx.compose.runtime.key
+import androidx.activity.compose.BackHandler
+import com.hoangnm27.englishdaily.EnglishDailyApp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -251,75 +255,102 @@ fun CheckScreen(back: () -> Unit, goNext: (String) -> Unit) {
 // ======================= ERROR REVIEW =======================
 
 @Composable
-fun ErrorReviewScreen(back: () -> Unit) {
+fun ErrorReviewScreen(back: () -> Unit, goNext: (String) -> Unit) {
     val app = LocalApp.current
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val all by app.progress.errors.collectAsState(initial = emptyList())
     var queue by remember { mutableStateOf<List<ErrorNote>?>(null) }
     var idx by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<com.hoangnm27.englishdaily.core.MatchResult?>(null) }
+    var right by remember { mutableIntStateOf(0) }
+    // The notebook is its own screen (an unbounded list cannot sit in the lesson's scrolling column); the review
+    // state stays here, so opening it and coming back keeps the review where it was.
+    var showBook by remember { mutableStateOf(false) }
     val listener = rememberListener()
+    // Created outside the completion branch: a branch that leaves and comes back must not get a fresh saver and pay again.
+    val saver = rememberOnceSaver()
     LaunchedEffect(Unit) { queue = app.progress.errorsToReview(5) }
+    val q = queue
 
-    Screen("Ôn lỗi cũ", back) { pad ->
-        LazyColumn(
-            Modifier.fillMaxSize().padding(pad),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            val q = queue
-            if (q != null && q.isNotEmpty() && idx < q.size) {
-                val e = q[idx]
-                item {
-                    StepProgress(idx, q.size)
+    if (q == null) { Screen("Ôn lỗi cũ", back) { }; return }
+    if (showBook || q.isEmpty()) {
+        val fromReview = showBook && q.isNotEmpty()
+        val close = { showBook = false }
+        BackHandler(enabled = fromReview) { close() }
+        Screen("Sổ lỗi (${all.size})", if (fromReview) close else back) { pad ->
+            LazyColumn(
+                Modifier.fillMaxSize().padding(pad),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (q.isEmpty()) item { InfoCard { Text("Hôm nay không có lỗi cần ôn.", style = MaterialTheme.typography.titleMedium) } }
+                if (all.isEmpty()) item { Text("Chưa có lỗi nào. Lỗi khi làm bài và luyện nói sẽ tự vào đây.") }
+                items(all, key = { it.id }) { e ->
                     InfoCard {
-                        Pill(e.source, MaterialTheme.colorScheme.primary)
-                        if (e.noteVi.isNotBlank()) Text(e.noteVi, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
-                        Text("Lần trước bạn nói: ${e.wrong}", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp))
-                        Text("Hãy nói lại câu đúng:", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
-                    }
-                }
-                item {
-                    if (result == null) MicButton(listener, beforeStart = { app.tts.stop() }) { r ->
-                        result = Scoring.bestMatch(e.correct, r.alternatives).second
-                    }
-                    result?.let { r ->
-                        InfoCard {
-                            Text("Câu đúng: ${e.correct}", color = Good, style = MaterialTheme.typography.titleMedium)
-                            WordMarks(r.marks)
-                            Row { SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Nghe câu đúng") { app.tts.speak(e.correct) } }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Sai: ${e.wrong}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                                Text("Đúng: ${e.correct}", color = Good, style = MaterialTheme.typography.bodyMedium)
+                                Text("${e.source} - đã ôn ${e.reviews} lần", style = MaterialTheme.typography.labelSmall)
+                            }
+                            IconButton(onClick = { scope.launch { app.progress.deleteError(e.id) } }) { Icon(Icons.Filled.Delete, "Xoá") }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(onClick = { result = null }, modifier = Modifier.weight(1f)) { Text("Nói lại") }
-                            Button(onClick = {
-                                scope.launch { if (r.score >= 80) app.progress.markErrorReviewed(e) }
-                                result = null; idx++
-                            }, modifier = Modifier.weight(1f)) { Text(if (r.score >= 80) "Đúng - tiếp" else "Tiếp") }
-                        }
-                    }
-                    if (result == null) TextButton(onClick = { app.tts.speak(e.correct) }) { Text("Không nhớ - nghe câu đúng") }
-                }
-            } else if (q != null && q.isNotEmpty()) {
-                item {
-                    InfoCard { Text("Xong lượt ôn hôm nay.", style = MaterialTheme.typography.titleMedium) }
-                    LaunchedEffect(Unit) { app.progress.addXp(5) }
-                }
-            }
-            item { SectionTitle("Sổ lỗi (${all.size})") }
-            if (all.isEmpty()) item { Text("Chưa có lỗi nào. Lỗi khi làm bài và luyện nói sẽ tự vào đây.") }
-            items(all, key = { it.id }) { e ->
-                InfoCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Sai: ${e.wrong}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                            Text("Đúng: ${e.correct}", color = Good, style = MaterialTheme.typography.bodyMedium)
-                            Text("${e.source} - đã ôn ${e.reviews} lần", style = MaterialTheme.typography.labelSmall)
-                        }
-                        IconButton(onClick = { scope.launch { app.progress.deleteError(e.id) } }) { Icon(Icons.Filled.Delete, "Xoá") }
                     }
                 }
             }
         }
+        return
+    }
+
+    if (idx >= q.size) {
+        LaunchedEffect(saver) { saver.run { app.progress.addXp(5) } }
+        LessonComplete(
+            title = "Xong lượt ôn hôm nay", xp = 5, score = "$right/${q.size} đúng", taskId = null, saved = saver.done,
+            goNext = goNext, onDone = back,
+        ) {
+            OutlinedButton(onClick = { showBook = true }, modifier = Modifier.fillMaxWidth()) { Text("Xem sổ lỗi (${all.size})") }
+        }
+        return
+    }
+
+    val e = q[idx]
+    LessonScaffold(
+        title = "Ôn lỗi cũ", progress = idx.toFloat() / q.size, progressLabel = stepLabel(idx, q.size),
+        dirty = idx > 0 || result != null, onExit = back,
+        exitText = "Các câu đã ôn vẫn được lưu, nhưng chưa tính XP.",
+        actions = { TextButton(onClick = { showBook = true }) { Text("Sổ lỗi") } },
+        bottomBar = {
+            val r = result
+            if (r != null) key(idx) {
+                val ok = r.score >= 80
+                SpokenFeedback(
+                    title = if (ok) "Đúng" else "Chưa khớp", score = r.score, heard = null,
+                    actionText = if (ok) "Đúng - tiếp" else "Tiếp",
+                    onAction = {
+                        // Marked in the app scope, so leaving right after does not lose it.
+                        if (ok) { right++; (ctx.applicationContext as EnglishDailyApp).appScope.launch { app.progress.markErrorReviewed(e) } }
+                        result = null; idx++
+                    },
+                    onSecondary = { result = null },
+                ) {
+                    Text("Câu đúng: ${e.correct}", fontWeight = FontWeight.SemiBold)
+                    WordMarks(r.marks)
+                    Row { SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Nghe câu đúng") { app.tts.speak(e.correct) } }
+                }
+            }
+        },
+    ) {
+        InfoCard {
+            Pill(e.source, MaterialTheme.colorScheme.primary)
+            if (e.noteVi.isNotBlank()) Text(e.noteVi, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+            Text("Lần trước bạn nói: ${e.wrong}", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp))
+            Text("Hãy nói lại câu đúng:", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+        }
+        MicButton(listener, enabled = result == null, beforeStart = { app.tts.stop() }) { r ->
+            result = Scoring.bestMatch(e.correct, r.alternatives).second
+        }
+        if (result == null) TextButton(onClick = { app.tts.speak(e.correct) }) { Text("Không nhớ - nghe câu đúng") }
     }
 }
 

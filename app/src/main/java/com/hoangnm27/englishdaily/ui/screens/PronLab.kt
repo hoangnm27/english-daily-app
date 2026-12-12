@@ -1,5 +1,8 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
+import com.hoangnm27.englishdaily.ui.components.rememberMicPermission
+import androidx.compose.runtime.rememberUpdatedState
 import android.Manifest
 import android.media.MediaPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -206,20 +209,26 @@ private fun RecordButton(label: String, enabled: Boolean = true, onDone: (ShortA
     DisposableEffect(Unit) { onDispose { recorder.stop() } }
     val level by recorder.level.collectAsState()
     var recording by remember { mutableStateOf(false) }
-    val perm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val isEnabled by rememberUpdatedState(enabled)
+    val start = {
+        app.tts.stop()
+        recording = true
+        scope.launch {
+            val pcm = recorder.record()
+            recording = false
+            if (pcm != null) onDone(PcmRecorder.trim(pcm))
+        }
+        Unit
+    }
+    // A grant from the prompt starts recording at once, unless the button went busy meanwhile.
+    val mic = rememberMicPermission(onGranted = { if (isEnabled && !recording) start() })
     Column {
         Button(
             enabled = enabled,
             onClick = {
-                if (!hasMic(ctx)) { perm.launch(Manifest.permission.RECORD_AUDIO); return@Button }
+                if (!hasMic(ctx)) { mic.request(); return@Button }
                 if (recording) { recorder.stop(); return@Button }
-                app.tts.stop()
-                recording = true
-                scope.launch {
-                    val pcm = recorder.record()
-                    recording = false
-                    if (pcm != null) onDone(PcmRecorder.trim(pcm))
-                }
+                start()
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -227,6 +236,7 @@ private fun RecordButton(label: String, enabled: Boolean = true, onDone: (ShortA
             Text(if (recording) " Dừng và chấm" else " $label")
         }
         if (recording) LinearProgressIndicator(progress = { level }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), color = RetroTeal)
+        if (mic.blocked) MicBlockedNotice()
     }
 }
 

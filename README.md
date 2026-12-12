@@ -56,7 +56,7 @@ The books are copyrighted, so they are not included. The lessons are original co
 - Export and import of all progress as one JSON file (Settings -> Xuất ra file / Nhập từ file), plus Android backup of progress and settings.
 - An offline AI tutor (Qwen2.5-1.5B-Instruct) for free conversation on work and life topics. It corrects each sentence ("Better: ...") and keeps the conversation going. It can also comment on role-play and story answers.
 - Text-to-speech in UK (default), US or mixed-country accents at an adjustable speed.
-- Lessons share one frame: progress on top, the main action at the bottom, right/wrong feedback that slides up with a short vibration, a question before leaving a lesson half way, and a completion screen with the XP, the streak and the next lesson of the plan.
+- Every lesson, from grammar to role-play and shadowing, shares one frame: progress on top, the main action at the bottom, right/wrong feedback that slides up with a short vibration, a question before leaving a lesson half way, and a completion screen with the XP, the streak and the next lesson of the plan.
 - XP, a streak, progress charts, a daily reminder notification, light and dark themes.
 - Several learner profiles on one phone, each with its own progress and settings, and a parent PIN with a one-time recovery code.
 - Kids mode for ages 3-5, 6-8 and 9-12: picture words and a listening game, 47 illustrated stories read aloud, nursery rhymes, Letters and Sounds phonics with a blending game, Dolch sight words, everyday phrases with a speaking check, stickers, and a daily time limit a parent can extend.
