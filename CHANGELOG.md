@@ -2,6 +2,30 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.17.0] - 2026-12-12
+
+The Tiến bộ tab reads at a glance, and loading screens say so instead of staying blank.
+
+### Added
+- Tiến bộ for a new learner (under two study days): stat tiles, one card saying to study a few days, and the level card. The vocabulary, error book and chart cards appear once they have content.
+- Reaction speed: "Nhanh hơn N% so với 7 ngày trước" (or slower, or "Giữ nguyên tốc độ") with a 30-day line where faster is higher.
+- Vocabulary: a stacked bar of the six stages with a legend and an "Ôn ngay (N)" button.
+- "5 tuần gần nhất" calendar from Monday to Sunday, in four levels of XP, with today ringed.
+- Charts have gridlines with labelled values, the first and last dates, a labelled last point and a summary for screen readers.
+- Loading and empty states in the vocabulary session, the daily check and the error review, instead of a blank screen.
+
+### Changed
+- Streak, total XP and days learned are counted over all history and read from one place, so Home, Tiến bộ, the lesson complete screen and the widget agree. A streak over 400 days shows "400+".
+- Tiến bộ waits until everything has loaded, with a skeleton after 200 ms, so nothing flashes half drawn.
+- The level card has one main button, "Kiểm tra lại ngay". In the error book the wrong line is red and the correct one green.
+- The reaction trend counts local days, not UTC days.
+
+### Fixed
+- A test score drop of 1-3 points no longer shows "+0" in the good colour.
+- The middle gridline of a chart shows its true value, chart points sit at their day, and the last value is drawn beside the last point, off the line.
+- The reaction percentage rounds the same way for faster and slower.
+- Internal: a script that builds a backup for device checks (real vocabulary keys), and an iOS compose test of the Tiến bộ content.
+
 ## [3.16.0] - 2026-12-12
 
 Lộ trình becomes a path tied to today's plan, and Luyện tập suggests what to practise.

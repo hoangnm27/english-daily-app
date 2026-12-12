@@ -83,7 +83,11 @@ data class Stats(
     val daysLearned: Int,
     /** Today already counts toward the streak. */
     val todayCounts: Boolean = false,
-)
+) {
+    /** The streak is counted over the latest [ProgressRepository.STATS_DAYS] days, so a longer one reads "400+". */
+    val streakCapped: Boolean get() = streak >= ProgressRepository.STATS_DAYS
+    val streakText: String get() = if (streakCapped) "${ProgressRepository.STATS_DAYS}+" else "$streak"
+}
 
 class ProgressRepository(
     private val dao: AppDao,
@@ -102,9 +106,16 @@ class ProgressRepository(
     val strongCards = dao.strongCardCount()
     val allCards = dao.allCards()
 
-    val stats: Flow<Stats> = recentDays.map { days -> computeStats(days) }
+    /**
+     * The one source of streak, total XP and days learned, read by Home, Tiến bộ, the lesson-complete screen and the
+     * widget. The streak comes from the latest [STATS_DAYS] days; total XP and days learned cover all history.
+     */
+    val stats: Flow<Stats> = combine(dao.recentDays(STATS_DAYS), dao.totalXp(), dao.daysLearned()) { days, xp, learned ->
+        statsOf(days, today()).copy(totalXp = xp, daysLearned = learned)
+    }
 
-    private fun computeStats(days: List<DayLog>): Stats = statsOf(days, today())
+    /** Speech answers with a latency at or after [since] (epoch milliseconds), of the [kinds], oldest first. */
+    fun latencySince(since: Long, kinds: List<String> = LATENCY_KINDS): Flow<List<LatencyRow>> = dao.latencySince(since, kinds)
 
     suspend fun addXp(xp: Int, taskId: String? = null) {
         val d = dao.day(today()) ?: DayLog(today())
@@ -284,6 +295,12 @@ class ProgressRepository(
          * Until 3.0 it was 20, so the first lesson of the day (10 XP) did not move the streak.
          */
         const val STREAK_XP = 10
+
+        /** How many day rows the streak is counted over. */
+        const val STATS_DAYS = 400
+
+        /** Every kind of speech attempt that records a real reaction latency. */
+        val LATENCY_KINDS = listOf("quick", "vien", "roleplay", "story", "check", "tutor", "test")
 
         /** A day counts when one lesson of the daily plan is finished, or 10 XP were earned in other practice. */
         fun countsForStreak(d: DayLog) = d.tasks.split(",").any { it.isNotBlank() } || d.xp >= STREAK_XP

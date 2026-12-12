@@ -5,6 +5,8 @@ import com.hoangnm27.englishdaily.data.LevelTest
 import com.hoangnm27.englishdaily.data.Pillar
 import com.hoangnm27.englishdaily.data.PlanTask
 import com.hoangnm27.englishdaily.data.Profile
+import com.hoangnm27.englishdaily.data.ProgressRepository
+import com.hoangnm27.englishdaily.data.Stats
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -67,15 +69,17 @@ class HomeLogicTest {
         plan: List<PlanTask>? = this.plan,
         tests: List<LevelTest>? = emptyList(),
         days: List<DayLog>? = emptyList(),
+        stats: Stats? = ProgressRepository.statsOf(days ?: emptyList(), sat),
         level: Triple<String, Int, String?>? = loaded,
         errors: Int? = 0,
-    ) = homeUi(profile, plan, tests, days, level, errors, sat, now)
+    ) = homeUi(profile, plan, tests, days, stats, level, errors, sat, now)
 
     @Test fun nullUntilEverySourceHasLoaded() {
         assertNull(ui(profile = null))
         assertNull(ui(plan = null))
         assertNull(ui(tests = null))
         assertNull(ui(days = null))
+        assertNull(ui(stats = null))
         assertNull(ui(level = null))
         assertNull(ui(errors = null))
         assertTrue(ui() != null)
@@ -108,5 +112,15 @@ class HomeLogicTest {
         assertEquals(20, u.xpToday)
         assertEquals(2, u.streak)
         assertFalse(u.week.first { it.day == sat - 2 }.done)
+    }
+
+    @Test fun streakAndXpComeFromTheSharedStatsNotTheWeekList() {
+        // Stats cover all history (a 70-day streak), while Home's list holds only a few days.
+        val stats = Stats(streak = 70, totalXp = 900, todayXp = 12, daysLearned = 80, todayCounts = true)
+        val u = ui(days = listOf(DayLog(sat, xp = 12, tasks = "a")), stats = stats)!!
+        assertEquals(70, u.streak)
+        assertEquals("70", u.streakText)
+        assertEquals(12, u.xpToday)
+        assertEquals("400+", ui(stats = stats.copy(streak = 400))!!.streakText)
     }
 }

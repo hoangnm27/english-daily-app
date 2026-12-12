@@ -368,7 +368,7 @@ fun LessonComplete(
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (xp != null) CompleteTile("+$xp", "XP", Modifier.weight(1f).fillMaxHeight())
                 if (score != null) CompleteTile(score, "kết quả", Modifier.weight(1f).fillMaxHeight())
-                CompleteTile("${stats?.streak ?: 0}", "chuỗi ngày", Modifier.weight(1f).fillMaxHeight(), fire = true)
+                CompleteTile(stats?.streakText ?: "0", "chuỗi ngày", Modifier.weight(1f).fillMaxHeight(), fire = true)
             }
             if (stats != null && !stats!!.todayCounts) Text(
                 "Hoàn thành 1 bài trong kế hoạch hoặc đạt 10 XP để tính ngày hôm nay vào chuỗi.",
@@ -394,13 +394,5 @@ private fun CompleteTile(value: String, label: String, modifier: Modifier = Modi
             }
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, textAlign = TextAlign.Center)
         }
-    }
-}
-
-/** Wraps content in a centred box (used for empty states inside a lesson). */
-@Composable
-fun LessonEmpty(text: String) {
-    Box(Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     }
 }
