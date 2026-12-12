@@ -121,7 +121,7 @@ private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController) {
     composable("sources") { SourcesScreen(back) }
 
     composable("ipa") { IpaListScreen(back, go) }
-    composable("ipa/{id}") { e -> IpaSoundScreen(e.arguments?.getString("id")!!, back, go) }
+    composable("ipa/{id}") { e -> IpaSoundScreen(e.arguments?.getString("id")!!, back, go, goNext) }
     composable("grammar") { GrammarListScreen(back, go) }
     composable("grammar/{id}") { e -> GrammarLessonScreen(e.arguments?.getString("id")!!, back, goNext) }
     composable("vocab") { VocabTopicsScreen(back, go) }
@@ -130,16 +130,16 @@ private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController) {
     composable("listen") { ListeningListScreen(back, go) }
     composable("listen/{id}") { e -> DictationScreen(e.arguments?.getString("id")!!, back, goNext) }
     composable("shadow") { ShadowListScreen(back, go) }
-    composable("shadow/{id}") { e -> ShadowScreen(e.arguments?.getString("id")!!, back) }
+    composable("shadow/{id}") { e -> ShadowScreen(e.arguments?.getString("id")!!, back, goNext) }
     composable("roleplay") { RoleplayListScreen(back, go) }
-    composable("roleplay/{id}") { e -> RoleplayScreen(e.arguments?.getString("id")!!, back) }
+    composable("roleplay/{id}") { e -> RoleplayScreen(e.arguments?.getString("id")!!, back, goNext) }
     composable("story") { StoryListScreen(back, go) }
-    composable("story/{id}") { e -> StoryScreen(e.arguments?.getString("id")!!, back) }
-    composable("quick") { QuickScreen(back) }
+    composable("story/{id}") { e -> StoryScreen(e.arguments?.getString("id")!!, back, goNext) }
+    composable("quick") { QuickScreen(back, goNext) }
     composable("email") { EmailListScreen(back, go) }
     composable("email/{id}") { e -> EmailScreen(e.arguments?.getString("id")!!, back) }
     composable("global") { GlobalListScreen(back, go) }
-    composable("vien") { ViEnScreen(back) }
+    composable("vien") { ViEnScreen(back, goNext) }
     composable("accents") { AccentsScreen(back) }
     composable("global/{id}") { e -> GlobalLessonScreen(e.arguments?.getString("id")!!, back, go) }
     composable(
@@ -149,7 +149,7 @@ private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController) {
     composable("personas") { PersonaListScreen(back, go) }
     composable("persona/{id}") { e -> PersonaScreen(e.arguments?.getString("id")!!, back, go) }
     composable("check") { CheckScreen(back, goNext) }
-    composable("errors") { ErrorReviewScreen(back) }
+    composable("errors") { ErrorReviewScreen(back, goNext) }
     composable("pronlab") { com.hoangnm27.englishdaily.ui.screens.PronLabScreen(back) }
     composable("profiles") { com.hoangnm27.englishdaily.ui.screens.ProfilesScreen(back) }
 }

@@ -2,6 +2,24 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.9.0] - 2026-12-11
+
+The lesson loop, part 2: the speaking and pronunciation practice moves to the same frame as the other lessons.
+
+### Changed
+- Role-play, mini story, quick questions, Vietnamese to English, shadowing, IPA sounds and the error review use the shared lesson frame: progress on top, the main action at the bottom, "Câu trước" where it was before.
+- After a spoken answer, a panel slides up with the score, what the app heard, the reaction time and the sample sentence, with "Nói lại" and "Tiếp". It is neutral in colour: speaking scores are estimates, not right or wrong.
+- These lessons end on the same completion screen as the others, with the XP, the score, the streak and "Bài tiếp theo".
+- Quick questions show the reaction time as the result, and the topic chips are locked while a round is under way, so a stray tap no longer wipes it.
+- The error review opens the notebook from its top bar ("Sổ lỗi") and comes back to the same question.
+- The record buttons of shadowing, IPA sounds and the pronunciation lab start recording right after the microphone is allowed, and show how to turn it back on after a permanent denial.
+
+### Fixed
+- The error review could pay its 5 XP again each time the notebook was scrolled up and down after finishing.
+- Role-play, mini story and Vietnamese to English saved from the completion card; leaving at once could lose the XP and the plan tick. Every lesson now saves once, in the background, and "Làm lại" / "Thêm 10 câu" still pay again as before.
+- A late AI comment in a role-play could bring back an answer that had been redone, or land on the next turn. It now goes only to the answer it was asked for. The same for the mini story retell.
+- The real-voice clip in Vietnamese to English kept playing after leaving the lesson.
+
 ## [3.8.0] - 2026-12-11
 
 The lesson loop, part 1: one frame for step-by-step lessons, clear right/wrong feedback and one completion screen.

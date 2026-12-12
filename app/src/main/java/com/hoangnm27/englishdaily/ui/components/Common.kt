@@ -66,6 +66,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.selected
@@ -307,21 +309,8 @@ fun MicButton(
     val level by listener.level.collectAsState()
     val onlineOnly by listener.onlineOnly.collectAsState()
     val scale by animateFloatAsState(if (state == ListenState.HEARING) 1f + level * 0.25f else 1f, label = "mic")
-    // Mic permission: a grant from the prompt starts listening at once (the tap that asked is not lost); a
-    // permanent denial (Android shows no prompt any more) offers the app's settings page instead of a dead button.
-    var micBlocked by remember { mutableStateOf(false) }
     val start = { beforeStart(); listener.start(onResult = onResult, onFail = onFail, expected = expected) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) { micBlocked = false; start() }
-        else micBlocked = ctx.findActivity()?.let {
-            !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
-        } ?: false
-    }
-    // Back from Android settings with the permission on: drop the "blocked" line.
-    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-        if (hasMic(ctx)) micBlocked = false
-        onPauseOrDispose { }
-    }
+    val mic = rememberMicPermission(onGranted = start)
     val active = state == ListenState.LISTENING || state == ListenState.HEARING
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(104.dp)) {
@@ -332,7 +321,7 @@ fun MicButton(
             FilledIconButton(
                 onClick = {
                     when {
-                        !hasMic(ctx) -> launcher.launch(Manifest.permission.RECORD_AUDIO)
+                        !hasMic(ctx) -> mic.request()
                         active -> listener.stop()
                         else -> start()
                     }
@@ -356,13 +345,7 @@ fun MicButton(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp).fillMaxWidth(),
         )
-        if (micBlocked) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            Text(
-                "Micro đang bị tắt cho app. Bật lại trong cài đặt Android: Quyền -> Micro -> Cho phép.",
-                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Bad,
-            )
-            TextButton(onClick = { openAppSettings(ctx) }) { Text("Mở cài đặt") }
-        }
+        if (mic.blocked) MicBlockedNotice()
         if (onlineOnly) Text(
             "Máy chưa có gói nhận giọng tiếng Anh offline nên đang nhận giọng qua mạng (chậm và hay lỗi khi sóng yếu). Khi có Wi-Fi: Cài đặt -> Tải gói nhận diện giọng nói offline.",
             style = MaterialTheme.typography.bodySmall,
@@ -391,6 +374,55 @@ fun MicButton(
                 TextButton(onClick = send, enabled = enabled) { Text("Gửi") }
             }
         }
+    }
+}
+
+/** Microphone permission for one button. [request] asks Android; see [rememberMicPermission]. */
+@Stable
+class MicPermission internal constructor() {
+    internal var launch: () -> Unit = {}
+
+    /** True after a denial with "don't ask again": Android shows no prompt any more, only its settings page helps. */
+    var blocked by mutableStateOf(false)
+        internal set
+
+    fun request() = launch()
+}
+
+/**
+ * Mic permission for a record button. A grant from the prompt runs [onGranted] at once, so the tap that asked is
+ * not lost; a permanent denial sets [MicPermission.blocked] (show [MicBlockedNotice]); coming back from Android
+ * settings with the permission on clears it.
+ */
+@Composable
+fun rememberMicPermission(onGranted: () -> Unit): MicPermission {
+    val ctx = LocalContext.current
+    val granted by rememberUpdatedState(onGranted)
+    val perm = remember { MicPermission() }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) { perm.blocked = false; granted() }
+        else perm.blocked = ctx.findActivity()?.let {
+            !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
+        } ?: false
+    }
+    perm.launch = { launcher.launch(Manifest.permission.RECORD_AUDIO) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        if (hasMic(ctx)) perm.blocked = false
+        onPauseOrDispose { }
+    }
+    return perm
+}
+
+/** The line shown when the microphone is blocked for the app, with a way to Android's settings page for it. */
+@Composable
+fun MicBlockedNotice() {
+    val ctx = LocalContext.current
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(
+            "Micro đang bị tắt cho app. Bật lại trong cài đặt Android: Quyền -> Micro -> Cho phép.",
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Bad,
+        )
+        TextButton(onClick = { openAppSettings(ctx) }) { Text("Mở cài đặt") }
     }
 }
 

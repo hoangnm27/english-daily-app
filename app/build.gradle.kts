@@ -17,8 +17,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // versionCode = major * 10000 + minor * 100 + patch, so it always grows with versionName.
-        versionCode = 30800
-        versionName = "3.8.0"
+        versionCode = 30900
+        versionName = "3.9.0"
         ndk { abiFilters += listOf("arm64-v8a") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

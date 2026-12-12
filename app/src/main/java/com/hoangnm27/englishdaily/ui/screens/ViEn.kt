@@ -1,5 +1,17 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.LessonScaffold
+import com.hoangnm27.englishdaily.ui.components.LessonActions
+import com.hoangnm27.englishdaily.ui.components.SecondaryAction
+import com.hoangnm27.englishdaily.ui.components.LessonComplete
+import com.hoangnm27.englishdaily.ui.components.SpokenFeedback
+import com.hoangnm27.englishdaily.ui.components.rememberOnceSaver
+import com.hoangnm27.englishdaily.ui.components.stepLabel
+import androidx.compose.runtime.key
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.text.style.TextAlign
+import com.hoangnm27.englishdaily.ui.theme.Warn
+import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.components.rememberExitGuard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,7 +67,7 @@ import kotlinx.coroutines.launch
  * real English sentence. Sentences are Tatoeba pairs (CC BY 2.0 FR); authors are shown under each one.
  */
 @Composable
-fun ViEnScreen(back: () -> Unit) {
+fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
     val profile by app.prefs.profile.collectAsState(initial = Profile())
@@ -75,86 +87,90 @@ fun ViEnScreen(back: () -> Unit) {
     var result by remember { mutableStateOf<Pair<String, MatchResult>?>(null) }
     var latency by remember { mutableStateOf(0L) }
     var audioNote by remember { mutableStateOf("") }
+    var round by remember { mutableIntStateOf(0) } // "Thêm 10 câu" starts a new round, which pays again as before
     // Answer per sentence (heard, match, latency), so going back shows it and redoing replaces it.
     val answers = remember { mutableStateMapOf<Int, Triple<String, MatchResult, Long>>() }
     val scores = answers.values.map { it.second.score }
     LaunchedEffect(profile.level) { if (scores.isEmpty() && result == null) { queue = round(profile.level); idx = 0 } }
+    // The real-voice clip must stop on every way out, also when Back is not guarded (nothing answered yet).
+    DisposableEffect(Unit) { onDispose { app.audio.stop() } }
+    val show = { i: Int -> result = answers[i]?.let { it.first to it.second }; latency = answers[i]?.third ?: 0L }
 
-    val exit = rememberExitGuard(dirty = answers.isNotEmpty() && idx < queue.size, onExit = back)
-    Screen("Phản xạ Việt -> Anh", exit) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    // Created outside the completion branch: a branch that leaves and comes back must not get a fresh saver and pay again.
+    val saver = rememberOnceSaver(round)
+    if (queue.isNotEmpty() && idx >= queue.size) {
+        val avg = if (scores.isEmpty()) 0 else scores.average().toInt()
+        LaunchedEffect(saver) { app.audio.stop(); saver.run { app.progress.addXp(10) } }
+        LessonComplete(
+            title = "Xong ${answers.size} câu", xp = 10, score = "$avg%", taskId = null, saved = saver.done,
+            goNext = goNext, onDone = back,
+            onRetry = { queue = round(profile.level); idx = 0; answers.clear(); result = null; round++ }, retryText = "Thêm 10 câu",
         ) {
-            if (queue.isEmpty()) return@Column
-            if (idx >= queue.size) {
-                val avg = if (scores.isEmpty()) 0 else scores.average().toInt()
-                LaunchedEffect(Unit) { app.progress.addXp(10) }
-                InfoCard {
-                    Text("Xong 10 câu", style = MaterialTheme.typography.titleLarge)
-                    Text("Độ khớp trung bình: $avg%", color = scoreColor(avg), fontWeight = FontWeight.Bold)
-                    Text("Câu dưới 60% đã vào sổ lỗi để ôn lại.", style = MaterialTheme.typography.bodySmall)
-                }
-                Button(onClick = { queue = round(profile.level); idx = 0; answers.clear(); result = null }, modifier = Modifier.fillMaxWidth()) { Text("Thêm 10 câu") }
-                OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth()) { Text("Xong") }
-                return@Column
-            }
-            val p = queue[idx]
-            StepProgress(idx, queue.size, onPrev = {
-                idx--; audioNote = ""; app.audio.stop()
-                result = answers[idx]?.let { it.first to it.second }; latency = answers[idx]?.third ?: 0L
-            })
-            Text("Nói câu này bằng tiếng Anh - ngay, không cần hoàn hảo", style = MaterialTheme.typography.labelLarge)
-            InfoCard {
-                Pill(p.level, RetroTeal)
-                Text(p.vi, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
-            }
-            val r = result
-            if (r == null) {
-                MicButton(listener, beforeStart = { app.tts.stop() }) { res ->
-                    val (heard, m) = Scoring.bestMatch(p.en, res.alternatives.ifEmpty { listOf(res.text) })
-                    result = heard to m
-                    latency = res.latencyMs
-                    answers[idx] = Triple(heard, m, res.latencyMs)
-                    scope.launch {
-                        app.progress.logSpeech("vien", p.en, heard, m.score, res.latencyMs)
-                        if (m.score < 60) app.progress.logError("vien", heard, p.en, p.vi)
-                    }
-                }
-            } else {
-                InfoCard {
-                    Text("Bạn nói: ${r.first}", style = MaterialTheme.typography.bodyMedium)
-                    Text("Phản xạ ${latencyText(latency)} - khớp ${r.second.score}%", color = scoreColor(r.second.score))
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                        Text("Một cách nói: ", style = MaterialTheme.typography.labelLarge)
-                        SpeakButton { app.tts.speak(p.en) }
-                        if (p.audioBy.isNotEmpty()) TextButton(onClick = {
-                            app.tts.stop()
-                            scope.launch { audioNote = if (app.audio.playTatoeba(p.enId)) "" else "Cần mạng cho lần nghe đầu, sau đó nghe offline." }
-                        }) { Text("Giọng người thật") }
-                    }
-                    if (audioNote.isNotEmpty()) Text(audioNote, style = MaterialTheme.typography.bodySmall)
-                    WordMarks(r.second.marks)
-                    Text(
-                        "Không cần giống từng chữ: nói đúng ý, người nghe hiểu là đạt.",
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { answers.remove(idx); result = null }, modifier = Modifier.weight(1f)) { Text("Nói lại") }
-                    Button(onClick = { audioNote = ""; app.audio.stop(); idx++; result = answers[idx]?.let { it.first to it.second }; latency = answers[idx]?.third ?: 0L }, modifier = Modifier.weight(1f)) { Text("Tiếp") }
-                }
-                // Tatoeba translations are written by volunteers; let the learner drop a bad pair for good.
-                TextButton(onClick = {
-                    scope.launch { app.db.dao().hide(HiddenItem("phrase:${p.enId}", "phrase", note = p.vi)) }
-                    answers.remove(idx); result = null; idx++
-                }) { Text("Câu tiếng Việt dịch sai? Ẩn câu này") }
-            }
-            Text(
-                "Câu từ Tatoeba (tatoeba.org), CC BY 2.0 FR - #${p.enId} ${p.enAuthor} / #${p.viId} ${p.viAuthor}" +
-                    if (p.audioBy.isNotEmpty()) ". Ghi âm: ${p.audioBy}, ${p.audioLicense}" else "",
-                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text("Câu dưới 60% đã vào sổ lỗi để ôn lại.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
+        return
+    }
+
+    val n = queue.size
+    val p = queue.getOrNull(idx)
+    LessonScaffold(
+        title = "Phản xạ Việt -> Anh", progress = if (n == 0) null else idx.toFloat() / n,
+        progressLabel = if (n == 0) null else stepLabel(idx, n),
+        dirty = answers.isNotEmpty() || result != null, onExit = back,
+        bottomBar = {
+            val r = result
+            if (p != null && r != null) key(idx) {
+                SpokenFeedback(
+                    title = "Ý chính ${r.second.score}%", score = r.second.score, heard = r.first,
+                    actionText = "Tiếp", onAction = { audioNote = ""; app.audio.stop(); idx++; show(idx) },
+                    onSecondary = { answers.remove(idx); result = null },
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Pill("Phản xạ ${latencyText(latency)}", if (latency > profile.hesitationSec * 1000L) Warn else Good)
+                    }
+                    WordMarks(r.second.marks)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Một cách nói: ", fontWeight = FontWeight.SemiBold)
+                        Text(p.en, modifier = Modifier.weight(1f))
+                        SpeakButton { app.tts.speak(p.en) }
+                    }
+                    if (p.audioBy.isNotEmpty()) TextButton(onClick = {
+                        app.tts.stop()
+                        scope.launch { audioNote = if (app.audio.playTatoeba(p.enId)) "" else "Cần mạng cho lần nghe đầu, sau đó nghe offline." }
+                    }) { Text("Giọng người thật") }
+                    if (audioNote.isNotEmpty()) Text(audioNote)
+                    Text("Không cần giống từng chữ: nói đúng ý, người nghe hiểu là đạt.")
+                }
+            } else if (idx > 0) LessonActions {
+                SecondaryAction("Câu trước") { idx--; audioNote = ""; app.audio.stop(); show(idx) }
+            }
+        },
+    ) {
+        if (p == null) return@LessonScaffold
+        Text("Nói câu này bằng tiếng Anh - ngay, không cần hoàn hảo", style = MaterialTheme.typography.labelLarge)
+        InfoCard {
+            Pill(p.level, RetroTeal)
+            Text(p.vi, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+        }
+        MicButton(listener, enabled = result == null, beforeStart = { app.tts.stop() }) { res ->
+            val (heard, m) = Scoring.bestMatch(p.en, res.alternatives.ifEmpty { listOf(res.text) })
+            result = heard to m
+            latency = res.latencyMs
+            answers[idx] = Triple(heard, m, res.latencyMs)
+            scope.launch {
+                app.progress.logSpeech("vien", p.en, heard, m.score, res.latencyMs)
+                if (m.score < 60) app.progress.logError("vien", heard, p.en, p.vi)
+            }
+        }
+        // Tatoeba translations are written by volunteers; let the learner drop a bad pair for good.
+        if (result != null) TextButton(onClick = {
+            scope.launch { app.db.dao().hide(HiddenItem("phrase:${p.enId}", "phrase", note = p.vi)) }
+            answers.remove(idx); result = null; audioNote = ""; app.audio.stop(); idx++; show(idx)
+        }) { Text("Câu tiếng Việt dịch sai? Ẩn câu này") }
+        Text(
+            "Câu từ Tatoeba (tatoeba.org), CC BY 2.0 FR - #${p.enId} ${p.enAuthor} / #${p.viId} ${p.viAuthor}" +
+                if (p.audioBy.isNotEmpty()) ". Ghi âm: ${p.audioBy}, ${p.audioLicense}" else "",
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
