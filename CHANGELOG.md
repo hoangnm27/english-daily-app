@@ -2,6 +2,25 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.15.0] - 2026-12-12
+
+The app adapts to iPad, Android tablets and phones held sideways, and single-word speech recognition on Android is fixed.
+
+### Added
+- Wide windows: from 600 dp the bottom bar becomes a navigation rail at the side, Home uses two columns from 840 dp, Luyện tập shows three tiles per row where there is room, and lessons, onboarding and the other screens keep a readable width, centred. A phone held upright looks as before.
+- iPad: the iOS app runs on iPad in every orientation, in a single window.
+- Android Settings: the offline speech pack row shows its real state (Đã cài, Đang tải with a percentage, scheduled, Chưa có - bấm để tải, Máy không hỗ trợ, or "Không kiểm tra được - bấm để thử lại"). A tap downloads the pack or checks again.
+- After a missed single word in a drill, the microphone shows a hint to get the offline speech pack, with a "Mở Cài đặt" button. Adults only; kids never see it.
+
+### Changed
+- Rotating or resizing the window in the middle of a lesson keeps the lesson where it was.
+- Content stays clear of the camera cutout, the side navigation bar and the iPad home indicator in landscape.
+
+### Fixed
+- Android: a single word such as "sit" in IPA 44 âm failed with "Không nghe ra câu nào". The silence length is now sent in the form the recognizer reads.
+- The offline pack row starts in a checking state instead of a stale answer, and the hint clears on the next word.
+- Internal: an iPad simulator smoke test in CI.
+
 ## [3.14.0] - 2026-12-12
 
 Internal: the adult screens now live in shared code that the iPhone version will use. Screens and behaviour stay the same on Android.

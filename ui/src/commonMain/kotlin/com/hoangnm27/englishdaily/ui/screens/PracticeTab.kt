@@ -14,7 +14,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.hoangnm27.englishdaily.ui.PracticeMax
+import com.hoangnm27.englishdaily.ui.practiceContentWidth
+import com.hoangnm27.englishdaily.ui.tabInsets
+import com.hoangnm27.englishdaily.ui.tabPadding
+import com.hoangnm27.englishdaily.ui.tilesPerRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -46,21 +51,26 @@ import com.hoangnm27.englishdaily.ui.components.SectionTitle
 @Composable
 fun PracticeScreen(go: (String) -> Unit) {
     val sections = practiceSections(LocalApp.current.platform.features)
-    LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        item {
-            Text("Luyện tập", style = MaterialTheme.typography.headlineMedium)
-            Text("Chọn một kỹ năng - trả lời ngay, không chuẩn bị.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        sections.forEach { (title, tiles) ->
-            item(key = title) { SectionTitle(title) }
-            items(tiles.chunked(2), key = { row -> row.first().route }) { row ->
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { t -> PracticeTile(t, go, Modifier.weight(1f).fillMaxHeight()) }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
+    BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
+        // Tiles per row from the width the tiles actually get (the rail is already outside this box).
+        val per = tilesPerRow(practiceContentWidth(maxWidth))
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = tabPadding(maxWidth, PracticeMax),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                Text("Luyện tập", style = MaterialTheme.typography.headlineMedium)
+                Text("Chọn một kỹ năng - trả lời ngay, không chuẩn bị.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            sections.forEach { (title, tiles) ->
+                item(key = title) { SectionTitle(title) }
+                items(tiles.chunked(per), key = { row -> "$per-${row.first().route}" }) { row ->
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { t -> PracticeTile(t, go, Modifier.weight(1f).fillMaxHeight()) }
+                        // A short last row keeps the same tile width as the full rows.
+                        repeat(per - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
         }

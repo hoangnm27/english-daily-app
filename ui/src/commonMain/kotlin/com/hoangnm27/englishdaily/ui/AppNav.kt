@@ -1,7 +1,21 @@
 package com.hoangnm27.englishdaily.ui
 
 import com.hoangnm27.englishdaily.ui.platform.Features
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.InsertChart
@@ -112,25 +126,54 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val showBar = tabs.any { it.route == route }
-    Scaffold(
-        bottomBar = {
-            if (showBar) NavigationBar {
-                tabs.forEach { t ->
-                    NavigationBarItem(
-                        selected = route == t.route,
-                        onClick = { nav.navigateTab(t.route) },
-                        // The label already names the tab; a description too made TalkBack read it twice.
-                        icon = { Icon(t.icon, null) },
-                        label = { Text(t.label) },
-                    )
+    // One Scaffold and one NavHost in a fixed place for every width: a rotation or a Split View resize only adds
+    // or removes the bar and the rail, so the screen on top keeps its state (v3.15.0 plan, R1-1).
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        val cls = widthClass(maxWidth)
+        val rail = navKind(cls) == NavKind.Rail
+        CompositionLocalProvider(
+            LocalWidthClass provides cls,
+            LocalTabNavigator provides { r: String -> nav.navigateTab(r) },
+            com.hoangnm27.englishdaily.ui.components.LocalOpenSpeechSettings provides { nav.navigate("settings") },
+        ) {
+            Scaffold(
+                bottomBar = {
+                    if (!rail && showBar) NavigationBar {
+                        tabs.forEach { t ->
+                            NavigationBarItem(
+                                selected = route == t.route,
+                                onClick = { nav.navigateTab(t.route) },
+                                // The label already names the tab; a description too made TalkBack read it twice.
+                                icon = { Icon(t.icon, null) },
+                                label = { Text(t.label) },
+                            )
+                        }
+                    }
+                },
+            ) { pad ->
+                Row(Modifier.fillMaxSize()) {
+                    if (rail && showBar) NavigationRail(windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)) {
+                        Spacer(Modifier.weight(1f))
+                        tabs.forEach { t ->
+                            NavigationRailItem(
+                                selected = route == t.route,
+                                onClick = { nav.navigateTab(t.route) },
+                                icon = { Icon(t.icon, null) },
+                                label = { Text(t.label) },
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                    }
+                    NavHost(
+                        nav, startDestination = if (startOnboarding) "onboarding" else "home",
+                        modifier = Modifier.weight(1f)
+                            .padding(bottom = if (!rail && showBar) pad.calculateBottomPadding() else 0.dp)
+                            .then(if (rail && showBar) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)) else Modifier),
+                    ) {
+                        graph(nav, settingsExtras, features)
+                        extraRoutes({ r: String -> nav.navigate(r) }, { nav.popBackStack() })
+                    }
                 }
-            }
-        },
-    ) { pad ->
-        CompositionLocalProvider(LocalTabNavigator provides { r: String -> nav.navigateTab(r) }) {
-            NavHost(nav, startDestination = if (startOnboarding) "onboarding" else "home", modifier = Modifier.padding(bottom = if (showBar) pad.calculateBottomPadding() else androidx.compose.ui.unit.Dp(0f))) {
-                graph(nav, settingsExtras, features)
-                extraRoutes({ r: String -> nav.navigate(r) }, { nav.popBackStack() })
             }
         }
     }

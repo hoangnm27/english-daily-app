@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.hoangnm27.englishdaily.ui.tabInsets
+import com.hoangnm27.englishdaily.ui.tabPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -88,36 +90,38 @@ fun LearnScreen(go: (String) -> Unit) {
     val shadowSrc = if (lvl == "A1" || lvl == "A2") "English Singsing - nghe 1 câu, dừng, nhại lại y chang"
         else "Singsing (A1-A2), Rachel's English (B1-C1) - nghe, dừng, nhại lại"
 
-    LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Text("Lộ trình A1 - C1", style = MaterialTheme.typography.headlineMedium)
-            Text("Phát âm -> Ngữ pháp -> Từ vựng -> Nghe -> Nói", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        item { LevelChips(lvl, { lvl = it }) }
-        item {
-            RoadmapCard(1, Pillar.PRONUNCIATION, "Giai đoạn 1: IPA 44 âm", "Rachel's English (Mỹ) / English with Lucy (Anh) - mọi cấp", ipaDone, c.ipa.size) { go("ipa") }
-        }
-        item {
-            RoadmapCard(2, Pillar.PRONUNCIATION, "Giai đoạn 2: Ngữ điệu - shadowing", shadowSrc, sh.count { it.id in ids }, sh.size) { go("shadow") }
-        }
-        item { RoadmapCard(3, Pillar.GRAMMAR, "Ngữ pháp", grammarBook, gr.count { it.id in ids }, gr.size) { go("grammar") } }
-        item { RoadmapCard(4, Pillar.VOCAB, "Từ vựng theo chủ đề", vocabBook, wordsLearned, topics.sumOf { it.words.size }) { go("vocab") } }
-        item { RoadmapCard(5, Pillar.LISTENING, "Nghe chép chính tả", listenBook, li.count { it.id in ids }, li.size) { go("listen") } }
-        item {
-            RoadmapCard(6, Pillar.SPEAKING, "Phản xạ nói", "Mini story kiểu A.J. Hoge (sách trong video) + role-play công việc", sp.count { it in ids }, sp.size) { tab("practice") }
-        }
-        item {
-            val gl = c.global.filter { ok(it.level) }
-            RoadmapCard(7, Pillar.SPEAKING, "Giao tiếp quốc tế", "Hỏi lại, xác nhận, nói đơn giản, nghe nhiều giọng - để người nước nào cũng hiểu",
-                gl.count { it.practiceId in ids }, gl.size) { go("global") }
-        }
-        item {
-            OutlinedButton(colors = appOutlinedColors(), onClick = { go("sources") }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.AutoMirrored.Filled.LibraryBooks, null); Spacer(Modifier.width(8.dp)); Text("Nguồn học gốc trong video")
+    BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = tabPadding(maxWidth, com.hoangnm27.englishdaily.ui.ReadingMax),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Text("Lộ trình A1 - C1", style = MaterialTheme.typography.headlineMedium)
+                Text("Phát âm -> Ngữ pháp -> Từ vựng -> Nghe -> Nói", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            item { LevelChips(lvl, { lvl = it }) }
+            item {
+                RoadmapCard(1, Pillar.PRONUNCIATION, "Giai đoạn 1: IPA 44 âm", "Rachel's English (Mỹ) / English with Lucy (Anh) - mọi cấp", ipaDone, c.ipa.size) { go("ipa") }
+            }
+            item {
+                RoadmapCard(2, Pillar.PRONUNCIATION, "Giai đoạn 2: Ngữ điệu - shadowing", shadowSrc, sh.count { it.id in ids }, sh.size) { go("shadow") }
+            }
+            item { RoadmapCard(3, Pillar.GRAMMAR, "Ngữ pháp", grammarBook, gr.count { it.id in ids }, gr.size) { go("grammar") } }
+            item { RoadmapCard(4, Pillar.VOCAB, "Từ vựng theo chủ đề", vocabBook, wordsLearned, topics.sumOf { it.words.size }) { go("vocab") } }
+            item { RoadmapCard(5, Pillar.LISTENING, "Nghe chép chính tả", listenBook, li.count { it.id in ids }, li.size) { go("listen") } }
+            item {
+                RoadmapCard(6, Pillar.SPEAKING, "Phản xạ nói", "Mini story kiểu A.J. Hoge (sách trong video) + role-play công việc", sp.count { it in ids }, sp.size) { tab("practice") }
+            }
+            item {
+                val gl = c.global.filter { ok(it.level) }
+                RoadmapCard(7, Pillar.SPEAKING, "Giao tiếp quốc tế", "Hỏi lại, xác nhận, nói đơn giản, nghe nhiều giọng - để người nước nào cũng hiểu",
+                    gl.count { it.practiceId in ids }, gl.size) { go("global") }
+            }
+            item {
+                OutlinedButton(colors = appOutlinedColors(), onClick = { go("sources") }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.AutoMirrored.Filled.LibraryBooks, null); Spacer(Modifier.width(8.dp)); Text("Nguồn học gốc trong video")
+                }
             }
         }
     }

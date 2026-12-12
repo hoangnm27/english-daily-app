@@ -72,6 +72,9 @@ interface AiPort {
     suspend fun emailFeedback(situation: String, email: String, level: String): String
 }
 
+/** The default of [SpeechListener.missHint]: one shared flow, never true. */
+val NoMissHint: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
+
 /** Speech recognition for one screen. */
 interface SpeechListener {
     val state: StateFlow<ListenState>
@@ -80,6 +83,13 @@ interface SpeechListener {
     val level: StateFlow<Float>
     /** True when the phone has no offline English recognizer, so answers go to an online service. */
     val onlineOnly: StateFlow<Boolean>
+    /**
+     * True after a single word was heard but not understood by an online recognizer: the case an offline pack
+     * fixes. Cleared on the next start. Platforms that cannot download a pack keep the default.
+     */
+    val missHint: StateFlow<Boolean> get() = NoMissHint
+    /** Clears [missHint] when the drill moves to another word. */
+    fun clearMissHint() {}
     val lastError: String
     fun available(): Boolean
     fun start(onResult: (SpeechResult) -> Unit, onFail: (String) -> Unit = {}, expected: String? = null)
@@ -125,7 +135,9 @@ interface Platform {
         get() = "Micro đang bị tắt cho app. Bật lại trong cài đặt Android: Quyền -> Micro -> Cho phép."
     /** Shown under the mic when answers go to an online recognizer because the phone has no offline one. */
     val onlineOnlyText: String
-        get() = "Máy chưa có gói nhận giọng tiếng Anh offline nên đang nhận giọng qua mạng (chậm và hay lỗi khi sóng yếu). Khi có Wi-Fi: Cài đặt -> Tải gói nhận diện giọng nói offline."
+        get() = "Máy chưa có gói nhận giọng tiếng Anh offline nên đang nhận giọng qua mạng (chậm và hay lỗi khi sóng yếu). Khi có Wi-Fi: Cài đặt -> Gói nhận giọng offline."
+    /** True where the app can download an offline English speech pack (Android 13+ with an on-device recognizer). */
+    val canDownloadSpeechPack: Boolean get() = false
     fun openAppSettings()
     /** Opens the system's text-to-speech voice settings, where the learner can add voices. */
     fun openSpeechSetup()

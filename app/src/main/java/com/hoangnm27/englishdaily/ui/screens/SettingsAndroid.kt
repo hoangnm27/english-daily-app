@@ -73,6 +73,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -133,6 +134,8 @@ private class AndroidSettingsLaunchers {
     var export: (String) -> Unit = {}
     var import: () -> Unit = {}
     var notifications: () -> Unit = {}
+    /** The offline speech pack, owned by the screen so a download keeps reporting when its row scrolls away. */
+    var pack by mutableStateOf<com.hoangnm27.englishdaily.core.SpeechPack?>(null)
 }
 
 fun androidSettingsExtras(): SettingsExtras {
@@ -142,16 +145,24 @@ fun androidSettingsExtras(): SettingsExtras {
             val ctx = LocalContext.current
             val app = LocalApp.current
             RowDivider()
+            val pack = launchers.pack
+            // Null only for the first frame, before the screen-level overlay has made the SpeechPack.
+            val st = pack?.state?.collectAsState()?.value ?: com.hoangnm27.englishdaily.core.PackState.Checking
             SettingsRow(
-                Icons.Filled.Download, "Tải gói nhận diện giọng nói offline (en-US)",
-                "Nhận giọng ngay trên máy: nhanh hơn, không cần mạng, giọng nói không gửi đi đâu. Nên tải bằng Wi-Fi.",
+                Icons.Filled.Download, "Gói nhận giọng offline (en-US)",
+                com.hoangnm27.englishdaily.core.packText(st),
                 chevron = false,
             ) {
-                val ok = com.hoangnm27.englishdaily.core.Listener(ctx.applicationContext).downloadOfflineModel()
-                app.platform.toast(
-                    if (ok) "Đã gửi yêu cầu tải gói nhận diện tiếng Anh offline" else "Máy không hỗ trợ tải gói offline",
-                    long = true,
-                )
+                when {
+                    pack != null && st == com.hoangnm27.englishdaily.core.PackState.Available -> pack.download()
+                    pack != null && st == com.hoangnm27.englishdaily.core.PackState.Failed -> pack.download()
+                    pack != null && st == com.hoangnm27.englishdaily.core.PackState.Unknown -> pack.check()
+                    pack != null && st == com.hoangnm27.englishdaily.core.PackState.Unsupported -> app.platform.toast(
+                        "Máy này không có bộ nhận giọng offline của Android (cần Android 13 trở lên). App vẫn nhận giọng qua mạng.",
+                        long = true,
+                    )
+                    else -> {}
+                }
             }
         },
         afterVoice = { host ->
@@ -267,6 +278,15 @@ fun androidSettingsExtras(): SettingsExtras {
             val ctx = LocalContext.current
             val scope = rememberCoroutineScope()
             LaunchedEffect(Unit) { app.tutor.refresh(); app.pron.refresh() }
+            val pack = remember { com.hoangnm27.englishdaily.core.SpeechPack(ctx.applicationContext) }
+            DisposableEffect(pack) {
+                launchers.pack = pack
+                onDispose { launchers.pack = null; pack.destroy() }
+            }
+            androidx.lifecycle.compose.LifecycleResumeEffect(pack) {
+                pack.check()
+                onPauseOrDispose { }
+            }
             var pendingImport by remember { mutableStateOf<com.hoangnm27.englishdaily.data.BackupFile?>(null) }
             val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
                 if (uri == null) return@rememberLauncherForActivityResult

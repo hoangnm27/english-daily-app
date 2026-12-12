@@ -41,6 +41,7 @@ class AndroidPlatform(private val app: EnglishDailyApp) : Platform {
     override val features = Features.All
     override val versionName: String = BuildConfig.VERSION_NAME
     override val isDebug: Boolean = BuildConfig.DEBUG
+    override val canDownloadSpeechPack: Boolean get() = com.hoangnm27.englishdaily.core.canDownloadSpeechPack(app)
 
     private val ctx: Context get() = app.currentActivity ?: app
 

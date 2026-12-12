@@ -70,7 +70,7 @@ On start the app asks ML Kit whether Gemini Nano is available to third-party app
 
 - Outside the Pronunciation Lab, pronunciation is checked through speech recognition: did the recognizer hear the right words. The Lab scores individual phones and intonation, but word stress is not graded yet, and its thresholds were tuned on a small set of recordings (10 native and 3 Vietnamese speakers).
 - The speaking score in the placement test and the daily check measures length, variety and reaction time, not whether the answer fits the question. Use the AI tutor or the AI comment in role-plays for content feedback.
-- Speech recognition uses the phone's recognizer. Without the offline English pack it falls back to Google's online recognizer, which is slower and fails more often on a weak mobile signal. Install the pack with "Tải gói nhận diện giọng nói offline (en-US)" in Settings, preferably on Wi-Fi.
+- Speech recognition uses the phone's recognizer. Without the offline English pack it falls back to Google's online recognizer, which is slower and fails more often on a weak mobile signal. Settings shows the pack's state in "Gói nhận giọng offline (en-US)" (Android 13 and later): tap it to download, preferably on Wi-Fi. When a single word is missed by the online recognizer, the mic shows a hint with a button to Settings.
 - Typed answers have no reaction time and are left out of reaction-time averages.
 
 ## Development

@@ -18,7 +18,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.ui.unit.LayoutDirection
+import com.hoangnm27.englishdaily.ui.HomeWideMax
+import com.hoangnm27.englishdaily.ui.LocalWidthClass
+import com.hoangnm27.englishdaily.ui.ReadingMax
+import com.hoangnm27.englishdaily.ui.homeColumns
+import com.hoangnm27.englishdaily.ui.tabInsets
+import com.hoangnm27.englishdaily.ui.tabPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -124,11 +132,8 @@ private fun HomeContent(ui: HomeUi, profiles: ProfilesState, go: (String) -> Uni
     var sheet by remember { mutableStateOf(false) }
     val hello = greetingFor(currentHour())
 
-    LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    // The same items in one list on a phone, or split into two lists on a wide window.
+    val summary: LazyListScope.() -> Unit = {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -163,8 +168,31 @@ private fun HomeContent(ui: HomeUi, profiles: ProfilesState, go: (String) -> Uni
                 }
             }
         }
+    }
+    val planItems: LazyListScope.() -> Unit = {
         item { PlanHeader(ui) }
         item { PlanCard(ui, go) }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
+        if (homeColumns(LocalWidthClass.current) == 2) {
+            // Wide window: today's summary on the left, the plan on the right, centred, at most HomeWideMax.
+            val pad = tabPadding(maxWidth, HomeWideMax)
+            val v = PaddingValues(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding())
+            Row(
+                Modifier.fillMaxSize().padding(start = pad.calculateLeftPadding(LayoutDirection.Ltr), end = pad.calculateRightPadding(LayoutDirection.Ltr)),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = v, verticalArrangement = Arrangement.spacedBy(12.dp), content = summary)
+                LazyColumn(Modifier.weight(1.2f).fillMaxHeight(), contentPadding = v, verticalArrangement = Arrangement.spacedBy(12.dp), content = planItems)
+            }
+        } else LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = tabPadding(maxWidth, ReadingMax),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            summary()
+            planItems()
+        }
     }
 
     if (sheet) ProfileSheet(profiles, ui.name, onDismiss = { sheet = false }, go = go)
@@ -354,12 +382,15 @@ private fun ProfileSheet(profiles: ProfilesState, myName: String, onDismiss: () 
 @Composable
 private fun HomeSkeleton() {
     val c = MaterialTheme.colorScheme.surfaceVariant
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp).clearAndSetSemantics { contentDescription = "Đang tải" }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.fillMaxWidth(0.6f).height(32.dp).clip(RoundedCornerShape(8.dp)).background(c))
-        Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(16.dp)).background(c))
-        Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(16.dp)).background(c))
-        repeat(3) { Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(12.dp)).background(c)) }
+    BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
+        Column(Modifier.fillMaxSize().padding(tabPadding(maxWidth, ReadingMax)).clearAndSetSemantics { contentDescription = "Đang tải" }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.fillMaxWidth(0.6f).height(32.dp).clip(RoundedCornerShape(8.dp)).background(c))
+            Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(16.dp)).background(c))
+            Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(16.dp)).background(c))
+            repeat(3) { Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(12.dp)).background(c)) }
+        }
     }
+
 }
 
 /** "Chào buổi sáng" from 4:00 to 10:59, "Chào buổi chiều" from 11:00 to 17:59, else "Chào buổi tối". */
