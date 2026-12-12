@@ -5,6 +5,7 @@ import com.hoangnm27.englishdaily.ui.res.bitter
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -292,8 +293,15 @@ internal val KidsNight = darkColorScheme(
     onSurface = Color(0xFFF4E9DC),
     surfaceVariant = Color(0xFF4A3D32),
     onSurfaceVariant = Color(0xFFCDBFB0),
+    surfaceContainerLowest = Color(0xFF241B16),
     surfaceContainerLow = Color(0xFF352A21),
     surfaceContainer = Color(0xFF3D3027),
+    // Dialogs and switches read these: warm brown, not the baseline grey.
+    surfaceContainerHigh = Color(0xFF463829),
+    surfaceContainerHighest = Color(0xFF504234),
+    inverseSurface = Color(0xFFF4E9DC),
+    inverseOnSurface = Color(0xFF2A211B),
+    inversePrimary = Color(0xFFC2402B),
     outline = Color(0xFF8A7A6A),
     outlineVariant = Color(0xFF4A3D32),
     error = Color(0xFFFF9A8B),
@@ -319,6 +327,9 @@ private val KidsShapes = Shapes(
 @Composable
 fun KidsTheme(night: Boolean = false, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalExtColors provides if (night) DarkExt else LightExt) {
-        MaterialTheme(colorScheme = if (night) KidsNight else KidsLight, typography = kidsTypography(displayFamily()), shapes = KidsShapes, content = content)
+        MaterialTheme(colorScheme = if (night) KidsNight else KidsLight, typography = kidsTypography(displayFamily()), shapes = KidsShapes) {
+            // The kids tree has no Surface of its own: without this, LocalContentColor stays black and plain Text is unreadable on the night background.
+            Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground, content = content)
+        }
     }
 }

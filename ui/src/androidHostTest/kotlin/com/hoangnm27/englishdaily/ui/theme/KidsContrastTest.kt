@@ -47,4 +47,26 @@ class KidsContrastTest {
         ).forEach { (n, p) -> atLeast(4.5, "night $n", p.first, p.second) }
         atLeast(3.0, "night outline on background", outline, background)
     }
+
+    @Test fun nightSurfacesThatDialogsAndSwitchesUseAreWarmAndReadable() = with(KidsNight) {
+        listOf("surfaceContainerLowest" to surfaceContainerLowest, "surfaceContainerHigh" to surfaceContainerHigh, "surfaceContainerHighest" to surfaceContainerHighest)
+            .forEach { (n, c) ->
+                atLeast(4.5, "night onSurface on $n", onSurface, c)
+                // The highest container only carries graphics (a switch track, a chip), so 3:1 there; text surfaces keep 4.5:1.
+                atLeast(if (n == "surfaceContainerHighest") 3.0 else 4.5, "night primary on $n", primary, c)
+                // Not the baseline grey of darkColorScheme: that is what these roles gave before they were set.
+                assertTrue("$n is still the baseline grey", c != androidx.compose.material3.darkColorScheme().let { b -> when (n) { "surfaceContainerLowest" -> b.surfaceContainerLowest; "surfaceContainerHigh" -> b.surfaceContainerHigh; else -> b.surfaceContainerHighest } })
+            }
+        atLeast(4.5, "night inverseOnSurface on inverseSurface", inverseOnSurface, inverseSurface)
+        atLeast(3.0, "night inversePrimary on inverseSurface", inversePrimary, inverseSurface)
+    }
+
+    @Test fun theChartBarsAndTheTimeBarReachThreeToOneInBothSchemes() {
+        listOf("day" to KidsLight, "night" to KidsNight).forEach { (n, s) ->
+            // The remaining-time fill is tertiary on the surfaceVariant track; the week bars are primary (today) and tertiary on the background.
+            atLeast(3.0, "$n tertiary fill on its track", s.tertiary, s.surfaceVariant)
+            atLeast(3.0, "$n primary bar on the background", s.primary, s.background)
+            atLeast(3.0, "$n tertiary bar on the background", s.tertiary, s.background)
+        }
+    }
 }

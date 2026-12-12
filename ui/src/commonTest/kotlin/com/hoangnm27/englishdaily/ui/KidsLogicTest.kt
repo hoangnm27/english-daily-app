@@ -21,6 +21,7 @@ import com.hoangnm27.englishdaily.data.DayLog
 import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.ui.kids.KidTimeLeft
 import com.hoangnm27.englishdaily.ui.kids.isKidNight
+import com.hoangnm27.englishdaily.ui.kids.kidColumns
 import com.hoangnm27.englishdaily.ui.kids.kidFrom
 import com.hoangnm27.englishdaily.ui.kids.kidNightFlow
 import com.hoangnm27.englishdaily.ui.kids.kidTileHeight
@@ -175,5 +176,24 @@ class KidsLogicTest {
         advanceTimeBy(5 * 60_000L)
         runCurrent()
         assertEquals(listOf(false, true, false), seen)
+    }
+
+    @Test fun wideWindowsGetMoreHomeColumnsAndTilesStayTall() {
+        assertEquals(2, kidColumns(390.dp))
+        assertEquals(2, kidColumns(599.dp))
+        assertEquals(3, kidColumns(600.dp))
+        assertEquals(4, kidColumns(820.dp))
+        assertEquals(5, kidColumns(1180.dp))
+        // An iPad in landscape, eight tiles: two rows of tiles about 218 dp wide get 1.5 times that in height, not a flat strip.
+        val columns = kidColumns(1180.dp)
+        val square = (1180.dp - 32.dp - 14.dp * (columns - 1)) / columns
+        val h = kidTileHeight(820.dp, (8 + columns - 1) / columns, 78.dp, square)
+        assertTrue(h >= square, "tile $h is flatter than it is wide ($square)")
+    }
+
+    @Test fun todaysBarCanTakeTheLiveMinutes() {
+        val bars = lastSevenDays(listOf(DayLog(20000, seconds = 600)), 20000L, todayMinutes = 13)
+        assertEquals(13, bars.last().minutes)
+        assertEquals(10, lastSevenDays(listOf(DayLog(20000, seconds = 600)), 20000L).last().minutes)
     }
 }

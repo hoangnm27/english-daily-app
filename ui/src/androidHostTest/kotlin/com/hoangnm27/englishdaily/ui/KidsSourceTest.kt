@@ -48,4 +48,40 @@ class KidsSourceTest {
         val acts = code(kids.single { it.name == "KidActivities.kt" })
         assertEquals(3, Regex("""shakeOnWrong\(""").findAll(acts).count())
     }
+
+    @Test fun theKidsThemeGivesItsTreeAContentColor() {
+        val theme = File("src/commonMain/kotlin/com/hoangnm27/englishdaily/ui/theme/Theme.kt").readText()
+        val kidsTheme = theme.substring(theme.indexOf("fun KidsTheme("))
+        assertTrue("KidsTheme has no Surface", "Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground" in kidsTheme)
+    }
+
+    @Test fun kidsBarsUseSchemeRolesNotFixedKidColours() {
+        val app = code(kids.single { it.name == "KidsApp.kt" })
+        val parent = code(kids.single { it.name == "KidParent.kt" })
+        assertTrue("the time bar fill", "background(MaterialTheme.colorScheme.tertiary)" in app)
+        assertTrue("the week bars", "MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary" in parent)
+        assertTrue("KidParent names a fixed Kid colour", Regex("""\bKid(Coral|Teal|Sun|Sky|Grape|Leaf)\b""").findAll(parent).none())
+    }
+
+    @Test fun theParentRouteChecksAFlagThatIsNotSaved() {
+        val app = code(kids.single { it.name == "KidsApp.kt" })
+        assertTrue("parentUnlocked must be plain remember", "var parentUnlocked by remember { mutableStateOf(false) }" in app)
+        assertTrue("no saved state for the flag", "rememberSaveable" !in app)
+        val route = app.substring(app.indexOf("composable(\"k/parent\")"))
+        assertTrue("the route checks the flag and pops back", "if (parentUnlocked)" in route && "nav.popBackStack()" in route)
+        assertTrue("the gate sets the flag", "onParentUnlocked(); go(\"k/parent\")" in app)
+        assertTrue("the flag is cleared when the area closes", "onDispose { parentUnlocked = false }" in route)
+    }
+
+    @Test fun memoryItemsAreKeyedByRoundAndTheShakeAlwaysComesBackToZero() {
+        val games = code(kids.single { it.name == "KidGames.kt" })
+        assertTrue("memory cards are keyed by round and id", "key = { _, c -> \"\$round:\${c.id}\" }" in games)
+        val parts = code(kids.single { it.name == "KidParts.kt" })
+        assertTrue("the shake snaps back in a finally block", Regex("""finally \{[^}]*snapTo\(0f\)""").containsMatchIn(parts.replace("\n", " ")))
+    }
+
+    @Test fun theParentGateAnswerFieldHasALabel() {
+        val profiles = File("src/commonMain/kotlin/com/hoangnm27/englishdaily/ui/screens/Profiles.kt").readText()
+        assertTrue("the sum field has no label", "label = { Text(\"Đáp án\") }" in profiles)
+    }
 }

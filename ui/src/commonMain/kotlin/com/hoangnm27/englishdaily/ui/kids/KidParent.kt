@@ -38,8 +38,6 @@ import com.hoangnm27.englishdaily.ui.components.rememberToday
 import com.hoangnm27.englishdaily.ui.screens.LimitChips
 import com.hoangnm27.englishdaily.ui.screens.VoicePicker
 import com.hoangnm27.englishdaily.ui.screens.displayName
-import com.hoangnm27.englishdaily.ui.theme.KidCoral
-import com.hoangnm27.englishdaily.ui.theme.KidTeal
 import kotlinx.coroutines.launch
 
 /**
@@ -67,7 +65,7 @@ internal fun ParentArea(kid: LearnerProfile, usedMin: Int, bonusMin: Int, back: 
             )
             Text("Giới hạn mỗi ngày", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
             LimitChips(kid)
-            WeekChart(lastSevenDays(days, today))
+            WeekChart(lastSevenDays(days, today, todayMinutes = usedMin))
             Text("Hoạt động đã xong: ${done.size}. Nhãn dán: ${p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0}.", style = MaterialTheme.typography.bodyLarge)
             p?.let { pr ->
                 Text("Giọng đọc cho bé", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
@@ -108,7 +106,7 @@ private fun WeekChart(bars: List<DayBar>) {
                 Text("${b.minutes}", style = MaterialTheme.typography.bodySmall)
                 Box(
                     Modifier.padding(vertical = 3.dp).width(24.dp).height((72 * b.minutes / top).coerceAtLeast(3).dp)
-                        .clip(RoundedCornerShape(6.dp)).background(if (b.isToday) KidCoral else KidTeal),
+                        .clip(RoundedCornerShape(6.dp)).background(if (b.isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary),
                 )
                 Text(
                     weekdayShortVi[b.weekday], style = MaterialTheme.typography.bodyMedium,

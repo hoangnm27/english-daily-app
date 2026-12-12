@@ -38,6 +38,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.unit.sp
 import com.hoangnm27.englishdaily.data.AgeGroup
 import com.hoangnm27.englishdaily.data.Emoji
@@ -133,7 +135,12 @@ internal fun Modifier.shakeOnWrong(wrong: Boolean, haptic: Boolean = true): Modi
     LaunchedEffect(wrong) {
         if (!wrong || reduce) return@LaunchedEffect
         if (haptic) feedback.performHapticFeedback(HapticFeedbackType.Reject)
-        for (to in SHAKE_STEPS) swing.animateTo(to, tween(SHAKE_STEP_MS, easing = LinearEasing))
+        try {
+            for (to in SHAKE_STEPS) swing.animateTo(to, tween(SHAKE_STEP_MS, easing = LinearEasing))
+        } finally {
+            // A new pick or a closed screen cancels the swing mid-way: the box must not stay offset.
+            withContext(NonCancellable) { swing.snapTo(0f) }
+        }
     }
     return offset { IntOffset(swing.value.dp.roundToPx(), 0) }
 }

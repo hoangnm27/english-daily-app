@@ -140,6 +140,9 @@ fun KidMemoryGame(back: () -> Unit) {
     val found = remember { mutableStateListOf<String>() }
     var moves by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
+    // Each deal is a new round: items are keyed by round and id, so the cards of a new deal start face down instead of
+    // turning from the old faces.
+    var round by remember { mutableIntStateOf(0) }
     val done = found.size == pairs
     val reduce by app.platform.reduceMotion.collectAsState()
 
@@ -153,7 +156,7 @@ fun KidMemoryGame(back: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f),
         ) {
-            itemsIndexed(cards, key = { _, c -> c.id }) { _, c ->
+            itemsIndexed(cards, key = { _, c -> "$round:${c.id}" }) { _, c ->
                 val faceUp = c.id in open || c.word.emoji in found
                 val matched = c.word.emoji in found
                 // The card turns about its vertical axis in 300 ms; the face that shows switches when it is edge-on (90 degrees).
@@ -194,7 +197,7 @@ fun KidMemoryGame(back: () -> Unit) {
                 }
             }
         }
-        if (done) Button(onClick = { cards = deal(); open.clear(); found.clear(); moves = 0 }, modifier = Modifier.padding(16.dp)) {
+        if (done) Button(onClick = { round++; cards = deal(); open.clear(); found.clear(); moves = 0 }, modifier = Modifier.padding(16.dp)) {
             Text("Chơi lại", fontSize = 20.sp)
         }
     }

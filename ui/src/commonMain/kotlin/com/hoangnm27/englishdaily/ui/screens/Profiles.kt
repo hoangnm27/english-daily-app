@@ -339,7 +339,7 @@ fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onD
                     hasPin -> PinField(pin, "PIN") { pin = it; wrong = false }
                     else -> {
                         Text("$x + $y = ?", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(3); wrong = false }, singleLine = true,
+                        OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(3); wrong = false }, label = { Text("Đáp án") }, singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                     }
                 }

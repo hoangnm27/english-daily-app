@@ -46,6 +46,13 @@ internal fun kidTileHeight(maxHeight: Dp, rows: Int, header: Dp, square: Dp): Dp
     return share.coerceIn(floor, ceiling)
 }
 
+/**
+ * Columns of the home grid: two on a phone; from 600 dp wide as many as fit at 180 dp or more (an iPad in landscape would
+ * otherwise get flat strips two tiles wide).
+ */
+internal fun kidColumns(maxWidth: Dp): Int =
+    if (maxWidth < 600.dp) 2 else ((maxWidth - KID_HOME_PADDING + KID_HOME_GAP) / (180.dp + KID_HOME_GAP)).toInt().coerceAtLeast(2)
+
 /** The time left today and its share of the day's allowance (limit plus any bonus), or null when the profile has no limit. */
 internal data class KidTimeLeft(val minutes: Int, val fraction: Float)
 
@@ -59,12 +66,13 @@ internal fun kidTimeLeft(limitMin: Int, bonusMin: Int, usedMin: Int): KidTimeLef
 /** One bar of the parent chart: a day, its weekday (0 = Monday) and the minutes studied. */
 internal data class DayBar(val day: Long, val weekday: Int, val minutes: Int, val isToday: Boolean)
 
-/** The seven days up to and including [today], oldest first. A day with no log is 0 minutes. */
-internal fun lastSevenDays(days: List<DayLog>, today: Long): List<DayBar> {
+/** The seven days up to and including [today], oldest first. A day with no log is 0 minutes; [todayMinutes] replaces today's logged minutes when given. */
+internal fun lastSevenDays(days: List<DayLog>, today: Long, todayMinutes: Int? = null): List<DayBar> {
     val byDay = days.associateBy { it.day }
     return (6 downTo 0).map { back ->
         val d = today - back
-        DayBar(d, weekdayOf(d), (byDay[d]?.seconds ?: 0) / 60, back == 0)
+        // Today's bar can take the live minutes (saved plus the stretch not yet saved), the same number the screen says.
+        DayBar(d, weekdayOf(d), if (back == 0 && todayMinutes != null) todayMinutes else (byDay[d]?.seconds ?: 0) / 60, back == 0)
     }
 }
 

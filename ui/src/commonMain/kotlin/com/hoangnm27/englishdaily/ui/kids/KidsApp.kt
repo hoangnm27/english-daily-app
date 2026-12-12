@@ -38,6 +38,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -141,6 +142,7 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     var day by remember { mutableLongStateOf(today()) }
     val log by remember(day) { app.progress.todayLog }.collectAsState(initial = null)
     var reward by remember { mutableStateOf<String?>(null) }
+    var parentUnlocked by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(app.platform.uptimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(15_000); now = app.platform.uptimeMillis(); day = today() } }
     val clock = LocalStudyClock.current
@@ -162,7 +164,7 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
                 } else NavHost(nav, startDestination = "k/home") {
                     val back: () -> Unit = { nav.popBackStack() }
                     val go: (String) -> Unit = { nav.navigate(it) }
-                    composable("k/home") { KidsHome(kid, usedMin, bonus, pronLabReady, go) }
+                    composable("k/home") { KidsHome(kid, usedMin, bonus, pronLabReady, { parentUnlocked = true }, go) }
                     composable("k/words") { KidTopicsScreen(back, go) }
                     composable("k/words/{id}") { e -> KidWordsScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
                     composable("k/listen") { KidListenGame(back) }
@@ -179,7 +181,14 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
                     composable("k/phrases") { KidPhrasesScreen(back) }
                     composable("k/stickers") { KidStickersScreen(back) }
                     extraRoutes(go, back)
-                    composable("k/parent") { ParentArea(kid, usedMin, bonus, back) }
+                    // The route has no PIN check of its own: it opens only after the gate on the home screen set the flag. The flag is
+                    // plain remember (not saved), so after process death a restored back stack pops straight back to the home screen.
+                    composable("k/parent") {
+                        if (parentUnlocked) {
+                            DisposableEffect(Unit) { onDispose { parentUnlocked = false } }
+                            ParentArea(kid, usedMin, bonus, back)
+                        } else LaunchedEffect(Unit) { nav.popBackStack() }
+                    }
                 }
             }
             reward?.let { s -> RewardOverlay(s) { reward = null } }
@@ -199,7 +208,7 @@ fun KidBar(title: String, back: (() -> Unit)?) {
 }
 
 @Composable
-private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabReady: () -> Boolean, go: (String) -> Unit) {
+private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabReady: () -> Boolean, onParentUnlocked: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     val p by app.prefs.profile.collectAsState(initial = null)
     val stickers = p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0
@@ -209,17 +218,18 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
     val list = tiles(kid.age).filter { it.route != "k/pronlab" || labReady }
     val time = kidTimeLeft(kid.dailyLimitMin, bonusMin, usedMin)
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // Two columns with 16 dp padding and a 14 dp gap: the old tile was this square. The tile now grows with the window.
-        val square = (maxWidth - 32.dp - 14.dp) / 2
-        val tileHeight = kidTileHeight(maxHeight, (list.size + 1) / 2, KID_HOME_HEADER + if (time != null) KID_HOME_TIME_ROW else 0.dp, square)
+        // Columns with 16 dp padding and a 14 dp gap (two on a phone): the old tile was this square. The tile now grows with the window.
+        val columns = kidColumns(maxWidth)
+        val square = (maxWidth - 32.dp - 14.dp * (columns - 1)) / columns
+        val tileHeight = kidTileHeight(maxHeight, (list.size + columns - 1) / columns, KID_HOME_HEADER + if (time != null) KID_HOME_TIME_ROW else 0.dp, square)
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Fixed(columns),
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            item(span = { GridItemSpan(2) }) {
+            item(span = { GridItemSpan(columns) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Avatar(kid.avatar, 64)
                     Spacer(Modifier.width(12.dp))
@@ -231,7 +241,7 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
                     IconButton(onClick = { gate = true }) { Icon(Icons.Filled.Lock, "Khu phụ huynh", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
-            if (time != null) item(span = { GridItemSpan(2) }) { KidTimeBar(time) }
+            if (time != null) item(span = { GridItemSpan(columns) }) { KidTimeBar(time) }
             items(list) { t ->
                 Column(
                     Modifier.heightIn(min = tileHeight).clip(RoundedCornerShape(28.dp)).background(t.color.copy(alpha = 0.16f))
@@ -248,7 +258,7 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
             }
         }
     }
-    if (gate) PinDialog(app.profiles, onDismiss = { gate = false }) { gate = false; go("k/parent") }
+    if (gate) PinDialog(app.profiles, onDismiss = { gate = false }) { gate = false; onParentUnlocked(); go("k/parent") }
 }
 
 /** Today's time left: a sun, a 16 dp bar of the remaining share and "Còn N phút". A screen reader gets one progress value. */
@@ -265,7 +275,7 @@ private fun KidTimeBar(t: KidTimeLeft) {
         Text(Emoji.of("1F31E"), fontSize = 24.sp)
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f).height(16.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(t.fraction).clip(RoundedCornerShape(8.dp)).background(KidTeal))
+            Box(Modifier.fillMaxHeight().fillMaxWidth(t.fraction).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.tertiary))
         }
         Spacer(Modifier.width(8.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
