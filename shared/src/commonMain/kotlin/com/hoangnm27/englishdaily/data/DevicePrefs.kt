@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -18,6 +19,8 @@ class DevicePrefs(private val dataStore: DataStore<Preferences>) {
     private object K {
         val notifyAsked = booleanPreferencesKey("notify_asked")
         val migrated = booleanPreferencesKey("migrated_3_20")
+        val gateFails = intPreferencesKey("gate_fails")
+        val gateUntil = longPreferencesKey("gate_until")
     }
 
     /** True once the learner answered the one-time reminder card on this phone (accepted or put off). */
@@ -50,6 +53,27 @@ class DevicePrefs(private val dataStore: DataStore<Preferences>) {
     suspend fun setDownloadId(model: String, id: Long?) {
         dataStore.edit { if (id == null) it.remove(longPreferencesKey("dl_$model")) else it[longPreferencesKey("dl_$model")] = id }
     }
+
+    /** The parent gate's miss count and lock, cut to what is believable at [now] (see [GateState.normalized]). */
+    suspend fun gateState(now: Long): GateState = read(dataStore.data.first()).normalized(now)
+
+    /** Records a wrong answer at the parent gate and returns the new state. Read and write happen in one edit. */
+    suspend fun gateMiss(now: Long): GateState {
+        var result = GateState()
+        dataStore.edit {
+            result = read(it).normalized(now).miss(now)
+            it[K.gateFails] = result.fails
+            it[K.gateUntil] = result.lockedUntil
+        }
+        return result
+    }
+
+    /** A right answer at the parent gate: the count and the lock are cleared. */
+    suspend fun gateOk() {
+        dataStore.edit { it.remove(K.gateFails); it.remove(K.gateUntil) }
+    }
+
+    private fun read(p: Preferences) = GateState((p[K.gateFails] ?: 0).coerceIn(0, 1000), p[K.gateUntil] ?: 0L)
 
     /** True when [migrate] has run on this phone. */
     suspend fun migrated(): Boolean = dataStore.data.first()[K.migrated] == true

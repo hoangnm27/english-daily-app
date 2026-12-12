@@ -71,4 +71,41 @@ class DevicePrefsTest {
         assertEquals(null, device.downloadId("tutor"))
         assertEquals(7L, device.downloadId("pron"))
     }
+
+    @Test fun theGateThrottleSurvivesAReopenedStore() {
+        val dir = Files.createTempDirectory("gate").toFile()
+        try {
+            val now = 5_000_000L
+            fun open(scope: CoroutineScope) = DevicePrefs(PreferenceDataStoreFactory.createWithPath(scope = scope) { dir.resolve("device.preferences_pb").toOkioPath() })
+            val first = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            runBlocking {
+                val d = open(first)
+                repeat(5) { d.gateMiss(now) }
+                assertEquals(30, d.gateState(now).lockLeftSec(now))
+            }
+            first.cancel()
+            // A new process: a new DataStore over the same file still sees the lock.
+            val second = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            runBlocking {
+                val d = open(second)
+                assertEquals(GateState(5, now + 30_000), d.gateState(now))
+                // Later, the lock has run out; the count stays.
+                assertEquals(GateState(5, 0), d.gateState(now + 31_000))
+                d.gateOk()
+                assertEquals(GateState(), d.gateState(now))
+            }
+            second.cancel()
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun aStoredLockHoursAheadIsCutToFifteenMinutes() = withDevice { device, _ ->
+        val now = 1_000L
+        repeat(5) { device.gateMiss(now) }
+        assertEquals(30, device.gateState(now).lockLeftSec(now))
+        // The clock set back three hours makes the same stored lock look hours away: it is cut to 15 minutes.
+        val earlier = now - 3 * 60 * 60 * 1000L
+        assertEquals(900, device.gateState(earlier).lockLeftSec(earlier))
+    }
 }
