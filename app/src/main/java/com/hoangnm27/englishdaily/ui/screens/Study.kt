@@ -1,0 +1,518 @@
+package com.hoangnm27.englishdaily.ui.screens
+
+import com.hoangnm27.englishdaily.ui.components.TappableSentence
+import com.hoangnm27.englishdaily.ui.components.LessonScaffold
+import com.hoangnm27.englishdaily.ui.components.LessonActions
+import com.hoangnm27.englishdaily.ui.components.MainAction
+import com.hoangnm27.englishdaily.ui.components.SecondaryAction
+import com.hoangnm27.englishdaily.ui.components.FeedbackPanel
+import com.hoangnm27.englishdaily.ui.components.LessonComplete
+import com.hoangnm27.englishdaily.ui.components.LessonEmpty
+import com.hoangnm27.englishdaily.ui.components.rememberOnceSaver
+import com.hoangnm27.englishdaily.ui.components.stepLabel
+import com.hoangnm27.englishdaily.ui.components.nextTask
+import androidx.compose.runtime.Stable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import com.hoangnm27.englishdaily.ui.components.rememberLevelFilter
+import com.hoangnm27.englishdaily.ui.components.LevelChips
+import com.hoangnm27.englishdaily.ui.components.trackView
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.hoangnm27.englishdaily.core.Scoring
+import com.hoangnm27.englishdaily.data.CardState
+import com.hoangnm27.englishdaily.data.Exercise
+import com.hoangnm27.englishdaily.data.Srs
+import com.hoangnm27.englishdaily.data.VocabTopic
+import com.hoangnm27.englishdaily.data.Word
+import com.hoangnm27.englishdaily.ui.components.InfoCard
+import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.components.MicButton
+import com.hoangnm27.englishdaily.ui.components.OptionButton
+import com.hoangnm27.englishdaily.ui.components.Pill
+import com.hoangnm27.englishdaily.ui.components.Screen
+import com.hoangnm27.englishdaily.ui.components.SectionTitle
+import com.hoangnm27.englishdaily.ui.components.SpeakButton
+import com.hoangnm27.englishdaily.ui.components.StepProgress
+import com.hoangnm27.englishdaily.ui.components.rememberListener
+import com.hoangnm27.englishdaily.ui.components.scoreColor
+import com.hoangnm27.englishdaily.ui.theme.Bad
+import com.hoangnm27.englishdaily.ui.theme.Good
+import com.hoangnm27.englishdaily.ui.theme.pillarColor
+import com.hoangnm27.englishdaily.data.Pillar
+import kotlinx.coroutines.launch
+
+// ======================= GRAMMAR =======================
+
+@Composable
+fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
+    val app = LocalApp.current
+    var lvl by rememberLevelFilter()
+    val done by app.progress.lessons.collectAsState(initial = emptyList())
+    val best = done.associate { it.id to it.bestScore }
+    Screen("Ngữ pháp A1 - C1", back) { pad ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(pad),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                InfoCard {
+                    Text("Mất gốc: Elementary (A1-A2) là đủ để nói chuyện.", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "A1-A2 theo Essential Grammar in Use, đúng như video. Vững rồi thì lên B1-B2 (Grammar in Use Intermediate) " +
+                            "và C1 (Advanced Grammar in Use). Mỗi bài: giải thích ngắn, ví dụ, 8 bài tập.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+            item { LevelChips(lvl, { lvl = it }, app.content.grammar.groupingBy { it.level }.eachCount()) }
+            items(app.content.grammar.filter { lvl == null || it.level == lvl }, key = { it.id }) { g ->
+                InfoCard(onClick = { go("grammar/${g.id}") }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Pill(g.level, pillarColor(Pillar.GRAMMAR))
+                                if (g.unitRef.isNotBlank()) Text("  ${g.unitRef}", style = MaterialTheme.typography.labelSmall)
+                            }
+                            Text(g.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+                            Text(g.titleVi, style = MaterialTheme.typography.bodySmall)
+                        }
+                        best[g.id]?.let { Text("$it%", color = scoreColor(it), fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun GrammarLessonScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
+    val app = LocalApp.current
+    val scope = rememberCoroutineScope()
+    val g = app.content.grammar.first { it.id == id }
+    val n = g.exercises.size
+    var phase by remember(id) { mutableIntStateOf(0) } // 0 learn, 1 practice, 2 result
+    var idx by remember(id) { mutableIntStateOf(0) }
+    var round by remember(id) { mutableIntStateOf(0) } // "Làm lại" starts a new round, which is saved again as before
+    // Result per exercise, so an exercise redone after going back replaces its earlier result.
+    val results = remember(id) { mutableStateMapOf<Int, Boolean>() }
+    val correct = results.values.count { it }
+
+    if (phase == 2) {
+        val score = correct * 100 / n
+        val saver = rememberOnceSaver(id, round)
+        LaunchedEffect(saver) { saver.run { app.progress.completeLesson(g.id, "grammar", score, 10, "grammar") } }
+        LessonComplete(
+            title = "Xong bài ngữ pháp", xp = 10, score = "$correct/$n", taskId = "grammar", saved = saver.done,
+            goNext = goNext, onDone = back, onRetry = { phase = 0; idx = 0; results.clear(); round++ },
+        ) {
+            Text(
+                if (score >= 80) "Tốt - bài này đã chắc." else "Câu sai đã vào sổ lỗi. Làm lại sau vài ngày nhé.",
+                style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        return
+    }
+
+    val st = if (phase == 1) rememberExerciseState(g.exercises[idx], "$id-$round-$idx") else null
+    LessonScaffold(
+        title = g.title,
+        progress = if (phase == 1) idx.toFloat() / n else null,
+        progressLabel = if (phase == 1) stepLabel(idx, n) else null,
+        dirty = phase == 1 && (results.isNotEmpty() || st?.answered != null),
+        onExit = back,
+        bottomBar = {
+            when {
+                st == null -> LessonActions { MainAction("Làm bài tập ($n câu)") { phase = 1 } }
+                st.answered != null -> ExerciseFeedback(st) {
+                    val ok = st.answered == true
+                    results[idx] = ok
+                    if (!ok) scope.launch {
+                        app.progress.logError("grammar", st.given, st.accepted.first(), st.ex.explainVi.ifBlank { g.titleVi })
+                    }
+                    if (idx + 1 >= n) phase = 2 else idx++
+                }
+                else -> LessonActions {
+                    if (idx > 0) SecondaryAction("Câu trước") { idx-- }
+                    MainAction("Kiểm tra", enabled = st.canCheck) { st.check(app) }
+                }
+            }
+        },
+    ) {
+        if (st == null) {
+            Text(g.titleVi, style = MaterialTheme.typography.titleLarge)
+            InfoCard { Text(g.explanationVi, style = MaterialTheme.typography.bodyLarge) }
+            SectionTitle("Ví dụ")
+            g.examples.forEach { ex ->
+                InfoCard(onClick = { app.tts.speak(ex.en) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            TappableSentence(ex.en, style = MaterialTheme.typography.titleMedium)
+                            Text(ex.vi, style = MaterialTheme.typography.bodySmall)
+                        }
+                        SpeakButton { app.tts.speak(ex.en) }
+                    }
+                }
+            }
+        } else ExerciseBody(st)
+    }
+}
+
+/**
+ * The answer state of one exercise, held outside the view so the lesson's bottom bar can show "Kiểm tra", the
+ * feedback panel can show the result, and the exit guard can see that an answer was given.
+ * Multiple choice: tapping an option selects it, "Kiểm tra" confirms (no lost answer from a stray tap).
+ */
+@Stable
+class ExerciseState(val ex: Exercise) {
+    var answered by mutableStateOf<Boolean?>(null)
+    var given by mutableStateOf("")
+    var selected by mutableStateOf<String?>(null)
+    var typed by mutableStateOf("")
+    val picked = mutableStateListOf<Int>()
+    val shuffled = ex.words.indices.shuffled()
+    val accepted = ex.accepted()
+
+    val canCheck: Boolean
+        get() = answered == null && when (ex.type) {
+            "mcq" -> selected != null
+            "fill" -> typed.isNotBlank()
+            else -> picked.size == ex.words.size
+        }
+
+    fun check(app: com.hoangnm27.englishdaily.AppContainer) {
+        if (!canCheck) return
+        given = when (ex.type) {
+            "mcq" -> selected!!
+            "fill" -> typed.trim()
+            else -> picked.joinToString(" ") { ex.words[it] }
+        }
+        answered = if (ex.type == "mcq") accepted.any { it.equals(given, true) } else accepted.any { Scoring.sameText(it, given) }
+        app.tts.speak(if (ex.type == "mcq") ex.prompt.replace("___", accepted.first()).replace("_", "") else accepted.first())
+    }
+}
+
+@Composable
+fun rememberExerciseState(ex: Exercise, key: String): ExerciseState = remember(key) { ExerciseState(ex) }
+
+/** The question part of an exercise: prompt and options, field or word bank. Actions live in the bottom bar. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ExerciseBody(st: ExerciseState) {
+    val app = LocalApp.current
+    val ex = st.ex
+    val open = st.answered == null
+    when (ex.type) {
+        "mcq" -> {
+            Text("Chọn đáp án đúng", style = MaterialTheme.typography.labelLarge)
+            Text(ex.prompt, style = MaterialTheme.typography.titleLarge)
+            ex.options.forEach { o ->
+                val state = when {
+                    !open && st.accepted.any { it.equals(o, true) } -> true
+                    !open && o == st.given -> false
+                    else -> null
+                }
+                OptionButton(o, enabled = open, state = state, selected = open && o == st.selected) { st.selected = o }
+            }
+        }
+        "fill" -> {
+            Text("Điền vào chỗ trống", style = MaterialTheme.typography.labelLarge)
+            Text(ex.prompt, style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(
+                st.typed, { st.typed = it }, singleLine = true, enabled = open,
+                label = { Text("Đáp án") },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { st.check(app) }),
+                // A hardware Enter (physical keyboard) checks on key up and is consumed here. Left to Compose, the
+                // key up would reach whatever takes focus after the check, which was the close button: it opened
+                // the "Thoát bài?" dialog (seen on the emulator).
+                modifier = Modifier.fillMaxWidth().onPreviewKeyEvent { e ->
+                    if (e.key != Key.Enter && e.key != Key.NumPadEnter) false
+                    else { if (e.type == KeyEventType.KeyUp) st.check(app); true }
+                },
+            )
+        }
+        else -> {
+            Text("Sắp xếp thành câu đúng", style = MaterialTheme.typography.labelLarge)
+            if (ex.vi.isNotBlank()) Text(ex.vi, style = MaterialTheme.typography.titleMedium)
+            InfoCard {
+                Text(st.picked.joinToString(" ") { ex.words[it] }.replaceFirstChar { it.uppercase() }.ifBlank { "..." }, style = MaterialTheme.typography.titleLarge)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                st.shuffled.forEach { i ->
+                    val used = i in st.picked
+                    InputChip(
+                        selected = used, enabled = open, onClick = { if (used) st.picked.remove(i) else st.picked += i },
+                        label = { Text(ex.words[i], fontSize = 18.sp) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Right/wrong panel of an answered exercise, with the answer and the explanation. */
+@Composable
+fun ExerciseFeedback(st: ExerciseState, actionText: String = "Tiếp", onNext: () -> Unit) {
+    val ok = st.answered == true
+    FeedbackPanel(correct = ok, title = if (ok) "Chính xác!" else "Chưa đúng", actionText = actionText, onAction = onNext) {
+        if (!ok) Text("Đáp án: ${st.accepted.joinToString(" / ")}", style = MaterialTheme.typography.titleMedium)
+        if (st.ex.explainVi.isNotBlank()) Text(st.ex.explainVi, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+// ======================= VOCABULARY =======================
+
+@Composable
+fun VocabTopicsScreen(back: () -> Unit, go: (String) -> Unit) {
+    val app = LocalApp.current
+    var lvl by rememberLevelFilter()
+    val cards by app.progress.allCards.collectAsState(initial = emptyList())
+    val due by app.progress.dueCount.collectAsState(initial = 0)
+    val byTopic = cards.groupBy { it.topicId }
+    val tv = trackView(app.content.vocab) { it.tracks }
+    Screen("Từ vựng theo chủ đề", back) { pad ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(pad),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                InfoCard(onClick = { go("vocab/session") }, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Text("Phiên học hôm nay", style = MaterialTheme.typography.titleMedium)
+                    Text("Ôn $due từ đến hạn + 5 từ mới. Lịch ôn: 3 ngày, 1 tuần, 2 tuần, 3 tuần, 1 tháng.")
+                }
+            }
+            tv.chips?.let { item { it() } }
+            item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
+            items(tv.items.filter { lvl == null || it.level == lvl }, key = { it.id }) { t ->
+                val learned = byTopic[t.id]?.size ?: 0
+                InfoCard(onClick = { go("vocab/topic/${t.id}") }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(t.title, style = MaterialTheme.typography.titleMedium)
+                            Text(t.titleVi, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text("$learned/${t.words.size}", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun VocabTopicScreen(id: String, back: () -> Unit) {
+    val app = LocalApp.current
+    val scope = rememberCoroutineScope()
+    val t = app.content.vocab.first { it.id == id }
+    val cards by app.progress.allCards.collectAsState(initial = emptyList())
+    val stage = cards.filter { it.topicId == id }.associate { it.key to it.stage }
+    Screen(t.title, back) { pad ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(pad),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(t.words, key = { it.word }) { w ->
+                val st = stage[app.content.wordKey(t.id, w.word)]
+                InfoCard(onClick = { app.tts.speak(w.word) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("${w.word}  ${w.ipa}", style = MaterialTheme.typography.titleMedium)
+                            Text("(${w.pos}) ${w.vi}", style = MaterialTheme.typography.bodyMedium)
+                            Text(w.example, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            SpeakButton { app.tts.speak("${w.word}. ${w.example}") }
+                            if (st != null) Pill(Srs.stageLabel(st), Good)
+                            else TextButton(onClick = { scope.launch { app.progress.learnWord(t.id, w.word) } }) { Text("Học") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class SessionItem(val topic: VocabTopic, val word: Word, val card: CardState?)
+
+@Composable
+fun VocabSessionScreen(back: () -> Unit, goNext: (String) -> Unit) {
+    val app = LocalApp.current
+    val scope = rememberCoroutineScope()
+    var items by remember { mutableStateOf<List<SessionItem>?>(null) }
+    var idx by remember { mutableIntStateOf(0) }
+    var reveal by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    // Review answers by position, so going back to a graded word shows its grade instead of grading twice.
+    val graded = remember { mutableStateMapOf<Int, Boolean>() }
+    val listener = rememberListener()
+    var spoken by remember { mutableStateOf<Int?>(null) }
+    var heard by remember { mutableStateOf("") }
+    val learnedTotal by app.progress.cardCount.collectAsState(initial = 0)
+
+    LaunchedEffect(Unit) {
+        val due = app.progress.dueCards(30).mapNotNull { c -> app.content.findWord(c.key)?.let { (t, w) -> SessionItem(t, w, c) } }
+        val fresh = app.progress.newWords(5)?.let { (t, ws) -> ws.map { SessionItem(t, it, null) } } ?: emptyList()
+        items = due + fresh
+    }
+    val list = items
+    // Each word is saved as the learner moves on, so writes happen one at a time.
+    fun step(save: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        scope.launch { try { save(); idx++ } finally { busy = false } }
+    }
+
+    if (list != null && list.isNotEmpty() && idx >= list.size) {
+        val saver = rememberOnceSaver(Unit)
+        LaunchedEffect(saver) { saver.run { app.progress.addXp(10, "vocab") } }
+        val reviews = list.count { it.card != null }
+        val fresh = list.filter { it.card == null }
+        LessonComplete(
+            title = "Xong phiên từ vựng", xp = 10,
+            score = if (reviews > 0) "${graded.values.count { it }}/$reviews nhớ" else "${fresh.size} từ mới",
+            taskId = "vocab", saved = saver.done, goNext = goNext, onDone = back,
+        ) {
+            InfoCard {
+                if (fresh.isNotEmpty()) {
+                    Text("Học mới ${fresh.size} từ: ${fresh.joinToString(", ") { it.word.word }}.")
+                    Text("Các từ này sẽ quay lại để ôn vào ngày ${java.time.LocalDate.now().plusDays(3).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM"))}.")
+                }
+                Text("Tổng số từ đã học: $learnedTotal.", fontWeight = FontWeight.SemiBold)
+                Text("Lịch ôn: sau 3 ngày, 1 tuần, 2 tuần, 3 tuần, 1 tháng. Từ nào quên sẽ quay lại sớm hơn.", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        return
+    }
+
+    val cur = list?.getOrNull(idx)
+    val isNew = cur?.card == null
+    val grade = graded[idx]
+    LessonScaffold(
+        title = "Học từ vựng",
+        progress = if (list.isNullOrEmpty()) null else idx.toFloat() / list.size,
+        progressLabel = if (list.isNullOrEmpty()) null else stepLabel(idx, list.size),
+        dirty = list != null && idx > 0 && idx < list.size,
+        exitText = "Các từ đã chấm vẫn được lưu, nhưng chưa tính XP và bài hôm nay.",
+        onExit = back,
+        bottomBar = {
+            when {
+                list == null -> {}
+                cur == null -> {
+                    val plan by remember { app.progress.plan() }.collectAsState(initial = emptyList())
+                    val next = nextTask(plan, "vocab")
+                    LessonActions {
+                        if (next != null) MainAction("Bài tiếp theo: ${next.title}") { goNext(next.route) }
+                        else MainAction("Xong", onClick = back)
+                    }
+                }
+                !reveal -> LessonActions {
+                    if (idx > 0) SecondaryAction("Từ trước") { idx-- }
+                    MainAction("Hiện nghĩa") { reveal = true }
+                }
+                isNew -> LessonActions {
+                    if (idx > 0) SecondaryAction("Từ trước") { idx-- }
+                    MainAction("Đã học - ôn sau 3 ngày", enabled = !busy) { step { app.progress.learnWord(cur.topic.id, cur.word.word) } }
+                }
+                grade != null -> LessonActions {
+                    SecondaryAction("Từ trước") { idx-- }
+                    MainAction(if (grade) "Đã chấm: Nhớ - Tiếp" else "Đã chấm: Quên - Tiếp") { idx++ }
+                }
+                else -> LessonActions {
+                    SecondaryAction("Quên rồi", enabled = !busy) { step { app.progress.reviewWord(cur.card!!.key, false); graded[idx] = false } }
+                    MainAction("Nhớ", enabled = !busy) { step { app.progress.reviewWord(cur.card!!.key, true); graded[idx] = true } }
+                }
+            }
+        },
+    ) {
+        if (list == null) return@LessonScaffold
+        if (cur == null) { LessonEmpty("Hôm nay chưa có từ cần học hay cần ôn. Quay lại ngày mai nhé."); return@LessonScaffold }
+        LaunchedEffect(idx) { reveal = isNew || graded[idx] != null; spoken = null; heard = ""; app.tts.speak(cur.word.word) }
+        Pill(if (isNew) "Từ mới - ${cur.topic.title}" else "Ôn lại - ${Srs.stageLabel(cur.card!!.stage)}", if (isNew) pillarColor(Pillar.VOCAB) else Good)
+        InfoCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(cur.word.word, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    Text(cur.word.ipa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                SpeakButton { app.tts.speak(cur.word.word) }
+            }
+            if (reveal) {
+                Spacer(Modifier.height(8.dp))
+                Text("(${cur.word.pos}) ${cur.word.vi}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        TappableSentence(cur.word.example)
+                        Text(cur.word.exampleVi, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    SpeakButton { app.tts.speak(cur.word.example) }
+                }
+            } else Text(
+                if (isNew) "Đoán nghĩa trước, rồi bấm Hiện nghĩa." else "Nhớ nghĩa từ này không? Nghĩ ra rồi bấm Hiện nghĩa.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        Text("Nói thử từ này:", style = MaterialTheme.typography.bodyMedium)
+        MicButton(listener, allowTyping = false, expected = cur.word.word, beforeStart = { app.tts.stop() }) { r ->
+            heard = r.text
+            spoken = Scoring.bestMatch(cur.word.word, r.alternatives).second.score
+        }
+        spoken?.let { sc ->
+            Text("${Scoring.verdict(sc)} ($sc)", color = scoreColor(sc), fontWeight = FontWeight.SemiBold)
+            Text("App nghe được: \"$heard\"", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+

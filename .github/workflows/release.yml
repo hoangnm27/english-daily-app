@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BIKID_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Test and build signed release
+        env:
+          BIKID_KEYSTORE: ${{ runner.temp }}/release.jks
+          BIKID_KEYSTORE_PASSWORD: ${{ secrets.BIKID_KEYSTORE_PASSWORD }}
+          BIKID_KEY_ALIAS: ${{ secrets.BIKID_KEY_ALIAS }}
+          BIKID_KEY_PASSWORD: ${{ secrets.BIKID_KEY_PASSWORD }}
+        run: ./gradlew lintRelease testReleaseUnitTest :shared:testAndroidHostTest assembleRelease --stacktrace
+      - name: Check the APK is signed with the release key
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep -q "BiKid" 
+          cp "$APK" "BiKids-English-${GITHUB_REF_NAME}.apk"
+      - name: Release notes from CHANGELOG
+        run: python3 tools/release_notes.py "${GITHUB_REF_NAME#v}" > notes.md
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "BiKids-English-${GITHUB_REF_NAME}.apk" --title "BiKid's English ${GITHUB_REF_NAME}" --notes-file notes.md

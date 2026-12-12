@@ -1,0 +1,150 @@
+[
+ {
+  "id": "s67",
+  "videoId": "",
+  "level": "A2",
+  "theme": "Calling a distributor",
+  "themeVi": "Gọi cho nhà phân phối",
+  "keyPhrase": "This is Linh from Kim Long Mobile.",
+  "sentences": [
+   {
+    "en": "Hi, this is Linh from Kim Long Mobile.",
+    "vi": "Chào anh, tôi là Linh bên Kim Long Mobile."
+   },
+   {
+    "en": "I'm calling about our order.",
+    "vi": "Tôi gọi về đơn hàng của chúng tôi."
+   },
+   {
+    "en": "Do you have the iPhone in black?",
+    "vi": "Bên anh còn iPhone màu đen không?"
+   },
+   {
+    "en": "We need fifty units by Friday.",
+    "vi": "Chúng tôi cần năm mươi máy trước thứ Sáu."
+   },
+   {
+    "en": "Could you send me the price list?",
+    "vi": "Anh gửi tôi bảng giá được không?"
+   },
+   {
+    "en": "Thanks a lot. Talk to you soon.",
+    "vi": "Cảm ơn anh nhiều. Hẹn sớm liên lạc lại với anh."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "s68",
+  "videoId": "",
+  "level": "A2",
+  "theme": "Checking a delivery",
+  "themeVi": "Kiểm tra hàng giao",
+  "keyPhrase": "We received ninety units, not one hundred.",
+  "sentences": [
+   {
+    "en": "The delivery arrived this morning.",
+    "vi": "Hàng giao tới sáng nay."
+   },
+   {
+    "en": "We received ninety units, not one hundred.",
+    "vi": "Chúng tôi nhận chín mươi máy, không phải một trăm."
+   },
+   {
+    "en": "Two boxes are damaged.",
+    "vi": "Hai hộp bị hỏng."
+   },
+   {
+    "en": "I took some photos for you.",
+    "vi": "Tôi đã chụp vài tấm ảnh cho anh."
+   },
+   {
+    "en": "Can you send the missing units tomorrow?",
+    "vi": "Mai anh gửi số máy còn thiếu được không?"
+   },
+   {
+    "en": "Please let me know the ETA.",
+    "vi": "Vui lòng báo tôi ngày dự kiến hàng tới."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "s69",
+  "videoId": "",
+  "level": "B1",
+  "theme": "Asking for a better price",
+  "themeVi": "Xin giá tốt hơn",
+  "keyPhrase": "The price is a bit high for us.",
+  "sentences": [
+   {
+    "en": "Thanks for your quotation.",
+    "vi": "Cảm ơn anh đã gửi báo giá."
+   },
+   {
+    "en": "To be honest, the price is a bit high for us.",
+    "vi": "Nói thật thì giá hơi cao với chúng tôi."
+   },
+   {
+    "en": "Another supplier offered us a lower price.",
+    "vi": "Một nhà cung cấp khác chào giá thấp hơn."
+   },
+   {
+    "en": "If you can give us two percent off, we can order today.",
+    "vi": "Nếu anh giảm được hai phần trăm, chúng tôi đặt ngay hôm nay."
+   },
+   {
+    "en": "Is this quotation valid until the end of the month?",
+    "vi": "Báo giá này có hiệu lực đến cuối tháng không?"
+   },
+   {
+    "en": "I'll discuss it with my manager and get back to you.",
+    "vi": "Tôi sẽ bàn với quản lý rồi trả lời anh."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "s70",
+  "videoId": "",
+  "level": "B2",
+  "theme": "Making the case for more stock",
+  "themeVi": "Thuyết phục xin thêm hàng",
+  "keyPhrase": "Our allocation won't cover our pre-orders.",
+  "sentences": [
+   {
+    "en": "I'd like to talk about our allocation for the launch.",
+    "vi": "Tôi muốn bàn về số hàng được phân bổ cho đợt ra mắt."
+   },
+   {
+    "en": "To be honest, it won't cover our pre-orders.",
+    "vi": "Nói thật thì số đó không đủ cho đơn đặt trước."
+   },
+   {
+    "en": "We already have more than six hundred names on the list.",
+    "vi": "Chúng tôi đã có hơn sáu trăm người trong danh sách."
+   },
+   {
+    "en": "I've attached last year's daily sell-out figures.",
+    "vi": "Tôi đã đính kèm số bán ra hằng ngày của năm ngoái."
+   },
+   {
+    "en": "We can share daily reports during the launch.",
+    "vi": "Chúng tôi có thể gửi báo cáo hằng ngày trong đợt ra mắt."
+   },
+   {
+    "en": "Any extra units would make a real difference for us.",
+    "vi": "Thêm bao nhiêu máy cũng giúp chúng tôi rất nhiều."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ }
+]

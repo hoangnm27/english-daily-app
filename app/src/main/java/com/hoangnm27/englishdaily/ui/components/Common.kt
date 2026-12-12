@@ -1,0 +1,478 @@
+package com.hoangnm27.englishdaily.ui.components
+
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.graphics.lerp
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.hoangnm27.englishdaily.AppContainer
+import com.hoangnm27.englishdaily.core.ListenState
+import com.hoangnm27.englishdaily.core.Listener
+import com.hoangnm27.englishdaily.core.SpeechResult
+import com.hoangnm27.englishdaily.core.WordMark
+import com.hoangnm27.englishdaily.ui.theme.Bad
+import com.hoangnm27.englishdaily.ui.theme.Good
+import com.hoangnm27.englishdaily.ui.theme.Warn
+
+val LocalApp = staticCompositionLocalOf<AppContainer> { error("AppContainer not provided") }
+
+/** Makes another profile active and reopens the app on it. */
+val LocalProfileSwitcher = staticCompositionLocalOf<(Int) -> Unit> { {} }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Screen(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable () -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    Scaffold(
+        // Edge-to-edge ignores adjustResize, so shrink the screen above the keyboard ourselves.
+        modifier = Modifier.imePadding(),
+        topBar = {
+            Column {
+                TopAppBar(
+                    title = { Text(title, maxLines = 1, style = MaterialTheme.typography.titleLarge) },
+                    navigationIcon = {
+                        if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại") }
+                    },
+                    actions = { actions() },
+                )
+                RetroStripes()
+            }
+        },
+        content = content,
+    )
+}
+
+/** Three thin bands in the brand tones (titanium red, bronze, teal): the retro signature under titles. */
+@Composable
+fun RetroStripes(modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth()) {
+        listOf(com.hoangnm27.englishdaily.ui.theme.TitanRed, com.hoangnm27.englishdaily.ui.theme.TitanBronze, com.hoangnm27.englishdaily.ui.theme.RetroTeal)
+            .forEach { c -> Box(Modifier.fillMaxWidth().height(3.dp).background(c.copy(alpha = 0.85f))) }
+    }
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier.padding(top = 12.dp, bottom = 6.dp))
+}
+
+@Composable
+fun InfoCard(modifier: Modifier = Modifier, color: Color? = null, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    Card(
+        modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = color ?: MaterialTheme.colorScheme.surfaceContainerLow),
+    ) { Column(Modifier.padding(16.dp)) { content() } }
+}
+
+@Composable
+fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
+    // Text is pulled toward the theme's text colour so muted pillar colours stay readable on both themes.
+    Text(
+        text, color = lerp(color, MaterialTheme.colorScheme.onSurface, 0.35f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        modifier = modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
+
+/** Stores [v] as the result of step [i]: replaces it when the learner went back and redid the step. */
+fun <T> MutableList<T>.putAt(i: Int, v: T) { if (i < size) this[i] = v else add(v) }
+
+@Composable
+fun StepProgress(current: Int, total: Int, modifier: Modifier = Modifier, onPrev: (() -> Unit)? = null) {
+    Column(modifier.fillMaxWidth()) {
+        LinearProgressIndicator(
+            progress = { if (total == 0) 0f else current.toFloat() / total },
+            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(8.dp)),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stepLabel(current, total), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp).weight(1f))
+            // Learning screens pass onPrev so the learner can go back to the previous item; tests do not.
+            if (onPrev != null && current > 0) TextButton(onClick = onPrev, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                Text("< Câu trước", style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+/** "n / N" for the item at 0-based [current]: the first item reads "1 / N", never "0 / N". */
+fun stepLabel(current: Int, total: Int): String = "${(current + 1).coerceIn(if (total == 0) 0 else 1, total)} / $total"
+
+/** One answer option of a multiple-choice question. state: null = not answered, true = correct, false = wrong choice. */
+@Composable
+fun OptionButton(text: String, state: Boolean?, enabled: Boolean, selected: Boolean = false, onClick: () -> Unit) {
+    val border = when (state) {
+        true -> Good; false -> Bad
+        null -> if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+    }
+    val bg = when (state) {
+        true -> Good.copy(alpha = 0.10f); false -> Bad.copy(alpha = 0.10f)
+        null -> if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent
+    }
+    OutlinedButton(
+        onClick = onClick, enabled = enabled,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            .semantics { this.selected = selected },
+        border = BorderStroke(if (selected || state != null) 2.dp else 1.5.dp, border),
+        shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = bg, disabledContainerColor = bg,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface),
+    ) { Text(text, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), textAlign = TextAlign.Start) }
+}
+
+/** Target words colored green when heard, red when missed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun WordMarks(marks: List<WordMark>) {
+    val app = LocalApp.current
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        marks.forEach { m ->
+            Text(
+                m.word, color = if (m.ok) Good else Bad, fontWeight = FontWeight.SemiBold, fontSize = 18.sp,
+                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background((if (m.ok) Good else Bad).copy(alpha = 0.08f))
+                    .clickable { speakWord(app, m.word) }.padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
+
+/** Reads one word of a sentence, without the punctuation stuck to it, a little slower than normal. */
+private fun speakWord(app: AppContainer, raw: String) {
+    val w = raw.trim { !it.isLetterOrDigit() && it != '\'' }
+    if (w.isNotEmpty()) app.tts.speak(w, slow = true)
+}
+
+/**
+ * A sentence whose words can each be tapped to hear that word alone. The tapped word stays highlighted
+ * until another one is tapped. Line breaks follow the words, as in normal text.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TappableSentence(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyLarge, color: Color = Color.Unspecified) {
+    val app = LocalApp.current
+    var active by remember(text) { mutableIntStateOf(-1) }
+    val hi = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+    FlowRow(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        text.split(' ').filter { it.isNotBlank() }.forEachIndexed { i, w ->
+            Text(
+                w, style = style, color = color,
+                modifier = Modifier.padding(end = 4.dp).clip(RoundedCornerShape(4.dp))
+                    .background(if (i == active) hi else Color.Transparent)
+                    .clickable { active = i; speakWord(app, w) },
+            )
+        }
+    }
+}
+
+/** Text colour for a 0-100 score in the current theme. */
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+fun scoreColor(score: Int): Color = when { score >= 80 -> Good; score >= 50 -> Warn; else -> Bad }
+
+@Composable
+fun SpeakButton(icon: ImageVector = Icons.AutoMirrored.Filled.VolumeUp, label: String? = null, onClick: () -> Unit) {
+    if (label == null) {
+        IconButton(onClick = onClick) { Icon(icon, "Nghe") }
+    } else {
+        OutlinedButton(onClick = onClick, shape = RoundedCornerShape(50)) {
+            Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(label)
+        }
+    }
+}
+
+/** A Listener that lives as long as the composable that remembers it. */
+@Composable
+fun rememberListener(): Listener {
+    val ctx = LocalContext.current
+    val l = remember { Listener(ctx.applicationContext) }
+    DisposableEffect(Unit) { onDispose { l.destroy() } }
+    return l
+}
+
+/** The activity behind a Compose context (contexts can be wrapped). */
+tailrec fun Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/** Opens this app's page in Android settings (the package name includes the dev or staging suffix). */
+fun openAppSettings(ctx: Context) {
+    ctx.startActivity(
+        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+}
+
+fun hasMic(ctx: Context) = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+/**
+ * Big round microphone. Tap to speak, tap again to stop. Asks for the microphone permission on first use.
+ * Shows live partial text while the learner speaks.
+ */
+@Composable
+fun MicButton(
+    listener: Listener,
+    enabled: Boolean = true,
+    allowTyping: Boolean = true,
+    /** The word or sentence to repeat, passed to the recognizer as a hint. Null for free answers. */
+    expected: String? = null,
+    beforeStart: () -> Unit = {},
+    onFail: (String) -> Unit = {},
+    onResult: (SpeechResult) -> Unit,
+) {
+    val ctx = LocalContext.current
+    val state by listener.state.collectAsState()
+    val partial by listener.partial.collectAsState()
+    val level by listener.level.collectAsState()
+    val onlineOnly by listener.onlineOnly.collectAsState()
+    val scale by animateFloatAsState(if (state == ListenState.HEARING) 1f + level * 0.25f else 1f, label = "mic")
+    // Mic permission: a grant from the prompt starts listening at once (the tap that asked is not lost); a
+    // permanent denial (Android shows no prompt any more) offers the app's settings page instead of a dead button.
+    var micBlocked by remember { mutableStateOf(false) }
+    val start = { beforeStart(); listener.start(onResult = onResult, onFail = onFail, expected = expected) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) { micBlocked = false; start() }
+        else micBlocked = ctx.findActivity()?.let {
+            !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
+        } ?: false
+    }
+    // Back from Android settings with the permission on: drop the "blocked" line.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        if (hasMic(ctx)) micBlocked = false
+        onPauseOrDispose { }
+    }
+    val active = state == ListenState.LISTENING || state == ListenState.HEARING
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(104.dp)) {
+            if (active) Box(
+                Modifier.size(104.dp).scale(scale).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+            )
+            FilledIconButton(
+                onClick = {
+                    when {
+                        !hasMic(ctx) -> launcher.launch(Manifest.permission.RECORD_AUDIO)
+                        active -> listener.stop()
+                        else -> start()
+                    }
+                },
+                enabled = enabled,
+                modifier = Modifier.size(76.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                ),
+            ) { Icon(if (active) Icons.Filled.Stop else Icons.Filled.Mic, "Nói", Modifier.size(36.dp)) }
+        }
+        Text(
+            when (state) {
+                ListenState.LISTENING -> "Đang nghe... nói đi"
+                ListenState.HEARING -> partial.ifBlank { "..." }
+                ListenState.ERROR -> listener.lastError
+                ListenState.IDLE -> listener.lastError.ifBlank { "Bấm micro rồi nói tiếng Anh" }
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp).fillMaxWidth(),
+        )
+        if (micBlocked) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            Text(
+                "Micro đang bị tắt cho app. Bật lại trong cài đặt Android: Quyền -> Micro -> Cho phép.",
+                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Bad,
+            )
+            TextButton(onClick = { openAppSettings(ctx) }) { Text("Mở cài đặt") }
+        }
+        if (onlineOnly) Text(
+            "Máy chưa có gói nhận giọng tiếng Anh offline nên đang nhận giọng qua mạng (chậm và hay lỗi khi sóng yếu). Khi có Wi-Fi: Cài đặt -> Tải gói nhận diện giọng nói offline.",
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+            color = Bad,
+            modifier = Modifier.padding(top = 4.dp).fillMaxWidth(),
+        )
+        // Typed fallback: when the mic fails or the learner cannot speak right now.
+        var typing by remember { mutableStateOf(false) }
+        var typed by remember { mutableStateOf("") }
+        if (!allowTyping) Unit else if (!typing) {
+            TextButton(onClick = { typing = true }, enabled = enabled && !active) { Text("Không nói được? Gõ thay") }
+        } else {
+            val send = {
+                val t = typed.trim()
+                if (enabled && t.isNotEmpty()) { typed = ""; typing = false; onResult(SpeechResult(t, listOf(t), 0L)) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                OutlinedTextField(
+                    typed, { typed = it }, Modifier.weight(1f), singleLine = true,
+                    placeholder = { Text("Gõ câu trả lời tiếng Anh") },
+                    // The keyboard's own action key sends, so the answer goes even when the keyboard covers "Gửi".
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { send() }),
+                )
+                TextButton(onClick = send, enabled = enabled) { Text("Gửi") }
+            }
+        }
+    }
+}
+
+fun openUrl(ctx: Context, url: String) {
+    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        .onFailure { Toast.makeText(ctx, "Không mở được link", Toast.LENGTH_SHORT).show() }
+}
+
+fun youtube(videoId: String) = "https://www.youtube.com/watch?v=$videoId"
+
+@Composable
+fun VideoChip(label: String, url: String) {
+    val ctx = LocalContext.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.clip(RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .clickable { openUrl(ctx, url) }.padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Icon(Icons.Filled.PlayCircle, null, tint = Color(0xFFE53935))
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+fun latencyText(ms: Long) = if (ms <= 0) "gõ phím" else "%.1fs".format(ms / 1000.0)
+
+/**
+ * Level filter for course lists. Starts on the learner's current level once the profile is loaded;
+ * null means all levels, so lower levels stay one tap away.
+ */
+@Composable
+fun rememberLevelFilter(): androidx.compose.runtime.MutableState<String?> {
+    val app = LocalApp.current
+    val state = remember { mutableStateOf<String?>(null) }
+    var initialised by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!initialised) {
+            state.value = app.prefs.profile.first().level
+            initialised = true
+        }
+    }
+    return state
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LevelChips(selected: String?, onSelect: (String?) -> Unit, counts: Map<String, Int> = emptyMap()) {
+    // The filter starts on the learner's level; when this list has nothing at that level (a track with
+    // no A1 items, say), show every level instead of an empty list.
+    val empty = selected != null && counts.isNotEmpty() && (counts[selected] ?: 0) == 0
+    androidx.compose.runtime.LaunchedEffect(empty) { if (empty) onSelect(null) }
+    // One scrollable line instead of wrapping onto a second row.
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.material3.FilterChip(selected == null, { onSelect(null) }, { Text("Tất cả") })
+        com.hoangnm27.englishdaily.data.Cefr.levels.forEach { l ->
+            val n = counts[l]
+            if (counts.isEmpty() || (n ?: 0) > 0) {
+                androidx.compose.material3.FilterChip(selected == l, { onSelect(l) }, { Text(if (n != null) "$l ($n)" else l) })
+            }
+        }
+    }
+}
+
+/** A content list narrowed to the learner's tracks (ADR 0009), and the chips that switch to everything. */
+class TrackView<T>(val items: List<T>, val chips: (@Composable () -> Unit)?)
+
+/**
+ * Lists show the learner's fields first. When some items are hidden, two chips let the learner see
+ * every field; a learner who never chose a field (null) sees everything and no chips.
+ */
+@Composable
+fun <T> trackView(all: List<T>, tracksOf: (T) -> List<String>): TrackView<T> {
+    val app = LocalApp.current
+    val profile by app.prefs.profile.collectAsState(initial = null)
+    var showAll by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val mine = com.hoangnm27.englishdaily.data.Tracks.filter(all, profile?.tracks, tracksOf)
+    if (mine.size == all.size) return TrackView(all, null)
+    return TrackView(if (showAll) all else mine) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.FilterChip(!showAll, { showAll = false }, { Text("Lĩnh vực của tôi (${mine.size})") })
+            androidx.compose.material3.FilterChip(showAll, { showAll = true }, { Text("Mọi lĩnh vực (${all.size})") })
+        }
+    }
+}

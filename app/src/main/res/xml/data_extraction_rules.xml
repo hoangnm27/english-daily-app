@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. The 1.6 GB AI model would exceed the 25 MB cloud backup quota and stop every backup. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="external" path="." />
+        <exclude domain="file" path="audio/" />
+        <exclude domain="file" path="crash.log" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="external" path="." />
+        <exclude domain="file" path="audio/" />
+        <exclude domain="file" path="crash.log" />
+    </device-transfer>
+</data-extraction-rules>

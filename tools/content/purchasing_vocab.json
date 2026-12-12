@@ -1,0 +1,1127 @@
+[
+ {
+  "id": "v76",
+  "title": "Products and specs",
+  "titleVi": "Sản phẩm và thông số",
+  "level": "A2",
+  "words": [
+   {
+    "word": "model",
+    "pos": "n",
+    "vi": "mẫu máy, đời máy",
+    "example": "Which iPhone model do you need?",
+    "exampleVi": "Bạn cần mẫu iPhone nào?"
+   },
+   {
+    "word": "storage",
+    "pos": "n",
+    "vi": "dung lượng bộ nhớ",
+    "example": "We need the 256GB storage version.",
+    "exampleVi": "Chúng tôi cần bản dung lượng 256GB."
+   },
+   {
+    "word": "colour",
+    "pos": "n",
+    "vi": "màu",
+    "example": "Black sells very fast.",
+    "exampleVi": "Màu đen bán rất chạy."
+   },
+   {
+    "word": "size",
+    "pos": "n",
+    "vi": "kích cỡ",
+    "example": "The Apple Watch comes in two sizes.",
+    "exampleVi": "Apple Watch có hai kích cỡ."
+   },
+   {
+    "word": "chip",
+    "pos": "n",
+    "vi": "chip xử lý",
+    "example": "The new MacBook has a faster chip.",
+    "exampleVi": "MacBook mới có chip nhanh hơn."
+   },
+   {
+    "word": "screen",
+    "pos": "n",
+    "vi": "màn hình",
+    "example": "This iPad has an 11-inch screen.",
+    "exampleVi": "iPad này có màn hình 11 inch."
+   },
+   {
+    "word": "battery",
+    "pos": "n",
+    "vi": "pin",
+    "example": "Customers often ask about battery life.",
+    "exampleVi": "Khách hay hỏi về thời lượng pin."
+   },
+   {
+    "word": "accessory",
+    "pos": "n",
+    "vi": "phụ kiện",
+    "example": "We also order cases and other accessories.",
+    "exampleVi": "Chúng tôi cũng đặt ốp lưng và các phụ kiện khác."
+   },
+   {
+    "word": "charger",
+    "pos": "n",
+    "vi": "củ sạc",
+    "example": "The charger is sold separately.",
+    "exampleVi": "Củ sạc được bán riêng."
+   },
+   {
+    "word": "box",
+    "pos": "n",
+    "vi": "hộp",
+    "example": "Please check that every box is sealed.",
+    "exampleVi": "Vui lòng kiểm tra mọi hộp đều còn niêm phong."
+   },
+   {
+    "word": "version",
+    "pos": "n",
+    "vi": "phiên bản",
+    "example": "Is this the Wi-Fi version or the cellular version?",
+    "exampleVi": "Đây là bản Wi-Fi hay bản có SIM?"
+   },
+   {
+    "word": "brand-new",
+    "pos": "adj",
+    "vi": "mới nguyên",
+    "example": "All units must be brand-new.",
+    "exampleVi": "Tất cả máy phải mới nguyên."
+   },
+   {
+    "word": "part number",
+    "pos": "n",
+    "vi": "mã sản phẩm (part number)",
+    "example": "Please send me the part number for the blue one.",
+    "exampleVi": "Vui lòng gửi tôi mã sản phẩm của máy màu xanh."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "v77",
+  "title": "Ordering basics",
+  "titleVi": "Đặt hàng cơ bản",
+  "level": "A2",
+  "words": [
+   {
+    "word": "order",
+    "pos": "n/v",
+    "vi": "đơn hàng; đặt hàng",
+    "example": "I want to order fifty iPads.",
+    "exampleVi": "Tôi muốn đặt năm mươi iPad."
+   },
+   {
+    "word": "quantity",
+    "pos": "n",
+    "vi": "số lượng",
+    "example": "What is the minimum quantity?",
+    "exampleVi": "Số lượng tối thiểu là bao nhiêu?"
+   },
+   {
+    "word": "unit",
+    "pos": "n",
+    "vi": "chiếc, máy (đơn vị)",
+    "example": "We need two hundred units this month.",
+    "exampleVi": "Tháng này chúng tôi cần hai trăm máy."
+   },
+   {
+    "word": "price",
+    "pos": "n",
+    "vi": "giá",
+    "example": "What is the price for one unit?",
+    "exampleVi": "Giá một máy là bao nhiêu?"
+   },
+   {
+    "word": "supplier",
+    "pos": "n",
+    "vi": "nhà cung cấp",
+    "example": "We buy from two suppliers.",
+    "exampleVi": "Chúng tôi mua từ hai nhà cung cấp."
+   },
+   {
+    "word": "distributor",
+    "pos": "n",
+    "vi": "nhà phân phối",
+    "example": "The distributor delivers to our warehouse.",
+    "exampleVi": "Nhà phân phối giao hàng tới kho của chúng tôi."
+   },
+   {
+    "word": "confirm",
+    "pos": "v",
+    "vi": "xác nhận",
+    "example": "Can you confirm my order today?",
+    "exampleVi": "Hôm nay anh xác nhận đơn của tôi được không?"
+   },
+   {
+    "word": "cancel",
+    "pos": "v",
+    "vi": "hủy",
+    "example": "We need to cancel the pink ones.",
+    "exampleVi": "Chúng tôi cần hủy các máy màu hồng."
+   },
+   {
+    "word": "change",
+    "pos": "v",
+    "vi": "thay đổi",
+    "example": "Can I change the quantity to eighty?",
+    "exampleVi": "Tôi đổi số lượng thành tám mươi được không?"
+   },
+   {
+    "word": "available",
+    "pos": "adj",
+    "vi": "có sẵn",
+    "example": "Is the silver colour available now?",
+    "exampleVi": "Màu bạc hiện có hàng không?"
+   },
+   {
+    "word": "total",
+    "pos": "n/adj",
+    "vi": "tổng",
+    "example": "The total is three hundred units.",
+    "exampleVi": "Tổng cộng là ba trăm máy."
+   },
+   {
+    "word": "deadline",
+    "pos": "n",
+    "vi": "hạn chót",
+    "example": "The deadline for orders is Friday.",
+    "exampleVi": "Hạn chót đặt hàng là thứ Sáu."
+   },
+   {
+    "word": "purchase order",
+    "pos": "n",
+    "vi": "đơn đặt hàng (PO)",
+    "example": "I will send the purchase order this afternoon.",
+    "exampleVi": "Chiều nay tôi sẽ gửi đơn đặt hàng."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "v78",
+  "title": "Stock and delivery",
+  "titleVi": "Tồn kho và giao hàng",
+  "level": "A2",
+  "words": [
+   {
+    "word": "stock",
+    "pos": "n",
+    "vi": "hàng tồn, hàng trong kho",
+    "example": "We have only ten units in stock.",
+    "exampleVi": "Chúng tôi chỉ còn mười máy trong kho."
+   },
+   {
+    "word": "out of stock",
+    "pos": "phr",
+    "vi": "hết hàng",
+    "example": "The green colour is out of stock.",
+    "exampleVi": "Màu xanh lá đã hết hàng."
+   },
+   {
+    "word": "warehouse",
+    "pos": "n",
+    "vi": "kho hàng",
+    "example": "The goods are in our warehouse now.",
+    "exampleVi": "Hàng đang ở kho của chúng tôi."
+   },
+   {
+    "word": "deliver",
+    "pos": "v",
+    "vi": "giao hàng",
+    "example": "Can you deliver on Monday morning?",
+    "exampleVi": "Anh giao vào sáng thứ Hai được không?"
+   },
+   {
+    "word": "delivery",
+    "pos": "n",
+    "vi": "việc giao hàng, chuyến giao",
+    "example": "The delivery is late again.",
+    "exampleVi": "Chuyến giao hàng lại trễ."
+   },
+   {
+    "word": "arrive",
+    "pos": "v",
+    "vi": "đến nơi",
+    "example": "When will the MacBooks arrive?",
+    "exampleVi": "Khi nào MacBook về tới?"
+   },
+   {
+    "word": "ship",
+    "pos": "v",
+    "vi": "gửi hàng, xuất hàng",
+    "example": "They will ship the order tomorrow.",
+    "exampleVi": "Ngày mai họ sẽ gửi đơn hàng đi."
+   },
+   {
+    "word": "receive",
+    "pos": "v",
+    "vi": "nhận",
+    "example": "We received ninety units, not one hundred.",
+    "exampleVi": "Chúng tôi nhận chín mươi máy, không phải một trăm."
+   },
+   {
+    "word": "check",
+    "pos": "v",
+    "vi": "kiểm tra",
+    "example": "Let me check the stock for you.",
+    "exampleVi": "Để tôi kiểm tra tồn kho cho anh."
+   },
+   {
+    "word": "count",
+    "pos": "v",
+    "vi": "đếm",
+    "example": "Please count the boxes before you sign.",
+    "exampleVi": "Vui lòng đếm số hộp trước khi ký."
+   },
+   {
+    "word": "late",
+    "pos": "adj",
+    "vi": "trễ",
+    "example": "Sorry, the truck is two hours late.",
+    "exampleVi": "Xin lỗi, xe tải trễ hai tiếng."
+   },
+   {
+    "word": "on time",
+    "pos": "phr",
+    "vi": "đúng giờ, đúng hạn",
+    "example": "Please make sure it arrives on time.",
+    "exampleVi": "Vui lòng đảm bảo hàng đến đúng hạn."
+   },
+   {
+    "word": "ETA",
+    "pos": "n",
+    "vi": "thời gian dự kiến hàng đến",
+    "example": "What is the ETA for the iPhones?",
+    "exampleVi": "iPhone dự kiến khi nào tới?",
+    "ipa": "/ˌiː tiː ˈeɪ/"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "v79",
+  "title": "Quotations and prices",
+  "titleVi": "Báo giá và giá cả",
+  "level": "B1",
+  "words": [
+   {
+    "word": "quotation",
+    "pos": "n",
+    "vi": "bảng báo giá",
+    "example": "Could you send us a quotation for the new iPads?",
+    "exampleVi": "Anh gửi chúng tôi báo giá iPad mới được không?"
+   },
+   {
+    "word": "price list",
+    "pos": "n",
+    "vi": "bảng giá",
+    "example": "The new price list starts next month.",
+    "exampleVi": "Bảng giá mới áp dụng từ tháng sau."
+   },
+   {
+    "word": "discount",
+    "pos": "n",
+    "vi": "chiết khấu, giảm giá",
+    "example": "Can you give us a discount on five hundred units?",
+    "exampleVi": "Mua năm trăm máy thì anh chiết khấu cho chúng tôi được không?"
+   },
+   {
+    "word": "dealer price",
+    "pos": "n",
+    "vi": "giá đại lý",
+    "example": "Our dealer price is lower than the retail price.",
+    "exampleVi": "Giá đại lý của chúng tôi thấp hơn giá bán lẻ."
+   },
+   {
+    "word": "retail price",
+    "pos": "n",
+    "vi": "giá bán lẻ",
+    "example": "The recommended retail price has not changed.",
+    "exampleVi": "Giá bán lẻ đề xuất không đổi."
+   },
+   {
+    "word": "margin",
+    "pos": "n",
+    "vi": "biên lợi nhuận",
+    "example": "Our margin on accessories is better.",
+    "exampleVi": "Biên lợi nhuận của phụ kiện tốt hơn."
+   },
+   {
+    "word": "valid",
+    "pos": "adj",
+    "vi": "còn hiệu lực",
+    "example": "This quotation is valid until the end of the month.",
+    "exampleVi": "Báo giá này có hiệu lực đến cuối tháng."
+   },
+   {
+    "word": "include",
+    "pos": "v",
+    "vi": "bao gồm",
+    "example": "Does the price include VAT?",
+    "exampleVi": "Giá đã bao gồm VAT chưa?"
+   },
+   {
+    "word": "VAT",
+    "pos": "n",
+    "vi": "thuế giá trị gia tăng",
+    "example": "All prices are before VAT.",
+    "exampleVi": "Tất cả giá chưa gồm VAT."
+   },
+   {
+    "word": "increase",
+    "pos": "n/v",
+    "vi": "tăng, sự tăng",
+    "example": "Why is there a price increase this time?",
+    "exampleVi": "Sao lần này lại tăng giá?"
+   },
+   {
+    "word": "competitive",
+    "pos": "adj",
+    "vi": "cạnh tranh",
+    "example": "We need a more competitive price.",
+    "exampleVi": "Chúng tôi cần giá cạnh tranh hơn."
+   },
+   {
+    "word": "compare",
+    "pos": "v",
+    "vi": "so sánh",
+    "example": "I will compare your price with the other supplier.",
+    "exampleVi": "Tôi sẽ so giá của anh với nhà cung cấp kia."
+   },
+   {
+    "word": "approve",
+    "pos": "v",
+    "vi": "duyệt, phê duyệt",
+    "example": "My manager needs to approve this price.",
+    "exampleVi": "Quản lý của tôi cần duyệt giá này."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "v80",
+  "title": "Delivery problems",
+  "titleVi": "Sự cố giao hàng",
+  "level": "B1",
+  "words": [
+   {
+    "word": "delay",
+    "pos": "n/v",
+    "vi": "sự chậm trễ; làm chậm",
+    "example": "There is a one-week delay because of the holiday.",
+    "exampleVi": "Hàng chậm một tuần vì kỳ nghỉ lễ."
+   },
+   {
+    "word": "missing",
+    "pos": "adj",
+    "vi": "bị thiếu",
+    "example": "Five units are missing from the delivery.",
+    "exampleVi": "Chuyến giao bị thiếu năm máy."
+   },
+   {
+    "word": "damaged",
+    "pos": "adj",
+    "vi": "bị hư hỏng",
+    "example": "Two boxes arrived damaged.",
+    "exampleVi": "Hai hộp tới nơi bị hỏng."
+   },
+   {
+    "word": "wrong",
+    "pos": "adj",
+    "vi": "sai",
+    "example": "You sent the wrong colour.",
+    "exampleVi": "Anh gửi sai màu rồi."
+   },
+   {
+    "word": "shortage",
+    "pos": "n",
+    "vi": "sự thiếu hàng",
+    "example": "There is a shortage of the Pro models.",
+    "exampleVi": "Đang thiếu hàng các mẫu Pro."
+   },
+   {
+    "word": "backorder",
+    "pos": "n",
+    "vi": "đơn hàng chờ (chưa có hàng giao)",
+    "example": "The rest of the order is on backorder.",
+    "exampleVi": "Phần còn lại của đơn đang chờ hàng.",
+    "ipa": "/ˈbækˌɔːrdɚ/"
+   },
+   {
+    "word": "partial delivery",
+    "pos": "n",
+    "vi": "giao một phần",
+    "example": "Can you accept a partial delivery this week?",
+    "exampleVi": "Tuần này bên chị nhận giao một phần được không?"
+   },
+   {
+    "word": "tracking number",
+    "pos": "n",
+    "vi": "mã vận đơn",
+    "example": "Please send me the tracking number.",
+    "exampleVi": "Vui lòng gửi tôi mã vận đơn."
+   },
+   {
+    "word": "customs",
+    "pos": "n",
+    "vi": "hải quan",
+    "example": "The shipment is waiting at customs.",
+    "exampleVi": "Lô hàng đang chờ ở hải quan."
+   },
+   {
+    "word": "shipment",
+    "pos": "n",
+    "vi": "lô hàng",
+    "example": "The next shipment arrives on the twentieth.",
+    "exampleVi": "Lô hàng tiếp theo về ngày hai mươi."
+   },
+   {
+    "word": "replace",
+    "pos": "v",
+    "vi": "thay thế, đổi",
+    "example": "Can you replace the damaged units?",
+    "exampleVi": "Anh đổi giúp các máy bị hỏng được không?"
+   },
+   {
+    "word": "complaint",
+    "pos": "n",
+    "vi": "khiếu nại",
+    "example": "I want to make a complaint about this delivery.",
+    "exampleVi": "Tôi muốn khiếu nại về chuyến giao này."
+   },
+   {
+    "word": "urgent",
+    "pos": "adj",
+    "vi": "gấp",
+    "example": "This order is urgent for our weekend sale.",
+    "exampleVi": "Đơn này gấp cho đợt bán cuối tuần."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "v81",
+  "title": "Invoices and payment",
+  "titleVi": "Hóa đơn và thanh toán",
+  "level": "B1",
+  "words": [
+   {
+    "word": "invoice",
+    "pos": "n",
+    "vi": "hóa đơn",
+    "example": "The invoice shows the wrong price.",
+    "exampleVi": "Hóa đơn ghi sai giá."
+   },
+   {
+    "word": "payment",
+    "pos": "n",
+    "vi": "khoản thanh toán",
+    "example": "We made the payment yesterday.",
+    "exampleVi": "Hôm qua chúng tôi đã thanh toán."
+   },
+   {
+    "word": "payment terms",
+    "pos": "n",
+    "vi": "điều khoản thanh toán",
+    "example": "Our payment terms are thirty days.",
+    "exampleVi": "Điều khoản thanh toán của chúng tôi là ba mươi ngày."
+   },
+   {
+    "word": "due date",
+    "pos": "n",
+    "vi": "hạn thanh toán",
+    "example": "The due date is the fifteenth of May.",
+    "exampleVi": "Hạn thanh toán là ngày mười lăm tháng Năm."
+   },
+   {
+    "word": "overdue",
+    "pos": "adj",
+    "vi": "quá hạn",
+    "example": "Two invoices are overdue.",
+    "exampleVi": "Hai hóa đơn đã quá hạn."
+   },
+   {
+    "word": "credit limit",
+    "pos": "n",
+    "vi": "hạn mức công nợ",
+    "example": "We are close to our credit limit.",
+    "exampleVi": "Chúng tôi sắp chạm hạn mức công nợ."
+   },
+   {
+    "word": "credit note",
+    "pos": "n",
+    "vi": "giấy báo có, phiếu ghi có",
+    "example": "Please issue a credit note for the returned units.",
+    "exampleVi": "Vui lòng xuất phiếu ghi có cho các máy trả lại."
+   },
+   {
+    "word": "deposit",
+    "pos": "n",
+    "vi": "tiền đặt cọc",
+    "example": "Do we need to pay a deposit?",
+    "exampleVi": "Chúng tôi có cần đặt cọc không?"
+   },
+   {
+    "word": "bank transfer",
+    "pos": "n",
+    "vi": "chuyển khoản",
+    "example": "We pay by bank transfer.",
+    "exampleVi": "Chúng tôi thanh toán bằng chuyển khoản."
+   },
+   {
+    "word": "balance",
+    "pos": "n",
+    "vi": "số dư, số còn nợ",
+    "example": "What is our current balance?",
+    "exampleVi": "Số dư nợ hiện tại của chúng tôi là bao nhiêu?"
+   },
+   {
+    "word": "statement",
+    "pos": "n",
+    "vi": "bảng sao kê, đối chiếu công nợ",
+    "example": "Could you send the statement for last month?",
+    "exampleVi": "Anh gửi bảng đối chiếu công nợ tháng trước được không?"
+   },
+   {
+    "word": "receipt",
+    "pos": "n",
+    "vi": "biên nhận",
+    "example": "I will send the payment receipt now.",
+    "exampleVi": "Tôi sẽ gửi biên nhận thanh toán ngay."
+   },
+   {
+    "word": "reconcile",
+    "pos": "v",
+    "vi": "đối chiếu",
+    "example": "Let's reconcile the numbers before the month ends.",
+    "exampleVi": "Mình đối chiếu số liệu trước cuối tháng nhé."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "v82",
+  "title": "Allocation, launches and promotions",
+  "titleVi": "Phân bổ hàng, ra mắt và khuyến mãi",
+  "level": "B2",
+  "words": [
+   {
+    "word": "allocation",
+    "pos": "n",
+    "vi": "số lượng được phân bổ",
+    "example": "Our allocation for the new iPhone is too small.",
+    "exampleVi": "Số lượng iPhone mới được phân bổ cho chúng tôi quá ít."
+   },
+   {
+    "word": "launch",
+    "pos": "n/v",
+    "vi": "sự ra mắt; ra mắt",
+    "example": "The launch is planned for late September.",
+    "exampleVi": "Đợt ra mắt dự kiến vào cuối tháng Chín."
+   },
+   {
+    "word": "pre-order",
+    "pos": "n/v",
+    "vi": "đặt trước",
+    "example": "Pre-orders open on Friday morning.",
+    "exampleVi": "Đặt trước mở vào sáng thứ Sáu."
+   },
+   {
+    "word": "forecast",
+    "pos": "n/v",
+    "vi": "dự báo",
+    "example": "Please share your sales forecast for next quarter.",
+    "exampleVi": "Vui lòng chia sẻ dự báo doanh số quý tới."
+   },
+   {
+    "word": "demand",
+    "pos": "n",
+    "vi": "nhu cầu",
+    "example": "Demand for the Pro Max is much higher than supply.",
+    "exampleVi": "Nhu cầu Pro Max cao hơn nhiều so với nguồn cung."
+   },
+   {
+    "word": "supply",
+    "pos": "n",
+    "vi": "nguồn cung",
+    "example": "Supply will improve in October.",
+    "exampleVi": "Nguồn cung sẽ khá hơn vào tháng Mười."
+   },
+   {
+    "word": "promotion",
+    "pos": "n",
+    "vi": "chương trình khuyến mãi",
+    "example": "The back-to-school promotion ends this week.",
+    "exampleVi": "Chương trình khuyến mãi mùa tựu trường kết thúc tuần này."
+   },
+   {
+    "word": "rebate",
+    "pos": "n",
+    "vi": "khoản hoàn tiền, thưởng sau bán",
+    "example": "We get a rebate if we reach the target.",
+    "exampleVi": "Đạt chỉ tiêu thì chúng tôi được thưởng chiết khấu."
+   },
+   {
+    "word": "price protection",
+    "pos": "n",
+    "vi": "bảo vệ giá (bù chênh lệch khi giá giảm)",
+    "example": "Is there price protection for the stock we already have?",
+    "exampleVi": "Hàng chúng tôi đang tồn có được bù giá không?"
+   },
+   {
+    "word": "end of life",
+    "pos": "n",
+    "vi": "ngừng sản xuất, hết vòng đời",
+    "example": "This model will reach end of life soon.",
+    "exampleVi": "Mẫu này sắp ngừng sản xuất."
+   },
+   {
+    "word": "clearance",
+    "pos": "n",
+    "vi": "xả hàng",
+    "example": "We plan a clearance sale for the old models.",
+    "exampleVi": "Chúng tôi định xả hàng các mẫu cũ."
+   },
+   {
+    "word": "authorised reseller",
+    "pos": "n",
+    "vi": "đại lý ủy quyền",
+    "example": "Only authorised resellers can join this programme.",
+    "exampleVi": "Chỉ đại lý ủy quyền mới được tham gia chương trình này.",
+    "ipa": "/ˈɔːθɚˌaɪzd ˈriːˌsɛlɚ/"
+   },
+   {
+    "word": "demo unit",
+    "pos": "n",
+    "vi": "máy trưng bày",
+    "example": "We need two demo units for the new store.",
+    "exampleVi": "Chúng tôi cần hai máy trưng bày cho cửa hàng mới."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "v83",
+  "title": "Negotiation and sales reports",
+  "titleVi": "Thương lượng và báo cáo bán hàng",
+  "level": "B2",
+  "words": [
+   {
+    "word": "negotiate",
+    "pos": "v",
+    "vi": "thương lượng",
+    "example": "We need to negotiate better terms this year.",
+    "exampleVi": "Năm nay chúng tôi cần thương lượng điều khoản tốt hơn."
+   },
+   {
+    "word": "commitment",
+    "pos": "n",
+    "vi": "cam kết",
+    "example": "If we make a bigger commitment, can you improve the price?",
+    "exampleVi": "Nếu chúng tôi cam kết lấy nhiều hơn, anh giảm giá được không?"
+   },
+   {
+    "word": "volume",
+    "pos": "n",
+    "vi": "số lượng hàng (mua/bán)",
+    "example": "Our volume grew by twenty percent.",
+    "exampleVi": "Số lượng hàng của chúng tôi tăng hai mươi phần trăm."
+   },
+   {
+    "word": "target",
+    "pos": "n",
+    "vi": "chỉ tiêu",
+    "example": "We reached ninety percent of the quarterly target.",
+    "exampleVi": "Chúng tôi đạt chín mươi phần trăm chỉ tiêu quý."
+   },
+   {
+    "word": "sell-in",
+    "pos": "n",
+    "vi": "số hàng nhập vào (bán vào kênh)",
+    "example": "Sell-in was strong in August.",
+    "exampleVi": "Lượng hàng nhập vào tháng Tám rất tốt."
+   },
+   {
+    "word": "sell-out",
+    "pos": "n",
+    "vi": "số hàng bán ra cho khách",
+    "example": "Sell-out was slower than we expected.",
+    "exampleVi": "Hàng bán ra chậm hơn chúng tôi dự kiến."
+   },
+   {
+    "word": "stock level",
+    "pos": "n",
+    "vi": "mức tồn kho",
+    "example": "Our stock level is about six weeks of sales.",
+    "exampleVi": "Mức tồn kho của chúng tôi khoảng sáu tuần bán hàng."
+   },
+   {
+    "word": "turnover",
+    "pos": "n",
+    "vi": "doanh thu; vòng quay hàng",
+    "example": "Accessories have a fast stock turnover.",
+    "exampleVi": "Phụ kiện có vòng quay hàng nhanh."
+   },
+   {
+    "word": "trend",
+    "pos": "n",
+    "vi": "xu hướng",
+    "example": "The trend shows more customers buying online.",
+    "exampleVi": "Xu hướng cho thấy nhiều khách mua online hơn."
+   },
+   {
+    "word": "proposal",
+    "pos": "n",
+    "vi": "đề xuất",
+    "example": "I will send you our proposal by Thursday.",
+    "exampleVi": "Tôi sẽ gửi anh đề xuất của chúng tôi trước thứ Năm."
+   },
+   {
+    "word": "compromise",
+    "pos": "n/v",
+    "vi": "thỏa hiệp",
+    "example": "Maybe we can find a compromise on the delivery date.",
+    "exampleVi": "Có lẽ mình tìm được giải pháp dung hòa về ngày giao."
+   },
+   {
+    "word": "condition",
+    "pos": "n",
+    "vi": "điều kiện",
+    "example": "We can accept, on one condition.",
+    "exampleVi": "Chúng tôi đồng ý, với một điều kiện."
+   },
+   {
+    "word": "agreement",
+    "pos": "n",
+    "vi": "thỏa thuận, hợp đồng",
+    "example": "Let's put this in the agreement.",
+    "exampleVi": "Mình đưa điều này vào thỏa thuận nhé."
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "v84",
+  "title": "Meetings and schedules",
+  "titleVi": "Lịch họp và lịch làm việc",
+  "level": "B1",
+  "words": [
+   {
+    "word": "meeting",
+    "pos": "n",
+    "vi": "cuộc họp",
+    "example": "We have a meeting at ten.",
+    "exampleVi": "Chúng ta có cuộc họp lúc mười giờ."
+   },
+   {
+    "word": "schedule",
+    "pos": "n/v",
+    "vi": "lịch; xếp lịch",
+    "example": "Can we schedule a call for Tuesday?",
+    "exampleVi": "Mình xếp một cuộc gọi vào thứ Ba được không?"
+   },
+   {
+    "word": "available",
+    "pos": "adj",
+    "vi": "rảnh, có thời gian",
+    "example": "Are you available this afternoon?",
+    "exampleVi": "Chiều nay anh có rảnh không?"
+   },
+   {
+    "word": "busy",
+    "pos": "adj",
+    "vi": "bận",
+    "example": "Sorry, I am busy until three.",
+    "exampleVi": "Xin lỗi, tôi bận tới ba giờ."
+   },
+   {
+    "word": "postpone",
+    "pos": "v",
+    "vi": "hoãn lại",
+    "example": "We need to postpone the meeting to Friday.",
+    "exampleVi": "Chúng ta cần hoãn cuộc họp sang thứ Sáu."
+   },
+   {
+    "word": "agenda",
+    "pos": "n",
+    "vi": "chương trình họp",
+    "example": "I will send the agenda before the meeting.",
+    "exampleVi": "Tôi sẽ gửi chương trình họp trước buổi họp."
+   },
+   {
+    "word": "remind",
+    "pos": "v",
+    "vi": "nhắc",
+    "example": "Please remind me about the call.",
+    "exampleVi": "Nhớ nhắc tôi về cuộc gọi nhé."
+   },
+   {
+    "word": "join",
+    "pos": "v",
+    "vi": "tham gia",
+    "example": "Can you join the meeting online?",
+    "exampleVi": "Anh tham gia họp online được không?"
+   },
+   {
+    "word": "link",
+    "pos": "n",
+    "vi": "đường link",
+    "example": "I will send you the meeting link.",
+    "exampleVi": "Tôi sẽ gửi anh link cuộc họp."
+   },
+   {
+    "word": "minutes",
+    "pos": "n",
+    "vi": "biên bản họp",
+    "example": "Who will write the minutes today?",
+    "exampleVi": "Hôm nay ai viết biên bản họp?"
+   },
+   {
+    "word": "follow up",
+    "pos": "v",
+    "vi": "theo dõi tiếp, nhắc lại",
+    "example": "I will follow up with the supplier tomorrow.",
+    "exampleVi": "Mai tôi sẽ liên hệ lại với nhà cung cấp."
+   },
+   {
+    "word": "day off",
+    "pos": "n",
+    "vi": "ngày nghỉ",
+    "example": "I will take a day off next Monday.",
+    "exampleVi": "Thứ Hai tới tôi sẽ nghỉ một ngày."
+   },
+   {
+    "word": "colleague",
+    "pos": "n",
+    "vi": "đồng nghiệp",
+    "example": "My colleague will help you while I am away.",
+    "exampleVi": "Đồng nghiệp của tôi sẽ hỗ trợ anh khi tôi vắng."
+   }
+  ],
+  "tracks": [
+   "office"
+  ]
+ },
+ {
+  "id": "v85",
+  "title": "Documents and approvals",
+  "titleVi": "Giấy tờ và phê duyệt",
+  "level": "B1",
+  "words": [
+   {
+    "word": "document",
+    "pos": "n",
+    "vi": "tài liệu, giấy tờ",
+    "example": "Please sign the document and send it back.",
+    "exampleVi": "Vui lòng ký tài liệu và gửi lại."
+   },
+   {
+    "word": "contract",
+    "pos": "n",
+    "vi": "hợp đồng",
+    "example": "The new contract starts in January.",
+    "exampleVi": "Hợp đồng mới bắt đầu từ tháng Một."
+   },
+   {
+    "word": "sign",
+    "pos": "v",
+    "vi": "ký",
+    "example": "The director will sign it tomorrow.",
+    "exampleVi": "Mai giám đốc sẽ ký."
+   },
+   {
+    "word": "attach",
+    "pos": "v",
+    "vi": "đính kèm",
+    "example": "I have attached the price list.",
+    "exampleVi": "Tôi đã đính kèm bảng giá."
+   },
+   {
+    "word": "attachment",
+    "pos": "n",
+    "vi": "tệp đính kèm",
+    "example": "I cannot open the attachment.",
+    "exampleVi": "Tôi không mở được tệp đính kèm."
+   },
+   {
+    "word": "request",
+    "pos": "n/v",
+    "vi": "yêu cầu; đề nghị",
+    "example": "I sent a request for approval this morning.",
+    "exampleVi": "Sáng nay tôi đã gửi đề nghị phê duyệt."
+   },
+   {
+    "word": "approval",
+    "pos": "n",
+    "vi": "sự phê duyệt",
+    "example": "We are still waiting for approval.",
+    "exampleVi": "Chúng tôi vẫn đang chờ duyệt."
+   },
+   {
+    "word": "form",
+    "pos": "n",
+    "vi": "biểu mẫu",
+    "example": "Please fill in this form.",
+    "exampleVi": "Vui lòng điền vào biểu mẫu này."
+   },
+   {
+    "word": "draft",
+    "pos": "n",
+    "vi": "bản nháp",
+    "example": "Here is the first draft of the agreement.",
+    "exampleVi": "Đây là bản nháp đầu tiên của thỏa thuận."
+   },
+   {
+    "word": "revise",
+    "pos": "v",
+    "vi": "chỉnh sửa",
+    "example": "Could you revise the second page?",
+    "exampleVi": "Anh chỉnh lại trang hai được không?"
+   },
+   {
+    "word": "signature",
+    "pos": "n",
+    "vi": "chữ ký",
+    "example": "I need your signature on the last page.",
+    "exampleVi": "Tôi cần chữ ký của anh ở trang cuối."
+   },
+   {
+    "word": "policy",
+    "pos": "n",
+    "vi": "chính sách, quy định",
+    "example": "Our company policy does not allow this.",
+    "exampleVi": "Quy định công ty không cho phép việc này."
+   },
+   {
+    "word": "in charge of",
+    "pos": "phr",
+    "vi": "phụ trách",
+    "example": "I am in charge of Apple products.",
+    "exampleVi": "Tôi phụ trách các sản phẩm Apple."
+   }
+  ],
+  "tracks": [
+   "office"
+  ]
+ },
+ {
+  "id": "v86",
+  "title": "Reports and numbers",
+  "titleVi": "Báo cáo và số liệu",
+  "level": "B1",
+  "words": [
+   {
+    "word": "report",
+    "pos": "n",
+    "vi": "báo cáo",
+    "example": "I send a sales report every Monday.",
+    "exampleVi": "Thứ Hai nào tôi cũng gửi báo cáo bán hàng."
+   },
+   {
+    "word": "figure",
+    "pos": "n",
+    "vi": "con số",
+    "example": "These figures are from last week.",
+    "exampleVi": "Những con số này là của tuần trước."
+   },
+   {
+    "word": "percent",
+    "pos": "n",
+    "vi": "phần trăm",
+    "example": "Sales went up by fifteen percent.",
+    "exampleVi": "Doanh số tăng mười lăm phần trăm."
+   },
+   {
+    "word": "go up",
+    "pos": "phr v",
+    "vi": "tăng lên",
+    "example": "Prices went up in March.",
+    "exampleVi": "Giá tăng vào tháng Ba."
+   },
+   {
+    "word": "go down",
+    "pos": "phr v",
+    "vi": "giảm xuống",
+    "example": "Stock went down quickly after the sale.",
+    "exampleVi": "Hàng tồn giảm nhanh sau đợt giảm giá."
+   },
+   {
+    "word": "compared with",
+    "pos": "phr",
+    "vi": "so với",
+    "example": "Sales are higher compared with last year.",
+    "exampleVi": "Doanh số cao hơn so với năm ngoái."
+   },
+   {
+    "word": "quarter",
+    "pos": "n",
+    "vi": "quý",
+    "example": "The third quarter was our best quarter.",
+    "exampleVi": "Quý ba là quý tốt nhất của chúng tôi."
+   },
+   {
+    "word": "average",
+    "pos": "n/adj",
+    "vi": "trung bình",
+    "example": "On average, we sell forty iPads a day.",
+    "exampleVi": "Trung bình mỗi ngày chúng tôi bán bốn mươi iPad."
+   },
+   {
+    "word": "spreadsheet",
+    "pos": "n",
+    "vi": "bảng tính",
+    "example": "The details are in the spreadsheet.",
+    "exampleVi": "Chi tiết nằm trong bảng tính."
+   },
+   {
+    "word": "summary",
+    "pos": "n",
+    "vi": "bản tóm tắt",
+    "example": "Here is a short summary of the results.",
+    "exampleVi": "Đây là bản tóm tắt ngắn kết quả."
+   },
+   {
+    "word": "update",
+    "pos": "n/v",
+    "vi": "cập nhật",
+    "example": "Can you give me an update on the order?",
+    "exampleVi": "Anh cập nhật cho tôi tình hình đơn hàng được không?"
+   },
+   {
+    "word": "estimate",
+    "pos": "n/v",
+    "vi": "ước tính",
+    "example": "We estimate two thousand units for December.",
+    "exampleVi": "Chúng tôi ước tính hai nghìn máy cho tháng Mười Hai."
+   },
+   {
+    "word": "highlight",
+    "pos": "v",
+    "vi": "nêu bật",
+    "example": "I want to highlight two problems.",
+    "exampleVi": "Tôi muốn nêu bật hai vấn đề."
+   }
+  ],
+  "tracks": [
+   "office"
+  ]
+ }
+]

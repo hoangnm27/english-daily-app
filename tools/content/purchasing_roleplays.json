@@ -1,0 +1,758 @@
+[
+ {
+  "id": "rp_pu01",
+  "situation": "Ask a distributor for stock",
+  "situationVi": "Hỏi nhà phân phối còn hàng không",
+  "category": "purchasing",
+  "level": "A2",
+  "partnerRole": "Distributor sales rep",
+  "turns": [
+   {
+    "partner": "Hello, Sun Distribution, this is David. How can I help?",
+    "hintVi": "Chào, giới thiệu tên và công ty của bạn",
+    "sample": "Hi David, this is Linh from Kim Long Mobile.",
+    "keywords": [
+     "this is",
+     "from"
+    ]
+   },
+   {
+    "partner": "Hi Linh. What do you need today?",
+    "hintVi": "Hỏi còn iPhone 16 màu đen 128GB không",
+    "sample": "Do you have the iPhone 16 in black, 128GB?",
+    "keywords": [
+     "iphone",
+     "black"
+    ]
+   },
+   {
+    "partner": "Yes, we do. How many units do you need?",
+    "hintVi": "Nói bạn cần 50 máy",
+    "sample": "I need fifty units, please.",
+    "keywords": [
+     "fifty",
+     "units"
+    ]
+   },
+   {
+    "partner": "No problem. When do you need them?",
+    "hintVi": "Nói bạn cần trước thứ Sáu",
+    "sample": "We need them before Friday.",
+    "keywords": [
+     "before",
+     "friday"
+    ]
+   },
+   {
+    "partner": "We can deliver on Thursday. Is that okay?",
+    "hintVi": "Đồng ý và nói sẽ gửi đơn đặt hàng hôm nay",
+    "sample": "Thursday is great. I will send the purchase order today.",
+    "keywords": [
+     "thursday",
+     "purchase order"
+    ]
+   },
+   {
+    "partner": "Perfect. Anything else?",
+    "hintVi": "Cảm ơn và chào",
+    "sample": "No, that's all. Thank you, David. Bye.",
+    "keywords": [
+     "thank"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu02",
+  "situation": "Change the colour in an order",
+  "situationVi": "Đổi màu trong đơn hàng",
+  "category": "purchasing",
+  "level": "A2",
+  "partnerRole": "Distributor order desk",
+  "turns": [
+   {
+    "partner": "Order desk, Anna speaking.",
+    "hintVi": "Chào, nói bạn muốn thay đổi một đơn hàng",
+    "sample": "Hi Anna, it's Linh. I want to change an order.",
+    "keywords": [
+     "change",
+     "order"
+    ]
+   },
+   {
+    "partner": "Sure. What's the order number?",
+    "hintVi": "Đọc số đơn: PO 2087",
+    "sample": "It's PO 2087.",
+    "keywords": [
+     "2087"
+    ]
+   },
+   {
+    "partner": "Got it. Twenty iPad Air in blue. What do you want to change?",
+    "hintVi": "Xin đổi màu xanh thành màu xám",
+    "sample": "Can you change blue to grey, please?",
+    "keywords": [
+     "change",
+     "grey"
+    ]
+   },
+   {
+    "partner": "Grey is available, but only fifteen units.",
+    "hintVi": "Đồng ý lấy 15 máy xám và 5 máy xanh",
+    "sample": "Okay, fifteen grey and five blue, please.",
+    "keywords": [
+     "fifteen",
+     "five"
+    ]
+   },
+   {
+    "partner": "Done. I'll send you the new confirmation.",
+    "hintVi": "Cảm ơn và nhờ gửi trước 5 giờ",
+    "sample": "Thank you. Please send it before five o'clock.",
+    "keywords": [
+     "thank",
+     "five"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu03",
+  "situation": "Chase a late delivery",
+  "situationVi": "Hối hàng giao trễ",
+  "category": "purchasing",
+  "level": "A2",
+  "partnerRole": "Logistics coordinator",
+  "turns": [
+   {
+    "partner": "Hello, logistics, this is Minh.",
+    "hintVi": "Nói hàng MacBook chưa tới",
+    "sample": "Hi Minh, this is Linh. Our MacBooks didn't arrive today.",
+    "keywords": [
+     "macbook",
+     "arrive"
+    ]
+   },
+   {
+    "partner": "Oh, sorry. What's the order number?",
+    "hintVi": "Đọc số đơn PO 3110",
+    "sample": "The order number is PO 3110.",
+    "keywords": [
+     "3110"
+    ]
+   },
+   {
+    "partner": "I see. The truck is late because of traffic.",
+    "hintVi": "Hỏi khi nào hàng tới",
+    "sample": "When will it arrive?",
+    "keywords": [
+     "when",
+     "arrive"
+    ]
+   },
+   {
+    "partner": "Around four this afternoon.",
+    "hintVi": "Xin mã vận đơn",
+    "sample": "Okay. Can you send me the tracking number?",
+    "keywords": [
+     "tracking number"
+    ]
+   },
+   {
+    "partner": "Sure, I'll message it to you now.",
+    "hintVi": "Cảm ơn, nhờ gọi nếu có thay đổi",
+    "sample": "Thanks. Please call me if anything changes.",
+    "keywords": [
+     "call",
+     "change"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu04",
+  "situation": "Ask for a quotation",
+  "situationVi": "Xin báo giá",
+  "category": "purchasing",
+  "level": "B1",
+  "partnerRole": "Distributor account manager",
+  "turns": [
+   {
+    "partner": "Hi Linh, good to hear from you. What can I do for you?",
+    "hintVi": "Nói bạn muốn xin báo giá MacBook Air mới",
+    "sample": "Hi David. I'd like to ask for a quotation for the new MacBook Air.",
+    "keywords": [
+     "quotation",
+     "macbook"
+    ]
+   },
+   {
+    "partner": "Sure. Which configurations are you interested in?",
+    "hintVi": "Nói bản 16GB, 256GB và 512GB",
+    "sample": "The 16GB models, with 256GB and 512GB storage.",
+    "keywords": [
+     "256",
+     "512"
+    ]
+   },
+   {
+    "partner": "And roughly how many units?",
+    "hintVi": "Khoảng 100 máy mỗi tháng",
+    "sample": "About one hundred units a month.",
+    "keywords": [
+     "hundred",
+     "month"
+    ]
+   },
+   {
+    "partner": "Okay. Do you need the price with VAT or without?",
+    "hintVi": "Xin cả hai, và hỏi báo giá có hiệu lực bao lâu",
+    "sample": "Both, please. And how long is the quotation valid?",
+    "keywords": [
+     "valid"
+    ]
+   },
+   {
+    "partner": "It's valid for thirty days. I can send it by tomorrow.",
+    "hintVi": "Nhờ gửi trước trưa mai vì có họp với quản lý",
+    "sample": "Could you send it before noon tomorrow? I have a meeting with my manager.",
+    "keywords": [
+     "before",
+     "meeting"
+    ]
+   },
+   {
+    "partner": "No problem, I'll send it before noon.",
+    "hintVi": "Cảm ơn",
+    "sample": "Great, thank you very much.",
+    "keywords": [
+     "thank"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu05",
+  "situation": "Negotiate a better price",
+  "situationVi": "Thương lượng giá tốt hơn",
+  "category": "purchasing",
+  "level": "B1",
+  "partnerRole": "Distributor account manager",
+  "turns": [
+   {
+    "partner": "So, what do you think about our quotation?",
+    "hintVi": "Cảm ơn, nhưng nói giá hơi cao",
+    "sample": "Thanks for the quotation, but the price is a bit high for us.",
+    "keywords": [
+     "price",
+     "high"
+    ]
+   },
+   {
+    "partner": "I see. How does it compare with other offers?",
+    "hintVi": "Nói nhà cung cấp khác rẻ hơn khoảng 3%",
+    "sample": "Another supplier is about three percent cheaper.",
+    "keywords": [
+     "three percent",
+     "cheaper"
+    ]
+   },
+   {
+    "partner": "Our delivery is faster, though. And our warranty support is better.",
+    "hintVi": "Đồng ý điểm đó, nhưng xin chiết khấu thêm nếu đặt 300 máy",
+    "sample": "That's true, but can you give us an extra discount for three hundred units?",
+    "keywords": [
+     "discount",
+     "three hundred"
+    ]
+   },
+   {
+    "partner": "For three hundred, I can do one and a half percent.",
+    "hintVi": "Đề nghị 2% thì bạn đặt ngay hôm nay",
+    "sample": "If you can do two percent, we can order today.",
+    "keywords": [
+     "two percent",
+     "today"
+    ]
+   },
+   {
+    "partner": "Okay, two percent. But payment within thirty days.",
+    "hintVi": "Đồng ý, nói sẽ gửi PO chiều nay",
+    "sample": "Deal. Thirty days is fine. I'll send the purchase order this afternoon.",
+    "keywords": [
+     "deal",
+     "purchase order"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu06",
+  "situation": "Report damaged and missing units",
+  "situationVi": "Báo hàng hỏng và thiếu",
+  "category": "purchasing",
+  "level": "B1",
+  "partnerRole": "Distributor customer service",
+  "turns": [
+   {
+    "partner": "Customer service, how can I help you?",
+    "hintVi": "Nói bạn muốn báo vấn đề với lô hàng hôm qua",
+    "sample": "Hi, I'm calling about a problem with yesterday's delivery.",
+    "keywords": [
+     "problem",
+     "delivery"
+    ]
+   },
+   {
+    "partner": "I'm sorry to hear that. What happened?",
+    "hintVi": "Nói 2 hộp AirPods bị móp và thiếu 4 máy",
+    "sample": "Two boxes of AirPods were damaged and four units were missing.",
+    "keywords": [
+     "damaged",
+     "missing"
+    ]
+   },
+   {
+    "partner": "Do you have any photos?",
+    "hintVi": "Nói có ảnh lúc mở hộp, sẽ gửi email",
+    "sample": "Yes, we took photos when we opened them. I'll email them to you.",
+    "keywords": [
+     "photos",
+     "email"
+    ]
+   },
+   {
+    "partner": "Thank you. We'll need the signed delivery note as well.",
+    "hintVi": "Đồng ý và hỏi khi nào họ đổi hàng",
+    "sample": "Sure. When can you replace the units?",
+    "keywords": [
+     "replace"
+    ]
+   },
+   {
+    "partner": "We can send replacements on Wednesday.",
+    "hintVi": "Nói cần gấp, xin thứ Ba nếu được",
+    "sample": "We need them for the weekend sale. Is Tuesday possible?",
+    "keywords": [
+     "tuesday",
+     "possible"
+    ]
+   },
+   {
+    "partner": "I'll try my best and confirm by tomorrow.",
+    "hintVi": "Cảm ơn và chờ xác nhận",
+    "sample": "Thank you. I'll wait for your confirmation.",
+    "keywords": [
+     "confirmation"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu07",
+  "situation": "Fix a wrong invoice",
+  "situationVi": "Sửa hóa đơn bị sai",
+  "category": "purchasing",
+  "level": "B1",
+  "partnerRole": "Distributor accounts team",
+  "turns": [
+   {
+    "partner": "Accounts, this is Grace.",
+    "hintVi": "Nói bạn có câu hỏi về hóa đơn 4521",
+    "sample": "Hi Grace, I have a question about invoice 4521.",
+    "keywords": [
+     "invoice",
+     "4521"
+    ]
+   },
+   {
+    "partner": "Sure, let me open it. What's the issue?",
+    "hintVi": "Nói giá Apple Watch trên hóa đơn là giá cũ",
+    "sample": "The Apple Watch price on the invoice is the old price.",
+    "keywords": [
+     "old price"
+    ]
+   },
+   {
+    "partner": "You're right, the new price started on the first. Sorry about that.",
+    "hintVi": "Hỏi họ sửa thế nào: hóa đơn mới hay phiếu ghi có",
+    "sample": "Will you send a new invoice or a credit note?",
+    "keywords": [
+     "credit note"
+    ]
+   },
+   {
+    "partner": "We'll issue a credit note for the difference.",
+    "hintVi": "Hỏi có thể lùi hạn thanh toán một tuần không",
+    "sample": "Okay. Can we also extend the due date by one week?",
+    "keywords": [
+     "due date",
+     "week"
+    ]
+   },
+   {
+    "partner": "I'll check with my manager and email you today.",
+    "hintVi": "Cảm ơn",
+    "sample": "Thank you, Grace. I'll wait for your email.",
+    "keywords": [
+     "thank"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu08",
+  "situation": "Ask for more allocation for a launch",
+  "situationVi": "Xin thêm hàng cho đợt ra mắt",
+  "category": "purchasing",
+  "level": "B2",
+  "partnerRole": "Apple partner manager",
+  "turns": [
+   {
+    "partner": "Hi Linh. You wanted to talk about the launch allocation?",
+    "hintVi": "Nói đúng, số lượng được phân bổ không đủ cho đơn đặt trước",
+    "sample": "Yes. To be honest, our allocation won't cover our pre-orders.",
+    "keywords": [
+     "allocation",
+     "pre-orders"
+    ]
+   },
+   {
+    "partner": "How many pre-orders do you have?",
+    "hintVi": "Hơn 600 đơn, trong khi được 400 máy",
+    "sample": "More than six hundred, and we only have four hundred units.",
+    "keywords": [
+     "six hundred",
+     "four hundred"
+    ]
+   },
+   {
+    "partner": "Supply is tight everywhere at the start. I can't promise more right now.",
+    "hintVi": "Thể hiện thông cảm, hỏi có lô thứ hai không",
+    "sample": "I understand. Is there any chance of a second shipment in October?",
+    "keywords": [
+     "second shipment"
+    ]
+   },
+   {
+    "partner": "Possibly. It depends on your sell-out in the first two weeks.",
+    "hintVi": "Đề nghị gửi báo cáo bán ra hằng ngày",
+    "sample": "That's fair. We can share daily sell-out reports with you.",
+    "keywords": [
+     "daily",
+     "sell-out"
+    ]
+   },
+   {
+    "partner": "That would help me a lot. What about demo units for the stores?",
+    "hintVi": "Nói cần 2 máy trưng bày cho mỗi cửa hàng, tổng 12 máy",
+    "sample": "We'd need two demo units per store, so twelve in total.",
+    "keywords": [
+     "demo units",
+     "twelve"
+    ]
+   },
+   {
+    "partner": "Send me the list of stores and I'll see what I can do.",
+    "hintVi": "Hứa gửi danh sách trong hôm nay và cảm ơn",
+    "sample": "I'll send the list today. Thanks for your support.",
+    "keywords": [
+     "list",
+     "support"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu09",
+  "situation": "Discuss slow sales and price protection",
+  "situationVi": "Bàn về hàng bán chậm và bù giá",
+  "category": "purchasing",
+  "level": "B2",
+  "partnerRole": "Distributor account manager",
+  "turns": [
+   {
+    "partner": "How are the iPad sales going this quarter?",
+    "hintVi": "Nói bán ra chậm hơn dự kiến, tồn kho khoảng 7 tuần",
+    "sample": "Sell-out is slower than we expected, so we have about seven weeks of stock.",
+    "keywords": [
+     "slower",
+     "seven weeks"
+    ]
+   },
+   {
+    "partner": "That's quite high. What's your plan?",
+    "hintVi": "Nói sẽ chạy khuyến mãi mùa tựu trường cho sinh viên",
+    "sample": "We're planning a back-to-school promotion with student discounts.",
+    "keywords": [
+     "promotion",
+     "student"
+    ]
+   },
+   {
+    "partner": "Sounds good. Do you need anything from us?",
+    "hintVi": "Xin bù giá nếu giá iPad giảm trong lúc khuyến mãi",
+    "sample": "Ideally, price protection if the iPad price drops during the promotion.",
+    "keywords": [
+     "price protection"
+    ]
+   },
+   {
+    "partner": "I can't promise that today. It needs approval.",
+    "hintVi": "Hỏi bạn cần gửi gì để họ xin duyệt",
+    "sample": "I understand. What do you need from me to get approval?",
+    "keywords": [
+     "approval"
+    ]
+   },
+   {
+    "partner": "A short proposal with your stock and your sell-out forecast.",
+    "hintVi": "Hứa gửi đề xuất trước thứ Năm",
+    "sample": "No problem. I'll send you a proposal by Thursday.",
+    "keywords": [
+     "proposal",
+     "thursday"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_pu10",
+  "situation": "Agree on terms for next year",
+  "situationVi": "Thỏa thuận điều khoản năm tới",
+  "category": "purchasing",
+  "level": "B2",
+  "partnerRole": "Distributor sales director",
+  "turns": [
+   {
+    "partner": "Thanks for coming in. Let's talk about next year's agreement.",
+    "hintVi": "Cảm ơn, nói muốn tăng lượng hàng mua nhưng cần điều khoản tốt hơn",
+    "sample": "Thank you. We want to grow our volume, but we need better terms.",
+    "keywords": [
+     "volume",
+     "better terms"
+    ]
+   },
+   {
+    "partner": "What do you have in mind?",
+    "hintVi": "Đề nghị thanh toán 45 ngày thay vì 30 ngày",
+    "sample": "We'd like forty-five-day payment terms instead of thirty.",
+    "keywords": [
+     "forty-five",
+     "payment terms"
+    ]
+   },
+   {
+    "partner": "That's difficult. What can you commit to in return?",
+    "hintVi": "Cam kết tăng lượng hàng 20% so với năm ngoái",
+    "sample": "We can commit to twenty percent more volume than last year.",
+    "keywords": [
+     "commit",
+     "twenty percent"
+    ]
+   },
+   {
+    "partner": "Twenty percent is interesting. Could we meet in the middle, say forty days?",
+    "hintVi": "Đồng ý 40 ngày với điều kiện hạn mức công nợ cao hơn",
+    "sample": "Forty days is fine, on one condition: a higher credit limit.",
+    "keywords": [
+     "condition",
+     "credit limit"
+    ]
+   },
+   {
+    "partner": "I think we can do that. I'll put it in the draft agreement.",
+    "hintVi": "Cảm ơn và nói sẽ xem bản nháp với giám đốc",
+    "sample": "Great. I'll review the draft with my director and get back to you.",
+    "keywords": [
+     "draft",
+     "get back"
+    ]
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "rp_of01",
+  "situation": "Move a meeting",
+  "situationVi": "Dời lịch họp",
+  "category": "office",
+  "level": "A2",
+  "partnerRole": "Colleague",
+  "turns": [
+   {
+    "partner": "Hi Linh, are you ready for the meeting at two?",
+    "hintVi": "Xin lỗi, nói bạn không họp lúc 2 giờ được",
+    "sample": "Sorry, I can't join the meeting at two.",
+    "keywords": [
+     "sorry",
+     "two"
+    ]
+   },
+   {
+    "partner": "Oh. Is everything okay?",
+    "hintVi": "Nói bạn có cuộc gọi với nhà cung cấp",
+    "sample": "Yes, I have a call with a supplier.",
+    "keywords": [
+     "call",
+     "supplier"
+    ]
+   },
+   {
+    "partner": "I see. When are you free?",
+    "hintVi": "Đề nghị 4 giờ chiều nay",
+    "sample": "Can we meet at four this afternoon?",
+    "keywords": [
+     "four"
+    ]
+   },
+   {
+    "partner": "Four is fine for me.",
+    "hintVi": "Cảm ơn và nói sẽ cập nhật lịch",
+    "sample": "Thank you. I'll update the calendar invite.",
+    "keywords": [
+     "calendar",
+     "update"
+    ]
+   }
+  ],
+  "tracks": [
+   "office"
+  ]
+ },
+ {
+  "id": "rp_of02",
+  "situation": "Ask your manager to approve a purchase",
+  "situationVi": "Xin quản lý duyệt mua hàng",
+  "category": "office",
+  "level": "B1",
+  "partnerRole": "Your manager",
+  "turns": [
+   {
+    "partner": "Linh, you wanted to see me?",
+    "hintVi": "Nói bạn cần sếp duyệt một đề nghị mua hàng",
+    "sample": "Yes, I need your approval for a purchase request.",
+    "keywords": [
+     "approval",
+     "purchase request"
+    ]
+   },
+   {
+    "partner": "What is it for?",
+    "hintVi": "200 iPhone cho đợt bán cuối tuần",
+    "sample": "It's for two hundred iPhones for the weekend sale.",
+    "keywords": [
+     "two hundred",
+     "weekend"
+    ]
+   },
+   {
+    "partner": "Did you compare prices?",
+    "hintVi": "Nói đã so hai nhà phân phối, bên này rẻ hơn 2%",
+    "sample": "Yes, I compared two distributors. This one is two percent cheaper.",
+    "keywords": [
+     "compared",
+     "cheaper"
+    ]
+   },
+   {
+    "partner": "Good. When do you need my approval?",
+    "hintVi": "Trước 3 giờ chiều nay vì hạn đặt hàng",
+    "sample": "Before three this afternoon, because that's the order deadline.",
+    "keywords": [
+     "three",
+     "deadline"
+    ]
+   },
+   {
+    "partner": "Okay, I'll approve it after lunch.",
+    "hintVi": "Cảm ơn sếp",
+    "sample": "Thank you very much.",
+    "keywords": [
+     "thank"
+    ]
+   }
+  ],
+  "tracks": [
+   "office"
+  ]
+ },
+ {
+  "id": "rp_of03",
+  "situation": "Give a weekly update",
+  "situationVi": "Báo cáo công việc tuần",
+  "category": "office",
+  "level": "B1",
+  "partnerRole": "Your manager",
+  "turns": [
+   {
+    "partner": "Can you give me a quick update on this week?",
+    "hintVi": "Nói đã nhận hai lô hàng và đặt thêm AirPods",
+    "sample": "Sure. We received two shipments and ordered more AirPods.",
+    "keywords": [
+     "received",
+     "ordered"
+    ]
+   },
+   {
+    "partner": "Any problems?",
+    "hintVi": "Nói một lô MacBook trễ hai ngày",
+    "sample": "One MacBook shipment was two days late.",
+    "keywords": [
+     "late",
+     "two days"
+    ]
+   },
+   {
+    "partner": "Is it here now?",
+    "hintVi": "Nói đã tới hôm qua, đủ số lượng",
+    "sample": "Yes, it arrived yesterday, and nothing was missing.",
+    "keywords": [
+     "arrived",
+     "missing"
+    ]
+   },
+   {
+    "partner": "Good. What's the plan for next week?",
+    "hintVi": "Nói sẽ thương lượng giá iPad và gửi báo cáo tồn kho",
+    "sample": "Next week I'll negotiate the iPad price and send the stock report.",
+    "keywords": [
+     "negotiate",
+     "stock report"
+    ]
+   }
+  ],
+  "tracks": [
+   "office"
+  ]
+ }
+]

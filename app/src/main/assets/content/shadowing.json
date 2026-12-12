@@ -1,0 +1,3002 @@
+{
+ "sets": [
+  {
+   "id": "s01",
+   "videoId": "Fw0rdSHzWFY",
+   "theme": "Greeting",
+   "themeVi": "Chào hỏi",
+   "keyPhrase": "Good morning. Goodbye.",
+   "sentences": [
+    {
+     "en": "Good morning, everyone!",
+     "vi": "Chào buổi sáng mọi người!"
+    },
+    {
+     "en": "Good afternoon. How are you?",
+     "vi": "Chào buổi chiều. Bạn khỏe không?"
+    },
+    {
+     "en": "I'm fine, thank you. And you?",
+     "vi": "Tôi khỏe, cảm ơn. Còn bạn?"
+    },
+    {
+     "en": "Good evening, Mr. Smith.",
+     "vi": "Chào buổi tối, ông Smith."
+    },
+    {
+     "en": "Good night, see you tomorrow.",
+     "vi": "Chúc ngủ ngon, mai gặp lại."
+    },
+    {
+     "en": "Goodbye! Have a nice day.",
+     "vi": "Tạm biệt! Chúc một ngày tốt lành."
+    },
+    {
+     "en": "See you on Monday!",
+     "vi": "Hẹn gặp lại thứ Hai!"
+    },
+    {
+     "en": "Bye for now. Take care.",
+     "vi": "Tạm biệt nhé. Giữ gìn sức khỏe."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s02",
+   "videoId": "cs81UdOc9TU",
+   "theme": "Time",
+   "themeVi": "Giờ giấc",
+   "keyPhrase": "What time is it?",
+   "sentences": [
+    {
+     "en": "What time is it?",
+     "vi": "Mấy giờ rồi?"
+    },
+    {
+     "en": "It's half past nine.",
+     "vi": "Chín giờ rưỡi."
+    },
+    {
+     "en": "The meeting starts at ten.",
+     "vi": "Cuộc họp bắt đầu lúc mười giờ."
+    },
+    {
+     "en": "What time does the class finish?",
+     "vi": "Lớp học kết thúc lúc mấy giờ?"
+    },
+    {
+     "en": "It's a quarter to five.",
+     "vi": "Còn mười lăm phút nữa là năm giờ."
+    },
+    {
+     "en": "I'm late! It's already eight o'clock.",
+     "vi": "Tôi trễ rồi! Đã tám giờ rồi."
+    },
+    {
+     "en": "Do you have the time, please?",
+     "vi": "Bạn cho tôi hỏi mấy giờ được không?"
+    },
+    {
+     "en": "Lunch is at twelve thirty.",
+     "vi": "Bữa trưa lúc mười hai giờ ba mươi."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s03",
+   "videoId": "5cYMu3RTMJU",
+   "theme": "Day",
+   "themeVi": "Thứ trong tuần",
+   "keyPhrase": "What day is it? It's Monday.",
+   "sentences": [
+    {
+     "en": "What day is it today?",
+     "vi": "Hôm nay là thứ mấy?"
+    },
+    {
+     "en": "It's Monday again!",
+     "vi": "Lại là thứ Hai rồi!"
+    },
+    {
+     "en": "Is today Wednesday or Thursday?",
+     "vi": "Hôm nay là thứ Tư hay thứ Năm?"
+    },
+    {
+     "en": "The release is on Friday.",
+     "vi": "Đợt phát hành vào thứ Sáu."
+    },
+    {
+     "en": "I don't work on Sunday.",
+     "vi": "Tôi không làm việc vào Chủ nhật."
+    },
+    {
+     "en": "What's the date today?",
+     "vi": "Hôm nay là ngày mấy?"
+    },
+    {
+     "en": "It's the fifteenth of March.",
+     "vi": "Hôm nay là ngày mười lăm tháng Ba."
+    },
+    {
+     "en": "See you next Tuesday!",
+     "vi": "Hẹn gặp bạn vào thứ Ba tuần sau!"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s04",
+   "videoId": "P9abGg_gF1s",
+   "theme": "Weather",
+   "themeVi": "Thời tiết",
+   "keyPhrase": "How's the weather? It's sunny.",
+   "sentences": [
+    {
+     "en": "How's the weather today?",
+     "vi": "Hôm nay thời tiết thế nào?"
+    },
+    {
+     "en": "It's sunny and hot.",
+     "vi": "Trời nắng và nóng."
+    },
+    {
+     "en": "It's raining again!",
+     "vi": "Trời lại mưa nữa rồi!"
+    },
+    {
+     "en": "Is it cold outside?",
+     "vi": "Bên ngoài có lạnh không?"
+    },
+    {
+     "en": "Yes, it's cloudy and windy.",
+     "vi": "Có, trời nhiều mây và có gió."
+    },
+    {
+     "en": "Take an umbrella with you.",
+     "vi": "Mang ô theo nhé."
+    },
+    {
+     "en": "What a beautiful day!",
+     "vi": "Một ngày đẹp trời quá!"
+    },
+    {
+     "en": "I hope it's sunny tomorrow.",
+     "vi": "Tôi hy vọng ngày mai trời nắng."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s05",
+   "videoId": "mgSm4EoUYTQ",
+   "theme": "Sports",
+   "themeVi": "Thể thao",
+   "keyPhrase": "Let's play soccer. I like baseball.",
+   "sentences": [
+    {
+     "en": "Let's play soccer after work.",
+     "vi": "Chơi đá bóng sau giờ làm nhé."
+    },
+    {
+     "en": "I like badminton. Do you?",
+     "vi": "Tôi thích cầu lông. Còn bạn?"
+    },
+    {
+     "en": "Which sport do you like best?",
+     "vi": "Bạn thích môn thể thao nào nhất?"
+    },
+    {
+     "en": "I play tennis on Sundays.",
+     "vi": "Tôi chơi quần vợt vào Chủ nhật."
+    },
+    {
+     "en": "He's a great swimmer!",
+     "vi": "Anh ấy bơi giỏi quá!"
+    },
+    {
+     "en": "Who is winning the game?",
+     "vi": "Ai đang thắng trận đấu?"
+    },
+    {
+     "en": "We lost, but it was fun.",
+     "vi": "Chúng tôi thua nhưng rất vui."
+    },
+    {
+     "en": "Do you want to join us?",
+     "vi": "Bạn có muốn tham gia cùng chúng tôi không?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s06",
+   "videoId": "LMs5M_IiQbc",
+   "theme": "Happy Birthday",
+   "themeVi": "Sinh nhật",
+   "keyPhrase": "This is for you. Thanks.",
+   "sentences": [
+    {
+     "en": "Happy birthday, Lan!",
+     "vi": "Chúc mừng sinh nhật Lan!"
+    },
+    {
+     "en": "This is for you.",
+     "vi": "Cái này dành cho bạn."
+    },
+    {
+     "en": "Thank you so much!",
+     "vi": "Cảm ơn bạn rất nhiều!"
+    },
+    {
+     "en": "Oh, you shouldn't have!",
+     "vi": "Ôi, bạn không cần phải làm vậy đâu!"
+    },
+    {
+     "en": "Make a wish and blow out the candles.",
+     "vi": "Hãy ước và thổi nến đi."
+    },
+    {
+     "en": "How old are you today?",
+     "vi": "Hôm nay bạn bao nhiêu tuổi rồi?"
+    },
+    {
+     "en": "Would you like some cake?",
+     "vi": "Bạn có muốn ăn chút bánh không?"
+    },
+    {
+     "en": "I hope you like it.",
+     "vi": "Mong bạn thích nó."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s07",
+   "videoId": "-rMV2oMDRHo",
+   "theme": "Yours? Mine!",
+   "themeVi": "Của bạn? Của tôi!",
+   "keyPhrase": "Whose bike is this?",
+   "sentences": [
+    {
+     "en": "Whose bike is this?",
+     "vi": "Xe đạp này của ai?"
+    },
+    {
+     "en": "Yes, it's mine.",
+     "vi": "Đúng, nó là của tôi."
+    },
+    {
+     "en": "Is this laptop yours?",
+     "vi": "Cái laptop này là của bạn à?"
+    },
+    {
+     "en": "No, it's hers.",
+     "vi": "Không, nó là của cô ấy."
+    },
+    {
+     "en": "Whose phone is ringing?",
+     "vi": "Điện thoại của ai đang reo?"
+    },
+    {
+     "en": "That bag is theirs.",
+     "vi": "Cái túi đó là của họ."
+    },
+    {
+     "en": "These keys are ours.",
+     "vi": "Những chiếc chìa khóa này là của chúng tôi."
+    },
+    {
+     "en": "Excuse me, is this seat yours?",
+     "vi": "Xin lỗi, chỗ này là của bạn à?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s08",
+   "videoId": "B-AAC6kC2AI",
+   "theme": "Sorry",
+   "themeVi": "Xin lỗi",
+   "keyPhrase": "Watch out! Are you okay?",
+   "sentences": [
+    {
+     "en": "Watch out! The floor is wet.",
+     "vi": "Cẩn thận! Sàn đang ướt."
+    },
+    {
+     "en": "Are you okay?",
+     "vi": "Bạn có sao không?"
+    },
+    {
+     "en": "I'm fine, thanks.",
+     "vi": "Tôi không sao, cảm ơn."
+    },
+    {
+     "en": "I'm so sorry about that.",
+     "vi": "Tôi rất xin lỗi về chuyện đó."
+    },
+    {
+     "en": "That's all right. Don't worry.",
+     "vi": "Không sao đâu. Đừng lo."
+    },
+    {
+     "en": "Sorry, I'm late again.",
+     "vi": "Xin lỗi, tôi lại đến trễ."
+    },
+    {
+     "en": "It was my mistake.",
+     "vi": "Đó là lỗi của tôi."
+    },
+    {
+     "en": "Oh no! Did you hurt yourself?",
+     "vi": "Ôi không! Bạn có bị đau không?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s09",
+   "videoId": "0QrcDQSxfCY",
+   "theme": "What",
+   "themeVi": "Cái gì",
+   "keyPhrase": "What's this? What's that?",
+   "sentences": [
+    {
+     "en": "What's this on your desk?",
+     "vi": "Cái này trên bàn bạn là gì?"
+    },
+    {
+     "en": "It's a new keyboard.",
+     "vi": "Đó là một bàn phím mới."
+    },
+    {
+     "en": "What's that on the table?",
+     "vi": "Cái gì trên bàn kia vậy?"
+    },
+    {
+     "en": "That's my lunch box.",
+     "vi": "Đó là hộp cơm trưa của tôi."
+    },
+    {
+     "en": "What are these?",
+     "vi": "Những cái này là gì?"
+    },
+    {
+     "en": "They're test devices.",
+     "vi": "Chúng là các thiết bị kiểm thử."
+    },
+    {
+     "en": "What is that sound?",
+     "vi": "Tiếng gì vậy?"
+    },
+    {
+     "en": "What do you call this in English?",
+     "vi": "Cái này tiếng Anh gọi là gì?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s10",
+   "videoId": "peHgnfePaRM",
+   "theme": "Who",
+   "themeVi": "Ai",
+   "keyPhrase": "Who is he?",
+   "sentences": [
+    {
+     "en": "Who is he?",
+     "vi": "Anh ấy là ai?"
+    },
+    {
+     "en": "He's our new developer.",
+     "vi": "Anh ấy là lập trình viên mới của chúng tôi."
+    },
+    {
+     "en": "Who is that woman?",
+     "vi": "Người phụ nữ kia là ai?"
+    },
+    {
+     "en": "She's my manager.",
+     "vi": "Cô ấy là quản lý của tôi."
+    },
+    {
+     "en": "Who's calling, please?",
+     "vi": "Xin hỏi ai đang gọi?"
+    },
+    {
+     "en": "Who wants some coffee?",
+     "vi": "Ai muốn uống cà phê?"
+    },
+    {
+     "en": "Who is your best friend?",
+     "vi": "Bạn thân nhất của bạn là ai?"
+    },
+    {
+     "en": "Who fixed this bug?",
+     "vi": "Ai đã sửa lỗi này?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s11",
+   "videoId": "jWY6N9QXmEY",
+   "theme": "Where",
+   "themeVi": "Ở đâu - hỏi đường",
+   "keyPhrase": "Where is it? Asking the way.",
+   "sentences": [
+    {
+     "en": "Where is the bathroom?",
+     "vi": "Nhà vệ sinh ở đâu?"
+    },
+    {
+     "en": "It's down the hall, on the left.",
+     "vi": "Ở cuối hành lang, bên trái."
+    },
+    {
+     "en": "Excuse me, where is the station?",
+     "vi": "Xin lỗi, nhà ga ở đâu?"
+    },
+    {
+     "en": "Go straight, then turn right.",
+     "vi": "Đi thẳng rồi rẽ phải."
+    },
+    {
+     "en": "Is it far from here?",
+     "vi": "Chỗ đó có xa đây không?"
+    },
+    {
+     "en": "It's next to the bank.",
+     "vi": "Nó ở cạnh ngân hàng."
+    },
+    {
+     "en": "Where are you from?",
+     "vi": "Bạn đến từ đâu?"
+    },
+    {
+     "en": "I'm lost. Can you help me?",
+     "vi": "Tôi bị lạc. Bạn giúp tôi được không?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s12",
+   "videoId": "fhe7vQjQBxM",
+   "theme": "In, On, Under",
+   "themeVi": "Trong, trên, dưới",
+   "keyPhrase": "It is under the table.",
+   "sentences": [
+    {
+     "en": "It's under the table.",
+     "vi": "Nó ở dưới bàn."
+    },
+    {
+     "en": "The keys are on the desk.",
+     "vi": "Chìa khóa ở trên bàn làm việc."
+    },
+    {
+     "en": "Is my phone in the bag?",
+     "vi": "Điện thoại của tôi có trong túi không?"
+    },
+    {
+     "en": "Yes, it's in the front pocket.",
+     "vi": "Có, nó ở ngăn túi phía trước."
+    },
+    {
+     "en": "The cat is on the sofa.",
+     "vi": "Con mèo ở trên ghế sofa."
+    },
+    {
+     "en": "Look under the chair.",
+     "vi": "Hãy nhìn dưới ghế."
+    },
+    {
+     "en": "The file is in this folder.",
+     "vi": "Tệp nằm trong thư mục này."
+    },
+    {
+     "en": "Where is my charger? On the shelf?",
+     "vi": "Cục sạc của tôi đâu? Trên kệ à?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s13",
+   "videoId": "d7hYjIV4AF0",
+   "theme": "How many",
+   "themeVi": "Bao nhiêu (đếm được)",
+   "keyPhrase": "How many apples?",
+   "sentences": [
+    {
+     "en": "How many apples do you have?",
+     "vi": "Bạn có bao nhiêu quả táo?"
+    },
+    {
+     "en": "I have five apples.",
+     "vi": "Tôi có năm quả táo."
+    },
+    {
+     "en": "How many people are in the meeting?",
+     "vi": "Có bao nhiêu người trong cuộc họp?"
+    },
+    {
+     "en": "There are twelve of us.",
+     "vi": "Có mười hai người chúng tôi."
+    },
+    {
+     "en": "How many bugs did you find?",
+     "vi": "Bạn tìm thấy bao nhiêu lỗi?"
+    },
+    {
+     "en": "Only three, thank goodness!",
+     "vi": "Chỉ ba lỗi thôi, may quá!"
+    },
+    {
+     "en": "How many days off do you have?",
+     "vi": "Bạn có bao nhiêu ngày nghỉ?"
+    },
+    {
+     "en": "We need two more chairs.",
+     "vi": "Chúng ta cần thêm hai cái ghế."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s14",
+   "videoId": "I9YYtue3_Cs",
+   "theme": "How much",
+   "themeVi": "Giá bao nhiêu",
+   "keyPhrase": "How much is it?",
+   "sentences": [
+    {
+     "en": "How much is this shirt?",
+     "vi": "Chiếc áo này giá bao nhiêu?"
+    },
+    {
+     "en": "It's twenty dollars.",
+     "vi": "Nó giá hai mươi đô la."
+    },
+    {
+     "en": "How much are these shoes?",
+     "vi": "Đôi giày này giá bao nhiêu?"
+    },
+    {
+     "en": "That's too expensive for me.",
+     "vi": "Cái đó đắt quá với tôi."
+    },
+    {
+     "en": "Do you have a cheaper one?",
+     "vi": "Bạn có cái nào rẻ hơn không?"
+    },
+    {
+     "en": "Can I pay by card?",
+     "vi": "Tôi trả bằng thẻ được không?"
+    },
+    {
+     "en": "The total is fifty dollars.",
+     "vi": "Tổng cộng là năm mươi đô la."
+    },
+    {
+     "en": "How much is the ticket?",
+     "vi": "Vé giá bao nhiêu?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s15",
+   "videoId": "o75oVf8JDeQ",
+   "theme": "How old",
+   "themeVi": "Bao nhiêu tuổi",
+   "keyPhrase": "How old are you?",
+   "sentences": [
+    {
+     "en": "How old are you?",
+     "vi": "Bạn bao nhiêu tuổi?"
+    },
+    {
+     "en": "I'm thirty years old.",
+     "vi": "Tôi ba mươi tuổi."
+    },
+    {
+     "en": "How old is your daughter?",
+     "vi": "Con gái bạn mấy tuổi?"
+    },
+    {
+     "en": "She's six next month.",
+     "vi": "Tháng sau bé sáu tuổi."
+    },
+    {
+     "en": "How old is this building?",
+     "vi": "Tòa nhà này bao nhiêu năm tuổi?"
+    },
+    {
+     "en": "It's about fifty years old.",
+     "vi": "Khoảng năm mươi năm tuổi."
+    },
+    {
+     "en": "You look so young!",
+     "vi": "Trông bạn trẻ quá!"
+    },
+    {
+     "en": "I'm older than my brother.",
+     "vi": "Tôi lớn tuổi hơn em trai tôi."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s16",
+   "videoId": "H5JlHCNKfbI",
+   "theme": "Like",
+   "themeVi": "Thích",
+   "keyPhrase": "Do you like milk?",
+   "sentences": [
+    {
+     "en": "Do you like coffee or tea?",
+     "vi": "Bạn thích cà phê hay trà?"
+    },
+    {
+     "en": "I like tea, no sugar.",
+     "vi": "Tôi thích trà, không đường."
+    },
+    {
+     "en": "Do you like spicy food?",
+     "vi": "Bạn có thích đồ ăn cay không?"
+    },
+    {
+     "en": "No, I don't like it much.",
+     "vi": "Không, tôi không thích lắm."
+    },
+    {
+     "en": "I really like this song!",
+     "vi": "Tôi rất thích bài hát này!"
+    },
+    {
+     "en": "What kind of movies do you like?",
+     "vi": "Bạn thích loại phim nào?"
+    },
+    {
+     "en": "She likes cooking at home.",
+     "vi": "Cô ấy thích nấu ăn ở nhà."
+    },
+    {
+     "en": "I don't like waiting in line.",
+     "vi": "Tôi không thích xếp hàng chờ."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s17",
+   "videoId": "e3QfvB_iCHU",
+   "theme": "At the table",
+   "themeVi": "Trên bàn ăn",
+   "keyPhrase": "Do you want some more?",
+   "sentences": [
+    {
+     "en": "Do you want some more rice?",
+     "vi": "Bạn có muốn thêm cơm không?"
+    },
+    {
+     "en": "Yes, please. Just a little.",
+     "vi": "Vâng, làm ơn. Chỉ một chút thôi."
+    },
+    {
+     "en": "No, thanks. I'm full.",
+     "vi": "Không, cảm ơn. Tôi no rồi."
+    },
+    {
+     "en": "Could you pass the salt, please?",
+     "vi": "Bạn đưa giúp tôi lọ muối được không?"
+    },
+    {
+     "en": "Here you are. Enjoy your meal.",
+     "vi": "Của bạn đây. Chúc ngon miệng."
+    },
+    {
+     "en": "This soup is delicious!",
+     "vi": "Món súp này ngon quá!"
+    },
+    {
+     "en": "Be careful, the plate is hot.",
+     "vi": "Cẩn thận, đĩa đang nóng."
+    },
+    {
+     "en": "Let's eat before it gets cold.",
+     "vi": "Ăn đi trước khi nguội."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s18",
+   "videoId": "MNQMpFVrMOs",
+   "theme": "Doing",
+   "themeVi": "Đang làm gì",
+   "keyPhrase": "What are you doing?",
+   "sentences": [
+    {
+     "en": "What are you doing?",
+     "vi": "Bạn đang làm gì vậy?"
+    },
+    {
+     "en": "I'm writing a test report.",
+     "vi": "Tôi đang viết báo cáo kiểm thử."
+    },
+    {
+     "en": "What is he doing now?",
+     "vi": "Bây giờ anh ấy đang làm gì?"
+    },
+    {
+     "en": "He's talking on the phone.",
+     "vi": "Anh ấy đang nói chuyện điện thoại."
+    },
+    {
+     "en": "Are you working from home today?",
+     "vi": "Hôm nay bạn làm việc ở nhà à?"
+    },
+    {
+     "en": "No, I'm sitting in the office.",
+     "vi": "Không, tôi đang ngồi ở văn phòng."
+    },
+    {
+     "en": "They are having a meeting.",
+     "vi": "Họ đang họp."
+    },
+    {
+     "en": "I'm waiting for the bus.",
+     "vi": "Tôi đang chờ xe buýt."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s19",
+   "videoId": "tGWiowdjnHk",
+   "theme": "Did",
+   "themeVi": "Chuyện đã xảy ra",
+   "keyPhrase": "What did you do yesterday?",
+   "sentences": [
+    {
+     "en": "What did you do yesterday?",
+     "vi": "Hôm qua bạn đã làm gì?"
+    },
+    {
+     "en": "I stayed home and rested.",
+     "vi": "Tôi ở nhà và nghỉ ngơi."
+    },
+    {
+     "en": "Did you see the game last night?",
+     "vi": "Tối qua bạn có xem trận đấu không?"
+    },
+    {
+     "en": "No, I went to bed early.",
+     "vi": "Không, tôi đi ngủ sớm."
+    },
+    {
+     "en": "Where did you go on holiday?",
+     "vi": "Kỳ nghỉ bạn đã đi đâu?"
+    },
+    {
+     "en": "We visited my parents in Hue.",
+     "vi": "Chúng tôi thăm bố mẹ tôi ở Huế."
+    },
+    {
+     "en": "Did you finish the report?",
+     "vi": "Bạn làm xong báo cáo chưa?"
+    },
+    {
+     "en": "Yes, I sent it this morning.",
+     "vi": "Rồi, tôi đã gửi sáng nay."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s20",
+   "videoId": "jANerjPKC9E",
+   "theme": "Can",
+   "themeVi": "Có thể / biết",
+   "keyPhrase": "Can you swim?",
+   "sentences": [
+    {
+     "en": "Can you swim?",
+     "vi": "Bạn biết bơi không?"
+    },
+    {
+     "en": "Yes, I can swim well.",
+     "vi": "Có, tôi bơi giỏi."
+    },
+    {
+     "en": "Can you speak English?",
+     "vi": "Bạn nói được tiếng Anh không?"
+    },
+    {
+     "en": "I can, but only a little.",
+     "vi": "Tôi nói được nhưng chỉ chút ít."
+    },
+    {
+     "en": "Can I use your pen?",
+     "vi": "Tôi dùng bút của bạn được không?"
+    },
+    {
+     "en": "Sure, go ahead.",
+     "vi": "Tất nhiên, cứ dùng đi."
+    },
+    {
+     "en": "I can't hear you well.",
+     "vi": "Tôi nghe bạn không rõ."
+    },
+    {
+     "en": "Can you say that again, please?",
+     "vi": "Bạn nói lại được không?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s21",
+   "videoId": "oF7sB7kY5jk",
+   "theme": "Let's",
+   "themeVi": "Chúng ta hãy",
+   "keyPhrase": "Let's play soccer.",
+   "sentences": [
+    {
+     "en": "Let's start the meeting.",
+     "vi": "Chúng ta bắt đầu cuộc họp nhé."
+    },
+    {
+     "en": "Let's take a short break.",
+     "vi": "Nghỉ giải lao một chút nhé."
+    },
+    {
+     "en": "Let's have lunch together.",
+     "vi": "Cùng ăn trưa nhé."
+    },
+    {
+     "en": "Good idea! Where shall we go?",
+     "vi": "Ý hay! Chúng ta đi đâu?"
+    },
+    {
+     "en": "Let's try the new restaurant.",
+     "vi": "Thử nhà hàng mới đi."
+    },
+    {
+     "en": "Let's not be late tomorrow.",
+     "vi": "Mai đừng đến trễ nhé."
+    },
+    {
+     "en": "Shall we begin?",
+     "vi": "Chúng ta bắt đầu nhé?"
+    },
+    {
+     "en": "Let's go home. It's late.",
+     "vi": "Về nhà thôi. Muộn rồi."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s22",
+   "videoId": "5e3kVR3wSSM",
+   "theme": "Put on",
+   "themeVi": "Mặc, đeo",
+   "keyPhrase": "Put on your coat.",
+   "sentences": [
+    {
+     "en": "Put on your coat. It's cold.",
+     "vi": "Mặc áo khoác vào. Trời lạnh."
+    },
+    {
+     "en": "Take off your shoes, please.",
+     "vi": "Vui lòng cởi giày ra."
+    },
+    {
+     "en": "I'm putting on my glasses.",
+     "vi": "Tôi đang đeo kính."
+    },
+    {
+     "en": "Wear a helmet on your motorbike.",
+     "vi": "Hãy đội mũ bảo hiểm khi đi xe máy."
+    },
+    {
+     "en": "Which jacket should I wear?",
+     "vi": "Tôi nên mặc áo khoác nào?"
+    },
+    {
+     "en": "Put on the blue one.",
+     "vi": "Hãy mặc cái màu xanh."
+    },
+    {
+     "en": "She's wearing a red dress.",
+     "vi": "Cô ấy đang mặc váy đỏ."
+    },
+    {
+     "en": "Don't forget your hat and gloves.",
+     "vi": "Đừng quên mũ và găng tay."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s23",
+   "videoId": "LyDl1qNmNQM",
+   "theme": "Do / Don't",
+   "themeVi": "Câu mệnh lệnh",
+   "keyPhrase": "Do this. Don't do that.",
+   "sentences": [
+    {
+     "en": "Please sit down.",
+     "vi": "Xin mời ngồi."
+    },
+    {
+     "en": "Don't touch that button!",
+     "vi": "Đừng chạm vào nút đó!"
+    },
+    {
+     "en": "Turn off your phone, please.",
+     "vi": "Vui lòng tắt điện thoại."
+    },
+    {
+     "en": "Don't worry about it.",
+     "vi": "Đừng lo về chuyện đó."
+    },
+    {
+     "en": "Open the file and read it.",
+     "vi": "Mở tệp và đọc nó."
+    },
+    {
+     "en": "Don't forget to save your work.",
+     "vi": "Đừng quên lưu công việc."
+    },
+    {
+     "en": "Be quiet, please.",
+     "vi": "Xin giữ yên lặng."
+    },
+    {
+     "en": "Please don't run in the hall.",
+     "vi": "Xin đừng chạy trong hành lang."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s24",
+   "videoId": "XKpTRpOP4nw",
+   "theme": "What a wonderful team!",
+   "themeVi": "Câu cảm thán",
+   "keyPhrase": "What a wonderful team!",
+   "sentences": [
+    {
+     "en": "What a wonderful team!",
+     "vi": "Thật là một đội tuyệt vời!"
+    },
+    {
+     "en": "What a great idea!",
+     "vi": "Ý hay quá!"
+    },
+    {
+     "en": "How fast you work!",
+     "vi": "Bạn làm việc nhanh quá!"
+    },
+    {
+     "en": "What a nice surprise!",
+     "vi": "Thật là một bất ngờ thú vị!"
+    },
+    {
+     "en": "Wow, this cake is so good!",
+     "vi": "Chà, bánh này ngon quá!"
+    },
+    {
+     "en": "What a terrible traffic jam!",
+     "vi": "Kẹt xe kinh khủng quá!"
+    },
+    {
+     "en": "How exciting this project is!",
+     "vi": "Dự án này thú vị quá!"
+    },
+    {
+     "en": "What a long day it was!",
+     "vi": "Thật là một ngày dài!"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s25",
+   "videoId": "BihUV64KT2s",
+   "theme": "Number song",
+   "themeVi": "Số đếm",
+   "keyPhrase": "One, two, three.",
+   "sentences": [
+    {
+     "en": "One, two, three, four, five.",
+     "vi": "Một, hai, ba, bốn, năm."
+    },
+    {
+     "en": "Count from six to ten.",
+     "vi": "Đếm từ sáu đến mười."
+    },
+    {
+     "en": "My phone number is zero nine one.",
+     "vi": "Số điện thoại của tôi là không chín một."
+    },
+    {
+     "en": "There are twenty people here.",
+     "vi": "Ở đây có hai mươi người."
+    },
+    {
+     "en": "It costs one hundred dollars.",
+     "vi": "Nó giá một trăm đô la."
+    },
+    {
+     "en": "Is that thirteen or thirty?",
+     "vi": "Đó là mười ba hay ba mươi?"
+    },
+    {
+     "en": "Please call me at seven.",
+     "vi": "Hãy gọi tôi lúc bảy giờ."
+    },
+    {
+     "en": "Three, two, one, go!",
+     "vi": "Ba, hai, một, bắt đầu!"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s26",
+   "videoId": "C3-xDQJTw5w",
+   "theme": "Body song",
+   "themeVi": "Các bộ phận cơ thể",
+   "keyPhrase": "Head, shoulders, hands, feet.",
+   "sentences": [
+    {
+     "en": "Touch your head and your shoulders.",
+     "vi": "Chạm vào đầu và vai của bạn."
+    },
+    {
+     "en": "My back hurts today.",
+     "vi": "Hôm nay lưng tôi đau."
+    },
+    {
+     "en": "Raise your right hand.",
+     "vi": "Giơ tay phải lên."
+    },
+    {
+     "en": "Shake your left leg.",
+     "vi": "Lắc chân trái."
+    },
+    {
+     "en": "I have a pain in my knee.",
+     "vi": "Đầu gối tôi bị đau."
+    },
+    {
+     "en": "Stand up and turn around.",
+     "vi": "Đứng dậy và xoay người."
+    },
+    {
+     "en": "Clap your hands twice.",
+     "vi": "Vỗ tay hai lần."
+    },
+    {
+     "en": "Close your eyes and relax.",
+     "vi": "Nhắm mắt lại và thư giãn."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s27",
+   "videoId": "03u6m0XzZUA",
+   "theme": "Halloween",
+   "themeVi": "Halloween",
+   "keyPhrase": "Trick or treat!",
+   "sentences": [
+    {
+     "en": "Trick or treat!",
+     "vi": "Cho kẹo hay bị ghẹo!"
+    },
+    {
+     "en": "Happy Halloween, everyone!",
+     "vi": "Halloween vui vẻ mọi người!"
+    },
+    {
+     "en": "Here's some candy for you.",
+     "vi": "Kẹo cho bạn đây."
+    },
+    {
+     "en": "I'm dressed as a ghost.",
+     "vi": "Tôi hóa trang thành con ma."
+    },
+    {
+     "en": "What a scary costume!",
+     "vi": "Bộ trang phục đáng sợ quá!"
+    },
+    {
+     "en": "Who is knocking at the door?",
+     "vi": "Ai đang gõ cửa vậy?"
+    },
+    {
+     "en": "Look at that big orange pumpkin.",
+     "vi": "Nhìn quả bí ngô màu cam to kia."
+    },
+    {
+     "en": "Are you afraid of ghosts?",
+     "vi": "Bạn có sợ ma không?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s28",
+   "videoId": "y2-cDT8sl-s",
+   "theme": "Animal song",
+   "themeVi": "Con vật",
+   "keyPhrase": "Ducks, sheep and other animals.",
+   "sentences": [
+    {
+     "en": "Look at the little ducks!",
+     "vi": "Nhìn những chú vịt con kìa!"
+    },
+    {
+     "en": "Do you have a pet?",
+     "vi": "Bạn có nuôi thú cưng không?"
+    },
+    {
+     "en": "Yes, I have a black cat.",
+     "vi": "Có, tôi có một con mèo đen."
+    },
+    {
+     "en": "The dog is very friendly.",
+     "vi": "Con chó rất thân thiện."
+    },
+    {
+     "en": "Sheep give us wool.",
+     "vi": "Cừu cho chúng ta len."
+    },
+    {
+     "en": "I saw a monkey at the zoo.",
+     "vi": "Tôi thấy một con khỉ ở sở thú."
+    },
+    {
+     "en": "What's your favorite animal?",
+     "vi": "Con vật yêu thích của bạn là gì?"
+    },
+    {
+     "en": "Birds sing in the morning.",
+     "vi": "Chim hót vào buổi sáng."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s29",
+   "videoId": "qkWlGmhBZVs",
+   "theme": "Sports song",
+   "themeVi": "Thể thao (bài hát)",
+   "keyPhrase": "I like baseball.",
+   "sentences": [
+    {
+     "en": "I like playing basketball.",
+     "vi": "Tôi thích chơi bóng rổ."
+    },
+    {
+     "en": "Do you play volleyball?",
+     "vi": "Bạn có chơi bóng chuyền không?"
+    },
+    {
+     "en": "I go running every morning.",
+     "vi": "Tôi chạy bộ mỗi sáng."
+    },
+    {
+     "en": "He kicked the ball hard.",
+     "vi": "Anh ấy sút bóng mạnh."
+    },
+    {
+     "en": "Our team won the match!",
+     "vi": "Đội chúng tôi thắng trận rồi!"
+    },
+    {
+     "en": "Let's go to the gym today.",
+     "vi": "Hôm nay đi phòng gym nhé."
+    },
+    {
+     "en": "I'm not good at golf.",
+     "vi": "Tôi chơi golf không giỏi."
+    },
+    {
+     "en": "Sports keep us healthy.",
+     "vi": "Thể thao giữ cho chúng ta khỏe mạnh."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s30",
+   "videoId": "-bBqBV0bcA4",
+   "theme": "Weather song",
+   "themeVi": "Thời tiết (bài hát)",
+   "keyPhrase": "How's the weather?",
+   "sentences": [
+    {
+     "en": "It's snowing in the mountains.",
+     "vi": "Trên núi đang có tuyết rơi."
+    },
+    {
+     "en": "Is it going to rain today?",
+     "vi": "Hôm nay trời có mưa không?"
+    },
+    {
+     "en": "It's hot and humid in July.",
+     "vi": "Tháng Bảy trời nóng và ẩm."
+    },
+    {
+     "en": "There's a strong wind tonight.",
+     "vi": "Tối nay có gió mạnh."
+    },
+    {
+     "en": "What's the forecast for tomorrow?",
+     "vi": "Dự báo thời tiết ngày mai thế nào?"
+    },
+    {
+     "en": "It will be cool and cloudy.",
+     "vi": "Trời sẽ mát và nhiều mây."
+    },
+    {
+     "en": "I love this warm spring weather.",
+     "vi": "Tôi thích thời tiết xuân ấm áp này."
+    },
+    {
+     "en": "The storm is coming. Stay inside.",
+     "vi": "Bão sắp đến. Hãy ở trong nhà."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s31",
+   "videoId": "q2ib7X7XMOU",
+   "theme": "Birthday song",
+   "themeVi": "Sinh nhật (bài hát)",
+   "keyPhrase": "Happy birthday to you!",
+   "sentences": [
+    {
+     "en": "When is your birthday?",
+     "vi": "Sinh nhật bạn khi nào?"
+    },
+    {
+     "en": "It's on the tenth of June.",
+     "vi": "Vào ngày mười tháng Sáu."
+    },
+    {
+     "en": "We're having a party on Saturday.",
+     "vi": "Thứ Bảy chúng tôi có tiệc."
+    },
+    {
+     "en": "Can you come to my party?",
+     "vi": "Bạn đến dự tiệc của tôi được không?"
+    },
+    {
+     "en": "I bought a gift for you.",
+     "vi": "Tôi đã mua quà cho bạn."
+    },
+    {
+     "en": "Let's sing Happy Birthday together!",
+     "vi": "Cùng hát chúc mừng sinh nhật nào!"
+    },
+    {
+     "en": "Have a wonderful birthday!",
+     "vi": "Chúc bạn một sinh nhật tuyệt vời!"
+    },
+    {
+     "en": "Thanks for the lovely present.",
+     "vi": "Cảm ơn món quà đáng yêu."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s32",
+   "videoId": "Hkhf63uTMJ0",
+   "theme": "Transportation song",
+   "themeVi": "Phương tiện giao thông",
+   "keyPhrase": "Car, bus, taxi.",
+   "sentences": [
+    {
+     "en": "How do you go to work?",
+     "vi": "Bạn đi làm bằng gì?"
+    },
+    {
+     "en": "I take the bus every day.",
+     "vi": "Tôi đi xe buýt mỗi ngày."
+    },
+    {
+     "en": "She drives a small red car.",
+     "vi": "Cô ấy lái một chiếc xe hơi đỏ nhỏ."
+    },
+    {
+     "en": "Let's take a taxi. It's late.",
+     "vi": "Đi taxi đi. Muộn rồi."
+    },
+    {
+     "en": "The train leaves at six.",
+     "vi": "Tàu rời ga lúc sáu giờ."
+    },
+    {
+     "en": "My motorbike is out of gas.",
+     "vi": "Xe máy của tôi hết xăng."
+    },
+    {
+     "en": "How long is the flight?",
+     "vi": "Chuyến bay kéo dài bao lâu?"
+    },
+    {
+     "en": "Please get on the bus.",
+     "vi": "Xin hãy lên xe buýt."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s33",
+   "videoId": "_oM-eV2RSQM",
+   "theme": "Greeting song",
+   "themeVi": "Chào hỏi (bài hát)",
+   "keyPhrase": "Hi. Hello. How are you?",
+   "sentences": [
+    {
+     "en": "Hi! How are you today?",
+     "vi": "Chào! Hôm nay bạn thế nào?"
+    },
+    {
+     "en": "Hello, nice to meet you.",
+     "vi": "Xin chào, rất vui được gặp bạn."
+    },
+    {
+     "en": "I'm great, thanks. How about you?",
+     "vi": "Tôi rất khỏe, cảm ơn. Còn bạn?"
+    },
+    {
+     "en": "Not bad, just a little tired.",
+     "vi": "Cũng không tệ, chỉ hơi mệt."
+    },
+    {
+     "en": "Long time no see!",
+     "vi": "Lâu rồi không gặp!"
+    },
+    {
+     "en": "How's everything going?",
+     "vi": "Mọi thứ thế nào rồi?"
+    },
+    {
+     "en": "Welcome to our team!",
+     "vi": "Chào mừng bạn đến với nhóm!"
+    },
+    {
+     "en": "This is my colleague, Tom.",
+     "vi": "Đây là đồng nghiệp của tôi, Tom."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s34",
+   "videoId": "Ot_3rSH1KPY",
+   "theme": "Color song",
+   "themeVi": "Màu sắc",
+   "keyPhrase": "Red, yellow, blue.",
+   "sentences": [
+    {
+     "en": "What color is your car?",
+     "vi": "Xe của bạn màu gì?"
+    },
+    {
+     "en": "It's red and black.",
+     "vi": "Nó màu đỏ và đen."
+    },
+    {
+     "en": "My favorite color is blue.",
+     "vi": "Màu yêu thích của tôi là xanh dương."
+    },
+    {
+     "en": "The button is green.",
+     "vi": "Nút bấm màu xanh lá."
+    },
+    {
+     "en": "Do you have it in yellow?",
+     "vi": "Bạn có cái này màu vàng không?"
+    },
+    {
+     "en": "Is the light red or green?",
+     "vi": "Đèn đỏ hay xanh vậy?"
+    },
+    {
+     "en": "I like your white shirt.",
+     "vi": "Tôi thích áo sơ mi trắng của bạn."
+    },
+    {
+     "en": "The error message is in red.",
+     "vi": "Thông báo lỗi có màu đỏ."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s35",
+   "videoId": "vvnbyqUqB4U",
+   "theme": "Dance song",
+   "themeVi": "Nhảy múa",
+   "keyPhrase": "Let's dance!",
+   "sentences": [
+    {
+     "en": "Let's dance together!",
+     "vi": "Cùng nhảy nào!"
+    },
+    {
+     "en": "Do you like to dance?",
+     "vi": "Bạn có thích nhảy không?"
+    },
+    {
+     "en": "I can't dance very well.",
+     "vi": "Tôi nhảy không giỏi lắm."
+    },
+    {
+     "en": "Move your arms and legs.",
+     "vi": "Hãy cử động tay và chân."
+    },
+    {
+     "en": "Turn left, then turn right.",
+     "vi": "Quay trái, rồi quay phải."
+    },
+    {
+     "en": "Jump up and clap your hands.",
+     "vi": "Nhảy lên và vỗ tay."
+    },
+    {
+     "en": "Follow me and do the same.",
+     "vi": "Hãy theo tôi và làm giống vậy."
+    },
+    {
+     "en": "That was a fun dance!",
+     "vi": "Điệu nhảy vui quá!"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s36",
+   "videoId": "c9wpN3Zz2vY",
+   "theme": "Halloween (V2)",
+   "themeVi": "Halloween 2",
+   "keyPhrase": "Trick or treat!",
+   "sentences": [
+    {
+     "en": "Are you going to the party tonight?",
+     "vi": "Tối nay bạn có đi dự tiệc không?"
+    },
+    {
+     "en": "I made a witch costume.",
+     "vi": "Tôi đã làm một bộ đồ phù thủy."
+    },
+    {
+     "en": "Kids knock on every door.",
+     "vi": "Trẻ em gõ cửa từng nhà."
+    },
+    {
+     "en": "Can I have some chocolate?",
+     "vi": "Cho tôi xin ít sô cô la được không?"
+    },
+    {
+     "en": "Take two, but not more.",
+     "vi": "Lấy hai cái thôi, đừng nhiều hơn."
+    },
+    {
+     "en": "This house looks so spooky!",
+     "vi": "Ngôi nhà này trông ma quái quá!"
+    },
+    {
+     "en": "Boo! Did I scare you?",
+     "vi": "Ù! Tôi làm bạn sợ à?"
+    },
+    {
+     "en": "Happy Halloween! Stay safe tonight.",
+     "vi": "Halloween vui vẻ! Tối nay hãy giữ an toàn."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s37",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Running late for the standup",
+   "themeVi": "Đến trễ buổi standup",
+   "keyPhrase": "Sorry, I'm running a bit late.",
+   "sentences": [
+    {
+     "en": "Sorry, I'm running a bit late this morning.",
+     "vi": "Xin lỗi, sáng nay tôi đến hơi trễ."
+    },
+    {
+     "en": "The bus broke down, so I had to walk.",
+     "vi": "Xe buýt bị hỏng nên tôi phải đi bộ."
+    },
+    {
+     "en": "Did I miss anything important at the standup?",
+     "vi": "Tôi có bỏ lỡ gì quan trọng ở buổi standup không?"
+    },
+    {
+     "en": "Not much. We just talked about the release plan.",
+     "vi": "Không nhiều. Chúng tôi chỉ bàn về kế hoạch phát hành."
+    },
+    {
+     "en": "Could you tell me what I need to test today?",
+     "vi": "Bạn nói giúp tôi hôm nay tôi cần test gì được không?"
+    },
+    {
+     "en": "Sure. Start with the login page, then the settings.",
+     "vi": "Được. Bắt đầu với trang đăng nhập, rồi đến phần cài đặt."
+    },
+    {
+     "en": "I'll finish both before lunch, I promise.",
+     "vi": "Tôi hứa sẽ xong cả hai trước bữa trưa."
+    },
+    {
+     "en": "Don't worry. Just let us know if you get stuck.",
+     "vi": "Đừng lo. Nếu bị kẹt thì cứ báo cho chúng tôi."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s38",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Reporting a bug in chat",
+   "themeVi": "Báo lỗi qua tin nhắn",
+   "keyPhrase": "It only happens when...",
+   "sentences": [
+    {
+     "en": "Hi Ben, have you got a minute?",
+     "vi": "Chào Ben, bạn có rảnh một phút không?"
+    },
+    {
+     "en": "I found a strange bug on the invoice screen.",
+     "vi": "Tôi tìm thấy một lỗi lạ ở màn hình hóa đơn."
+    },
+    {
+     "en": "It only happens when the customer name is very long.",
+     "vi": "Nó chỉ xảy ra khi tên khách hàng rất dài."
+    },
+    {
+     "en": "Does the page crash, or does it just freeze?",
+     "vi": "Trang bị sập hay chỉ bị đứng?"
+    },
+    {
+     "en": "It freezes for ten seconds, and then it works again.",
+     "vi": "Nó đứng mười giây rồi lại chạy bình thường."
+    },
+    {
+     "en": "Interesting. Can you send me the exact steps?",
+     "vi": "Thú vị đấy. Bạn gửi cho tôi các bước chính xác được không?"
+    },
+    {
+     "en": "Yes, I'm writing them in the ticket right now.",
+     "vi": "Được, tôi đang viết chúng vào ticket ngay đây."
+    },
+    {
+     "en": "Great. I'll have a look as soon as I can.",
+     "vi": "Tốt. Tôi sẽ xem ngay khi có thể."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s39",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Asking a developer for an update",
+   "themeVi": "Hỏi lập trình viên về tiến độ",
+   "keyPhrase": "Do you have an update on...?",
+   "sentences": [
+    {
+     "en": "Do you have an update on the payment bug?",
+     "vi": "Bạn có cập nhật gì về lỗi thanh toán không?"
+    },
+    {
+     "en": "Yes, I think I've found the cause.",
+     "vi": "Có, tôi nghĩ mình đã tìm ra nguyên nhân."
+    },
+    {
+     "en": "A date was saved in the wrong format.",
+     "vi": "Một ngày được lưu sai định dạng."
+    },
+    {
+     "en": "That explains why it only fails in some countries.",
+     "vi": "Điều đó giải thích vì sao nó chỉ lỗi ở một số nước."
+    },
+    {
+     "en": "Exactly. I'll fix it and deploy it this afternoon.",
+     "vi": "Chính xác. Tôi sẽ sửa và triển khai chiều nay."
+    },
+    {
+     "en": "Will you tell me when it's on the test server?",
+     "vi": "Khi nó lên máy chủ test bạn báo tôi nhé?"
+    },
+    {
+     "en": "Of course. It should be ready by four o'clock.",
+     "vi": "Tất nhiên. Nó sẽ sẵn sàng khoảng bốn giờ."
+    },
+    {
+     "en": "Perfect. I'll retest it first thing tomorrow.",
+     "vi": "Tuyệt. Sáng mai tôi sẽ test lại ngay đầu giờ."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s40",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Starting a product demo",
+   "themeVi": "Bắt đầu buổi demo sản phẩm",
+   "keyPhrase": "Let me show you how it works.",
+   "sentences": [
+    {
+     "en": "Thank you all for joining the demo today.",
+     "vi": "Cảm ơn mọi người đã tham gia buổi demo hôm nay."
+    },
+    {
+     "en": "I'd like to show you our new reporting tool.",
+     "vi": "Tôi muốn giới thiệu công cụ báo cáo mới của chúng tôi."
+    },
+    {
+     "en": "Let me show you how it works.",
+     "vi": "Để tôi cho bạn xem nó hoạt động thế nào."
+    },
+    {
+     "en": "First, choose the dates, then click Create Report.",
+     "vi": "Đầu tiên chọn ngày, sau đó bấm Tạo báo cáo."
+    },
+    {
+     "en": "In just a few seconds, the results appear on the screen.",
+     "vi": "Chỉ trong vài giây, kết quả hiện lên màn hình."
+    },
+    {
+     "en": "Can I download this as a spreadsheet?",
+     "vi": "Tôi có thể tải cái này về dạng bảng tính không?"
+    },
+    {
+     "en": "Yes, you can. The button is in the top corner.",
+     "vi": "Được. Nút đó ở góc trên cùng."
+    },
+    {
+     "en": "Please stop me at any time if you have questions.",
+     "vi": "Cứ ngắt lời tôi bất cứ lúc nào nếu bạn có câu hỏi."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s41",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Checking in at the airport",
+   "themeVi": "Làm thủ tục ở sân bay",
+   "keyPhrase": "Could I have a window seat?",
+   "sentences": [
+    {
+     "en": "Good morning. Where are you flying to today?",
+     "vi": "Chào buổi sáng. Hôm nay bạn bay đi đâu?"
+    },
+    {
+     "en": "I'm going to Bangkok. Here's my passport.",
+     "vi": "Tôi đi Bangkok. Đây là hộ chiếu của tôi."
+    },
+    {
+     "en": "Do you have any bags to check in?",
+     "vi": "Bạn có hành lý ký gửi nào không?"
+    },
+    {
+     "en": "Just this one. Could I have a window seat?",
+     "vi": "Chỉ cái này thôi. Cho tôi ghế gần cửa sổ được không?"
+    },
+    {
+     "en": "Let me check. Yes, seat fourteen A is free.",
+     "vi": "Để tôi kiểm tra. Có, ghế 14A còn trống."
+    },
+    {
+     "en": "Your suitcase is two kilos over the limit.",
+     "vi": "Va li của bạn nặng quá giới hạn hai ký."
+    },
+    {
+     "en": "Oh no! Can I take something out?",
+     "vi": "Ôi không! Tôi lấy bớt đồ ra được không?"
+    },
+    {
+     "en": "Yes. Boarding starts at nine thirty at gate twelve.",
+     "vi": "Được. Lên máy bay lúc chín giờ ba mươi ở cổng mười hai."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s42",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Ordering in a busy cafe",
+   "themeVi": "Gọi món ở quán cà phê đông khách",
+   "keyPhrase": "I'll have the... please.",
+   "sentences": [
+    {
+     "en": "Hi there. What can I get for you?",
+     "vi": "Xin chào. Bạn muốn dùng gì?"
+    },
+    {
+     "en": "I'll have a large latte and a cheese sandwich, please.",
+     "vi": "Cho tôi một ly latte lớn và một bánh mì kẹp phô mai."
+    },
+    {
+     "en": "Would you like that here or to take away?",
+     "vi": "Bạn dùng tại chỗ hay mang đi?"
+    },
+    {
+     "en": "To take away, please. Is the soup vegetarian?",
+     "vi": "Mang đi nhé. Súp này có ăn chay không?"
+    },
+    {
+     "en": "I'm afraid it has chicken in it.",
+     "vi": "Tiếc là nó có thịt gà."
+    },
+    {
+     "en": "That's okay. I'll just have the sandwich.",
+     "vi": "Không sao. Tôi chỉ lấy bánh mì thôi."
+    },
+    {
+     "en": "That's eight fifty. Do you have a loyalty card?",
+     "vi": "Tám đồng rưỡi. Bạn có thẻ thành viên không?"
+    },
+    {
+     "en": "No, but I'd like to get one. How does it work?",
+     "vi": "Không, nhưng tôi muốn làm một cái. Nó dùng thế nào?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s43",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Chatting about the weekend",
+   "themeVi": "Trò chuyện về cuối tuần",
+   "keyPhrase": "How was your weekend?",
+   "sentences": [
+    {
+     "en": "Morning, Lisa! How was your weekend?",
+     "vi": "Chào Lisa! Cuối tuần của bạn thế nào?"
+    },
+    {
+     "en": "Really good, thanks. We visited my grandmother.",
+     "vi": "Rất tốt, cảm ơn. Chúng tôi đã thăm bà tôi."
+    },
+    {
+     "en": "Oh, that's nice. Does she live far away?",
+     "vi": "Ồ, thích nhỉ. Bà sống xa không?"
+    },
+    {
+     "en": "About two hours by car, in a small village.",
+     "vi": "Khoảng hai tiếng đi xe, ở một ngôi làng nhỏ."
+    },
+    {
+     "en": "She cooked so much food that I couldn't move.",
+     "vi": "Bà nấu nhiều đồ ăn đến mức tôi không nhúc nhích nổi."
+    },
+    {
+     "en": "That sounds wonderful. I only watched TV all weekend.",
+     "vi": "Nghe tuyệt quá. Tôi chỉ xem TV cả cuối tuần."
+    },
+    {
+     "en": "Sometimes that's exactly what you need.",
+     "vi": "Đôi khi đó đúng là điều bạn cần."
+    },
+    {
+     "en": "True. Anyway, are you ready for the Monday meeting?",
+     "vi": "Đúng vậy. À mà, bạn sẵn sàng cho cuộc họp thứ Hai chưa?"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s44",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Giving and receiving feedback",
+   "themeVi": "Đưa và nhận phản hồi",
+   "keyPhrase": "Could I give you some feedback?",
+   "sentences": [
+    {
+     "en": "Could I give you some feedback on your test report?",
+     "vi": "Tôi góp ý về báo cáo test của bạn được không?"
+    },
+    {
+     "en": "Yes, please. I'd really like to improve.",
+     "vi": "Được, làm ơn. Tôi rất muốn cải thiện."
+    },
+    {
+     "en": "The report is clear, and the screenshots are helpful.",
+     "vi": "Báo cáo rõ ràng, và các ảnh chụp màn hình rất hữu ích."
+    },
+    {
+     "en": "However, it would be better to add the expected result.",
+     "vi": "Tuy nhiên, sẽ tốt hơn nếu thêm kết quả mong đợi."
+    },
+    {
+     "en": "That's a good point. I forgot to include it.",
+     "vi": "Góp ý hay đấy. Tôi quên ghi vào."
+    },
+    {
+     "en": "Also, try to use shorter sentences in the summary.",
+     "vi": "Ngoài ra, hãy dùng câu ngắn hơn trong phần tóm tắt."
+    },
+    {
+     "en": "Okay. I'll change it today and send it again.",
+     "vi": "Được. Hôm nay tôi sẽ sửa và gửi lại."
+    },
+    {
+     "en": "Thanks for listening. You're doing a great job.",
+     "vi": "Cảm ơn đã lắng nghe. Bạn đang làm rất tốt."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s45",
+   "videoId": "",
+   "level": "B1",
+   "theme": "A problem with a hotel booking",
+   "themeVi": "Sự cố với việc đặt phòng khách sạn",
+   "keyPhrase": "There seems to be a mistake.",
+   "sentences": [
+    {
+     "en": "Hello. There seems to be a mistake with my booking.",
+     "vi": "Xin chào. Có vẻ có nhầm lẫn với đặt phòng của tôi."
+    },
+    {
+     "en": "I'm sorry about that. Could I see your confirmation?",
+     "vi": "Tôi xin lỗi. Cho tôi xem xác nhận của bạn được không?"
+    },
+    {
+     "en": "Here it is. I booked three nights, not two.",
+     "vi": "Đây ạ. Tôi đặt ba đêm, không phải hai."
+    },
+    {
+     "en": "I see. The system shows only two nights.",
+     "vi": "Tôi hiểu rồi. Hệ thống chỉ hiện hai đêm."
+    },
+    {
+     "en": "Can you add one more night, please?",
+     "vi": "Bạn thêm một đêm nữa giúp tôi được không?"
+    },
+    {
+     "en": "Let me check whether the room is available.",
+     "vi": "Để tôi kiểm tra xem phòng còn trống không."
+    },
+    {
+     "en": "Good news. It's free, and there's no extra charge.",
+     "vi": "Tin tốt. Phòng còn trống và không tính thêm phí."
+    },
+    {
+     "en": "That's a relief. Thank you for your help.",
+     "vi": "Nhẹ cả người. Cảm ơn bạn đã giúp."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s46",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Asking colleagues for help",
+   "themeVi": "Nhờ đồng nghiệp giúp đỡ",
+   "keyPhrase": "Would you mind helping me?",
+   "sentences": [
+    {
+     "en": "Excuse me, would you mind helping me for a minute?",
+     "vi": "Xin lỗi, bạn giúp tôi một phút được không?"
+    },
+    {
+     "en": "Sure. What seems to be the problem?",
+     "vi": "Được chứ. Có vấn đề gì vậy?"
+    },
+    {
+     "en": "I can't connect to the test server from home.",
+     "vi": "Tôi không kết nối được với máy chủ test từ nhà."
+    },
+    {
+     "en": "Have you tried turning the VPN off and on?",
+     "vi": "Bạn đã thử tắt rồi bật lại VPN chưa?"
+    },
+    {
+     "en": "I have, twice, but I still get the same error.",
+     "vi": "Rồi, hai lần, nhưng vẫn báo cùng một lỗi."
+    },
+    {
+     "en": "Then it might be your password. Did it expire?",
+     "vi": "Vậy có thể là mật khẩu. Nó có hết hạn không?"
+    },
+    {
+     "en": "Oh, you're right. It expired yesterday!",
+     "vi": "Ồ, bạn nói đúng. Nó hết hạn hôm qua!"
+    },
+    {
+     "en": "No worries. It happens to all of us.",
+     "vi": "Không sao. Ai cũng từng như vậy."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s47",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Release day check-in",
+   "themeVi": "Kiểm tra trước giờ phát hành",
+   "keyPhrase": "Are we good to go?",
+   "sentences": [
+    {
+     "en": "Morning, everyone. Are we good to go for the release at noon?",
+     "vi": "Chào mọi người. Chúng ta sẵn sàng phát hành lúc trưa chưa?"
+    },
+    {
+     "en": "Almost. The regression suite passed, but one test is still running.",
+     "vi": "Gần xong. Bộ regression đã qua, nhưng còn một test đang chạy."
+    },
+    {
+     "en": "Which one? The payment test, the export test, or the login test?",
+     "vi": "Test nào? Thanh toán, export hay đăng nhập?"
+    },
+    {
+     "en": "The export test. It usually takes about twenty minutes to finish.",
+     "vi": "Test export. Thường mất khoảng hai mươi phút để chạy xong."
+    },
+    {
+     "en": "Fine. Let's wait, but I do not want any surprises this time.",
+     "vi": "Được. Chờ đi, nhưng lần này tôi không muốn có bất ngờ nào."
+    },
+    {
+     "en": "If anything looks strange, I will tell you right away.",
+     "vi": "Nếu có gì lạ, tôi sẽ báo ngay."
+    },
+    {
+     "en": "Great. Once it is done, we deploy, check the logs, and send the update.",
+     "vi": "Tốt. Xong rồi thì triển khai, kiểm tra log và gửi thông báo."
+    },
+    {
+     "en": "And if something goes wrong, we roll back immediately. No heroics, please.",
+     "vi": "Nếu có sự cố, ta quay lại bản cũ ngay. Đừng cố anh hùng."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s48",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Reporting a bug in detail",
+   "themeVi": "Báo lỗi chi tiết",
+   "keyPhrase": "It only happens when...",
+   "sentences": [
+    {
+     "en": "I found a problem on the invoice page, and it looks serious.",
+     "vi": "Tôi tìm thấy lỗi ở trang hóa đơn, và có vẻ nghiêm trọng."
+    },
+    {
+     "en": "Can you tell me exactly what you did before it happened?",
+     "vi": "Bạn nói rõ trước khi lỗi xảy ra bạn đã làm gì được không?"
+    },
+    {
+     "en": "I added three items, changed the quantity, and then clicked save.",
+     "vi": "Tôi thêm ba mục, đổi số lượng, rồi bấm lưu."
+    },
+    {
+     "en": "Does it happen every time, or only once in a while?",
+     "vi": "Lỗi xảy ra mọi lần hay thỉnh thoảng mới có?"
+    },
+    {
+     "en": "Every time, but only when the discount code is applied.",
+     "vi": "Mọi lần, nhưng chỉ khi áp dụng mã giảm giá."
+    },
+    {
+     "en": "Interesting. Did you try it on another browser, or with another account?",
+     "vi": "Thú vị đấy. Bạn đã thử trên trình duyệt hoặc tài khoản khác chưa?"
+    },
+    {
+     "en": "Yes, same result on both, so it is not a local problem.",
+     "vi": "Rồi, kết quả như nhau, nên đây không phải lỗi cục bộ."
+    },
+    {
+     "en": "Thanks. Send me the screenshot and the steps, and I will look at it today.",
+     "vi": "Cảm ơn. Gửi tôi ảnh chụp và các bước, tôi sẽ xem ngay hôm nay."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s49",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Disagreeing politely",
+   "themeVi": "Phản đối một cách lịch sự",
+   "keyPhrase": "I see your point, but...",
+   "sentences": [
+    {
+     "en": "I see your point, but I am not sure we have enough time.",
+     "vi": "Tôi hiểu ý bạn, nhưng tôi không chắc ta đủ thời gian."
+    },
+    {
+     "en": "Really? I thought the change was small and easy to test.",
+     "vi": "Thật à? Tôi tưởng thay đổi này nhỏ và dễ test."
+    },
+    {
+     "en": "On the surface, yes. However, it touches the payment module as well.",
+     "vi": "Nhìn bề ngoài thì đúng. Nhưng nó cũng chạm vào module thanh toán."
+    },
+    {
+     "en": "That is a fair concern. What would you suggest instead?",
+     "vi": "Lo ngại đó hợp lý. Vậy bạn đề xuất gì thay thế?"
+    },
+    {
+     "en": "We could release the safe part now and the rest next week.",
+     "vi": "Ta có thể phát hành phần an toàn trước, phần còn lại tuần sau."
+    },
+    {
+     "en": "Hmm, that would work for me, as long as the client agrees.",
+     "vi": "Ừm, vậy được với tôi, miễn là khách hàng đồng ý."
+    },
+    {
+     "en": "I will call them this afternoon and explain the reasons.",
+     "vi": "Chiều nay tôi sẽ gọi họ và giải thích lý do."
+    },
+    {
+     "en": "Thanks for being open about it. I would rather discuss it now than later.",
+     "vi": "Cảm ơn bạn đã cởi mở. Tôi thà bàn ngay bây giờ còn hơn để sau."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s50",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Handling a customer complaint",
+   "themeVi": "Xử lý khiếu nại của khách hàng",
+   "keyPhrase": "I completely understand your frustration.",
+   "sentences": [
+    {
+     "en": "Hello, Mr Evans. I understand you are not happy with our service.",
+     "vi": "Xin chào ông Evans. Tôi biết ông chưa hài lòng với dịch vụ của chúng tôi."
+    },
+    {
+     "en": "That is right. I have called three times, and nobody has fixed the problem.",
+     "vi": "Đúng vậy. Tôi đã gọi ba lần mà không ai giải quyết vấn đề."
+    },
+    {
+     "en": "I completely understand your frustration, and I am sorry for the trouble.",
+     "vi": "Tôi hoàn toàn hiểu sự bực bội của ông, và xin lỗi vì sự phiền hà."
+    },
+    {
+     "en": "Sorry is nice, but I need a solution, and I need it today.",
+     "vi": "Xin lỗi thì tốt, nhưng tôi cần một giải pháp, và cần ngay hôm nay."
+    },
+    {
+     "en": "Of course. I can send an engineer this afternoon between two and four.",
+     "vi": "Dĩ nhiên. Tôi có thể cử kỹ sư đến chiều nay từ hai đến bốn giờ."
+    },
+    {
+     "en": "Two to four? Can you promise that he will really come?",
+     "vi": "Từ hai đến bốn giờ? Cô có hứa là anh ấy sẽ thật sự đến không?"
+    },
+    {
+     "en": "I will call him myself and text you when he leaves.",
+     "vi": "Tôi sẽ tự gọi anh ấy và nhắn cho ông khi anh ấy xuất phát."
+    },
+    {
+     "en": "Thank you. If he comes on time, I will forget about this.",
+     "vi": "Cảm ơn cô. Nếu anh ấy đến đúng giờ, tôi sẽ bỏ qua chuyện này."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s51",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Presenting test results",
+   "themeVi": "Trình bày kết quả kiểm thử",
+   "keyPhrase": "Let me walk you through...",
+   "sentences": [
+    {
+     "en": "Thanks, everyone. Let me walk you through the results of this sprint.",
+     "vi": "Cảm ơn mọi người. Để tôi trình bày kết quả của sprint này."
+    },
+    {
+     "en": "We tested forty features, and thirty-six passed on the first try.",
+     "vi": "Chúng tôi test bốn mươi tính năng, ba mươi sáu cái đạt ngay lần đầu."
+    },
+    {
+     "en": "Of the four failures, two were minor, one was serious, and one was a duplicate.",
+     "vi": "Trong bốn lỗi, hai lỗi nhẹ, một lỗi nghiêm trọng và một lỗi trùng."
+    },
+    {
+     "en": "The serious one affected the checkout page, so we fixed it first.",
+     "vi": "Lỗi nghiêm trọng ảnh hưởng trang thanh toán nên ta sửa nó trước."
+    },
+    {
+     "en": "As you can see on this chart, the defect rate dropped by twenty percent.",
+     "vi": "Như biểu đồ này cho thấy, tỷ lệ lỗi giảm hai mươi phần trăm."
+    },
+    {
+     "en": "That is great news. What is the main reason for the improvement?",
+     "vi": "Tin tốt đấy. Lý do chính của sự cải thiện là gì?"
+    },
+    {
+     "en": "Mostly better teamwork. Developers now test their own changes before handing them over.",
+     "vi": "Chủ yếu nhờ phối hợp tốt hơn. Dev giờ tự test thay đổi trước khi bàn giao."
+    },
+    {
+     "en": "Any questions? If not, I will move on to the plan for next sprint.",
+     "vi": "Có câu hỏi nào không? Nếu không, tôi sẽ sang kế hoạch sprint sau."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s52",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Negotiating a deadline",
+   "themeVi": "Thương lượng thời hạn",
+   "keyPhrase": "Would it be possible to...?",
+   "sentences": [
+    {
+     "en": "Would it be possible to move the deadline from Friday to the following Wednesday?",
+     "vi": "Có thể dời thời hạn từ thứ Sáu sang thứ Tư tuần sau không?"
+    },
+    {
+     "en": "That is difficult. The client has been expecting this feature for weeks.",
+     "vi": "Khó đấy. Khách hàng đã chờ tính năng này nhiều tuần rồi."
+    },
+    {
+     "en": "I know, and I am sorry. The testing took longer than we planned.",
+     "vi": "Tôi biết, và tôi xin lỗi. Việc test lâu hơn dự kiến."
+    },
+    {
+     "en": "What if we deliver the main part on Friday and the rest later?",
+     "vi": "Nếu ta giao phần chính vào thứ Sáu và phần còn lại sau thì sao?"
+    },
+    {
+     "en": "That could work. Which parts would be ready by then?",
+     "vi": "Có thể được. Những phần nào sẽ xong lúc đó?"
+    },
+    {
+     "en": "The login, the search and the dashboard. The reports would come on Wednesday.",
+     "vi": "Đăng nhập, tìm kiếm và dashboard. Báo cáo sẽ có vào thứ Tư."
+    },
+    {
+     "en": "All right. Please put that in writing, so there are no misunderstandings.",
+     "vi": "Được rồi. Hãy ghi lại bằng văn bản để không có hiểu lầm."
+    },
+    {
+     "en": "Of course. I will send you the new plan within the hour.",
+     "vi": "Tất nhiên. Tôi sẽ gửi bạn kế hoạch mới trong vòng một giờ."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s53",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Giving feedback",
+   "themeVi": "Đưa ra phản hồi",
+   "keyPhrase": "One thing that worked well...",
+   "sentences": [
+    {
+     "en": "Do you have a minute? I would like to give you some feedback.",
+     "vi": "Bạn có rảnh một chút không? Tôi muốn góp ý cho bạn vài điều."
+    },
+    {
+     "en": "Sure. Is it about the presentation I gave yesterday?",
+     "vi": "Được. Có phải về bài thuyết trình hôm qua của tôi không?"
+    },
+    {
+     "en": "Yes. One thing that worked well was your clear and calm explanation.",
+     "vi": "Đúng. Điểm tốt là cách bạn giải thích rõ ràng và bình tĩnh."
+    },
+    {
+     "en": "Thank you. I practised it three times the night before.",
+     "vi": "Cảm ơn bạn. Tôi đã tập ba lần vào đêm hôm trước."
+    },
+    {
+     "en": "It showed. If I may, the slides had too much text, though.",
+     "vi": "Thấy rõ luôn. Nếu được nói thì các slide có quá nhiều chữ."
+    },
+    {
+     "en": "That is true. I wanted to include everything, so I kept adding more.",
+     "vi": "Đúng vậy. Tôi muốn đưa hết mọi thứ vào nên cứ thêm mãi."
+    },
+    {
+     "en": "Next time, try one idea per slide, and speak about the details.",
+     "vi": "Lần sau hãy thử mỗi slide một ý, còn chi tiết thì nói miệng."
+    },
+    {
+     "en": "Good tip. Would you mind looking at my next draft before I present?",
+     "vi": "Gợi ý hay đấy. Bạn xem giúp bản nháp sau trước khi tôi trình bày được không?"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s54",
+   "videoId": "",
+   "level": "B2",
+   "theme": "A delayed flight",
+   "themeVi": "Chuyến bay bị hoãn",
+   "keyPhrase": "Is there any way to...?",
+   "sentences": [
+    {
+     "en": "Excuse me, my flight to Seoul has been delayed again. What is happening?",
+     "vi": "Xin lỗi, chuyến bay đi Seoul của tôi lại bị hoãn. Chuyện gì đang xảy ra vậy?"
+    },
+    {
+     "en": "I am afraid there is a technical problem. The new departure time is eight.",
+     "vi": "Tiếc là có sự cố kỹ thuật. Giờ khởi hành mới là tám giờ."
+    },
+    {
+     "en": "Eight? I will miss my connection in Seoul. Is there any way to rebook me?",
+     "vi": "Tám giờ? Tôi sẽ lỡ chuyến nối ở Seoul. Có cách nào đổi vé cho tôi không?"
+    },
+    {
+     "en": "Let me check. There is a later connection, which leaves at midnight.",
+     "vi": "Để tôi kiểm tra. Có một chuyến nối muộn hơn, khởi hành lúc nửa đêm."
+    },
+    {
+     "en": "That is better than nothing. Will my luggage be moved automatically?",
+     "vi": "Còn hơn không. Hành lý của tôi có được chuyển tự động không?"
+    },
+    {
+     "en": "Yes, it will be transferred, but please check the tag at the baggage desk.",
+     "vi": "Có, hành lý sẽ được chuyển, nhưng hãy kiểm tra thẻ ở quầy hành lý."
+    },
+    {
+     "en": "Could I also get a voucher for dinner, since the delay is so long?",
+     "vi": "Tôi có thể nhận thêm phiếu ăn tối không, vì chậm quá lâu?"
+    },
+    {
+     "en": "Certainly. Here are your new tickets, and I am sorry for the inconvenience.",
+     "vi": "Chắc chắn rồi. Đây là vé mới của bạn, xin lỗi vì sự bất tiện."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s55",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Small talk at a conference",
+   "themeVi": "Trò chuyện xã giao tại hội nghị",
+   "keyPhrase": "So what brings you here?",
+   "sentences": [
+    {
+     "en": "Hi, I am Linh. So what brings you to this conference?",
+     "vi": "Chào, tôi là Linh. Vậy điều gì đưa bạn đến hội nghị này?"
+    },
+    {
+     "en": "Nice to meet you. I am here for the talks on test automation.",
+     "vi": "Rất vui được gặp bạn. Tôi đến để nghe các bài nói về tự động hóa kiểm thử."
+    },
+    {
+     "en": "Me too. Did you see the keynote this morning? I thought it was excellent.",
+     "vi": "Tôi cũng vậy. Bạn xem bài keynote sáng nay chưa? Tôi thấy rất hay."
+    },
+    {
+     "en": "I did. The part about flaky tests made me laugh, because it is so true.",
+     "vi": "Có chứ. Đoạn về test chập chờn làm tôi bật cười vì quá đúng."
+    },
+    {
+     "en": "Where do you work, and how big is your team?",
+     "vi": "Bạn làm ở đâu, và nhóm của bạn lớn cỡ nào?"
+    },
+    {
+     "en": "We are a small company in Da Nang, with twelve engineers.",
+     "vi": "Chúng tôi là công ty nhỏ ở Đà Nẵng, có mười hai kỹ sư."
+    },
+    {
+     "en": "That sounds great. We should keep in touch, and share what we learn.",
+     "vi": "Nghe hay đấy. Ta nên giữ liên lạc và chia sẻ những gì học được."
+    },
+    {
+     "en": "Definitely. Let me give you my card, and I will email you next week.",
+     "vi": "Chắc chắn rồi. Để tôi đưa danh thiếp, tuần sau tôi sẽ gửi email cho bạn."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s56",
+   "videoId": "",
+   "level": "B2",
+   "theme": "A job interview",
+   "themeVi": "Buổi phỏng vấn xin việc",
+   "keyPhrase": "What I enjoyed most was...",
+   "sentences": [
+    {
+     "en": "Tell me about the project you are most proud of.",
+     "vi": "Hãy kể về dự án mà bạn tự hào nhất."
+    },
+    {
+     "en": "I led the testing of a booking app used by ten thousand people.",
+     "vi": "Tôi dẫn dắt việc kiểm thử một ứng dụng đặt chỗ có mười nghìn người dùng."
+    },
+    {
+     "en": "What was the biggest challenge, and how did you deal with it?",
+     "vi": "Thách thức lớn nhất là gì, và bạn đã xử lý ra sao?"
+    },
+    {
+     "en": "We had very little time, so I focused on the highest risks first.",
+     "vi": "Chúng tôi có rất ít thời gian nên tôi tập trung vào rủi ro cao nhất trước."
+    },
+    {
+     "en": "That is a smart approach. What did you enjoy most about the work?",
+     "vi": "Cách làm thông minh. Bạn thích điều gì nhất trong công việc đó?"
+    },
+    {
+     "en": "What I enjoyed most was learning from the developers and the customers.",
+     "vi": "Điều tôi thích nhất là học hỏi từ các dev và khách hàng."
+    },
+    {
+     "en": "Where do you see yourself in three years, if you join our team?",
+     "vi": "Nếu vào nhóm chúng tôi, ba năm nữa bạn thấy mình ở đâu?"
+    },
+    {
+     "en": "I would like to lead a small team and help improve our quality process.",
+     "vi": "Tôi muốn dẫn dắt một nhóm nhỏ và giúp cải thiện quy trình chất lượng."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s57",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Escalating a production incident",
+   "themeVi": "Báo động một sự cố trên môi trường production",
+   "keyPhrase": "Let me bring everyone up to speed.",
+   "sentences": [
+    {
+     "en": "Let me bring everyone up to speed on what we know so far.",
+     "vi": "Để tôi cập nhật cho mọi người những gì chúng ta biết cho đến giờ."
+    },
+    {
+     "en": "Around nine fifteen, payments started failing for roughly one customer in three.",
+     "vi": "Khoảng chín giờ mười lăm, thanh toán bắt đầu thất bại với khoảng một phần ba khách hàng."
+    },
+    {
+     "en": "We haven't identified the cause yet, but we've ruled out the latest deployment.",
+     "vi": "Chúng tôi chưa xác định được nguyên nhân, nhưng đã loại trừ bản triển khai mới nhất."
+    },
+    {
+     "en": "Is it the database, the gateway, or something further upstream?",
+     "vi": "Là cơ sở dữ liệu, cổng thanh toán, hay thứ gì đó xa hơn ở phía trên?"
+    },
+    {
+     "en": "Until we know more, I'd recommend switching the checkout page to maintenance mode.",
+     "vi": "Cho đến khi biết thêm, tôi đề nghị chuyển trang thanh toán sang chế độ bảo trì."
+    },
+    {
+     "en": "That will cost us sales, but it's far better than charging people twice.",
+     "vi": "Việc đó làm mất doanh thu, nhưng tốt hơn nhiều so với việc tính tiền hai lần."
+    },
+    {
+     "en": "I'll post an update every thirty minutes, even if the update is that nothing has changed.",
+     "vi": "Tôi sẽ đăng cập nhật mỗi ba mươi phút, kể cả khi chẳng có gì thay đổi."
+    },
+    {
+     "en": "If you spot anything unusual in your logs, tell me straight away rather than waiting.",
+     "vi": "Nếu thấy điều bất thường trong log của mình, hãy báo ngay cho tôi thay vì chờ."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s58",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Pushing back on scope creep",
+   "themeVi": "Từ chối việc phạm vi dự án phình ra",
+   "keyPhrase": "That falls outside what we agreed.",
+   "sentences": [
+    {
+     "en": "I appreciate the idea, but that falls outside what we originally agreed.",
+     "vi": "Tôi trân trọng ý tưởng đó, nhưng nó nằm ngoài những gì ta đã thỏa thuận ban đầu."
+    },
+    {
+     "en": "If we add it now, something else will have to give.",
+     "vi": "Nếu thêm nó vào bây giờ, một thứ khác sẽ phải nhường chỗ."
+    },
+    {
+     "en": "Would you rather delay the launch, or drop the export feature?",
+     "vi": "Anh muốn hoãn ngày ra mắt, hay bỏ tính năng xuất dữ liệu?"
+    },
+    {
+     "en": "I'm not saying no; I'm saying not this sprint, and not without a trade-off.",
+     "vi": "Tôi không nói là không; tôi nói là không phải sprint này, và không phải mà không đánh đổi."
+    },
+    {
+     "en": "Last time we squeezed in a late request, the testing window shrank to one day.",
+     "vi": "Lần trước khi nhét vào một yêu cầu muộn, thời gian kiểm thử chỉ còn một ngày."
+    },
+    {
+     "en": "Can we log it as a priority for the next release instead?",
+     "vi": "Chúng ta có thể ghi nó thành ưu tiên cho bản phát hành sau không?"
+    },
+    {
+     "en": "I'll write up the impact so you can decide with the full picture.",
+     "vi": "Tôi sẽ viết rõ tác động để anh quyết định khi nắm đủ bức tranh."
+    },
+    {
+     "en": "That way, whichever way you choose, nobody is surprised later on.",
+     "vi": "Như vậy, dù anh chọn hướng nào, sau này cũng không ai bị bất ngờ."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s59",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Presenting test results to stakeholders",
+   "themeVi": "Trình bày kết quả kiểm thử cho các bên liên quan",
+   "keyPhrase": "The headline is this.",
+   "sentences": [
+    {
+     "en": "The headline is this: we are close, but we are not ready to ship.",
+     "vi": "Điểm chính là: chúng ta gần xong, nhưng chưa sẵn sàng để phát hành."
+    },
+    {
+     "en": "Of the four hundred test cases, ninety-six percent passed on the first run.",
+     "vi": "Trong bốn trăm test case, chín mươi sáu phần trăm đã đạt ngay lần chạy đầu."
+    },
+    {
+     "en": "The remaining failures cluster around one area, namely invoice rounding.",
+     "vi": "Các lỗi còn lại tập trung ở một khu vực, cụ thể là làm tròn hóa đơn."
+    },
+    {
+     "en": "Two of those defects could result in customers being overcharged, so they are blockers.",
+     "vi": "Hai trong số các lỗi đó có thể khiến khách hàng bị tính tiền quá, nên chúng là lỗi chặn."
+    },
+    {
+     "en": "Frankly, I would not sign off on a release with those two still open.",
+     "vi": "Nói thẳng, tôi sẽ không ký duyệt bản phát hành khi hai lỗi đó còn mở."
+    },
+    {
+     "en": "The good news is that the developers have already identified a likely fix.",
+     "vi": "Tin tốt là các lập trình viên đã xác định được một cách sửa khả dĩ."
+    },
+    {
+     "en": "Assuming it works, we could retest by Wednesday and release on Thursday.",
+     "vi": "Nếu cách sửa hiệu quả, chúng ta có thể kiểm thử lại vào thứ Tư và phát hành vào thứ Năm."
+    },
+    {
+     "en": "I'm happy to walk you through any of the figures if that would help.",
+     "vi": "Tôi sẵn lòng giải thích chi tiết bất kỳ con số nào nếu điều đó có ích."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s60",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Giving constructive feedback",
+   "themeVi": "Đưa ra phản hồi mang tính xây dựng",
+   "keyPhrase": "Can I share an observation?",
+   "sentences": [
+    {
+     "en": "Can I share an observation about yesterday's presentation, if you have a minute?",
+     "vi": "Tôi chia sẻ một nhận xét về bài thuyết trình hôm qua được không, nếu bạn có chút thời gian?"
+    },
+    {
+     "en": "Your analysis was thorough, and the section on risks was genuinely impressive.",
+     "vi": "Phân tích của bạn rất kỹ lưỡng, và phần về rủi ro thực sự ấn tượng."
+    },
+    {
+     "en": "Where I think you lost people was in the first five minutes.",
+     "vi": "Chỗ tôi nghĩ bạn làm người nghe mất tập trung là trong năm phút đầu."
+    },
+    {
+     "en": "There was a lot of detail before we understood why it mattered.",
+     "vi": "Có quá nhiều chi tiết trước khi chúng tôi hiểu vì sao điều đó quan trọng."
+    },
+    {
+     "en": "Next time, you might open with the conclusion and then support it with evidence.",
+     "vi": "Lần sau, bạn có thể mở đầu bằng kết luận rồi dùng bằng chứng để củng cố."
+    },
+    {
+     "en": "I'm not suggesting you change your style; it's about helping the audience follow you.",
+     "vi": "Tôi không bảo bạn đổi phong cách; chỉ là giúp khán giả theo kịp bạn."
+    },
+    {
+     "en": "How did it feel from your side? I'd like to hear your view.",
+     "vi": "Bạn cảm thấy thế nào từ phía mình? Tôi muốn nghe quan điểm của bạn."
+    },
+    {
+     "en": "If it would help, I'm happy to rehearse the next one with you.",
+     "vi": "Nếu có ích, tôi sẵn lòng tập dượt bài sau cùng bạn."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s61",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Negotiating a deadline",
+   "themeVi": "Thương lượng về thời hạn",
+   "keyPhrase": "What if we met halfway?",
+   "sentences": [
+    {
+     "en": "I understand you need this by the end of the month, and I want to help.",
+     "vi": "Tôi hiểu anh cần cái này trước cuối tháng, và tôi muốn giúp."
+    },
+    {
+     "en": "The difficulty is that the integration work is more complicated than we first thought.",
+     "vi": "Khó khăn là phần tích hợp phức tạp hơn chúng tôi nghĩ ban đầu."
+    },
+    {
+     "en": "Rather than promise a date we might miss, I'd like to be honest with you.",
+     "vi": "Thay vì hứa một ngày mà có thể trễ, tôi muốn nói thật với anh."
+    },
+    {
+     "en": "What if we delivered the essential features by the deadline, and the rest two weeks later?",
+     "vi": "Nếu giao các tính năng thiết yếu đúng hạn, phần còn lại muộn hai tuần thì sao?"
+    },
+    {
+     "en": "That would give your customers something useful without sacrificing the quality of the release.",
+     "vi": "Như vậy khách hàng của anh có thứ hữu ích mà chất lượng bản phát hành không bị hy sinh."
+    },
+    {
+     "en": "I realise it isn't exactly what you asked for, but it's a realistic compromise.",
+     "vi": "Tôi biết nó không hẳn là điều anh yêu cầu, nhưng đó là một thỏa hiệp thực tế."
+    },
+    {
+     "en": "Should anything change on our side, you will hear it from me first.",
+     "vi": "Nếu bên chúng tôi có gì thay đổi, anh sẽ nghe từ tôi đầu tiên."
+    },
+    {
+     "en": "Does that work for you, or is there something we haven't considered?",
+     "vi": "Cách đó có ổn với anh không, hay còn điều gì chúng ta chưa tính đến?"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s62",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Answering a tough interview question",
+   "themeVi": "Trả lời một câu hỏi phỏng vấn khó",
+   "keyPhrase": "To be honest, that was a learning curve.",
+   "sentences": [
+    {
+     "en": "That's a fair question, and I'd rather answer it honestly than give a polished reply.",
+     "vi": "Đó là câu hỏi hợp lý, và tôi muốn trả lời thật thà hơn là đưa ra câu trả lời bóng bẩy."
+    },
+    {
+     "en": "To be honest, my first year as a team lead was a steep learning curve.",
+     "vi": "Thành thật mà nói, năm đầu làm trưởng nhóm của tôi là một đường học hỏi dốc."
+    },
+    {
+     "en": "I tried to review every piece of work myself, and I nearly burned out.",
+     "vi": "Tôi cố tự xem xét mọi sản phẩm công việc, và suýt kiệt sức."
+    },
+    {
+     "en": "What changed was a frank conversation with my manager about trusting the team.",
+     "vi": "Điều thay đổi là một cuộc trò chuyện thẳng thắn với quản lý về việc tin tưởng nhóm."
+    },
+    {
+     "en": "Since then, I set clear expectations, and I check in rather than hover.",
+     "vi": "Từ đó, tôi đặt kỳ vọng rõ ràng, và kiểm tra thăm hỏi thay vì đứng canh."
+    },
+    {
+     "en": "The result was that our release cycle became shorter, and morale improved noticeably.",
+     "vi": "Kết quả là chu kỳ phát hành ngắn lại, và tinh thần cải thiện rõ rệt."
+    },
+    {
+     "en": "I wouldn't claim I've mastered it, but I'm certainly far better than I was.",
+     "vi": "Tôi không dám nói đã thành thạo, nhưng chắc chắn giỏi hơn trước rất nhiều."
+    },
+    {
+     "en": "Would you like me to give you a specific example of how that looks day to day?",
+     "vi": "Bạn có muốn tôi nêu một ví dụ cụ thể về việc đó diễn ra hằng ngày thế nào không?"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s63",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Networking small talk",
+   "themeVi": "Trò chuyện xã giao khi kết nối",
+   "keyPhrase": "What brought you into this field?",
+   "sentences": [
+    {
+     "en": "What brought you into this field? You don't strike me as a typical engineer.",
+     "vi": "Điều gì đưa bạn vào lĩnh vực này? Bạn không giống một kỹ sư điển hình."
+    },
+    {
+     "en": "Funnily enough, I started out studying music, and I drifted into software by accident.",
+     "vi": "Thật buồn cười, tôi bắt đầu bằng việc học nhạc và tình cờ rẽ sang phần mềm."
+    },
+    {
+     "en": "Really? I'd have thought the two worlds had very little in common.",
+     "vi": "Thật sao? Tôi nghĩ hai thế giới đó có rất ít điểm chung."
+    },
+    {
+     "en": "You'd be surprised. Both are about patterns, timing, and noticing when something sounds off.",
+     "vi": "Bạn sẽ ngạc nhiên. Cả hai đều về quy luật, nhịp điệu, và nhận ra khi có gì đó lệch."
+    },
+    {
+     "en": "That's a lovely way to put it; I might borrow that for my next interview.",
+     "vi": "Cách nói hay quá; có thể tôi sẽ mượn nó cho buổi phỏng vấn tới."
+    },
+    {
+     "en": "Be my guest. Anyway, enough about me; what keeps you busy these days?",
+     "vi": "Cứ tự nhiên. Thôi, nói về tôi thế đủ rồi; dạo này bạn bận rộn với gì?"
+    },
+    {
+     "en": "Mostly firefighting, I'm afraid, though I'm trying to carve out time for mentoring.",
+     "vi": "Chủ yếu là chữa cháy, tôi e vậy, dù tôi đang cố dành thời gian để cố vấn."
+    },
+    {
+     "en": "Let's stay in touch; I'd love to hear how that turns out.",
+     "vi": "Hãy giữ liên lạc nhé; tôi rất muốn biết việc đó diễn ra thế nào."
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "s64",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Dealing with a travel disruption",
+   "themeVi": "Xử lý sự cố trong chuyến đi",
+   "keyPhrase": "I'd like to explore my options.",
+   "sentences": [
+    {
+     "en": "Excuse me, I've just been told my connecting flight has been cancelled.",
+     "vi": "Xin lỗi, tôi vừa được báo là chuyến bay nối của tôi đã bị hủy."
+    },
+    {
+     "en": "I'd like to explore my options, because I'm due to speak at a conference tomorrow.",
+     "vi": "Tôi muốn xem các lựa chọn, vì ngày mai tôi phải phát biểu ở một hội nghị."
+    },
+    {
+     "en": "Is there any chance of getting onto the evening flight via Frankfurt?",
+     "vi": "Có cơ hội nào để lên chuyến bay buổi tối qua Frankfurt không?"
+    },
+    {
+     "en": "I appreciate it's not your fault, but I'd be grateful for whatever you can do.",
+     "vi": "Tôi hiểu đó không phải lỗi của bạn, nhưng tôi sẽ rất biết ơn nếu bạn làm được gì đó."
+    },
+    {
+     "en": "If that's full, would it be possible to be put on standby?",
+     "vi": "Nếu chuyến đó đã đầy, tôi có thể được xếp vào danh sách chờ không?"
+    },
+    {
+     "en": "In the meantime, could you tell me what the airline will cover?",
+     "vi": "Trong lúc chờ, bạn cho tôi biết hãng sẽ chi trả những gì được không?"
+    },
+    {
+     "en": "I'd also like it in writing, in case I need to claim compensation later.",
+     "vi": "Tôi cũng muốn có văn bản, phòng khi sau này cần yêu cầu bồi thường."
+    },
+    {
+     "en": "Thank you for being so patient; I know it's been a very long day for you.",
+     "vi": "Cảm ơn bạn đã kiên nhẫn; tôi biết đây là một ngày rất dài với bạn."
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "s65",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Recovering from a demo glitch",
+   "themeVi": "Cứu vãn khi demo gặp trục trặc",
+   "keyPhrase": "Bear with me for a moment.",
+   "sentences": [
+    {
+     "en": "Bear with me for a moment; that screen should have loaded by now.",
+     "vi": "Xin chờ tôi một chút; màn hình đó lẽ ra đã tải xong rồi."
+    },
+    {
+     "en": "This is exactly why we rehearse, and why we never trust a live network.",
+     "vi": "Đây chính là lý do chúng tôi tập dượt, và không bao giờ tin vào mạng trực tiếp."
+    },
+    {
+     "en": "While that reloads, let me show you what the finished result looks like.",
+     "vi": "Trong khi nó tải lại, để tôi cho các bạn xem kết quả hoàn chỉnh trông thế nào."
+    },
+    {
+     "en": "I have a recording of this very flow, captured earlier this morning.",
+     "vi": "Tôi có bản ghi chính luồng này, quay từ sáng nay."
+    },
+    {
+     "en": "As you can see, the customer receives an alert the moment the job changes.",
+     "vi": "Như các bạn thấy, khách hàng nhận được thông báo ngay khi công việc thay đổi."
+    },
+    {
+     "en": "It seems to be working again, so let me try it live one more time.",
+     "vi": "Có vẻ nó chạy lại rồi, để tôi thử trực tiếp thêm một lần nữa."
+    },
+    {
+     "en": "There we go. I apologise for the delay, and thank you for your patience.",
+     "vi": "Được rồi. Tôi xin lỗi vì sự chậm trễ, và cảm ơn sự kiên nhẫn của các bạn."
+    },
+    {
+     "en": "I'll investigate what went wrong and send you a short explanation by this evening.",
+     "vi": "Tôi sẽ tìm hiểu nguyên nhân và gửi các bạn một giải thích ngắn trước tối nay."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s66",
+   "videoId": "",
+   "level": "C1",
+   "theme": "Retrospective on a failed release",
+   "themeVi": "Nhìn lại một đợt phát hành thất bại",
+   "keyPhrase": "What can we take from this?",
+   "sentences": [
+    {
+     "en": "Let's start by acknowledging that this release did not go the way we intended.",
+     "vi": "Hãy bắt đầu bằng việc thừa nhận đợt phát hành này không diễn ra như chúng ta dự định."
+    },
+    {
+     "en": "The aim today isn't to find someone to blame, but to understand what happened.",
+     "vi": "Mục đích hôm nay không phải tìm người để đổ lỗi, mà để hiểu chuyện gì đã xảy ra."
+    },
+    {
+     "en": "What surprised me most was how many warning signs we had quietly ignored.",
+     "vi": "Điều làm tôi ngạc nhiên nhất là chúng ta đã lặng lẽ bỏ qua bao nhiêu dấu hiệu cảnh báo."
+    },
+    {
+     "en": "We were so focused on the deadline that nobody dared to say it was risky.",
+     "vi": "Chúng ta tập trung vào hạn chót đến mức không ai dám nói rằng nó rủi ro."
+    },
+    {
+     "en": "If we had paused for one day, we would almost certainly have caught the problem.",
+     "vi": "Nếu đã dừng lại một ngày, gần như chắc chắn chúng ta đã phát hiện ra vấn đề."
+    },
+    {
+     "en": "So what can we take from this, and what should we change straight away?",
+     "vi": "Vậy chúng ta rút ra được gì, và nên thay đổi điều gì ngay lập tức?"
+    },
+    {
+     "en": "I'd suggest that anyone can call a stop if they believe the risk is too high.",
+     "vi": "Tôi đề xuất bất kỳ ai cũng có thể gọi dừng nếu họ tin rủi ro quá cao."
+    },
+    {
+     "en": "Let's agree on two concrete actions before we leave this room today.",
+     "vi": "Hãy thống nhất hai hành động cụ thể trước khi rời phòng hôm nay."
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "s67",
+   "videoId": "",
+   "level": "A2",
+   "theme": "Calling a distributor",
+   "themeVi": "Gọi cho nhà phân phối",
+   "keyPhrase": "This is Linh from Kim Long Mobile.",
+   "sentences": [
+    {
+     "en": "Hi, this is Linh from Kim Long Mobile.",
+     "vi": "Chào anh, tôi là Linh bên Kim Long Mobile."
+    },
+    {
+     "en": "I'm calling about our order.",
+     "vi": "Tôi gọi về đơn hàng của chúng tôi."
+    },
+    {
+     "en": "Do you have the iPhone in black?",
+     "vi": "Bên anh còn iPhone màu đen không?"
+    },
+    {
+     "en": "We need fifty units by Friday.",
+     "vi": "Chúng tôi cần năm mươi máy trước thứ Sáu."
+    },
+    {
+     "en": "Could you send me the price list?",
+     "vi": "Anh gửi tôi bảng giá được không?"
+    },
+    {
+     "en": "Thanks a lot. Talk to you soon.",
+     "vi": "Cảm ơn anh nhiều. Hẹn sớm liên lạc lại với anh."
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "s68",
+   "videoId": "",
+   "level": "A2",
+   "theme": "Checking a delivery",
+   "themeVi": "Kiểm tra hàng giao",
+   "keyPhrase": "We received ninety units, not one hundred.",
+   "sentences": [
+    {
+     "en": "The delivery arrived this morning.",
+     "vi": "Hàng giao tới sáng nay."
+    },
+    {
+     "en": "We received ninety units, not one hundred.",
+     "vi": "Chúng tôi nhận chín mươi máy, không phải một trăm."
+    },
+    {
+     "en": "Two boxes are damaged.",
+     "vi": "Hai hộp bị hỏng."
+    },
+    {
+     "en": "I took some photos for you.",
+     "vi": "Tôi đã chụp vài tấm ảnh cho anh."
+    },
+    {
+     "en": "Can you send the missing units tomorrow?",
+     "vi": "Mai anh gửi số máy còn thiếu được không?"
+    },
+    {
+     "en": "Please let me know the ETA.",
+     "vi": "Vui lòng báo tôi ngày dự kiến hàng tới."
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "s69",
+   "videoId": "",
+   "level": "B1",
+   "theme": "Asking for a better price",
+   "themeVi": "Xin giá tốt hơn",
+   "keyPhrase": "The price is a bit high for us.",
+   "sentences": [
+    {
+     "en": "Thanks for your quotation.",
+     "vi": "Cảm ơn anh đã gửi báo giá."
+    },
+    {
+     "en": "To be honest, the price is a bit high for us.",
+     "vi": "Nói thật thì giá hơi cao với chúng tôi."
+    },
+    {
+     "en": "Another supplier offered us a lower price.",
+     "vi": "Một nhà cung cấp khác chào giá thấp hơn."
+    },
+    {
+     "en": "If you can give us two percent off, we can order today.",
+     "vi": "Nếu anh giảm được hai phần trăm, chúng tôi đặt ngay hôm nay."
+    },
+    {
+     "en": "Is this quotation valid until the end of the month?",
+     "vi": "Báo giá này có hiệu lực đến cuối tháng không?"
+    },
+    {
+     "en": "I'll discuss it with my manager and get back to you.",
+     "vi": "Tôi sẽ bàn với quản lý rồi trả lời anh."
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "s70",
+   "videoId": "",
+   "level": "B2",
+   "theme": "Making the case for more stock",
+   "themeVi": "Thuyết phục xin thêm hàng",
+   "keyPhrase": "Our allocation won't cover our pre-orders.",
+   "sentences": [
+    {
+     "en": "I'd like to talk about our allocation for the launch.",
+     "vi": "Tôi muốn bàn về số hàng được phân bổ cho đợt ra mắt."
+    },
+    {
+     "en": "To be honest, it won't cover our pre-orders.",
+     "vi": "Nói thật thì số đó không đủ cho đơn đặt trước."
+    },
+    {
+     "en": "We already have more than six hundred names on the list.",
+     "vi": "Chúng tôi đã có hơn sáu trăm người trong danh sách."
+    },
+    {
+     "en": "I've attached last year's daily sell-out figures.",
+     "vi": "Tôi đã đính kèm số bán ra hằng ngày của năm ngoái."
+    },
+    {
+     "en": "We can share daily reports during the launch.",
+     "vi": "Chúng tôi có thể gửi báo cáo hằng ngày trong đợt ra mắt."
+    },
+    {
+     "en": "Any extra units would make a real difference for us.",
+     "vi": "Thêm bao nhiêu máy cũng giúp chúng tôi rất nhiều."
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  }
+ ]
+}

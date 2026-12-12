@@ -1,0 +1,533 @@
+{
+ "emails": [
+  {
+   "id": "e01",
+   "title": "Request a quotation",
+   "titleVi": "Xin báo giá",
+   "level": "A2",
+   "situationVi": "Bạn muốn nhà phân phối gửi báo giá cho mẫu MacBook Air mới để so sánh với nhà cung cấp khác.",
+   "subject": "Quotation request - MacBook Air",
+   "body": [
+    "Dear David,",
+    "I am writing to ask for a quotation for the new MacBook Air.",
+    "We are interested in the 16GB models with 256GB and 512GB storage. Our estimated quantity is about 100 units per month.",
+    "Could you please send the price, with and without VAT? Please also tell me how long the quotation is valid.",
+    "Thank you in advance.",
+    "Best regards,\nLinh Nguyen\nPurchasing Specialist, Kim Long Mobile"
+   ],
+   "phrases": [
+    {
+     "en": "I am writing to ask for a quotation for...",
+     "vi": "Tôi viết thư này để xin báo giá cho..."
+    },
+    {
+     "en": "We are interested in...",
+     "vi": "Chúng tôi quan tâm đến..."
+    },
+    {
+     "en": "Our estimated quantity is...",
+     "vi": "Số lượng ước tính của chúng tôi là..."
+    },
+    {
+     "en": "How long is the quotation valid?",
+     "vi": "Báo giá có hiệu lực trong bao lâu?"
+    },
+    {
+     "en": "Thank you in advance.",
+     "vi": "Cảm ơn anh/chị trước."
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e02",
+   "title": "Place an order",
+   "titleVi": "Đặt hàng",
+   "level": "A2",
+   "situationVi": "Bạn gửi đơn đặt hàng iPhone cho nhà phân phối và muốn họ xác nhận ngày giao.",
+   "subject": "New order - PO 3125",
+   "body": [
+    "Hi Anna,",
+    "Please find attached our purchase order PO 3125.",
+    "Order details:\n- iPhone 16, 128GB, Black: 50 units\n- iPhone 16, 128GB, White: 30 units",
+    "Please deliver to our main warehouse at 25 Tran Phu Street before Friday, 12 June.",
+    "Could you confirm the order and the delivery date?",
+    "Thanks,\nLinh"
+   ],
+   "phrases": [
+    {
+     "en": "Please find attached...",
+     "vi": "Vui lòng xem tệp đính kèm..."
+    },
+    {
+     "en": "Order details:",
+     "vi": "Chi tiết đơn hàng:"
+    },
+    {
+     "en": "Please deliver to... before...",
+     "vi": "Vui lòng giao tới... trước..."
+    },
+    {
+     "en": "Could you confirm the order and the delivery date?",
+     "vi": "Anh/chị xác nhận đơn hàng và ngày giao giúp tôi được không?"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e03",
+   "title": "Confirm a change to an order",
+   "titleVi": "Xác nhận thay đổi đơn hàng",
+   "level": "A2",
+   "situationVi": "Bạn đã gọi điện đổi màu trong đơn hàng. Giờ gửi email để xác nhận lại bằng văn bản.",
+   "subject": "Change to PO 2087",
+   "body": [
+    "Hi Anna,",
+    "Thank you for your help on the phone today.",
+    "As we discussed, please change PO 2087 as follows:\n- iPad Air, Blue: 5 units (was 20)\n- iPad Air, Grey: 15 units (new)",
+    "The total quantity stays the same: 20 units.",
+    "Please send me the updated order confirmation.",
+    "Best regards,\nLinh"
+   ],
+   "phrases": [
+    {
+     "en": "As we discussed,...",
+     "vi": "Như chúng ta đã trao đổi,..."
+    },
+    {
+     "en": "Please change ... as follows:",
+     "vi": "Vui lòng thay đổi ... như sau:"
+    },
+    {
+     "en": "The total quantity stays the same.",
+     "vi": "Tổng số lượng vẫn giữ nguyên."
+    },
+    {
+     "en": "Please send me the updated order confirmation.",
+     "vi": "Vui lòng gửi tôi xác nhận đơn hàng đã cập nhật."
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e04",
+   "title": "Ask for an ETA",
+   "titleVi": "Hỏi ngày dự kiến hàng tới",
+   "level": "A2",
+   "situationVi": "Đơn hàng AirPods đã xác nhận một tuần nhưng bạn chưa biết khi nào hàng tới.",
+   "subject": "ETA for PO 3098 - AirPods",
+   "body": [
+    "Hi Minh,",
+    "Could you please give me an update on PO 3098?",
+    "We ordered 120 AirPods 4 last Monday, and we have not received a delivery date yet.",
+    "Please let me know the ETA and the tracking number when it ships.",
+    "Thank you,\nLinh"
+   ],
+   "phrases": [
+    {
+     "en": "Could you please give me an update on...?",
+     "vi": "Anh/chị cập nhật giúp tôi về...?"
+    },
+    {
+     "en": "We have not received ... yet.",
+     "vi": "Chúng tôi vẫn chưa nhận được..."
+    },
+    {
+     "en": "Please let me know the ETA.",
+     "vi": "Vui lòng báo tôi ngày dự kiến hàng tới."
+    },
+    {
+     "en": "when it ships",
+     "vi": "khi hàng được xuất đi"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e05",
+   "title": "Chase a late delivery",
+   "titleVi": "Hối hàng giao trễ",
+   "level": "B1",
+   "situationVi": "Hàng MacBook đã trễ hai ngày so với hẹn, và cuối tuần này cửa hàng có đợt khuyến mãi.",
+   "subject": "URGENT: PO 3110 is two days late",
+   "body": [
+    "Dear Minh,",
+    "I am following up on PO 3110 (40 MacBook Air units). The delivery was due on Tuesday, but we still have not received it.",
+    "This order is urgent because our weekend promotion starts on Saturday morning.",
+    "Could you please check with the warehouse and tell me the new delivery time today? If a full delivery is not possible, we can accept a partial delivery of at least 25 units by Friday.",
+    "I appreciate your help.",
+    "Best regards,\nLinh Nguyen"
+   ],
+   "phrases": [
+    {
+     "en": "I am following up on...",
+     "vi": "Tôi viết để hỏi tiếp về..."
+    },
+    {
+     "en": "The delivery was due on...",
+     "vi": "Hàng lẽ ra phải giao vào..."
+    },
+    {
+     "en": "This order is urgent because...",
+     "vi": "Đơn này gấp vì..."
+    },
+    {
+     "en": "If a full delivery is not possible, we can accept a partial delivery.",
+     "vi": "Nếu không giao đủ được, chúng tôi nhận giao một phần."
+    },
+    {
+     "en": "I appreciate your help.",
+     "vi": "Cảm ơn sự giúp đỡ của anh/chị."
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e06",
+   "title": "Report damaged and missing units",
+   "titleVi": "Báo hàng hỏng và thiếu",
+   "level": "B1",
+   "situationVi": "Lô hàng hôm qua có 2 hộp AirPods bị móp và thiếu 4 máy. Bạn cần báo và xin đổi hàng.",
+   "subject": "Damaged and missing units - delivery note DN 7731",
+   "body": [
+    "Dear Customer Service Team,",
+    "I am writing about the delivery we received yesterday (delivery note DN 7731, PO 3098).",
+    "When we opened the shipment, we found the following problems:\n- 2 boxes of AirPods 4 were damaged (photos attached)\n- 4 units were missing: we received 116 units instead of 120",
+    "Please arrange replacements for the damaged units and send the missing units as soon as possible. Our signed delivery note is also attached.",
+    "Could you confirm the replacement date by tomorrow?",
+    "Kind regards,\nLinh Nguyen\nKim Long Mobile"
+   ],
+   "phrases": [
+    {
+     "en": "When we opened the shipment, we found...",
+     "vi": "Khi mở lô hàng, chúng tôi phát hiện..."
+    },
+    {
+     "en": "We received ... instead of ...",
+     "vi": "Chúng tôi nhận ... thay vì ..."
+    },
+    {
+     "en": "Please arrange replacements for...",
+     "vi": "Vui lòng sắp xếp đổi hàng cho..."
+    },
+    {
+     "en": "as soon as possible",
+     "vi": "càng sớm càng tốt"
+    },
+    {
+     "en": "Could you confirm ... by tomorrow?",
+     "vi": "Anh/chị xác nhận ... trước ngày mai được không?"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e07",
+   "title": "Ask for a better price",
+   "titleVi": "Xin giá tốt hơn",
+   "level": "B1",
+   "situationVi": "Báo giá iPad Air cao hơn nhà cung cấp khác khoảng 3%. Bạn muốn xin chiết khấu thêm.",
+   "subject": "iPad Air quotation - price request",
+   "body": [
+    "Dear David,",
+    "Thank you for your quotation for the iPad Air dated 3 June.",
+    "We would like to work with you on this order, but your price is about 3% higher than another offer we received.",
+    "Our planned quantity is 300 units this quarter. Would it be possible to give us an extra 2% discount for this volume? If so, we can confirm the order this week.",
+    "I look forward to hearing from you.",
+    "Best regards,\nLinh Nguyen"
+   ],
+   "phrases": [
+    {
+     "en": "We would like to work with you on this order, but...",
+     "vi": "Chúng tôi muốn hợp tác với anh/chị cho đơn này, nhưng..."
+    },
+    {
+     "en": "Your price is about ...% higher than another offer.",
+     "vi": "Giá của anh/chị cao hơn một báo giá khác khoảng ...%."
+    },
+    {
+     "en": "Would it be possible to...?",
+     "vi": "Liệu có thể... không?"
+    },
+    {
+     "en": "If so, we can confirm the order this week.",
+     "vi": "Nếu được, chúng tôi xác nhận đơn trong tuần này."
+    },
+    {
+     "en": "I look forward to hearing from you.",
+     "vi": "Mong sớm nhận được phản hồi."
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e08",
+   "title": "Query a wrong invoice",
+   "titleVi": "Hỏi về hóa đơn sai",
+   "level": "B1",
+   "situationVi": "Hóa đơn Apple Watch vẫn tính theo giá cũ, trong khi giá mới thấp hơn đã áp dụng từ đầu tháng.",
+   "subject": "Invoice 4521 - wrong unit price",
+   "body": [
+    "Dear Grace,",
+    "I have a question about invoice 4521 for 80 Apple Watch Series 10 units.",
+    "The invoice uses the old unit price. According to the new price list, the lower price started on 1 June, and this order was placed on 5 June.",
+    "Could you please issue a credit note for the difference? I have attached the new price list for reference.",
+    "Thank you for your help.",
+    "Best regards,\nLinh Nguyen"
+   ],
+   "phrases": [
+    {
+     "en": "I have a question about invoice...",
+     "vi": "Tôi có câu hỏi về hóa đơn..."
+    },
+    {
+     "en": "According to the new price list,...",
+     "vi": "Theo bảng giá mới,..."
+    },
+    {
+     "en": "Could you please issue a credit note for the difference?",
+     "vi": "Anh/chị xuất phiếu ghi có cho phần chênh lệch giúp tôi được không?"
+    },
+    {
+     "en": "for reference",
+     "vi": "để tham khảo"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e09",
+   "title": "Payment confirmation",
+   "titleVi": "Báo đã thanh toán",
+   "level": "A2",
+   "situationVi": "Bạn đã chuyển khoản cho hai hóa đơn và muốn báo cho kế toán bên nhà phân phối.",
+   "subject": "Payment for invoices 4498 and 4510",
+   "body": [
+    "Hi Grace,",
+    "We made a bank transfer today for invoices 4498 and 4510.",
+    "Total amount: 1,250,000,000 VND.",
+    "Please find the proof of payment attached. Could you please confirm once you have received the payment?",
+    "Thanks,\nLinh"
+   ],
+   "phrases": [
+    {
+     "en": "We made a bank transfer today for...",
+     "vi": "Hôm nay chúng tôi đã chuyển khoản cho..."
+    },
+    {
+     "en": "Total amount:",
+     "vi": "Tổng số tiền:"
+    },
+    {
+     "en": "Please find the proof of payment attached.",
+     "vi": "Vui lòng xem chứng từ thanh toán đính kèm."
+    },
+    {
+     "en": "Could you confirm once you receive the payment?",
+     "vi": "Anh/chị xác nhận giúp khi đã nhận được tiền nhé?"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e10",
+   "title": "Ask for more launch allocation",
+   "titleVi": "Xin thêm hàng cho đợt ra mắt",
+   "level": "B2",
+   "situationVi": "Cửa hàng có hơn 600 đơn đặt trước nhưng chỉ được phân bổ 400 máy. Bạn viết cho quản lý đối tác của Apple.",
+   "subject": "Launch allocation - request for additional units",
+   "body": [
+    "Dear Priya,",
+    "Thank you for confirming our launch allocation of 400 units.",
+    "I would like to ask whether an additional allocation is possible. We have already received 612 pre-orders across our six stores, and last year we sold 95% of our allocation in the first week.",
+    "I have attached a summary of our pre-orders by model and store, together with last year's daily sell-out figures. During the launch, we can share daily sell-out reports with you.",
+    "I understand that supply is limited, so any extra units in the first or second shipment would make a real difference.",
+    "Many thanks for your support.",
+    "Best regards,\nLinh Nguyen\nPurchasing Specialist (Apple products), Kim Long Mobile"
+   ],
+   "phrases": [
+    {
+     "en": "I would like to ask whether ... is possible.",
+     "vi": "Tôi muốn hỏi liệu ... có thể được không."
+    },
+    {
+     "en": "We have already received ... pre-orders.",
+     "vi": "Chúng tôi đã nhận ... đơn đặt trước."
+    },
+    {
+     "en": "I have attached a summary of...",
+     "vi": "Tôi đã đính kèm bản tóm tắt..."
+    },
+    {
+     "en": "I understand that supply is limited, so...",
+     "vi": "Tôi hiểu nguồn cung có hạn, nên..."
+    },
+    {
+     "en": "would make a real difference",
+     "vi": "sẽ giúp ích rất nhiều"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "e11",
+   "title": "Request a meeting",
+   "titleVi": "Xin lịch họp",
+   "level": "B1",
+   "situationVi": "Bạn muốn hẹn họp với quản lý tài khoản của nhà phân phối để bàn kế hoạch quý tới.",
+   "subject": "Meeting request - Q3 plan",
+   "body": [
+    "Dear David,",
+    "I hope you are well.",
+    "I would like to arrange a meeting to discuss our plan for the third quarter, including forecasts, promotions and payment terms.",
+    "Would you be available next Tuesday or Wednesday afternoon? The meeting will take about one hour, and we can meet at our office or online.",
+    "Please let me know which time suits you best.",
+    "Best regards,\nLinh Nguyen"
+   ],
+   "phrases": [
+    {
+     "en": "I hope you are well.",
+     "vi": "Hy vọng anh/chị vẫn khỏe."
+    },
+    {
+     "en": "I would like to arrange a meeting to discuss...",
+     "vi": "Tôi muốn sắp xếp một buổi họp để bàn về..."
+    },
+    {
+     "en": "Would you be available...?",
+     "vi": "Anh/chị có rảnh vào... không?"
+    },
+    {
+     "en": "Please let me know which time suits you best.",
+     "vi": "Vui lòng cho tôi biết thời gian nào tiện nhất cho anh/chị."
+    }
+   ],
+   "tracks": [
+    "purchasing",
+    "office"
+   ]
+  },
+  {
+   "id": "e12",
+   "title": "Follow up after a meeting",
+   "titleVi": "Tóm tắt sau buổi họp",
+   "level": "B2",
+   "situationVi": "Sau buổi họp với nhà phân phối, bạn gửi tóm tắt những gì đã thống nhất và việc tiếp theo.",
+   "subject": "Summary of today's meeting",
+   "body": [
+    "Dear David,",
+    "Thank you for meeting with us today. Here is a short summary of what we agreed.",
+    "1. Payment terms will change from 30 to 40 days, starting 1 July.\n2. Kim Long Mobile will increase its volume by 20% compared with last year.\n3. Sun Distribution will review our credit limit by the end of June.",
+    "Next steps: you will send the draft agreement by Friday, and I will share our Q3 forecast by next Monday.",
+    "Please let me know if I have missed anything.",
+    "Best regards,\nLinh Nguyen"
+   ],
+   "phrases": [
+    {
+     "en": "Here is a short summary of what we agreed.",
+     "vi": "Đây là tóm tắt ngắn những gì chúng ta đã thống nhất."
+    },
+    {
+     "en": "Next steps:",
+     "vi": "Các bước tiếp theo:"
+    },
+    {
+     "en": "compared with last year",
+     "vi": "so với năm ngoái"
+    },
+    {
+     "en": "Please let me know if I have missed anything.",
+     "vi": "Nếu tôi có bỏ sót gì, vui lòng cho tôi biết."
+    }
+   ],
+   "tracks": [
+    "purchasing",
+    "office"
+   ]
+  },
+  {
+   "id": "e13",
+   "title": "Reschedule a meeting",
+   "titleVi": "Dời lịch họp",
+   "level": "A2",
+   "situationVi": "Bạn có việc gấp và cần dời cuộc họp chiều nay với đồng nghiệp sang giờ khác.",
+   "subject": "Can we move today's meeting?",
+   "body": [
+    "Hi Tom,",
+    "Sorry, something urgent has come up and I can't join our meeting at 2 pm today.",
+    "Could we move it to 4 pm, or to tomorrow morning?",
+    "Sorry for the short notice.",
+    "Thanks,\nLinh"
+   ],
+   "phrases": [
+    {
+     "en": "Something urgent has come up.",
+     "vi": "Có việc gấp phát sinh."
+    },
+    {
+     "en": "Could we move it to...?",
+     "vi": "Mình dời sang... được không?"
+    },
+    {
+     "en": "Sorry for the short notice.",
+     "vi": "Xin lỗi vì báo gấp."
+    }
+   ],
+   "tracks": [
+    "office"
+   ]
+  },
+  {
+   "id": "e14",
+   "title": "Ask for a day off",
+   "titleVi": "Xin nghỉ phép",
+   "level": "A2",
+   "situationVi": "Bạn muốn xin nghỉ một ngày và nhờ đồng nghiệp hỗ trợ công việc khi vắng mặt.",
+   "subject": "Leave request - Friday 19 June",
+   "body": [
+    "Dear Mr. Hung,",
+    "I would like to take a day off on Friday, 19 June, for a family event.",
+    "I will finish the weekly stock report before Thursday evening. Mai will handle any urgent orders while I am away.",
+    "Please let me know if this is okay.",
+    "Best regards,\nLinh"
+   ],
+   "phrases": [
+    {
+     "en": "I would like to take a day off on...",
+     "vi": "Tôi xin nghỉ một ngày vào..."
+    },
+    {
+     "en": "... will handle any urgent orders while I am away.",
+     "vi": "... sẽ xử lý các đơn gấp khi tôi vắng mặt."
+    },
+    {
+     "en": "Please let me know if this is okay.",
+     "vi": "Vui lòng cho tôi biết có được không."
+    }
+   ],
+   "tracks": [
+    "office"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2992 @@
+{
+ "words": [
+  {
+   "id": "animals",
+   "titleVi": "Con vật",
+   "icon": "1F436",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "dog",
+     "vi": "con chó",
+     "emoji": "1F415"
+    },
+    {
+     "en": "cat",
+     "vi": "con mèo",
+     "emoji": "1F408"
+    },
+    {
+     "en": "bird",
+     "vi": "con chim",
+     "emoji": "1F426"
+    },
+    {
+     "en": "fish",
+     "vi": "con cá",
+     "emoji": "1F41F"
+    },
+    {
+     "en": "cow",
+     "vi": "con bò",
+     "emoji": "1F404"
+    },
+    {
+     "en": "pig",
+     "vi": "con lợn",
+     "emoji": "1F416"
+    },
+    {
+     "en": "duck",
+     "vi": "con vịt",
+     "emoji": "1F986"
+    },
+    {
+     "en": "chicken",
+     "vi": "con gà",
+     "emoji": "1F414"
+    },
+    {
+     "en": "horse",
+     "vi": "con ngựa",
+     "emoji": "1F40E"
+    },
+    {
+     "en": "sheep",
+     "vi": "con cừu",
+     "emoji": "1F411"
+    },
+    {
+     "en": "rabbit",
+     "vi": "con thỏ",
+     "emoji": "1F407"
+    },
+    {
+     "en": "elephant",
+     "vi": "con voi",
+     "emoji": "1F418"
+    },
+    {
+     "en": "lion",
+     "vi": "con sư tử",
+     "emoji": "1F981"
+    },
+    {
+     "en": "monkey",
+     "vi": "con khỉ",
+     "emoji": "1F412"
+    },
+    {
+     "en": "tiger",
+     "vi": "con hổ",
+     "emoji": "1F405"
+    },
+    {
+     "en": "frog",
+     "vi": "con ếch",
+     "emoji": "1F438"
+    }
+   ]
+  },
+  {
+   "id": "colours",
+   "titleVi": "Màu sắc",
+   "icon": "1F3A8",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "red",
+     "vi": "màu đỏ",
+     "emoji": "1F534"
+    },
+    {
+     "en": "orange",
+     "vi": "màu cam",
+     "emoji": "1F7E0"
+    },
+    {
+     "en": "yellow",
+     "vi": "màu vàng",
+     "emoji": "1F7E1"
+    },
+    {
+     "en": "green",
+     "vi": "màu xanh lá",
+     "emoji": "1F7E2"
+    },
+    {
+     "en": "blue",
+     "vi": "màu xanh dương",
+     "emoji": "1F535"
+    },
+    {
+     "en": "purple",
+     "vi": "màu tím",
+     "emoji": "1F7E3"
+    },
+    {
+     "en": "brown",
+     "vi": "màu nâu",
+     "emoji": "1F7E4"
+    },
+    {
+     "en": "black",
+     "vi": "màu đen",
+     "emoji": "26AB"
+    },
+    {
+     "en": "white",
+     "vi": "màu trắng",
+     "emoji": "26AA"
+    }
+   ]
+  },
+  {
+   "id": "numbers",
+   "titleVi": "Số đếm",
+   "icon": "1F522",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "one",
+     "vi": "một",
+     "emoji": "0031-FE0F-20E3"
+    },
+    {
+     "en": "two",
+     "vi": "hai",
+     "emoji": "0032-FE0F-20E3"
+    },
+    {
+     "en": "three",
+     "vi": "ba",
+     "emoji": "0033-FE0F-20E3"
+    },
+    {
+     "en": "four",
+     "vi": "bốn",
+     "emoji": "0034-FE0F-20E3"
+    },
+    {
+     "en": "five",
+     "vi": "năm",
+     "emoji": "0035-FE0F-20E3"
+    },
+    {
+     "en": "six",
+     "vi": "sáu",
+     "emoji": "0036-FE0F-20E3"
+    },
+    {
+     "en": "seven",
+     "vi": "bảy",
+     "emoji": "0037-FE0F-20E3"
+    },
+    {
+     "en": "eight",
+     "vi": "tám",
+     "emoji": "0038-FE0F-20E3"
+    },
+    {
+     "en": "nine",
+     "vi": "chín",
+     "emoji": "0039-FE0F-20E3"
+    },
+    {
+     "en": "ten",
+     "vi": "mười",
+     "emoji": "1F51F"
+    }
+   ]
+  },
+  {
+   "id": "fruit",
+   "titleVi": "Hoa quả",
+   "icon": "1F34E",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "apple",
+     "vi": "quả táo",
+     "emoji": "1F34E"
+    },
+    {
+     "en": "banana",
+     "vi": "quả chuối",
+     "emoji": "1F34C"
+    },
+    {
+     "en": "orange",
+     "vi": "quả cam",
+     "emoji": "1F34A"
+    },
+    {
+     "en": "grapes",
+     "vi": "quả nho",
+     "emoji": "1F347"
+    },
+    {
+     "en": "strawberry",
+     "vi": "quả dâu tây",
+     "emoji": "1F353"
+    },
+    {
+     "en": "watermelon",
+     "vi": "quả dưa hấu",
+     "emoji": "1F349"
+    },
+    {
+     "en": "mango",
+     "vi": "quả xoài",
+     "emoji": "1F96D"
+    },
+    {
+     "en": "pineapple",
+     "vi": "quả dứa",
+     "emoji": "1F34D"
+    },
+    {
+     "en": "lemon",
+     "vi": "quả chanh",
+     "emoji": "1F34B"
+    },
+    {
+     "en": "cherry",
+     "vi": "quả anh đào",
+     "emoji": "1F352"
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "titleVi": "Đồ ăn",
+   "icon": "1F35A",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "rice",
+     "vi": "cơm",
+     "emoji": "1F35A"
+    },
+    {
+     "en": "bread",
+     "vi": "bánh mì",
+     "emoji": "1F35E"
+    },
+    {
+     "en": "egg",
+     "vi": "quả trứng",
+     "emoji": "1F95A"
+    },
+    {
+     "en": "milk",
+     "vi": "sữa",
+     "emoji": "1F95B"
+    },
+    {
+     "en": "water",
+     "vi": "nước",
+     "emoji": "1F4A7"
+    },
+    {
+     "en": "cake",
+     "vi": "bánh ngọt",
+     "emoji": "1F370"
+    },
+    {
+     "en": "ice cream",
+     "vi": "kem",
+     "emoji": "1F366"
+    },
+    {
+     "en": "noodles",
+     "vi": "mì",
+     "emoji": "1F35C"
+    },
+    {
+     "en": "pizza",
+     "vi": "bánh pizza",
+     "emoji": "1F355"
+    },
+    {
+     "en": "carrot",
+     "vi": "cà rốt",
+     "emoji": "1F955"
+    },
+    {
+     "en": "corn",
+     "vi": "ngô",
+     "emoji": "1F33D"
+    },
+    {
+     "en": "cookie",
+     "vi": "bánh quy",
+     "emoji": "1F36A"
+    }
+   ]
+  },
+  {
+   "id": "family",
+   "titleVi": "Gia đình",
+   "icon": "1F46A",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "mother",
+     "vi": "mẹ",
+     "emoji": "1F469"
+    },
+    {
+     "en": "father",
+     "vi": "bố",
+     "emoji": "1F468"
+    },
+    {
+     "en": "baby",
+     "vi": "em bé",
+     "emoji": "1F476"
+    },
+    {
+     "en": "sister",
+     "vi": "chị / em gái",
+     "emoji": "1F467"
+    },
+    {
+     "en": "brother",
+     "vi": "anh / em trai",
+     "emoji": "1F466"
+    },
+    {
+     "en": "grandmother",
+     "vi": "bà",
+     "emoji": "1F475"
+    },
+    {
+     "en": "grandfather",
+     "vi": "ông",
+     "emoji": "1F474"
+    },
+    {
+     "en": "family",
+     "vi": "gia đình",
+     "emoji": "1F46A"
+    }
+   ]
+  },
+  {
+   "id": "body",
+   "titleVi": "Cơ thể",
+   "icon": "1F590",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "eye",
+     "vi": "mắt",
+     "emoji": "1F441-FE0F"
+    },
+    {
+     "en": "ear",
+     "vi": "tai",
+     "emoji": "1F442"
+    },
+    {
+     "en": "nose",
+     "vi": "mũi",
+     "emoji": "1F443"
+    },
+    {
+     "en": "mouth",
+     "vi": "miệng",
+     "emoji": "1F444"
+    },
+    {
+     "en": "hand",
+     "vi": "bàn tay",
+     "emoji": "270B"
+    },
+    {
+     "en": "foot",
+     "vi": "bàn chân",
+     "emoji": "1F9B6"
+    },
+    {
+     "en": "leg",
+     "vi": "chân",
+     "emoji": "1F9B5"
+    },
+    {
+     "en": "arm",
+     "vi": "cánh tay",
+     "emoji": "1F4AA"
+    },
+    {
+     "en": "tooth",
+     "vi": "răng",
+     "emoji": "1F9B7"
+    },
+    {
+     "en": "tongue",
+     "vi": "lưỡi",
+     "emoji": "1F445"
+    }
+   ]
+  },
+  {
+   "id": "toys",
+   "titleVi": "Đồ chơi",
+   "icon": "1F9F8",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "ball",
+     "vi": "quả bóng",
+     "emoji": "26BD"
+    },
+    {
+     "en": "teddy bear",
+     "vi": "gấu bông",
+     "emoji": "1F9F8"
+    },
+    {
+     "en": "kite",
+     "vi": "cái diều",
+     "emoji": "1FA81"
+    },
+    {
+     "en": "balloon",
+     "vi": "bóng bay",
+     "emoji": "1F388"
+    },
+    {
+     "en": "drum",
+     "vi": "cái trống",
+     "emoji": "1F941"
+    },
+    {
+     "en": "robot",
+     "vi": "người máy",
+     "emoji": "1F916"
+    },
+    {
+     "en": "blocks",
+     "vi": "đồ xếp hình",
+     "emoji": "1F9E9"
+    },
+    {
+     "en": "yo-yo",
+     "vi": "con quay yo-yo",
+     "emoji": "1FA80"
+    }
+   ]
+  },
+  {
+   "id": "transport",
+   "titleVi": "Xe cộ",
+   "icon": "1F697",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "car",
+     "vi": "ô tô",
+     "emoji": "1F697"
+    },
+    {
+     "en": "bus",
+     "vi": "xe buýt",
+     "emoji": "1F68C"
+    },
+    {
+     "en": "bike",
+     "vi": "xe đạp",
+     "emoji": "1F6B2"
+    },
+    {
+     "en": "train",
+     "vi": "tàu hoả",
+     "emoji": "1F686"
+    },
+    {
+     "en": "plane",
+     "vi": "máy bay",
+     "emoji": "2708-FE0F"
+    },
+    {
+     "en": "boat",
+     "vi": "cái thuyền",
+     "emoji": "26F5"
+    },
+    {
+     "en": "truck",
+     "vi": "xe tải",
+     "emoji": "1F69A"
+    },
+    {
+     "en": "motorbike",
+     "vi": "xe máy",
+     "emoji": "1F3CD-FE0F"
+    },
+    {
+     "en": "helicopter",
+     "vi": "trực thăng",
+     "emoji": "1F681"
+    },
+    {
+     "en": "taxi",
+     "vi": "xe taxi",
+     "emoji": "1F695"
+    }
+   ]
+  },
+  {
+   "id": "weather",
+   "titleVi": "Thời tiết",
+   "icon": "26C5",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "sun",
+     "vi": "mặt trời",
+     "emoji": "2600-FE0F"
+    },
+    {
+     "en": "rain",
+     "vi": "mưa",
+     "emoji": "1F327-FE0F"
+    },
+    {
+     "en": "cloud",
+     "vi": "mây",
+     "emoji": "2601-FE0F"
+    },
+    {
+     "en": "snow",
+     "vi": "tuyết",
+     "emoji": "2744-FE0F"
+    },
+    {
+     "en": "wind",
+     "vi": "gió",
+     "emoji": "1F32C-FE0F"
+    },
+    {
+     "en": "rainbow",
+     "vi": "cầu vồng",
+     "emoji": "1F308"
+    },
+    {
+     "en": "moon",
+     "vi": "mặt trăng",
+     "emoji": "1F319"
+    },
+    {
+     "en": "star",
+     "vi": "ngôi sao",
+     "emoji": "2B50"
+    }
+   ]
+  },
+  {
+   "id": "clothes",
+   "titleVi": "Quần áo",
+   "icon": "1F455",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "shirt",
+     "vi": "áo sơ mi",
+     "emoji": "1F455"
+    },
+    {
+     "en": "T-shirt",
+     "vi": "áo phông",
+     "emoji": "1F455"
+    },
+    {
+     "en": "dress",
+     "vi": "váy",
+     "emoji": "1F457"
+    },
+    {
+     "en": "hat",
+     "vi": "cái mũ",
+     "emoji": "1F452"
+    },
+    {
+     "en": "shoes",
+     "vi": "đôi giày",
+     "emoji": "1F45F"
+    },
+    {
+     "en": "socks",
+     "vi": "đôi tất",
+     "emoji": "1F9E6"
+    },
+    {
+     "en": "coat",
+     "vi": "áo khoác",
+     "emoji": "1F9E5"
+    },
+    {
+     "en": "trousers",
+     "vi": "quần dài",
+     "emoji": "1F456"
+    },
+    {
+     "en": "glasses",
+     "vi": "kính",
+     "emoji": "1F453"
+    },
+    {
+     "en": "scarf",
+     "vi": "khăn quàng",
+     "emoji": "1F9E3"
+    }
+   ]
+  },
+  {
+   "id": "feelings",
+   "titleVi": "Cảm xúc",
+   "icon": "1F600",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "happy",
+     "vi": "vui",
+     "emoji": "1F600"
+    },
+    {
+     "en": "sad",
+     "vi": "buồn",
+     "emoji": "1F622"
+    },
+    {
+     "en": "angry",
+     "vi": "tức giận",
+     "emoji": "1F620"
+    },
+    {
+     "en": "tired",
+     "vi": "mệt",
+     "emoji": "1F62B"
+    },
+    {
+     "en": "scared",
+     "vi": "sợ",
+     "emoji": "1F628"
+    },
+    {
+     "en": "surprised",
+     "vi": "ngạc nhiên",
+     "emoji": "1F62E"
+    },
+    {
+     "en": "sleepy",
+     "vi": "buồn ngủ",
+     "emoji": "1F62A"
+    },
+    {
+     "en": "silly",
+     "vi": "nghịch ngợm",
+     "emoji": "1F61C"
+    }
+   ]
+  },
+  {
+   "id": "actions",
+   "titleVi": "Hành động",
+   "icon": "1F3C3",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "run",
+     "vi": "chạy",
+     "emoji": "1F3C3"
+    },
+    {
+     "en": "swim",
+     "vi": "bơi",
+     "emoji": "1F3CA"
+    },
+    {
+     "en": "dance",
+     "vi": "nhảy múa",
+     "emoji": "1F483"
+    },
+    {
+     "en": "sing",
+     "vi": "hát",
+     "emoji": "1F3A4"
+    },
+    {
+     "en": "read",
+     "vi": "đọc",
+     "emoji": "1F4D6"
+    },
+    {
+     "en": "write",
+     "vi": "viết",
+     "emoji": "270D-FE0F"
+    },
+    {
+     "en": "sleep",
+     "vi": "ngủ",
+     "emoji": "1F634"
+    },
+    {
+     "en": "eat",
+     "vi": "ăn",
+     "emoji": "1F37D-FE0F"
+    },
+    {
+     "en": "drink",
+     "vi": "uống",
+     "emoji": "1F964"
+    },
+    {
+     "en": "clap",
+     "vi": "vỗ tay",
+     "emoji": "1F44F"
+    },
+    {
+     "en": "wave",
+     "vi": "vẫy tay",
+     "emoji": "1F44B"
+    },
+    {
+     "en": "climb",
+     "vi": "leo",
+     "emoji": "1F9D7"
+    }
+   ]
+  },
+  {
+   "id": "nature",
+   "titleVi": "Thiên nhiên",
+   "icon": "1F333",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "tree",
+     "vi": "cái cây",
+     "emoji": "1F333"
+    },
+    {
+     "en": "flower",
+     "vi": "bông hoa",
+     "emoji": "1F33C"
+    },
+    {
+     "en": "leaf",
+     "vi": "chiếc lá",
+     "emoji": "1F343"
+    },
+    {
+     "en": "mountain",
+     "vi": "núi",
+     "emoji": "26F0-FE0F"
+    },
+    {
+     "en": "sea",
+     "vi": "biển",
+     "emoji": "1F30A"
+    },
+    {
+     "en": "river",
+     "vi": "dòng sông",
+     "emoji": "1F3DE-FE0F"
+    },
+    {
+     "en": "fire",
+     "vi": "lửa",
+     "emoji": "1F525"
+    },
+    {
+     "en": "rock",
+     "vi": "hòn đá",
+     "emoji": "1FAA8"
+    }
+   ]
+  },
+  {
+   "id": "sea",
+   "titleVi": "Dưới biển",
+   "icon": "1F433",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "whale",
+     "vi": "cá voi",
+     "emoji": "1F433"
+    },
+    {
+     "en": "dolphin",
+     "vi": "cá heo",
+     "emoji": "1F42C"
+    },
+    {
+     "en": "octopus",
+     "vi": "bạch tuộc",
+     "emoji": "1F419"
+    },
+    {
+     "en": "crab",
+     "vi": "con cua",
+     "emoji": "1F980"
+    },
+    {
+     "en": "shark",
+     "vi": "cá mập",
+     "emoji": "1F988"
+    },
+    {
+     "en": "turtle",
+     "vi": "con rùa",
+     "emoji": "1F422"
+    },
+    {
+     "en": "shell",
+     "vi": "vỏ sò",
+     "emoji": "1F41A"
+    },
+    {
+     "en": "penguin",
+     "vi": "chim cánh cụt",
+     "emoji": "1F427"
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "titleVi": "Trong nhà",
+   "icon": "1F3E0",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "house",
+     "vi": "ngôi nhà",
+     "emoji": "1F3E0"
+    },
+    {
+     "en": "bed",
+     "vi": "cái giường",
+     "emoji": "1F6CF-FE0F"
+    },
+    {
+     "en": "door",
+     "vi": "cánh cửa",
+     "emoji": "1F6AA"
+    },
+    {
+     "en": "chair",
+     "vi": "cái ghế",
+     "emoji": "1FA91"
+    },
+    {
+     "en": "cup",
+     "vi": "cái cốc",
+     "emoji": "2615"
+    },
+    {
+     "en": "phone",
+     "vi": "điện thoại",
+     "emoji": "1F4F1"
+    },
+    {
+     "en": "television",
+     "vi": "ti vi",
+     "emoji": "1F4FA"
+    },
+    {
+     "en": "light",
+     "vi": "đèn",
+     "emoji": "1F4A1"
+    },
+    {
+     "en": "key",
+     "vi": "chìa khoá",
+     "emoji": "1F511"
+    },
+    {
+     "en": "clock",
+     "vi": "đồng hồ",
+     "emoji": "1F570-FE0F"
+    }
+   ]
+  },
+  {
+   "id": "school",
+   "titleVi": "Ở trường",
+   "icon": "1F3EB",
+   "bands": [
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "school",
+     "vi": "trường học",
+     "emoji": "1F3EB"
+    },
+    {
+     "en": "teacher",
+     "vi": "cô / thầy giáo",
+     "emoji": "1F9D1-200D-1F3EB"
+    },
+    {
+     "en": "book",
+     "vi": "quyển sách",
+     "emoji": "1F4D5"
+    },
+    {
+     "en": "pencil",
+     "vi": "bút chì",
+     "emoji": "270F-FE0F"
+    },
+    {
+     "en": "pen",
+     "vi": "bút bi",
+     "emoji": "1F58A-FE0F"
+    },
+    {
+     "en": "ruler",
+     "vi": "thước kẻ",
+     "emoji": "1F4CF"
+    },
+    {
+     "en": "scissors",
+     "vi": "cái kéo",
+     "emoji": "2702-FE0F"
+    },
+    {
+     "en": "bag",
+     "vi": "cặp sách",
+     "emoji": "1F392"
+    },
+    {
+     "en": "computer",
+     "vi": "máy tính",
+     "emoji": "1F4BB"
+    },
+    {
+     "en": "paint",
+     "vi": "màu vẽ",
+     "emoji": "1F58C-FE0F"
+    }
+   ]
+  },
+  {
+   "id": "jobs",
+   "titleVi": "Nghề nghiệp",
+   "icon": "1F9D1-200D-1F692",
+   "bands": [
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "doctor",
+     "vi": "bác sĩ",
+     "emoji": "1F9D1-200D-2695-FE0F"
+    },
+    {
+     "en": "farmer",
+     "vi": "nông dân",
+     "emoji": "1F9D1-200D-1F33E"
+    },
+    {
+     "en": "cook",
+     "vi": "đầu bếp",
+     "emoji": "1F9D1-200D-1F373"
+    },
+    {
+     "en": "police officer",
+     "vi": "cảnh sát",
+     "emoji": "1F46E"
+    },
+    {
+     "en": "firefighter",
+     "vi": "lính cứu hoả",
+     "emoji": "1F9D1-200D-1F692"
+    },
+    {
+     "en": "pilot",
+     "vi": "phi công",
+     "emoji": "1F9D1-200D-2708-FE0F"
+    },
+    {
+     "en": "singer",
+     "vi": "ca sĩ",
+     "emoji": "1F9D1-200D-1F3A4"
+    },
+    {
+     "en": "scientist",
+     "vi": "nhà khoa học",
+     "emoji": "1F9D1-200D-1F52C"
+    },
+    {
+     "en": "artist",
+     "vi": "hoạ sĩ",
+     "emoji": "1F9D1-200D-1F3A8"
+    }
+   ]
+  },
+  {
+   "id": "sports",
+   "titleVi": "Thể thao",
+   "icon": "26BD",
+   "bands": [
+    "6-8",
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "football",
+     "vi": "bóng đá",
+     "emoji": "26BD"
+    },
+    {
+     "en": "basketball",
+     "vi": "bóng rổ",
+     "emoji": "1F3C0"
+    },
+    {
+     "en": "tennis",
+     "vi": "quần vợt",
+     "emoji": "1F3BE"
+    },
+    {
+     "en": "badminton",
+     "vi": "cầu lông",
+     "emoji": "1F3F8"
+    },
+    {
+     "en": "volleyball",
+     "vi": "bóng chuyền",
+     "emoji": "1F3D0"
+    },
+    {
+     "en": "table tennis",
+     "vi": "bóng bàn",
+     "emoji": "1F3D3"
+    },
+    {
+     "en": "swimming",
+     "vi": "bơi lội",
+     "emoji": "1F3CA"
+    },
+    {
+     "en": "skating",
+     "vi": "trượt băng",
+     "emoji": "26F8-FE0F"
+    }
+   ]
+  },
+  {
+   "id": "places",
+   "titleVi": "Nơi chốn",
+   "icon": "1F3D9-FE0F",
+   "bands": [
+    "9-12"
+   ],
+   "words": [
+    {
+     "en": "hospital",
+     "vi": "bệnh viện",
+     "emoji": "1F3E5"
+    },
+    {
+     "en": "park",
+     "vi": "công viên",
+     "emoji": "1F3DE-FE0F"
+    },
+    {
+     "en": "zoo",
+     "vi": "sở thú",
+     "emoji": "1F992"
+    },
+    {
+     "en": "market",
+     "vi": "chợ",
+     "emoji": "1F6D2"
+    },
+    {
+     "en": "library",
+     "vi": "thư viện",
+     "emoji": "1F4DA"
+    },
+    {
+     "en": "beach",
+     "vi": "bãi biển",
+     "emoji": "1F3D6-FE0F"
+    },
+    {
+     "en": "cinema",
+     "vi": "rạp chiếu phim",
+     "emoji": "1F3AC"
+    },
+    {
+     "en": "bank",
+     "vi": "ngân hàng",
+     "emoji": "1F3E6"
+    },
+    {
+     "en": "restaurant",
+     "vi": "nhà hàng",
+     "emoji": "1F37D-FE0F"
+    },
+    {
+     "en": "airport",
+     "vi": "sân bay",
+     "emoji": "1F6EB"
+    }
+   ]
+  }
+ ],
+ "rhymes": [
+  {
+   "id": "r01",
+   "title": "Twinkle, Twinkle, Little Star",
+   "icon": "2B50",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Twinkle, twinkle, little star,",
+    "How I wonder what you are!",
+    "Up above the world so high,",
+    "Like a diamond in the sky.",
+    "Twinkle, twinkle, little star,",
+    "How I wonder what you are!"
+   ]
+  },
+  {
+   "id": "r02",
+   "title": "Baa, Baa, Black Sheep",
+   "icon": "1F411",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Baa, baa, black sheep,",
+    "Have you any wool?",
+    "Yes sir, yes sir,",
+    "Three bags full.",
+    "One for the master,",
+    "One for the dame,",
+    "And one for the little boy",
+    "Who lives down the lane."
+   ]
+  },
+  {
+   "id": "r03",
+   "title": "Humpty Dumpty",
+   "icon": "1F95A",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Humpty Dumpty sat on a wall,",
+    "Humpty Dumpty had a great fall.",
+    "All the king's horses and all the king's men",
+    "Couldn't put Humpty together again."
+   ]
+  },
+  {
+   "id": "r04",
+   "title": "Hickory Dickory Dock",
+   "icon": "1F42D",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Hickory, dickory, dock.",
+    "The mouse ran up the clock.",
+    "The clock struck one,",
+    "The mouse ran down,",
+    "Hickory, dickory, dock."
+   ]
+  },
+  {
+   "id": "r05",
+   "title": "Rain, Rain, Go Away",
+   "icon": "1F327-FE0F",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Rain, rain, go away,",
+    "Come again another day.",
+    "Little children want to play.",
+    "Rain, rain, go away."
+   ]
+  },
+  {
+   "id": "r06",
+   "title": "Row, Row, Row Your Boat",
+   "icon": "26F5",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Row, row, row your boat,",
+    "Gently down the stream.",
+    "Merrily, merrily, merrily, merrily,",
+    "Life is but a dream."
+   ]
+  },
+  {
+   "id": "r07",
+   "title": "Hot Cross Buns",
+   "icon": "1F35E",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Hot cross buns!",
+    "Hot cross buns!",
+    "One a penny, two a penny,",
+    "Hot cross buns!"
+   ]
+  },
+  {
+   "id": "r08",
+   "title": "One, Two, Buckle My Shoe",
+   "icon": "1F45E",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "One, two, buckle my shoe.",
+    "Three, four, knock at the door.",
+    "Five, six, pick up sticks.",
+    "Seven, eight, lay them straight.",
+    "Nine, ten, a big fat hen."
+   ]
+  },
+  {
+   "id": "r09",
+   "title": "Mary Had a Little Lamb",
+   "icon": "1F411",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Mary had a little lamb,",
+    "Its fleece was white as snow.",
+    "And everywhere that Mary went,",
+    "The lamb was sure to go."
+   ]
+  },
+  {
+   "id": "r10",
+   "title": "Jack and Jill",
+   "icon": "26F0-FE0F",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Jack and Jill went up the hill",
+    "To fetch a pail of water.",
+    "Jack fell down and broke his crown,",
+    "And Jill came tumbling after."
+   ]
+  },
+  {
+   "id": "r11",
+   "title": "Pat-a-cake",
+   "icon": "1F370",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Pat-a-cake, pat-a-cake, baker's man,",
+    "Bake me a cake as fast as you can.",
+    "Pat it and prick it and mark it with B,",
+    "And put it in the oven for baby and me."
+   ]
+  },
+  {
+   "id": "r12",
+   "title": "Old MacDonald Had a Farm",
+   "icon": "1F404",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Old MacDonald had a farm, E-I-E-I-O.",
+    "And on that farm he had a cow, E-I-E-I-O.",
+    "With a moo moo here and a moo moo there,",
+    "Here a moo, there a moo, everywhere a moo moo.",
+    "Old MacDonald had a farm, E-I-E-I-O."
+   ]
+  },
+  {
+   "id": "r13",
+   "title": "The Wheels on the Bus",
+   "icon": "1F68C",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "The wheels on the bus go round and round,",
+    "Round and round, round and round.",
+    "The wheels on the bus go round and round,",
+    "All through the town."
+   ]
+  },
+  {
+   "id": "r14",
+   "title": "If You're Happy and You Know It",
+   "icon": "1F44F",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "If you're happy and you know it, clap your hands.",
+    "If you're happy and you know it, clap your hands.",
+    "If you're happy and you know it, then your face will surely show it.",
+    "If you're happy and you know it, clap your hands."
+   ]
+  },
+  {
+   "id": "r15",
+   "title": "Head, Shoulders, Knees and Toes",
+   "icon": "1F9D2",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Head, shoulders, knees and toes, knees and toes.",
+    "Head, shoulders, knees and toes, knees and toes.",
+    "And eyes and ears and mouth and nose.",
+    "Head, shoulders, knees and toes, knees and toes."
+   ]
+  },
+  {
+   "id": "r16",
+   "title": "Little Bo Peep",
+   "icon": "1F411",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "lines": [
+    "Little Bo Peep has lost her sheep,",
+    "And doesn't know where to find them.",
+    "Leave them alone, and they'll come home,",
+    "Wagging their tails behind them."
+   ]
+  }
+ ],
+ "phonics": [
+  {
+   "phase": "Phase 2",
+   "bands": [
+    "3-5",
+    "6-8"
+   ],
+   "sounds": [
+    {
+     "grapheme": "s",
+     "examples": [
+      {
+       "word": "sun",
+       "emoji": "2600-FE0F"
+      },
+      {
+       "word": "sock",
+       "emoji": "1F9E6"
+      }
+     ]
+    },
+    {
+     "grapheme": "a",
+     "examples": [
+      {
+       "word": "apple",
+       "emoji": "1F34E"
+      },
+      {
+       "word": "ant",
+       "emoji": "1F41C"
+      }
+     ]
+    },
+    {
+     "grapheme": "t",
+     "examples": [
+      {
+       "word": "tap",
+       "emoji": "1F6B0"
+      },
+      {
+       "word": "tent",
+       "emoji": "26FA"
+      }
+     ]
+    },
+    {
+     "grapheme": "p",
+     "examples": [
+      {
+       "word": "pig",
+       "emoji": "1F416"
+      },
+      {
+       "word": "pen",
+       "emoji": "1F58A-FE0F"
+      }
+     ]
+    },
+    {
+     "grapheme": "i",
+     "examples": [
+      {
+       "word": "insect",
+       "emoji": "1F41B"
+      },
+      {
+       "word": "ink",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "n",
+     "examples": [
+      {
+       "word": "net",
+       "emoji": "1F945"
+      },
+      {
+       "word": "nut",
+       "emoji": "1F95C"
+      }
+     ]
+    },
+    {
+     "grapheme": "m",
+     "examples": [
+      {
+       "word": "map",
+       "emoji": "1F5FA-FE0F"
+      },
+      {
+       "word": "moon",
+       "emoji": "1F319"
+      }
+     ]
+    },
+    {
+     "grapheme": "d",
+     "examples": [
+      {
+       "word": "dog",
+       "emoji": "1F415"
+      },
+      {
+       "word": "duck",
+       "emoji": "1F986"
+      }
+     ]
+    },
+    {
+     "grapheme": "g",
+     "examples": [
+      {
+       "word": "gate",
+       "emoji": "1F6AA"
+      },
+      {
+       "word": "goat",
+       "emoji": "1F410"
+      }
+     ]
+    },
+    {
+     "grapheme": "o",
+     "examples": [
+      {
+       "word": "octopus",
+       "emoji": "1F419"
+      },
+      {
+       "word": "orange",
+       "emoji": "1F34A"
+      }
+     ]
+    },
+    {
+     "grapheme": "c",
+     "examples": [
+      {
+       "word": "cat",
+       "emoji": "1F408"
+      },
+      {
+       "word": "cup",
+       "emoji": "2615"
+      }
+     ]
+    },
+    {
+     "grapheme": "k",
+     "examples": [
+      {
+       "word": "kite",
+       "emoji": "1FA81"
+      },
+      {
+       "word": "king",
+       "emoji": "1F934"
+      }
+     ]
+    },
+    {
+     "grapheme": "ck",
+     "examples": [
+      {
+       "word": "duck",
+       "emoji": "1F986"
+      },
+      {
+       "word": "sock",
+       "emoji": "1F9E6"
+      }
+     ]
+    },
+    {
+     "grapheme": "e",
+     "examples": [
+      {
+       "word": "egg",
+       "emoji": "1F95A"
+      },
+      {
+       "word": "elephant",
+       "emoji": "1F418"
+      }
+     ]
+    },
+    {
+     "grapheme": "u",
+     "examples": [
+      {
+       "word": "umbrella",
+       "emoji": "2602-FE0F"
+      },
+      {
+       "word": "up",
+       "emoji": "2B06-FE0F"
+      }
+     ]
+    },
+    {
+     "grapheme": "r",
+     "examples": [
+      {
+       "word": "rabbit",
+       "emoji": "1F407"
+      },
+      {
+       "word": "red",
+       "emoji": "1F534"
+      }
+     ]
+    },
+    {
+     "grapheme": "h",
+     "examples": [
+      {
+       "word": "hat",
+       "emoji": "1F452"
+      },
+      {
+       "word": "hen",
+       "emoji": "1F414"
+      }
+     ]
+    },
+    {
+     "grapheme": "b",
+     "examples": [
+      {
+       "word": "ball",
+       "emoji": "26BD"
+      },
+      {
+       "word": "bus",
+       "emoji": "1F68C"
+      }
+     ]
+    },
+    {
+     "grapheme": "f",
+     "examples": [
+      {
+       "word": "fish",
+       "emoji": "1F41F"
+      },
+      {
+       "word": "fan",
+       "emoji": "1FAAD"
+      }
+     ]
+    },
+    {
+     "grapheme": "ff",
+     "examples": [
+      {
+       "word": "off",
+       "emoji": ""
+      },
+      {
+       "word": "puff",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "l",
+     "examples": [
+      {
+       "word": "leg",
+       "emoji": "1F9B5"
+      },
+      {
+       "word": "lion",
+       "emoji": "1F981"
+      }
+     ]
+    },
+    {
+     "grapheme": "ll",
+     "examples": [
+      {
+       "word": "bell",
+       "emoji": "1F514"
+      },
+      {
+       "word": "doll",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "ss",
+     "examples": [
+      {
+       "word": "kiss",
+       "emoji": "1F48B"
+      },
+      {
+       "word": "dress",
+       "emoji": "1F457"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phase": "Phase 3",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ],
+   "sounds": [
+    {
+     "grapheme": "j",
+     "examples": [
+      {
+       "word": "jam",
+       "emoji": "1F36F"
+      },
+      {
+       "word": "jug",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "v",
+     "examples": [
+      {
+       "word": "van",
+       "emoji": "1F690"
+      },
+      {
+       "word": "vet",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "w",
+     "examples": [
+      {
+       "word": "web",
+       "emoji": "1F578-FE0F"
+      },
+      {
+       "word": "watch",
+       "emoji": "231A"
+      }
+     ]
+    },
+    {
+     "grapheme": "x",
+     "examples": [
+      {
+       "word": "box",
+       "emoji": "1F4E6"
+      },
+      {
+       "word": "fox",
+       "emoji": "1F98A"
+      }
+     ]
+    },
+    {
+     "grapheme": "y",
+     "examples": [
+      {
+       "word": "yes",
+       "emoji": "2705"
+      },
+      {
+       "word": "yo-yo",
+       "emoji": "1FA80"
+      }
+     ]
+    },
+    {
+     "grapheme": "z",
+     "examples": [
+      {
+       "word": "zip",
+       "emoji": "1F910"
+      },
+      {
+       "word": "zoo",
+       "emoji": "1F992"
+      }
+     ]
+    },
+    {
+     "grapheme": "zz",
+     "examples": [
+      {
+       "word": "buzz",
+       "emoji": "1F41D"
+      },
+      {
+       "word": "fizz",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "qu",
+     "examples": [
+      {
+       "word": "queen",
+       "emoji": "1F478"
+      },
+      {
+       "word": "quick",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "ch",
+     "examples": [
+      {
+       "word": "chip",
+       "emoji": "1F35F"
+      },
+      {
+       "word": "chin",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "sh",
+     "examples": [
+      {
+       "word": "ship",
+       "emoji": "1F6A2"
+      },
+      {
+       "word": "shell",
+       "emoji": "1F41A"
+      }
+     ]
+    },
+    {
+     "grapheme": "th",
+     "examples": [
+      {
+       "word": "thin",
+       "emoji": ""
+      },
+      {
+       "word": "three",
+       "emoji": "0033-FE0F-20E3"
+      }
+     ]
+    },
+    {
+     "grapheme": "ng",
+     "examples": [
+      {
+       "word": "ring",
+       "emoji": "1F48D"
+      },
+      {
+       "word": "king",
+       "emoji": "1F934"
+      }
+     ]
+    },
+    {
+     "grapheme": "ai",
+     "examples": [
+      {
+       "word": "rain",
+       "emoji": "1F327-FE0F"
+      },
+      {
+       "word": "snail",
+       "emoji": "1F40C"
+      }
+     ]
+    },
+    {
+     "grapheme": "ee",
+     "examples": [
+      {
+       "word": "bee",
+       "emoji": "1F41D"
+      },
+      {
+       "word": "tree",
+       "emoji": "1F333"
+      }
+     ]
+    },
+    {
+     "grapheme": "igh",
+     "examples": [
+      {
+       "word": "night",
+       "emoji": "1F303"
+      },
+      {
+       "word": "light",
+       "emoji": "1F4A1"
+      }
+     ]
+    },
+    {
+     "grapheme": "oa",
+     "examples": [
+      {
+       "word": "boat",
+       "emoji": "26F5"
+      },
+      {
+       "word": "goat",
+       "emoji": "1F410"
+      }
+     ]
+    },
+    {
+     "grapheme": "oo",
+     "examples": [
+      {
+       "word": "moon",
+       "emoji": "1F319"
+      },
+      {
+       "word": "book",
+       "emoji": "1F4D5"
+      }
+     ]
+    },
+    {
+     "grapheme": "ar",
+     "examples": [
+      {
+       "word": "car",
+       "emoji": "1F697"
+      },
+      {
+       "word": "star",
+       "emoji": "2B50"
+      }
+     ]
+    },
+    {
+     "grapheme": "or",
+     "examples": [
+      {
+       "word": "fork",
+       "emoji": "1F374"
+      },
+      {
+       "word": "horse",
+       "emoji": "1F40E"
+      }
+     ]
+    },
+    {
+     "grapheme": "ur",
+     "examples": [
+      {
+       "word": "turtle",
+       "emoji": "1F422"
+      },
+      {
+       "word": "purple",
+       "emoji": "1F7E3"
+      }
+     ]
+    },
+    {
+     "grapheme": "ow",
+     "examples": [
+      {
+       "word": "cow",
+       "emoji": "1F404"
+      },
+      {
+       "word": "owl",
+       "emoji": "1F989"
+      }
+     ]
+    },
+    {
+     "grapheme": "oi",
+     "examples": [
+      {
+       "word": "coin",
+       "emoji": "1FA99"
+      },
+      {
+       "word": "oil",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "ear",
+     "examples": [
+      {
+       "word": "ear",
+       "emoji": "1F442"
+      },
+      {
+       "word": "hear",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "air",
+     "examples": [
+      {
+       "word": "chair",
+       "emoji": "1FA91"
+      },
+      {
+       "word": "hair",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "er",
+     "examples": [
+      {
+       "word": "letter",
+       "emoji": "2709-FE0F"
+      },
+      {
+       "word": "ladder",
+       "emoji": "1FA9C"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phase": "Phase 5",
+   "bands": [
+    "6-8",
+    "9-12"
+   ],
+   "sounds": [
+    {
+     "grapheme": "ay",
+     "examples": [
+      {
+       "word": "day",
+       "emoji": "1F31E"
+      },
+      {
+       "word": "play",
+       "emoji": "1F3AE"
+      }
+     ]
+    },
+    {
+     "grapheme": "ou",
+     "examples": [
+      {
+       "word": "cloud",
+       "emoji": "2601-FE0F"
+      },
+      {
+       "word": "mouse",
+       "emoji": "1F42D"
+      }
+     ]
+    },
+    {
+     "grapheme": "ie",
+     "examples": [
+      {
+       "word": "pie",
+       "emoji": "1F967"
+      },
+      {
+       "word": "tie",
+       "emoji": "1F454"
+      }
+     ]
+    },
+    {
+     "grapheme": "ea",
+     "examples": [
+      {
+       "word": "tea",
+       "emoji": "1F375"
+      },
+      {
+       "word": "sea",
+       "emoji": "1F30A"
+      }
+     ]
+    },
+    {
+     "grapheme": "oy",
+     "examples": [
+      {
+       "word": "boy",
+       "emoji": "1F466"
+      },
+      {
+       "word": "toy",
+       "emoji": "1F9F8"
+      }
+     ]
+    },
+    {
+     "grapheme": "ir",
+     "examples": [
+      {
+       "word": "bird",
+       "emoji": "1F426"
+      },
+      {
+       "word": "girl",
+       "emoji": "1F467"
+      }
+     ]
+    },
+    {
+     "grapheme": "ue",
+     "examples": [
+      {
+       "word": "blue",
+       "emoji": "1F535"
+      },
+      {
+       "word": "glue",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "aw",
+     "examples": [
+      {
+       "word": "saw",
+       "emoji": "1FA9A"
+      },
+      {
+       "word": "paw",
+       "emoji": "1F43E"
+      }
+     ]
+    },
+    {
+     "grapheme": "wh",
+     "examples": [
+      {
+       "word": "whale",
+       "emoji": "1F433"
+      },
+      {
+       "word": "wheel",
+       "emoji": "1F6DE"
+      }
+     ]
+    },
+    {
+     "grapheme": "ph",
+     "examples": [
+      {
+       "word": "phone",
+       "emoji": "1F4F1"
+      },
+      {
+       "word": "photo",
+       "emoji": "1F4F7"
+      }
+     ]
+    },
+    {
+     "grapheme": "ew",
+     "examples": [
+      {
+       "word": "new",
+       "emoji": "1F195"
+      },
+      {
+       "word": "grew",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "oe",
+     "examples": [
+      {
+       "word": "toe",
+       "emoji": "1F9B6"
+      },
+      {
+       "word": "goes",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "au",
+     "examples": [
+      {
+       "word": "August",
+       "emoji": "1F4C5"
+      },
+      {
+       "word": "author",
+       "emoji": ""
+      }
+     ]
+    },
+    {
+     "grapheme": "a_e",
+     "examples": [
+      {
+       "word": "cake",
+       "emoji": "1F370"
+      },
+      {
+       "word": "snake",
+       "emoji": "1F40D"
+      }
+     ]
+    },
+    {
+     "grapheme": "i_e",
+     "examples": [
+      {
+       "word": "bike",
+       "emoji": "1F6B2"
+      },
+      {
+       "word": "kite",
+       "emoji": "1FA81"
+      }
+     ]
+    },
+    {
+     "grapheme": "o_e",
+     "examples": [
+      {
+       "word": "bone",
+       "emoji": "1F9B4"
+      },
+      {
+       "word": "home",
+       "emoji": "1F3E0"
+      }
+     ]
+    },
+    {
+     "grapheme": "u_e",
+     "examples": [
+      {
+       "word": "cube",
+       "emoji": "1F9CA"
+      },
+      {
+       "word": "flute",
+       "emoji": "1FA88"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "blend": [
+  [
+   "cat",
+   "cot",
+   "cut"
+  ],
+  [
+   "dog",
+   "dig",
+   "dug"
+  ],
+  [
+   "pin",
+   "pen",
+   "pan"
+  ],
+  [
+   "sun",
+   "sin",
+   "son"
+  ],
+  [
+   "hat",
+   "hot",
+   "hit"
+  ],
+  [
+   "bed",
+   "bad",
+   "bid"
+  ],
+  [
+   "map",
+   "mop",
+   "mug"
+  ],
+  [
+   "bus",
+   "bat",
+   "bun"
+  ],
+  [
+   "fish",
+   "dish",
+   "wish"
+  ],
+  [
+   "ship",
+   "shop",
+   "chip"
+  ],
+  [
+   "rain",
+   "ran",
+   "rail"
+  ],
+  [
+   "boat",
+   "bat",
+   "bolt"
+  ],
+  [
+   "tree",
+   "three",
+   "free"
+  ],
+  [
+   "moon",
+   "moan",
+   "man"
+  ],
+  [
+   "car",
+   "cat",
+   "cart"
+  ],
+  [
+   "cow",
+   "cot",
+   "coat"
+  ],
+  [
+   "bee",
+   "bed",
+   "bay"
+  ],
+  [
+   "night",
+   "net",
+   "knot"
+  ],
+  [
+   "star",
+   "stair",
+   "stir"
+  ],
+  [
+   "book",
+   "back",
+   "beak"
+  ]
+ ],
+ "sight": [
+  {
+   "list": "Pre-primer",
+   "words": [
+    "a",
+    "and",
+    "away",
+    "big",
+    "blue",
+    "can",
+    "come",
+    "down",
+    "find",
+    "for",
+    "funny",
+    "go",
+    "help",
+    "here",
+    "I",
+    "in",
+    "is",
+    "it",
+    "jump",
+    "little",
+    "look",
+    "make",
+    "me",
+    "my",
+    "not",
+    "one",
+    "play",
+    "red",
+    "run",
+    "said",
+    "see",
+    "the",
+    "three",
+    "to",
+    "two",
+    "up",
+    "we",
+    "where",
+    "yellow",
+    "you"
+   ]
+  },
+  {
+   "list": "Primer",
+   "words": [
+    "all",
+    "am",
+    "are",
+    "at",
+    "ate",
+    "be",
+    "black",
+    "brown",
+    "but",
+    "came",
+    "did",
+    "do",
+    "eat",
+    "four",
+    "get",
+    "good",
+    "have",
+    "he",
+    "into",
+    "like",
+    "must",
+    "new",
+    "no",
+    "now",
+    "on",
+    "our",
+    "out",
+    "please",
+    "pretty",
+    "ran",
+    "ride",
+    "saw",
+    "say",
+    "she",
+    "so",
+    "soon",
+    "that",
+    "there",
+    "they",
+    "this",
+    "too",
+    "under",
+    "want",
+    "was",
+    "well",
+    "went",
+    "what",
+    "white",
+    "who",
+    "will",
+    "with",
+    "yes"
+   ]
+  },
+  {
+   "list": "Grade 1",
+   "words": [
+    "after",
+    "again",
+    "an",
+    "any",
+    "as",
+    "ask",
+    "by",
+    "could",
+    "every",
+    "fly",
+    "from",
+    "give",
+    "going",
+    "had",
+    "has",
+    "her",
+    "him",
+    "his",
+    "how",
+    "just",
+    "know",
+    "let",
+    "live",
+    "may",
+    "of",
+    "old",
+    "once",
+    "open",
+    "over",
+    "put",
+    "round",
+    "some",
+    "stop",
+    "take",
+    "thank",
+    "them",
+    "then",
+    "think",
+    "walk",
+    "were",
+    "when"
+   ]
+  },
+  {
+   "list": "Grade 2",
+   "words": [
+    "always",
+    "around",
+    "because",
+    "been",
+    "before",
+    "best",
+    "both",
+    "buy",
+    "call",
+    "cold",
+    "does",
+    "don't",
+    "fast",
+    "first",
+    "five",
+    "found",
+    "gave",
+    "goes",
+    "green",
+    "its",
+    "made",
+    "many",
+    "off",
+    "or",
+    "pull",
+    "read",
+    "right",
+    "sing",
+    "sit",
+    "sleep",
+    "tell",
+    "their",
+    "these",
+    "those",
+    "upon",
+    "us",
+    "use",
+    "very",
+    "wash",
+    "which",
+    "why",
+    "wish",
+    "work",
+    "would",
+    "write",
+    "your"
+   ]
+  }
+ ],
+ "phrases": [
+  {
+   "en": "Hello!",
+   "vi": "Xin chào!",
+   "emoji": "1F44B",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "Goodbye!",
+   "vi": "Tạm biệt!",
+   "emoji": "1F44B",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "Good morning!",
+   "vi": "Chào buổi sáng!",
+   "emoji": "1F305",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "Thank you!",
+   "vi": "Cảm ơn!",
+   "emoji": "1F64F",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "You're welcome.",
+   "vi": "Không có gì.",
+   "emoji": "1F642",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "Sorry!",
+   "vi": "Xin lỗi!",
+   "emoji": "1F97A",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "My name is Bi.",
+   "vi": "Tên mình là Bi.",
+   "emoji": "1F9D2",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "What's your name?",
+   "vi": "Bạn tên là gì?",
+   "emoji": "2753",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "How are you?",
+   "vi": "Bạn khoẻ không?",
+   "emoji": "1F642",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "I'm fine, thank you.",
+   "vi": "Mình khoẻ, cảm ơn.",
+   "emoji": "1F600",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "How old are you?",
+   "vi": "Bạn mấy tuổi?",
+   "emoji": "1F382",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "I'm six.",
+   "vi": "Mình sáu tuổi.",
+   "emoji": "0036-FE0F-20E3",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "I like apples.",
+   "vi": "Mình thích táo.",
+   "emoji": "1F34E",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "Let's play!",
+   "vi": "Chơi đi!",
+   "emoji": "26BD",
+   "bands": [
+    "3-5",
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "Can I have some water, please?",
+   "vi": "Cho con xin chút nước ạ.",
+   "emoji": "1F4A7",
+   "bands": [
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "May I go to the toilet?",
+   "vi": "Con đi vệ sinh được không ạ?",
+   "emoji": "1F6BD",
+   "bands": [
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "I don't understand.",
+   "vi": "Con chưa hiểu.",
+   "emoji": "1F914",
+   "bands": [
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "Can you say it again, please?",
+   "vi": "Cô nói lại được không ạ?",
+   "emoji": "1F501",
+   "bands": [
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "What's this?",
+   "vi": "Đây là cái gì?",
+   "emoji": "2753",
+   "bands": [
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "It's a pencil.",
+   "vi": "Đây là bút chì.",
+   "emoji": "270F-FE0F",
+   "bands": [
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "What's your favourite colour?",
+   "vi": "Bạn thích màu gì nhất?",
+   "emoji": "1F3A8",
+   "bands": [
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "My favourite colour is blue.",
+   "vi": "Mình thích màu xanh dương nhất.",
+   "emoji": "1F535",
+   "bands": [
+    "6-8",
+    "9-12"
+   ]
+  },
+  {
+   "en": "Where do you live?",
+   "vi": "Bạn sống ở đâu?",
+   "emoji": "1F3E0",
+   "bands": [
+    "9-12"
+   ]
+  },
+  {
+   "en": "I live in Hanoi.",
+   "vi": "Mình sống ở Hà Nội.",
+   "emoji": "1F3D9-FE0F",
+   "bands": [
+    "9-12"
+   ]
+  },
+  {
+   "en": "Can I borrow your pen?",
+   "vi": "Cho mình mượn bút được không?",
+   "emoji": "1F58A-FE0F",
+   "bands": [
+    "9-12"
+   ]
+  },
+  {
+   "en": "Can you help me, please?",
+   "vi": "Bạn giúp mình được không?",
+   "emoji": "1F91D",
+   "bands": [
+    "9-12"
+   ]
+  },
+  {
+   "en": "I'm hungry.",
+   "vi": "Mình đói.",
+   "emoji": "1F354",
+   "bands": [
+    "9-12"
+   ]
+  },
+  {
+   "en": "What time is it?",
+   "vi": "Mấy giờ rồi?",
+   "emoji": "23F0",
+   "bands": [
+    "9-12"
+   ]
+  },
+  {
+   "en": "It's my turn.",
+   "vi": "Đến lượt mình.",
+   "emoji": "1F3B2",
+   "bands": [
+    "9-12"
+   ]
+  },
+  {
+   "en": "Well done!",
+   "vi": "Giỏi lắm!",
+   "emoji": "1F44F",
+   "bands": [
+    "9-12"
+   ]
+  }
+ ],
+ "stickers": [
+  "1F436",
+  "1F431",
+  "1F42D",
+  "1F439",
+  "1F430",
+  "1F98A",
+  "1F43B",
+  "1F43C",
+  "1F428",
+  "1F42F",
+  "1F981",
+  "1F42E",
+  "1F437",
+  "1F438",
+  "1F435",
+  "1F414",
+  "1F427",
+  "1F426",
+  "1F424",
+  "1F986",
+  "1F989",
+  "1F984",
+  "1F41D",
+  "1F98B",
+  "1F422",
+  "1F419",
+  "1F420",
+  "1F42C",
+  "1F433",
+  "1F996",
+  "1F995",
+  "1F992",
+  "1F993",
+  "1F418",
+  "1F99B",
+  "1F998",
+  "1F9A9",
+  "1F99C",
+  "1F9A5",
+  "1F994"
+ ],
+ "avatars": [
+  "1F98A",
+  "1F43C",
+  "1F981",
+  "1F42F",
+  "1F438",
+  "1F984",
+  "1F427",
+  "1F428",
+  "1F430",
+  "1F436",
+  "1F431",
+  "1F996",
+  "1F419",
+  "1F98B",
+  "1F680",
+  "2B50"
+ ]
+}

@@ -1,0 +1,854 @@
+{
+ "lessons": [
+  {
+   "id": "gl01",
+   "title": "Asking someone to repeat or slow down",
+   "titleVi": "Nhờ người khác nhắc lại hoặc nói chậm",
+   "level": "A2",
+   "whyVi": "Trong cuộc gọi quốc tế, mỗi người có giọng, tốc độ và vốn từ khác nhau. Các mô tả về English as a Lingua Franca (ELF, tiếng Anh dùng làm ngôn ngữ chung) cho thấy việc truyền được ý quan trọng hơn nói đúng từng câu, và người nói thường điều chỉnh cho nhau. Vì vậy hỏi lại không phải là yếu kém mà là kỹ năng bình thường, kể cả với người bản ngữ nói nhanh. Nếu bạn gật đầu khi chưa hiểu, một yêu cầu sai có thể đi thẳng vào bản test. Hãy hỏi lại sớm, lịch sự và nói rõ bạn cần gì.",
+   "tipsVi": [
+    "Nói rõ phần chưa hiểu: \"What was the last part?\" hữu ích hơn một tiếng \"What?\".",
+    "Một lần \"Sorry\" là đủ. Xin lỗi liên tục làm cuộc nói chuyện chậm lại.",
+    "Khi nghe số, tên hoặc từ kỹ thuật, nhờ họ viết vào chat. Nhìn chữ luôn chắc hơn nghe.",
+    "Nếu đường truyền kém, nói ngay \"the line is not clear\" thay vì đoán.",
+    "Sau khi hiểu, nói \"Thank you\" ngắn gọn để người kia biết họ đã giúp được."
+   ],
+   "phrases": [
+    {
+     "en": "Sorry, can you say that again?",
+     "vi": "Xin lỗi, bạn nói lại được không?"
+    },
+    {
+     "en": "Could you speak a little slower, please?",
+     "vi": "Bạn nói chậm lại một chút được không?"
+    },
+    {
+     "en": "Sorry, I did not catch the last word.",
+     "vi": "Xin lỗi, tôi không nghe được từ cuối."
+    },
+    {
+     "en": "Can you repeat the number, please?",
+     "vi": "Bạn nhắc lại con số được không?"
+    },
+    {
+     "en": "Sorry, you are breaking up. Can you say it again?",
+     "vi": "Xin lỗi, tiếng bị ngắt quãng. Bạn nói lại được không?"
+    },
+    {
+     "en": "Could you write it in the chat, please?",
+     "vi": "Bạn viết vào chat giúp tôi được không?"
+    },
+    {
+     "en": "Sorry, what does that word mean?",
+     "vi": "Xin lỗi, từ đó nghĩa là gì?"
+    },
+    {
+     "en": "Can you say it in a simpler way?",
+     "vi": "Bạn nói theo cách đơn giản hơn được không?"
+    },
+    {
+     "en": "I am not sure I understood. Can you say it again?",
+     "vi": "Tôi không chắc mình hiểu. Bạn nói lại được không?"
+    },
+    {
+     "en": "Sorry, the line is not clear.",
+     "vi": "Xin lỗi, đường truyền không rõ."
+    },
+    {
+     "en": "Thank you. Now I understand.",
+     "vi": "Cảm ơn bạn. Giờ tôi hiểu rồi."
+    }
+   ],
+   "practiceId": "rg01"
+  },
+  {
+   "id": "gl02",
+   "title": "Checking that you understood",
+   "titleVi": "Kiểm tra mình đã hiểu đúng chưa",
+   "level": "A2",
+   "whyVi": "Khi làm việc với người ở nhiều nước, một câu chỉ nghe hiểu một phần vẫn có thể làm bạn test sai chức năng. Trong các nghiên cứu về chiến lược giao tiếp, việc hỏi làm rõ và kiểm tra hiểu (comprehension check) được xếp cùng nhóm với những cách giúp hai bên hiểu nhau khi tiếng Anh không phải tiếng mẹ đẻ. Cách đơn giản nhất là nhắc lại ý chính bằng lời của bạn, rồi hỏi \"right?\". Người kia chỉ cần nói yes hoặc sửa lại một chi tiết. Việc này nhanh hơn nhiều so với sửa lỗi sau khi đã làm sai.",
+   "tipsVi": [
+    "Nhắc lại chỉ ba thứ: ai, cái gì, khi nào. Đừng nhắc lại cả đoạn dài.",
+    "Dùng \"Just to confirm...\" để mở đầu. Người nghe hiểu ngay bạn đang kiểm tra, không phải nghi ngờ họ.",
+    "Khi có hai khả năng, hỏi \"A or B?\" thay vì hỏi \"What do you mean?\".",
+    "Với số và ngày, luôn nhắc lại cả con số và đơn vị: \"Thursday, before lunch\".",
+    "Sau cuộc gọi, gửi lại một dòng xác nhận bằng chat hoặc email."
+   ],
+   "phrases": [
+    {
+     "en": "Just to confirm, the meeting is on Friday?",
+     "vi": "Xác nhận lại, cuộc họp vào thứ Sáu đúng không?"
+    },
+    {
+     "en": "So you mean the login page, right?",
+     "vi": "Vậy ý bạn là trang đăng nhập, đúng không?"
+    },
+    {
+     "en": "Do you mean the old version or the new one?",
+     "vi": "Ý bạn là bản cũ hay bản mới?"
+    },
+    {
+     "en": "Let me check: you need this by Monday.",
+     "vi": "Để tôi kiểm tra lại: bạn cần cái này trước thứ Hai."
+    },
+    {
+     "en": "Is that correct?",
+     "vi": "Như vậy đúng không?"
+    },
+    {
+     "en": "So the bug happens only on Android, right?",
+     "vi": "Vậy lỗi chỉ xảy ra trên Android, đúng không?"
+    },
+    {
+     "en": "Can I repeat it to be sure?",
+     "vi": "Tôi nhắc lại để chắc chắn được không?"
+    },
+    {
+     "en": "Did I understand correctly?",
+     "vi": "Tôi hiểu đúng chưa?"
+    },
+    {
+     "en": "Do you mean today or tomorrow?",
+     "vi": "Ý bạn là hôm nay hay ngày mai?"
+    },
+    {
+     "en": "OK, so I will send the test plan today.",
+     "vi": "Vậy tôi sẽ gửi kế hoạch test hôm nay."
+    }
+   ],
+   "practiceId": "rg02"
+  },
+  {
+   "id": "gl03",
+   "title": "Explaining a word you do not know",
+   "titleVi": "Giải thích khi quên hoặc không biết một từ",
+   "level": "A2",
+   "whyVi": "Ai cũng có lúc quên từ giữa cuộc họp. Nghiên cứu về chiến lược giao tiếp mô tả cách xử lý này là circumlocution, tức là diễn đạt vòng: nói công dụng, hình dạng, nơi dùng hoặc từ trái nghĩa thay cho từ bị thiếu. Trong cuộc gọi quốc tế, đây là kỹ năng rất thực tế vì người nghe cũng đang dùng tiếng Anh thứ hai và có thể đoán ra từ nếu bạn cho họ manh mối. Đừng im lặng hoặc đổi sang tiếng Việt. Hãy nói bạn quên từ, rồi mô tả bằng câu thật đơn giản.",
+   "tipsVi": [
+    "Mở đầu bằng \"I forgot the word\" để người nghe biết bạn sắp mô tả.",
+    "Mô tả theo thứ tự: nó dùng để làm gì, nó giống cái gì, nó ở đâu.",
+    "Dùng từ dễ: thing, place, person, use. Câu ngắn dễ đoán hơn câu dài.",
+    "Hỏi lại \"Do you know the word I mean?\" để biết họ có theo kịp không.",
+    "Khi họ đưa ra từ đúng, lặp lại từ đó một lần để nhớ."
+   ],
+   "phrases": [
+    {
+     "en": "I forgot the word. It is a thing you use to charge a phone.",
+     "vi": "Tôi quên từ đó. Nó là thứ dùng để sạc điện thoại."
+    },
+    {
+     "en": "It is like a charger, but it goes between the plug and the wall.",
+     "vi": "Nó giống cái sạc, nhưng nằm giữa phích cắm và tường."
+    },
+    {
+     "en": "It is the opposite of start.",
+     "vi": "Nó là từ trái nghĩa với start."
+    },
+    {
+     "en": "It is a place where you wait for a train.",
+     "vi": "Đó là nơi bạn chờ tàu."
+    },
+    {
+     "en": "You use it when you want to make a shirt flat.",
+     "vi": "Bạn dùng nó khi muốn làm phẳng áo."
+    },
+    {
+     "en": "What do you call a place where you keep bags?",
+     "vi": "Nơi để cất túi xách gọi là gì?"
+    },
+    {
+     "en": "Do you know the word I mean?",
+     "vi": "Bạn có biết từ tôi muốn nói không?"
+    },
+    {
+     "en": "Let me say it another way.",
+     "vi": "Để tôi nói theo cách khác."
+    },
+    {
+     "en": "Sorry, I do not know the English word. Can you help me?",
+     "vi": "Xin lỗi, tôi không biết từ tiếng Anh. Bạn giúp tôi được không?"
+    },
+    {
+     "en": "Yes, that is it! Thank you.",
+     "vi": "Đúng rồi, từ đó đó! Cảm ơn bạn."
+    }
+   ],
+   "practiceId": "rg03"
+  },
+  {
+   "id": "gl04",
+   "title": "Numbers, dates, times and names without mistakes",
+   "titleVi": "Số, ngày, giờ và tên: nói và nghe không nhầm",
+   "level": "A2",
+   "whyVi": "Số và tên là nơi nhầm lẫn tốn kém nhất: \"fifteen\" và \"fifty\" nghe gần giống nhau, nhất là qua đường truyền kém. Ngày tháng cũng khác nhau giữa các nước: 03/04 có thể là ngày 3 tháng 4 hoặc ngày 4 tháng 3. Giờ họp còn phụ thuộc múi giờ. Khi người nghe không phải bản ngữ, họ cũng dễ nghe sai như bạn. Vì vậy hãy luôn xác nhận bằng ít nhất hai cách, ví dụ nói số rồi đánh vần, hoặc nói ngày bằng chữ rồi viết vào chat. Chỉ mất mười giây nhưng tránh được cả buổi làm lại.",
+   "tipsVi": [
+    "Số có đuôi -teen và -ty: nói \"fifteen, one five\" và \"fifty, five zero\" để phân biệt.",
+    "Ngày tháng: nói bằng chữ, ví dụ \"the third of April\", đừng chỉ đọc \"zero three, zero four\".",
+    "Giờ họp: luôn nói thêm \"your time\" hoặc \"my time\", hoặc ghi múi giờ như UTC+7.",
+    "Tên người và mã đơn hàng: đánh vần từng chữ cái chậm, nhóm 3 đến 4 ký tự một lần.",
+    "Viết lại vào chat và nhờ người kia đọc lại một lần để kiểm tra."
+   ],
+   "phrases": [
+    {
+     "en": "Is that fifteen or fifty?",
+     "vi": "Là mười lăm hay năm mươi?"
+    },
+    {
+     "en": "Fifteen, one five. Not fifty, five zero.",
+     "vi": "Mười lăm, một năm. Không phải năm mươi, năm không."
+    },
+    {
+     "en": "Is that day first or month first?",
+     "vi": "Đó là ngày trước hay tháng trước?"
+    },
+    {
+     "en": "Which time zone? Your time or my time?",
+     "vi": "Múi giờ nào? Giờ của bạn hay giờ của tôi?"
+    },
+    {
+     "en": "Is that in the morning or in the afternoon?",
+     "vi": "Đó là buổi sáng hay buổi chiều?"
+    },
+    {
+     "en": "Can you write the date in the chat, please?",
+     "vi": "Bạn viết ngày vào chat giúp tôi được không?"
+    },
+    {
+     "en": "Can you spell that, please?",
+     "vi": "Bạn đánh vần giúp tôi được không?"
+    },
+    {
+     "en": "Let me spell my name for you.",
+     "vi": "Để tôi đánh vần tên của tôi cho bạn."
+    },
+    {
+     "en": "Let me repeat the date and time to be sure.",
+     "vi": "Để tôi nhắc lại ngày giờ cho chắc."
+    },
+    {
+     "en": "I will say the number again: one, five, zero.",
+     "vi": "Tôi sẽ nói lại con số: một, năm, không."
+    }
+   ],
+   "practiceId": "rg04"
+  },
+  {
+   "id": "gl05",
+   "title": "Buying time to think",
+   "titleVi": "Câu kéo dài thời gian để suy nghĩ",
+   "level": "A2",
+   "whyVi": "Khi ai đó hỏi bất ngờ bằng tiếng Anh, bạn cần thời gian để hiểu câu hỏi, tìm ý và tìm từ. Người nói tiếng Anh thường dùng những câu như \"Let me think\" hoặc \"Good question\" để làm việc đó. Chúng cho bạn vài giây mà người nghe không thấy bạn bí. Điều này quan trọng hơn khi bạn làm việc với đồng nghiệp quốc tế: im lặng quá lâu trên cuộc gọi dễ bị hiểu là mạng hỏng hoặc bạn không nghe thấy. Hãy học vài câu cố định và dùng chúng thật tự nhiên.",
+   "tipsVi": [
+    "Dùng một câu đệm ngắn trước khi trả lời: \"Good question. Give me a second.\"",
+    "Nếu cần lâu hơn, nói rõ bao lâu: \"I need a few minutes to check.\" Đừng để người kia chờ không biết bao giờ.",
+    "Khi chưa chắc, đừng đoán. Nói \"I am not sure yet\" rồi hẹn giờ trả lời.",
+    "Có thể hẹn trả lời bằng email hoặc chat. Điều này hoàn toàn bình thường trong công việc.",
+    "Tránh \"um... um...\" kéo dài. Một câu đệm trọn vẹn nghe chuyên nghiệp hơn."
+   ],
+   "phrases": [
+    {
+     "en": "Good question. Give me a second.",
+     "vi": "Câu hỏi hay. Cho tôi một giây."
+    },
+    {
+     "en": "Let me think for a moment.",
+     "vi": "Để tôi suy nghĩ một chút."
+    },
+    {
+     "en": "Let me look at my notes.",
+     "vi": "Để tôi xem ghi chú của tôi."
+    },
+    {
+     "en": "I am not sure yet. Can I answer later today?",
+     "vi": "Tôi chưa chắc. Tôi trả lời sau trong hôm nay được không?"
+    },
+    {
+     "en": "I need a few minutes to check.",
+     "vi": "Tôi cần vài phút để kiểm tra."
+    },
+    {
+     "en": "Sorry, I am looking for the right word.",
+     "vi": "Xin lỗi, tôi đang tìm đúng từ."
+    },
+    {
+     "en": "Let me check with the team and come back to you.",
+     "vi": "Để tôi hỏi nhóm rồi trả lời bạn."
+    },
+    {
+     "en": "One moment, please.",
+     "vi": "Vui lòng chờ một chút."
+    },
+    {
+     "en": "Can I send you the answer by email?",
+     "vi": "Tôi gửi câu trả lời qua email được không?"
+    },
+    {
+     "en": "Let me think about it and reply tomorrow.",
+     "vi": "Để tôi suy nghĩ và trả lời vào ngày mai."
+    }
+   ],
+   "practiceId": "rg05"
+  },
+  {
+   "id": "gl06",
+   "title": "Speaking simply so everyone understands",
+   "titleVi": "Nói đơn giản để ai cũng hiểu",
+   "level": "B1",
+   "whyVi": "Khi bạn nói với người từ nhiều nước, một câu ngắn và rõ nghe hiểu dễ hơn một câu dài và khéo. Các mô tả về English as a Lingua Franca cho thấy người nói thường tự điều chỉnh để người kia theo kịp, và với bạn đó là điều tốt: bạn không cần dùng tiếng Anh \"hay\", chỉ cần tiếng Anh rõ. Thành ngữ như \"touch base\" hay \"on the same page\" có thể làm người nghe không phải bản ngữ bối rối. Hãy chọn từ thông dụng, mỗi câu một ý, và kiểm tra xem người nghe có theo kịp không.",
+   "tipsVi": [
+    "Mỗi câu một ý chính. Dùng \"because\", \"so\", \"then\" nối ý thay vì câu có nhiều mệnh đề lồng nhau.",
+    "Thay thành ngữ bằng từ đơn giản: \"touch base\" -> \"talk\", \"ballpark\" -> \"rough number\".",
+    "Nói theo thứ tự thời gian: first, then, after that. Người nghe dễ theo hơn.",
+    "Cho ví dụ cụ thể và con số rõ ràng thay vì mô tả chung chung.",
+    "Hỏi \"Is this clear?\" sau phần quan trọng và gửi chi tiết bằng văn bản sau cuộc gọi."
+   ],
+   "phrases": [
+    {
+     "en": "Let me say this in a simple way.",
+     "vi": "Để tôi nói điều này theo cách đơn giản."
+    },
+    {
+     "en": "I will keep it simple: the feature works, but it is slow.",
+     "vi": "Tôi sẽ nói đơn giản: tính năng chạy được nhưng chậm."
+    },
+    {
+     "en": "First, I open the page. Then I click the button. After that, I wait.",
+     "vi": "Đầu tiên tôi mở trang. Sau đó tôi bấm nút. Rồi tôi chờ."
+    },
+    {
+     "en": "In short, the page is slow because the data is too big.",
+     "vi": "Tóm lại, trang chậm vì dữ liệu quá lớn."
+    },
+    {
+     "en": "We have two options. Option one is faster. Option two is safer.",
+     "vi": "Chúng ta có hai lựa chọn. Một nhanh hơn. Hai an toàn hơn."
+    },
+    {
+     "en": "The main point is that we cannot release on Friday.",
+     "vi": "Ý chính là chúng ta không thể phát hành vào thứ Sáu."
+    },
+    {
+     "en": "Let me give you an example.",
+     "vi": "Để tôi cho bạn một ví dụ."
+    },
+    {
+     "en": "Is my English clear, or should I say it in a different way?",
+     "vi": "Tiếng Anh của tôi có rõ không, hay tôi nên nói cách khác?"
+    },
+    {
+     "en": "Do you want more detail, or is this enough?",
+     "vi": "Bạn muốn thêm chi tiết hay thế này là đủ?"
+    },
+    {
+     "en": "I will send the details in writing after the call.",
+     "vi": "Tôi sẽ gửi chi tiết bằng văn bản sau cuộc gọi."
+    },
+    {
+     "en": "Please stop me if I speak too fast.",
+     "vi": "Hãy ngắt lời tôi nếu tôi nói quá nhanh."
+    }
+   ],
+   "practiceId": "rg06"
+  },
+  {
+   "id": "gl07",
+   "title": "Interrupting politely and taking turns on calls",
+   "titleVi": "Ngắt lời lịch sự và chia lượt nói trong cuộc gọi",
+   "level": "B1",
+   "whyVi": "Trên cuộc gọi video bạn không thấy rõ nét mặt, và độ trễ làm người ta nói chồng lên nhau. Ở nhiều nơi làm việc, việc xen vào ngắn khi người khác đang nói là bình thường; ở những nơi khác, mọi người chờ người nói dừng hẳn mới lên tiếng. Vì vậy bạn không thể đoán trước, và cách an toàn là báo hiệu rõ rằng bạn muốn nói. Với người Việt, vấn đề thường là chờ quá lâu nên không bao giờ có lượt. Học vài câu ngắt lời lịch sự và biết dùng chat hoặc nút giơ tay sẽ giúp bạn được nghe.",
+   "tipsVi": [
+    "Báo hiệu trước khi nói: \"Sorry to interrupt...\" hoặc \"Can I add something?\" rồi mới nói ý.",
+    "Gọi tên người đang nói khi cần chen vào, ví dụ \"Anna, can I add something?\".",
+    "Nếu họ nói dài, dùng nút giơ tay hoặc gõ câu hỏi vào chat để khỏi cắt lời.",
+    "Khi bạn bị ngắt, nói \"May I finish my point?\" một cách bình tĩnh rồi nói tiếp.",
+    "Đề nghị nghe mọi người trước khi quyết định, đặc biệt với người ít nói."
+   ],
+   "phrases": [
+    {
+     "en": "Sorry to interrupt, can I add something?",
+     "vi": "Xin lỗi vì ngắt lời, tôi bổ sung một điều được không?"
+    },
+    {
+     "en": "Before we continue, can I ask a quick question?",
+     "vi": "Trước khi tiếp tục, tôi hỏi nhanh một câu được không?"
+    },
+    {
+     "en": "Let me stop you there for a second, because I want to check something.",
+     "vi": "Cho tôi dừng bạn một chút vì tôi muốn kiểm tra điều này."
+    },
+    {
+     "en": "Sorry, can I go back to the last point?",
+     "vi": "Xin lỗi, tôi quay lại điểm trước được không?"
+    },
+    {
+     "en": "Sorry, may I finish my point?",
+     "vi": "Xin lỗi, tôi nói hết ý của mình được không?"
+    },
+    {
+     "en": "Can we hear from everyone before we decide?",
+     "vi": "Chúng ta nghe ý kiến mọi người trước khi quyết định được không?"
+    },
+    {
+     "en": "I will write my question in the chat.",
+     "vi": "Tôi sẽ viết câu hỏi vào chat."
+    },
+    {
+     "en": "Sorry, I think you are on mute.",
+     "vi": "Xin lỗi, hình như bạn đang tắt tiếng."
+    },
+    {
+     "en": "Please go ahead. I will wait.",
+     "vi": "Mời bạn nói. Tôi sẽ chờ."
+    },
+    {
+     "en": "Could I just add one thing before we move on?",
+     "vi": "Tôi bổ sung một điều trước khi chuyển sang phần khác được không?"
+    }
+   ],
+   "practiceId": "rg07"
+  },
+  {
+   "id": "gl08",
+   "title": "Small talk that works in any country",
+   "titleVi": "Small talk phù hợp ở mọi quốc gia",
+   "level": "B1",
+   "whyVi": "Vài phút trò chuyện trước cuộc họp giúp mọi người thoải mái, và với người ở nhiều nước, nó cũng là lúc bạn làm quen với cách nói của họ. Nhưng chủ đề nào là an toàn thì khác nhau giữa các nơi và các cá nhân. Thời tiết, công việc, đồ ăn, du lịch và sở thích thường ổn. Chính trị, tôn giáo, lương, tuổi hoặc chuyện gia đình có thể làm người kia khó chịu, dù bạn hỏi với ý tốt. Hãy giữ câu hỏi mở, ngắn, và sẵn sàng đổi chủ đề nếu thấy người kia ngần ngại.",
+   "tipsVi": [
+    "Chủ đề thường an toàn: thời tiết, giờ giấc ở chỗ họ, đồ ăn, du lịch, sở thích, công việc chung.",
+    "Chủ đề dễ rủi ro: chính trị, tôn giáo, tiền lương, tuổi, cân nặng, chuyện gia đình. Hãy để họ tự kể nếu muốn.",
+    "Hỏi câu mở (How, What, Where) và lắng nghe. Nhắc lại một từ họ vừa nói để cho thấy bạn quan tâm.",
+    "Tránh đùa về một quốc gia hoặc văn hóa, kể cả khi bạn nghĩ nó vô hại.",
+    "Nếu bị hỏi điều bạn không muốn trả lời, từ chối lịch sự rồi chuyển chủ đề ngay."
+   ],
+   "phrases": [
+    {
+     "en": "How is the weather where you are today?",
+     "vi": "Hôm nay thời tiết chỗ bạn thế nào?"
+    },
+    {
+     "en": "Where are you joining from today?",
+     "vi": "Hôm nay bạn tham gia từ đâu?"
+    },
+    {
+     "en": "What time is it there now? It must be early.",
+     "vi": "Bên bạn mấy giờ rồi? Chắc còn sớm."
+    },
+    {
+     "en": "Have you ever been to Vietnam?",
+     "vi": "Bạn đã bao giờ đến Việt Nam chưa?"
+    },
+    {
+     "en": "I can recommend a good place for pho if you visit.",
+     "vi": "Nếu bạn đến, tôi có thể giới thiệu một quán phở ngon."
+    },
+    {
+     "en": "Did you have a good weekend?",
+     "vi": "Cuối tuần của bạn vui không?"
+    },
+    {
+     "en": "Do you have any plans for the holiday?",
+     "vi": "Bạn có kế hoạch gì cho kỳ nghỉ không?"
+    },
+    {
+     "en": "How long have you worked on this product?",
+     "vi": "Bạn làm việc với sản phẩm này bao lâu rồi?"
+    },
+    {
+     "en": "That sounds interesting. Tell me more.",
+     "vi": "Nghe thú vị đấy. Kể thêm cho tôi nghe."
+    },
+    {
+     "en": "I would rather not talk about that. Can we talk about something else?",
+     "vi": "Tôi không muốn nói về chuyện đó. Mình nói chuyện khác được không?"
+    },
+    {
+     "en": "It was nice to talk with you. See you in the meeting.",
+     "vi": "Rất vui được nói chuyện với bạn. Hẹn gặp trong cuộc họp."
+    },
+    {
+     "en": "What do you like to do after work?",
+     "vi": "Bạn thích làm gì sau giờ làm?"
+    }
+   ],
+   "practiceId": "rg08"
+  },
+  {
+   "id": "gl09",
+   "title": "Being understood: the pronunciation that matters most",
+   "titleVi": "Để được hiểu: những điểm phát âm quan trọng nhất",
+   "level": "B1",
+   "whyVi": "Jenkins đề xuất Lingua Franca Core (LFC): khi người không phải bản ngữ nói chuyện với nhau, một số đặc điểm phát âm ảnh hưởng đến việc hiểu nhiều hơn những điểm khác. Nhóm chính gồm phần lớn phụ âm, không bỏ phụ âm ở đầu từ, độ dài nguyên âm (kit và kid) và nhấn đúng từ chính trong câu. Âm th hay nhịp câu thì ít quan trọng hơn. Cần nói thật: dữ liệu gốc khá nhỏ và vẫn có tranh luận, nên hãy xem đây là gợi ý để chọn thứ tự luyện, không phải luật. Mục tiêu là được hiểu, không phải giọng bản ngữ.",
+   "tipsVi": [
+    "Luyện theo thứ tự: phụ âm cuối và cụm phụ âm đầu, độ dài nguyên âm, rồi nhấn từ chính trong câu. Âm th để sau.",
+    "Phụ âm cuối: nói rõ nhẹ âm cuối của test, bug, back, build. \"bag\" và \"back\" khác nhau chủ yếu ở âm cuối.",
+    "Đuôi -s và -ed: bugs, tests, tested, fixed. Người Việt hay bỏ, hãy tập cả cụm \"two bugs\", \"I fixed it\".",
+    "Cụm đầu từ như street, sprint, screen, spec: đừng bỏ s và đừng chèn thêm nguyên âm. Tập chậm rồi tăng tốc.",
+    "Nguyên âm dài và ngắn: ship và sheep, bit và beat. Trọng âm từ dài như develop, document: LFC xếp ngoài phần chính, nhưng nếu người nghe không hiểu, hãy thử đổi chỗ nhấn."
+   ],
+   "phrases": [
+    {
+     "en": "Do you mean \"bag\" or \"back\"?",
+     "vi": "Ý bạn là \"bag\" hay \"back\"?"
+    },
+    {
+     "en": "I said \"back\", with a k sound at the end.",
+     "vi": "Tôi nói \"back\", có âm k ở cuối."
+    },
+    {
+     "en": "I said \"fixed\", with a t sound at the end.",
+     "vi": "Tôi nói \"fixed\", có âm t ở cuối."
+    },
+    {
+     "en": "I said \"ship\", the short sound, not \"sheep\".",
+     "vi": "Tôi nói \"ship\", âm ngắn, không phải \"sheep\"."
+    },
+    {
+     "en": "Let me spell it, letter by letter.",
+     "vi": "Để tôi đánh vần từng chữ cái."
+    },
+    {
+     "en": "The stress is on the second syllable: de-VEL-op.",
+     "vi": "Trọng âm ở âm tiết thứ hai: de-VEL-op."
+    },
+    {
+     "en": "Sorry, my pronunciation is not perfect. Let me say it slowly.",
+     "vi": "Xin lỗi, phát âm của tôi chưa hoàn hảo. Để tôi nói chậm."
+    },
+    {
+     "en": "Can you say that word again? I want to hear the ending.",
+     "vi": "Bạn nói lại từ đó được không? Tôi muốn nghe âm cuối."
+    },
+    {
+     "en": "Let me use a simpler word.",
+     "vi": "Để tôi dùng một từ đơn giản hơn."
+    },
+    {
+     "en": "Do you mean \"test\" or \"tests\"?",
+     "vi": "Ý bạn là \"test\" hay \"tests\"?"
+    }
+   ],
+   "practiceId": "rg09"
+  },
+  {
+   "id": "gl10",
+   "title": "Agreeing and disagreeing across cultures",
+   "titleVi": "Đồng ý và không đồng ý giữa các nền văn hóa",
+   "level": "B2",
+   "whyVi": "Ở nhiều nơi làm việc, nói thẳng \"I disagree\" được xem là rõ ràng và tôn trọng thời gian của nhau. Ở nhiều nơi khác, người ta ưu tiên cách nói gián tiếp để giữ hòa khí. Cả hai đều hợp lý, và từng cá nhân có thể không theo xu hướng chung, nên đừng đoán qua quốc tịch. Với QA, bất đồng về rủi ro và độ ưu tiên là chuyện hằng ngày. Bạn cần cách nói vừa rõ nội dung vừa không làm người kia mất mặt. Một khung dễ nhớ: ghi nhận ý, nêu điểm khác, đưa lý do, rồi đề xuất.",
+   "tipsVi": [
+    "Tách ý kiến khỏi con người: nói \"I see it differently\" thay vì \"You are wrong\".",
+    "Khung bốn bước: ghi nhận (I see your point), nêu khác biệt (but...), lý do (because the data...), đề xuất (what if we...).",
+    "Với người nói thẳng, bạn cũng có thể nói thẳng hơn mà vẫn lịch sự. Đừng nghĩ họ thô lỗ.",
+    "Với người nói gián tiếp, hãy hỏi thêm để nghe lý do thật: \"Could you help me understand...?\".",
+    "Khi chưa đồng ý hẳn, nhìn vào dữ liệu và ghi lại quyết định cùng rủi ro bằng văn bản."
+   ],
+   "phrases": [
+    {
+     "en": "I see your point, but I see it a little differently.",
+     "vi": "Tôi hiểu ý bạn, nhưng tôi nhìn hơi khác."
+    },
+    {
+     "en": "I partly agree, although I am worried about the risk.",
+     "vi": "Tôi đồng ý một phần, dù tôi lo về rủi ro."
+    },
+    {
+     "en": "That makes sense. Could we also consider another option?",
+     "vi": "Nghe hợp lý. Mình cân nhắc thêm một lựa chọn khác được không?"
+    },
+    {
+     "en": "I am not sure that would work, because the test data is limited.",
+     "vi": "Tôi không chắc cách đó hiệu quả vì dữ liệu test còn hạn chế."
+    },
+    {
+     "en": "With respect, I think the risk is higher than we expect.",
+     "vi": "Xin phép nói, tôi nghĩ rủi ro cao hơn chúng ta dự đoán."
+    },
+    {
+     "en": "I would like to understand your reasoning a bit more.",
+     "vi": "Tôi muốn hiểu thêm lập luận của bạn."
+    },
+    {
+     "en": "I agree with the goal, but not with the approach.",
+     "vi": "Tôi đồng ý với mục tiêu nhưng không đồng ý với cách làm."
+    },
+    {
+     "en": "Could you help me understand why this is the priority?",
+     "vi": "Bạn giúp tôi hiểu vì sao đây là ưu tiên được không?"
+    },
+    {
+     "en": "Let us look at the data first, then decide.",
+     "vi": "Mình xem dữ liệu trước rồi hãy quyết định."
+    },
+    {
+     "en": "That is a fair concern. Here is what I propose.",
+     "vi": "Đó là một lo ngại chính đáng. Đây là đề xuất của tôi."
+    },
+    {
+     "en": "I am happy to go with that, as long as we record the risk.",
+     "vi": "Tôi sẵn sàng theo cách đó, miễn là chúng ta ghi lại rủi ro."
+    }
+   ],
+   "practiceId": "rg10"
+  },
+  {
+   "id": "gl11",
+   "title": "Fixing a misunderstanding",
+   "titleVi": "Sửa một hiểu nhầm",
+   "level": "B2",
+   "whyVi": "Hiểu nhầm có thể đến từ việc mỗi người hiểu một từ theo cách khác: \"done\", \"ready\", \"soon\", \"tomorrow\". Các mô tả về chiến lược giao tiếp trong English as a Lingua Franca xếp việc hỏi làm rõ và nói lại theo cách khác vào nhóm cách xử lý chính. Điều quan trọng là sửa mà không đổ lỗi cho ai: nhận một phần trách nhiệm, nói lại điều bạn muốn nói, rồi thống nhất cách dùng từ. Với QA, một chữ \"done\" hiểu khác nhau có thể đưa lỗi lên production. Vì vậy cách sửa cần nhanh, rõ và được ghi lại.",
+   "tipsVi": [
+    "Báo hiệu sớm: \"I think we may be talking about different things\" nhẹ nhàng hơn \"You misunderstood\".",
+    "Nói lại điều bạn muốn nói bằng từ cụ thể: \"I meant tested, not released\".",
+    "Nhận phần của mình khi đúng: \"I should have been clearer\". Việc này làm người kia dễ nhận phần của họ.",
+    "Thống nhất từ khóa: hỏi \"By ready, do you mean...?\" rồi ghi định nghĩa vào ticket hoặc tài liệu.",
+    "Nhờ họ nhắc lại để kiểm tra, rồi gửi tóm tắt bằng văn bản."
+   ],
+   "phrases": [
+    {
+     "en": "I think we may be talking about different things.",
+     "vi": "Tôi nghĩ chúng ta đang nói về hai việc khác nhau."
+    },
+    {
+     "en": "Sorry, I think I was not clear. What I meant was the staging server.",
+     "vi": "Xin lỗi, tôi nói chưa rõ. Ý tôi là server staging."
+    },
+    {
+     "en": "Let me rephrase that.",
+     "vi": "Để tôi diễn đạt lại."
+    },
+    {
+     "en": "Let me go back a step. Which version are we talking about?",
+     "vi": "Để tôi quay lại một bước. Chúng ta đang nói về phiên bản nào?"
+    },
+    {
+     "en": "I think there was a misunderstanding. Can we clear it up?",
+     "vi": "Tôi nghĩ có hiểu nhầm. Mình làm rõ nhé?"
+    },
+    {
+     "en": "When I said \"done\", I meant tested, not released.",
+     "vi": "Khi tôi nói \"done\", ý tôi là đã test, chưa phát hành."
+    },
+    {
+     "en": "Could you tell me what you understood, so I can check?",
+     "vi": "Bạn cho tôi biết bạn hiểu thế nào để tôi kiểm tra được không?"
+    },
+    {
+     "en": "Sorry, I got that wrong. Thank you for correcting me.",
+     "vi": "Xin lỗi, tôi nhầm. Cảm ơn bạn đã sửa."
+    },
+    {
+     "en": "To avoid confusion, I will send a short summary in writing.",
+     "vi": "Để tránh nhầm lẫn, tôi sẽ gửi một bản tóm tắt ngắn bằng văn bản."
+    },
+    {
+     "en": "That is my mistake. I should have been clearer.",
+     "vi": "Đó là lỗi của tôi. Lẽ ra tôi phải nói rõ hơn."
+    },
+    {
+     "en": "By \"ready\", do you mean tested or released?",
+     "vi": "Khi nói \"ready\", ý bạn là đã test hay đã phát hành?"
+    },
+    {
+     "en": "It seems we understood this differently.",
+     "vi": "Có vẻ chúng ta hiểu việc này khác nhau."
+    }
+   ],
+   "practiceId": "rg11"
+  },
+  {
+   "id": "gl12",
+   "title": "Summarising and confirming next steps",
+   "titleVi": "Tóm tắt và xác nhận bước tiếp theo",
+   "level": "B2",
+   "whyVi": "Cuối một cuộc họp nhiều nước, mỗi người dễ rời đi với một phiên bản khác nhau của điều đã quyết, nhất là khi có người chưa theo kịp vì tiếng Anh không phải tiếng mẹ đẻ. Một bản tóm tắt ngắn gồm việc cần làm, người phụ trách và hạn chót cho mọi người cơ hội sửa nếu hiểu sai. Đây cũng là một dạng kiểm tra hiểu (comprehension check). Văn bản giúp cả người đọc chậm hơn nói. Với QA, đây là cách để lỗi cần sửa và ngày phát hành không bị \"mỗi người hiểu một kiểu\".",
+   "tipsVi": [
+    "Dùng khung cố định: việc gì, ai làm, trước khi nào. Ba mục này đủ cho hầu hết cuộc họp.",
+    "Nói ngày kèm thứ và múi giờ: \"Friday, end of day, your time\".",
+    "Hỏi \"Did I miss anything?\" để mọi người có cơ hội bổ sung hoặc sửa.",
+    "Nếu việc nào chưa có người nhận, hỏi thẳng \"Who is the owner of this action?\".",
+    "Gửi email theo dõi trong vòng một ngày và mời mọi người trả lời nếu có gì sai."
+   ],
+   "phrases": [
+    {
+     "en": "Let me summarise what we agreed.",
+     "vi": "Để tôi tóm tắt những điều chúng ta đã thống nhất."
+    },
+    {
+     "en": "To sum up, we have three action items.",
+     "vi": "Tóm lại, chúng ta có ba việc cần làm."
+    },
+    {
+     "en": "Minh will send the test report by Wednesday.",
+     "vi": "Minh sẽ gửi báo cáo test trước thứ Tư."
+    },
+    {
+     "en": "I will update the ticket and share the notes today.",
+     "vi": "Tôi sẽ cập nhật ticket và chia sẻ ghi chú hôm nay."
+    },
+    {
+     "en": "Does that match your understanding?",
+     "vi": "Điều đó có khớp với cách bạn hiểu không?"
+    },
+    {
+     "en": "Did I miss anything?",
+     "vi": "Tôi có bỏ sót gì không?"
+    },
+    {
+     "en": "Who is the owner of this action?",
+     "vi": "Ai là người phụ trách việc này?"
+    },
+    {
+     "en": "By when can we expect it?",
+     "vi": "Chúng ta có thể mong đợi nó trước khi nào?"
+    },
+    {
+     "en": "Let me confirm the deadline: Friday, end of day, your time.",
+     "vi": "Để tôi xác nhận hạn chót: thứ Sáu, hết ngày, theo giờ của bạn."
+    },
+    {
+     "en": "I will send a follow-up email with the decisions and owners.",
+     "vi": "Tôi sẽ gửi email theo dõi kèm các quyết định và người phụ trách."
+    },
+    {
+     "en": "If anything is wrong, please reply by tomorrow.",
+     "vi": "Nếu có gì sai, vui lòng trả lời trước ngày mai."
+    },
+    {
+     "en": "We will check progress again on Monday.",
+     "vi": "Chúng ta sẽ kiểm tra tiến độ lại vào thứ Hai."
+    }
+   ],
+   "practiceId": "rg12"
+  },
+  {
+   "id": "gl13",
+   "title": "Reading between the lines: indirect no, hedging and silence",
+   "titleVi": "Đọc ẩn ý: lời từ chối gián tiếp, cách nói giảm và sự im lặng",
+   "level": "C1",
+   "whyVi": "Ở nhiều nơi làm việc, từ chối thẳng bị coi là thiếu tế nhị, nên một lời \"no\" có thể nghe như \"That might be difficult\", \"We will consider it\" hoặc một khoảng im lặng. Ở những nơi khác, các câu đó đúng nghĩa đen. Bạn không thể biết chắc, và cũng không nên đoán chỉ dựa vào quốc tịch của người đối diện. Cách an toàn là hỏi câu mở, hỏi mốc cụ thể và tạo cho người kia một cách nói \"no\" mà không mất mặt. Đây là xu hướng chung ở nhiều nơi, không phải quy tắc cho từng người.",
+   "tipsVi": [
+    "Cụm như \"That might be difficult\", \"Maybe later\", \"We will look into it\" có thể là lời từ chối lịch sự. Đừng vội xem là \"có\".",
+    "Hỏi câu mở thay vì yes/no: \"What would make this possible?\", \"What would a realistic timeline look like?\".",
+    "Im lặng có thể là đang suy nghĩ, đang cân nhắc hoặc khó nói. Cho thời gian, đừng lấp đầy ngay.",
+    "Đề nghị kênh riêng: nói chuyện một-một hoặc hỏi bằng văn bản giúp người ngại nói \"no\" trước đám đông.",
+    "Kiểm chứng bằng hành động cụ thể: ai làm, ngày nào. Nếu không có ngày và người, rất có thể câu trả lời là chưa."
+   ],
+   "phrases": [
+    {
+     "en": "I may be reading this wrongly, but it sounds like you have reservations.",
+     "vi": "Có thể tôi hiểu sai, nhưng nghe như bạn còn băn khoăn."
+    },
+    {
+     "en": "Could we agree a date to come back to this?",
+     "vi": "Chúng ta thống nhất một ngày để quay lại việc này được không?"
+    },
+    {
+     "en": "Could you tell me what a realistic timeline would look like?",
+     "vi": "Bạn cho tôi biết một mốc thời gian thực tế sẽ ra sao được không?"
+    },
+    {
+     "en": "Please take your time. There is no rush for an answer.",
+     "vi": "Bạn cứ thong thả. Không cần vội trả lời."
+    },
+    {
+     "en": "Would it be easier to talk about this one to one?",
+     "vi": "Nói chuyện riêng về việc này có dễ hơn không?"
+    },
+    {
+     "en": "Let me check I have understood: are you saying this is a no for now?",
+     "vi": "Để tôi kiểm tra lại: ý bạn là lúc này chưa được, đúng không?"
+    },
+    {
+     "en": "I hear some hesitation. Is there a concern we have not discussed?",
+     "vi": "Tôi nghe có chút e dè. Có lo ngại nào chúng ta chưa bàn không?"
+    },
+    {
+     "en": "I would value your honest view, even if it is not what I hoped to hear.",
+     "vi": "Tôi trân trọng ý kiến thẳng thắn của bạn, kể cả khi không như tôi mong."
+    },
+    {
+     "en": "No problem at all if this is not the right moment.",
+     "vi": "Không sao cả nếu lúc này chưa phải thời điểm phù hợp."
+    },
+    {
+     "en": "I do not want to put you on the spot, so I will send the question in writing.",
+     "vi": "Tôi không muốn làm bạn khó xử nên sẽ gửi câu hỏi bằng văn bản."
+    },
+    {
+     "en": "When you say it might be difficult, what would make it possible?",
+     "vi": "Khi bạn nói việc đó có thể khó, điều gì sẽ làm nó khả thi?"
+    },
+    {
+     "en": "Let me give you time to think. I will follow up by email.",
+     "vi": "Để tôi cho bạn thời gian suy nghĩ. Tôi sẽ liên hệ lại qua email."
+    }
+   ],
+   "practiceId": "rg13"
+  },
+  {
+   "id": "gl14",
+   "title": "Running a meeting with people from many countries",
+   "titleVi": "Điều hành cuộc họp có người từ nhiều quốc gia",
+   "level": "C1",
+   "whyVi": "Khi chủ trì một cuộc họp có người từ nhiều nước, bạn là người tạo chỗ cho mọi người lên tiếng. Có người nói nhiều và nhanh, có người cần thời gian chuẩn bị câu bằng tiếng Anh nên nói ít, và có người đang họp vào giờ rất khuya. Mời đích danh, chia lượt, cho phép trả lời bằng chat, nói chậm và rõ giúp tất cả theo kịp. Điều này khớp với ý của English as a Lingua Franca: các bên điều chỉnh cho nhau. Với QA, một cảnh báo về rủi ro có thể bị bỏ sót nếu người giữ thông tin đó không có lượt nói.",
+   "tipsVi": [
+    "Gửi agenda và tài liệu trước. Người cần thời gian đọc bằng tiếng Anh sẽ tham gia tốt hơn.",
+    "Nói giờ họp kèm múi giờ cho từng nơi, và thay đổi giờ họp luân phiên nếu có thể.",
+    "Mời đích danh người ít nói bằng câu hỏi mở, và cho phép trả lời bằng chat nếu họ thấy dễ hơn.",
+    "Với người nói nhiều: cảm ơn, tóm tắt ý của họ, rồi chuyển lượt. \"Let us park that\" là cách đẹp để hoãn một chủ đề.",
+    "Ghi chú vào chat hoặc tài liệu chung trong khi họp, và gửi lại sau cuộc gọi."
+   ],
+   "phrases": [
+    {
+     "en": "Welcome, everyone. Let me check we can all hear and see each other.",
+     "vi": "Chào mừng mọi người. Để tôi kiểm tra xem ai cũng nghe và thấy nhau không."
+    },
+    {
+     "en": "Let me check the time zones so nobody is up too late.",
+     "vi": "Để tôi kiểm tra múi giờ để không ai phải thức quá khuya."
+    },
+    {
+     "en": "We have an hour, so please keep your updates to two minutes.",
+     "vi": "Chúng ta có một giờ, nên xin mọi người giữ phần cập nhật trong hai phút."
+    },
+    {
+     "en": "I would like to hear from those who have not spoken yet.",
+     "vi": "Tôi muốn nghe từ những người chưa phát biểu."
+    },
+    {
+     "en": "Thanks, that is useful. Let me make sure everyone has had a chance to comment.",
+     "vi": "Cảm ơn, rất hữu ích. Để tôi đảm bảo mọi người đều có cơ hội góp ý."
+    },
+    {
+     "en": "Let us park that for now and come back to it at the end.",
+     "vi": "Mình tạm gác việc đó và quay lại cuối buổi."
+    },
+    {
+     "en": "I will capture the notes in the chat so everyone can follow.",
+     "vi": "Tôi sẽ ghi chú vào chat để mọi người theo kịp."
+    },
+    {
+     "en": "Let us take this one at a time so that everyone can follow.",
+     "vi": "Mình làm từng việc một để mọi người theo kịp."
+    },
+    {
+     "en": "To keep it fair, I will ask for comments in turn.",
+     "vi": "Để công bằng, tôi sẽ mời góp ý lần lượt."
+    },
+    {
+     "en": "Could you put that in writing too, in case anyone missed a word?",
+     "vi": "Bạn viết ra luôn được không, phòng khi ai đó bỏ lỡ một từ?"
+    },
+    {
+     "en": "We are over time, so I suggest we continue offline.",
+     "vi": "Chúng ta đã quá giờ, nên tôi đề nghị tiếp tục ngoài cuộc họp."
+    },
+    {
+     "en": "I will share the notes after the call.",
+     "vi": "Tôi sẽ chia sẻ ghi chú sau cuộc gọi."
+    }
+   ],
+   "practiceId": "rg14"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Keep progress and settings; leave out the AI model, audio packs and the crash log. -->
+<full-backup-content>
+    <exclude domain="external" path="." />
+    <exclude domain="file" path="audio/" />
+    <exclude domain="file" path="crash.log" />
+</full-backup-content>

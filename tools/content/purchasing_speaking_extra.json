@@ -1,0 +1,436 @@
+{
+ "stories": [
+  {
+   "id": "m_pu01",
+   "title": "The wrong colour",
+   "level": "A2",
+   "story": "Linh was a buyer at a phone shop in Hanoi. One Monday she ordered one hundred iPhones from a distributor. She wanted fifty black and fifty white. On Wednesday the boxes arrived. Linh opened the first box. The phone was pink. She opened the second box. It was pink too. All one hundred phones were pink. Linh called the distributor. The sales rep said sorry and promised new phones on Friday. But on Thursday something strange happened. Thirty customers came to the shop and asked for a pink iPhone. Linh smiled and called the distributor again. She said, \"Please don't take them back.\"",
+   "questions": [
+    {
+     "q": "Was Linh a buyer?",
+     "answer": "Yes, she was a buyer.",
+     "keywords": [
+      "yes",
+      "buyer"
+     ]
+    },
+    {
+     "q": "Where did she work?",
+     "answer": "At a phone shop in Hanoi.",
+     "keywords": [
+      "phone",
+      "hanoi"
+     ]
+    },
+    {
+     "q": "How many iPhones did she order?",
+     "answer": "She ordered one hundred iPhones.",
+     "keywords": [
+      "hundred"
+     ]
+    },
+    {
+     "q": "Which colours did she want?",
+     "answer": "Black and white.",
+     "keywords": [
+      "black",
+      "white"
+     ]
+    },
+    {
+     "q": "When did the boxes arrive?",
+     "answer": "On Wednesday.",
+     "keywords": [
+      "wednesday"
+     ]
+    },
+    {
+     "q": "What colour were the phones?",
+     "answer": "They were pink.",
+     "keywords": [
+      "pink"
+     ]
+    },
+    {
+     "q": "Were only some phones pink?",
+     "answer": "No, all of them were pink.",
+     "keywords": [
+      "no",
+      "all"
+     ]
+    },
+    {
+     "q": "Who did Linh call?",
+     "answer": "She called the distributor.",
+     "keywords": [
+      "distributor"
+     ]
+    },
+    {
+     "q": "When did the sales rep promise new phones?",
+     "answer": "On Friday.",
+     "keywords": [
+      "friday"
+     ]
+    },
+    {
+     "q": "How many customers asked for a pink iPhone?",
+     "answer": "Thirty customers.",
+     "keywords": [
+      "thirty"
+     ]
+    },
+    {
+     "q": "Did Linh send the pink phones back?",
+     "answer": "No, she asked the distributor not to take them back.",
+     "keywords": [
+      "no",
+      "not",
+      "back"
+     ]
+    }
+   ],
+   "povRetell": "Retell the story as Linh. Start with: Last week I ordered one hundred iPhones.",
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "m_pu02",
+   "title": "The missing truck",
+   "level": "A2",
+   "story": "Every Friday a truck brought MacBooks to Linh's warehouse at nine o'clock. One Friday the truck did not come. Linh waited until ten. She called the driver, but he did not answer. She called the distributor. They said the truck left at seven. Linh was worried. The weekend sale started the next day. At eleven o'clock her phone rang. It was the driver. He was at the wrong warehouse. A new colleague typed the wrong address. The driver came at twelve, and the MacBooks were ready for the sale.",
+   "questions": [
+    {
+     "q": "What did the truck bring every Friday?",
+     "answer": "It brought MacBooks.",
+     "keywords": [
+      "macbook"
+     ]
+    },
+    {
+     "q": "What time did it usually come?",
+     "answer": "At nine o'clock.",
+     "keywords": [
+      "nine"
+     ]
+    },
+    {
+     "q": "Did the truck come that Friday?",
+     "answer": "No, it did not.",
+     "keywords": [
+      "no"
+     ]
+    },
+    {
+     "q": "Did the driver answer the phone?",
+     "answer": "No, he did not answer.",
+     "keywords": [
+      "no"
+     ]
+    },
+    {
+     "q": "When did the truck leave, according to the distributor?",
+     "answer": "At seven.",
+     "keywords": [
+      "seven"
+     ]
+    },
+    {
+     "q": "Why was Linh worried?",
+     "answer": "The weekend sale started the next day.",
+     "keywords": [
+      "sale"
+     ]
+    },
+    {
+     "q": "Where was the driver?",
+     "answer": "He was at the wrong warehouse.",
+     "keywords": [
+      "wrong",
+      "warehouse"
+     ]
+    },
+    {
+     "q": "Why was he at the wrong warehouse?",
+     "answer": "A new colleague typed the wrong address.",
+     "keywords": [
+      "wrong",
+      "address"
+     ]
+    },
+    {
+     "q": "What time did the driver arrive in the end?",
+     "answer": "At twelve.",
+     "keywords": [
+      "twelve"
+     ]
+    }
+   ],
+   "povRetell": "Retell the story as the driver. Start with: Last Friday I left the distributor at seven.",
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "m_pu03",
+   "title": "Six hundred names",
+   "level": "B1",
+   "story": "Two weeks before a big iPhone launch, Linh's shop opened pre-orders. In three days, more than six hundred customers put their names on the list. Then the bad news came: the shop's allocation was only four hundred units. Linh could not sleep. She made a spreadsheet of every pre-order, with the date and the model, and she sent it to the Apple partner manager together with daily sales figures from last year's launch. The manager was impressed. Most shops only said 'we need more', but Linh showed the numbers. A week later, the shop got an extra one hundred and fifty units. It still wasn't enough, but Linh's boss called it the best negotiation of the year.",
+   "questions": [
+    {
+     "q": "When did the shop open pre-orders?",
+     "answer": "Two weeks before the launch.",
+     "keywords": [
+      "two weeks"
+     ]
+    },
+    {
+     "q": "How many customers put their names on the list?",
+     "answer": "More than six hundred.",
+     "keywords": [
+      "six hundred"
+     ]
+    },
+    {
+     "q": "How many units was the shop allocated?",
+     "answer": "Only four hundred.",
+     "keywords": [
+      "four hundred"
+     ]
+    },
+    {
+     "q": "What did Linh put in her spreadsheet?",
+     "answer": "Every pre-order, with the date and the model.",
+     "keywords": [
+      "pre-order",
+      "date",
+      "model"
+     ]
+    },
+    {
+     "q": "What else did she send?",
+     "answer": "Daily sales figures from last year's launch.",
+     "keywords": [
+      "sales",
+      "last year"
+     ]
+    },
+    {
+     "q": "Why was the manager impressed?",
+     "answer": "Because Linh showed the numbers.",
+     "keywords": [
+      "numbers"
+     ]
+    },
+    {
+     "q": "How many extra units did the shop get?",
+     "answer": "One hundred and fifty.",
+     "keywords": [
+      "hundred",
+      "fifty"
+     ]
+    },
+    {
+     "q": "Was it enough?",
+     "answer": "No, it still wasn't enough.",
+     "keywords": [
+      "no"
+     ]
+    },
+    {
+     "q": "What did her boss call it?",
+     "answer": "The best negotiation of the year.",
+     "keywords": [
+      "best",
+      "negotiation"
+     ]
+    }
+   ],
+   "povRetell": "Retell the story as the Apple partner manager. Start with: Last month a buyer called Linh sent me a spreadsheet.",
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "m_pu04",
+   "title": "The old price",
+   "level": "B1",
+   "story": "At the end of every month, Linh checks all the invoices from her distributors. One evening she noticed that an invoice for eighty Apple Watches used the old price. The new, lower price had started on the first of the month, so her company was paying almost twelve million dong too much. She emailed the accounts team, but nobody replied. The next morning she called them. A woman named Grace answered and apologised immediately. She explained that their system had not updated the price list. Grace issued a credit note the same day. Later, Linh found two more invoices with the same mistake. Since then, Grace sends her a short message whenever prices change.",
+   "questions": [
+    {
+     "q": "When does Linh check the invoices?",
+     "answer": "At the end of every month.",
+     "keywords": [
+      "end",
+      "month"
+     ]
+    },
+    {
+     "q": "What was wrong with one invoice?",
+     "answer": "It used the old price.",
+     "keywords": [
+      "old price"
+     ]
+    },
+    {
+     "q": "How many Apple Watches were on it?",
+     "answer": "Eighty.",
+     "keywords": [
+      "eighty"
+     ]
+    },
+    {
+     "q": "How much extra was her company paying?",
+     "answer": "Almost twelve million dong.",
+     "keywords": [
+      "twelve million"
+     ]
+    },
+    {
+     "q": "Did anyone reply to her email?",
+     "answer": "No, nobody replied.",
+     "keywords": [
+      "no",
+      "nobody"
+     ]
+    },
+    {
+     "q": "Why was the price wrong?",
+     "answer": "Their system had not updated the price list.",
+     "keywords": [
+      "system",
+      "price list"
+     ]
+    },
+    {
+     "q": "What did Grace issue?",
+     "answer": "A credit note.",
+     "keywords": [
+      "credit note"
+     ]
+    },
+    {
+     "q": "How many more invoices had the same mistake?",
+     "answer": "Two more.",
+     "keywords": [
+      "two"
+     ]
+    },
+    {
+     "q": "What does Grace do now when prices change?",
+     "answer": "She sends Linh a short message.",
+     "keywords": [
+      "message"
+     ]
+    }
+   ],
+   "povRetell": "Retell the story as Grace. Start with: One morning a buyer called me about an invoice.",
+   "tracks": [
+    "purchasing"
+   ]
+  }
+ ],
+ "quick": [
+  {
+   "topic": "purchasing",
+   "q": "What products do you buy for your company?",
+   "level": "A2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "Which Apple product sells best in your shop?",
+   "level": "A2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "How often do you place orders?",
+   "level": "A2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "Which colour of iPhone is the most popular?",
+   "level": "A2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "How do you check your stock every day?",
+   "level": "A2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "What do you do when a delivery is late?",
+   "level": "A2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "How many suppliers do you work with?",
+   "level": "A2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "Do you prefer to call or email your distributor? Why?",
+   "level": "A2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "What information do you put in a purchase order?",
+   "level": "B1"
+  },
+  {
+   "topic": "purchasing",
+   "q": "How do you ask a supplier for a better price?",
+   "level": "B1"
+  },
+  {
+   "topic": "purchasing",
+   "q": "What do you do when boxes arrive damaged?",
+   "level": "B1"
+  },
+  {
+   "topic": "purchasing",
+   "q": "How do you decide how many units to order?",
+   "level": "B1"
+  },
+  {
+   "topic": "purchasing",
+   "q": "What was the most difficult order you ever placed?",
+   "level": "B1"
+  },
+  {
+   "topic": "purchasing",
+   "q": "How do you prepare for a new iPhone launch?",
+   "level": "B1"
+  },
+  {
+   "topic": "purchasing",
+   "q": "What do you check on an invoice?",
+   "level": "B1"
+  },
+  {
+   "topic": "purchasing",
+   "q": "Why is it important to keep your stock level under control?",
+   "level": "B2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "How would you convince a distributor to give you more allocation?",
+   "level": "B2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "What makes a supplier a good partner?",
+   "level": "B2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "How do promotions affect what you order?",
+   "level": "B2"
+  },
+  {
+   "topic": "purchasing",
+   "q": "What would you change in your payment terms if you could?",
+   "level": "B2"
+  }
+ ]
+}

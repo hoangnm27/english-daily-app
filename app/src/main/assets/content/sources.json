@@ -1,0 +1,354 @@
+  {
+ "sources": [
+  {
+   "id": "rachel_ipa",
+   "pillar": "PRONUNCIATION",
+   "title": "IPA - International Phonetic Alphabet",
+   "author": "Rachel's English",
+   "kind": "youtube_playlist",
+   "url": "https://www.youtube.com/playlist?list=PL76E3034895AF6FF4",
+   "noteVi": "Giai đoạn 1 - học IPA giọng Mỹ: nguyên âm, nguyên âm đôi, phụ âm. Học đúng chuẩn 44 âm trước khi nói hay.",
+   "free": true
+  },
+  {
+   "id": "lucy_pron",
+   "pillar": "PRONUNCIATION",
+   "title": "British English Pronunciation",
+   "author": "English with Lucy",
+   "kind": "youtube_playlist",
+   "url": "https://www.youtube.com/playlist?list=PLzMXToX8KzqgABZmT_LcYdED98Ixuc2Fx",
+   "noteVi": "Giai đoạn 1 - nếu muốn học giọng Anh (RP).",
+   "free": true
+  },
+  {
+   "id": "singsing_theme",
+   "pillar": "PRONUNCIATION",
+   "title": "Theme playlist | English Study for Kids | ESL & EFL",
+   "author": "English Singsing",
+   "kind": "youtube_playlist",
+   "url": "https://www.youtube.com/playlist?list=PLii5rkhsE0LecNHNQfsrFcxoG0ki_KVo_",
+   "noteVi": "Giai đoạn 2 - ngữ điệu: nghe 1 câu, bấm dừng, nhại lại y chang. Thu âm giọng mình rồi so với băng.",
+   "free": true
+  },
+  {
+   "id": "rachel_ch",
+   "pillar": "PRONUNCIATION",
+   "title": "Rachel's English - kênh chính",
+   "author": "Rachel's English",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/@rachelsenglish",
+   "noteVi": "Miễn phí. Từ B1: nối âm, nuốt âm, trọng âm câu, hội thoại tốc độ thật để shadowing.",
+   "free": true
+  },
+  {
+   "id": "egu",
+   "pillar": "GRAMMAR",
+   "title": "Essential Grammar in Use (Elementary) - A1-A2",
+   "author": "Raymond Murphy - Cambridge University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=Essential+Grammar+in+Use+Raymond+Murphy",
+   "noteVi": "Nguồn trong video. Sách có bản quyền, không có trong app. Bài A1-A2 đi theo lộ trình Elementary, lời giải thích và bài tập được viết riêng. Video dặn: mất gốc thì Elementary là đủ để nói chuyện.",
+   "free": false
+  },
+  {
+   "id": "giu_int",
+   "pillar": "GRAMMAR",
+   "title": "English Grammar in Use (Intermediate) - B1-B2",
+   "author": "Raymond Murphy - Cambridge University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=English+Grammar+in+Use+Intermediate+Raymond+Murphy",
+   "noteVi": "Cuốn tiếp theo cùng bộ với sách trong video. Bài B1-B2 trong app đi theo chủ đề của sách, nội dung viết riêng.",
+   "free": false
+  },
+  {
+   "id": "agiu",
+   "pillar": "GRAMMAR",
+   "title": "Advanced Grammar in Use - C1",
+   "author": "Martin Hewings - Cambridge University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=Advanced+Grammar+in+Use+Martin+Hewings",
+   "noteVi": "Cấp cao nhất của bộ Grammar in Use. Bài C1 trong app đi theo chủ đề của sách, nội dung viết riêng.",
+   "free": false
+  },
+  {
+   "id": "evu",
+   "pillar": "VOCAB",
+   "title": "English Vocabulary in Use Elementary - A1-A2",
+   "author": "Michael McCarthy, Felicity O'Dell - Cambridge University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=English+Vocabulary+in+Use+Elementary",
+   "noteVi": "Nguồn trong video. Sách có bản quyền, không có trong app. Từ vựng A1-A2 chia chủ đề giống sách, ôn bằng lặp lại ngắt quãng: 3 ngày, 1 tuần, 2 tuần, 3 tuần, 1 tháng.",
+   "free": false
+  },
+  {
+   "id": "evu_int",
+   "pillar": "VOCAB",
+   "title": "English Vocabulary in Use Pre-intermediate & Intermediate - B1",
+   "author": "Stuart Redman - Cambridge University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=English+Vocabulary+in+Use+Pre-intermediate+and+Intermediate",
+   "noteVi": "Cùng bộ với sách trong video. Từ vựng B1 trong app theo chủ đề tương tự.",
+   "free": false
+  },
+  {
+   "id": "evu_upper",
+   "pillar": "VOCAB",
+   "title": "English Vocabulary in Use Upper-intermediate - B2",
+   "author": "Michael McCarthy, Felicity O'Dell - Cambridge University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=English+Vocabulary+in+Use+Upper-intermediate",
+   "noteVi": "Từ vựng B2 trong app theo chủ đề tương tự.",
+   "free": false
+  },
+  {
+   "id": "evu_adv",
+   "pillar": "VOCAB",
+   "title": "English Vocabulary in Use Advanced - C1",
+   "author": "Michael McCarthy, Felicity O'Dell - Cambridge University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=English+Vocabulary+in+Use+Advanced",
+   "noteVi": "Từ vựng C1 trong app theo chủ đề tương tự.",
+   "free": false
+  },
+  {
+   "id": "tfl",
+   "pillar": "LISTENING",
+   "title": "Tactics for Listening (Basic) - A1-A2",
+   "author": "Jack C. Richards - Oxford University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=Tactics+for+Listening+Basic+Jack+Richards",
+   "noteVi": "Nguồn trong video (\"cuốn sách kinh điển này, nghe hết cuốn Basic\"). Sách có bản quyền, không có trong app. Bài nghe A1-A2 theo chủ đề tương tự, luyện chép chính tả đúng 5 bước của video.",
+   "free": false
+  },
+  {
+   "id": "tfl_dev",
+   "pillar": "LISTENING",
+   "title": "Tactics for Listening (Developing) - B1",
+   "author": "Jack C. Richards - Oxford University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=Tactics+for+Listening+Developing+Jack+Richards",
+   "noteVi": "Cuốn thứ hai của bộ sách trong video. Bài nghe B1 trong app theo chủ đề tương tự, vẫn chép chính tả 5 bước.",
+   "free": false
+  },
+  {
+   "id": "tfl_exp",
+   "pillar": "LISTENING",
+   "title": "Tactics for Listening (Expanding) - B2",
+   "author": "Jack C. Richards - Oxford University Press",
+   "kind": "book",
+   "url": "https://www.google.com/search?q=Tactics+for+Listening+Expanding+Jack+Richards",
+   "noteVi": "Cuốn cao nhất của bộ. Bài nghe B2 trong app theo chủ đề tương tự. C1 trong app là dạng họp, bài nói, podcast.",
+   "free": false
+  },
+  {
+   "id": "bbc_le",
+   "pillar": "LISTENING",
+   "title": "BBC Learning English",
+   "author": "BBC",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/@bbclearningenglish",
+   "noteVi": "Miễn phí, thay cho phần nghe B2-C1: 6 Minute English, tin tức, bài nói thật. Chép chính tả theo đúng 5 bước.",
+   "free": true
+  },
+  {
+   "id": "ajhoge",
+   "pillar": "SPEAKING",
+   "title": "Effortless English - A.J. Hoge (kênh chính chủ)",
+   "author": "A.J. Hoge",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/channel/UCfYYi6aJNg70mFYnbBKcMQw",
+   "noteVi": "Phản xạ nói: học tầm 10 bài theo phương pháp mini story (hỏi - đáp liên tục). App có 10 mini story luyện đúng cách này.",
+   "free": true
+  },
+  {
+   "id": "elllo",
+   "pillar": "GLOBAL",
+   "title": "ELLLO - English Listening Lesson Library Online",
+   "author": "elllo.org",
+   "kind": "website",
+   "url": "https://www.elllo.org/",
+   "noteVi": "Hơn 3.000 bài nghe A1-C1, người nói đến từ nhiều nước (Anh, Mỹ, Na Uy, Canada, New Zealand, Belize, Ai Cập...). Nguồn nghe nhiều giọng thật tốt nhất tìm được.",
+   "free": true
+  },
+  {
+   "id": "voa_le",
+   "pillar": "GLOBAL",
+   "title": "VOA Learning English",
+   "author": "Voice of America",
+   "kind": "website",
+   "url": "https://learningenglish.voanews.com/",
+   "noteVi": "Tin tức tiếng Anh đọc chậm, có transcript, 3 cấp độ. Miễn phí.",
+   "free": true
+  },
+  {
+   "id": "bc_le",
+   "pillar": "GLOBAL",
+   "title": "LearnEnglish - British Council",
+   "author": "British Council",
+   "kind": "website",
+   "url": "https://learnenglish.britishcouncil.org/",
+   "noteVi": "Bài nghe A1-C1 và nói A1-B2 miễn phí, có bài tập kèm theo.",
+   "free": true
+  },
+  {
+   "id": "cam_yt",
+   "pillar": "GLOBAL",
+   "title": "Learn English with Cambridge",
+   "author": "Cambridge University Press & Assessment",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/@LearnEnglishwithCambridge",
+   "noteVi": "Bài ngắn do giáo viên từ nhiều nước dạy.",
+   "free": true
+  },
+  {
+   "id": "engvid",
+   "pillar": "GLOBAL",
+   "title": "engVid",
+   "author": "engVid",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/@EngVid",
+   "noteVi": "Hơn 1.000 video miễn phí của nhiều giáo viên, nhiều giọng khác nhau.",
+   "free": true
+  },
+  {
+   "id": "easy_en",
+   "pillar": "GLOBAL",
+   "title": "Easy English",
+   "author": "Easy English (Mitch & Isi)",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/@EasyEnglishVideos",
+   "noteVi": "Phỏng vấn người đi đường ở Anh: tiếng Anh thật, nói tự nhiên, không đọc kịch bản.",
+   "free": true
+  },
+  {
+   "id": "vanessa",
+   "pillar": "GLOBAL",
+   "title": "Speak English With Vanessa",
+   "author": "Vanessa",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/@SpeakEnglishWithVanessa",
+   "noteVi": "Tiếng Anh giao tiếp đời thường giọng Mỹ, giải thích dễ hiểu.",
+   "free": true
+  },
+  {
+   "id": "culips",
+   "pillar": "GLOBAL",
+   "title": "Culips",
+   "author": "Culips",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/@Culips",
+   "noteVi": "Hội thoại tự nhiên cho trình độ trung cấp và cao cấp.",
+   "free": true
+  },
+  {
+   "id": "ted",
+   "pillar": "GLOBAL",
+   "title": "TED",
+   "author": "TED",
+   "kind": "youtube_channel",
+   "url": "https://www.youtube.com/@TED",
+   "noteVi": "Diễn giả từ khắp thế giới, phù hợp từ B2. Nghe ý chính rồi shadow 1-2 câu hay.",
+   "free": true
+  },
+  {
+   "id": "tatoeba",
+   "pillar": "GLOBAL",
+   "title": "Tatoeba - câu song ngữ Anh-Việt",
+   "author": "Cộng đồng Tatoeba (tatoeba.org)",
+   "kind": "website",
+   "url": "https://tatoeba.org/",
+   "noteVi": "1.800 cặp câu Anh-Việt A1-B1 trong bài \"Phản xạ Việt -> Anh\" lấy từ Tatoeba (bản xuất 2026-12-05), giấy phép CC BY 2.0 FR. Mỗi câu ghi số câu và tên người đóng góp. Bản dịch do cộng đồng viết, có thể có câu chưa sát.",
+   "free": true
+  },
+  {
+   "id": "saa",
+   "pillar": "GLOBAL",
+   "title": "Speech Accent Archive",
+   "author": "George Mason University",
+   "kind": "website",
+   "url": "https://accent.gmu.edu/",
+   "noteVi": "40 bản ghi trong mục \"Nghe nhiều giọng\" (Anh, Pakistan, Ấn Độ, Nigeria, Úc, Mỹ, Philippines, Singapore, Ireland, Việt Nam) lấy từ đây. Mọi người đọc cùng một đoạn văn. Giấy phép CC BY-NC-SA 4.0.",
+   "free": true
+  },
+  {
+   "id": "tatoeba_audio",
+   "pillar": "GLOBAL",
+   "title": "Tatoeba - ghi âm câu tiếng Anh",
+   "author": "Tatoeba user CK",
+   "kind": "website",
+   "url": "https://tatoeba.org/",
+   "noteVi": "Nút \"Giọng người thật\" trong bài Phản xạ Việt -> Anh phát bản ghi của CK (giọng Mỹ, 1.033 câu), tải một lần rồi nghe offline. Giấy phép CC BY-NC-ND 3.0, phát nguyên bản.",
+   "free": true
+  },
+  {
+   "id": "cmudict",
+   "pillar": "VOCAB",
+   "title": "CMU Pronouncing Dictionary",
+   "author": "Carnegie Mellon University (BSD licence)",
+   "kind": "website",
+   "url": "https://github.com/cmusphinx/cmudict",
+   "noteVi": "Nguồn mở: phiên âm IPA của từ vựng trong app được chuyển từ từ điển này. Phòng phát âm cũng dùng nó để biết mỗi từ gồm những âm nào.",
+   "free": true
+  },
+  {
+   "id": "qwen",
+   "pillar": "SPEAKING",
+   "title": "Qwen2.5 1.5B Instruct (LiteRT)",
+   "author": "Qwen team (Apache-2.0)",
+   "kind": "website",
+   "url": "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct",
+   "noteVi": "Nguồn mở: model AI chạy offline trên máy cho phần AI tutor.",
+   "free": true
+  },
+  {
+   "id": "phoneme_model",
+   "pillar": "PRONUNCIATION",
+   "title": "wav2vec2 phoneme model (speechocean762), ONNX int8",
+   "author": "nrshoudi / asingingbird (Apache-2.0)",
+   "kind": "website",
+   "url": "https://huggingface.co/asingingbird/buddy-pronunciation-onnx",
+   "noteVi": "Nguồn mở: mô hình nhận diện âm vị chạy offline cho Phòng phát âm. Được huấn luyện trên giọng người học tiếng Anh (speechocean762), nên nhận ra lỗi kiểu người học.",
+   "free": true
+  },
+  {
+   "id": "kids_storybooks",
+   "pillar": "LISTENING",
+   "title": "African Storybook / Global Storybooks (English)",
+   "author": "Global African Storybook Project and Saide (CC BY 3.0 / 4.0)",
+   "kind": "website",
+   "url": "https://africanstorybook.org",
+   "noteVi": "Truyện tranh cho bé (47 truyện, chia theo 3 nhóm tuổi). Mỗi truyện ghi tác giả, họa sĩ và giấy phép ở trang cuối. Chỉ lấy truyện CC BY.",
+   "free": true
+  },
+  {
+   "id": "kids_letters_sounds",
+   "pillar": "PRONUNCIATION",
+   "title": "Letters and Sounds (phonics, phases 2, 3 and 5)",
+   "author": "UK Department for Education (Open Government Licence v3.0)",
+   "kind": "website",
+   "url": "https://www.gov.uk/government/publications/letters-and-sounds",
+   "noteVi": "Chương trình đánh vần theo âm (phonics) của trường tiểu học Anh: thứ tự chữ cái và âm, từ ví dụ, trò ghép âm cho bé 6-12 tuổi.",
+   "free": true
+  },
+  {
+   "id": "kids_dolch",
+   "pillar": "VOCAB",
+   "title": "Dolch sight words",
+   "author": "Edward W. Dolch, 1936 (public domain)",
+   "kind": "website",
+   "url": "https://en.wikipedia.org/wiki/Dolch_word_list",
+   "noteVi": "220 từ hay gặp nhất trong sách thiếu nhi (app dùng 179 từ cho bé 6-12): đọc nhận mặt chữ thật nhanh.",
+   "free": true
+  },
+  {
+   "id": "kids_rhymes",
+   "pillar": "SPEAKING",
+   "title": "Traditional nursery rhymes",
+   "author": "Traditional (public domain)",
+   "kind": "website",
+   "url": "https://en.wikipedia.org/wiki/List_of_nursery_rhymes",
+   "noteVi": "16 bài đồng dao tiếng Anh truyền thống (Twinkle Twinkle, Humpty Dumpty...) để bé nghe từng dòng và nói theo.",
+   "free": true
+  }
+ ]
+}

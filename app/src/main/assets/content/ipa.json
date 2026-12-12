@@ -1,0 +1,960 @@
+{
+ "sounds": [
+  {
+   "id": "i_long",
+   "symbol": "iː",
+   "group": "long_vowel",
+   "examples": [
+    "see",
+    "meet",
+    "team"
+   ],
+   "tipVi": "Kéo dài, miệng cười nhẹ, lưỡi cao. Khác /ɪ/ ngắn.",
+   "pairs": [
+    [
+     "sheep",
+     "ship"
+    ],
+    [
+     "leave",
+     "live"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "i_short",
+   "symbol": "ɪ",
+   "group": "short_vowel",
+   "examples": [
+    "sit",
+    "bug",
+    "fix"
+   ],
+   "tipVi": "Ngắn, thả lỏng, giữa 'i' và 'ê' tiếng Việt. Đừng kéo dài.",
+   "pairs": [
+    [
+     "ship",
+     "sheep"
+    ],
+    [
+     "bit",
+     "beat"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "u_short",
+   "symbol": "ʊ",
+   "group": "short_vowel",
+   "examples": [
+    "book",
+    "good",
+    "put"
+   ],
+   "tipVi": "Ngắn, môi tròn nhẹ, không kéo dài như /uː/.",
+   "pairs": [
+    [
+     "full",
+     "fool"
+    ],
+    [
+     "pull",
+     "pool"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "u_long",
+   "symbol": "uː",
+   "group": "long_vowel",
+   "examples": [
+    "food",
+    "new",
+    "two"
+   ],
+   "tipVi": "Kéo dài, môi tròn chu ra.",
+   "pairs": [
+    [
+     "pool",
+     "pull"
+    ],
+    [
+     "Luke",
+     "look"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "e",
+   "symbol": "e",
+   "group": "short_vowel",
+   "examples": [
+    "bed",
+    "test",
+    "help"
+   ],
+   "tipVi": "Như 'e' tiếng Việt nhưng ngắn, miệng mở vừa.",
+   "pairs": [
+    [
+     "bed",
+     "bad"
+    ],
+    [
+     "men",
+     "man"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "schwa",
+   "symbol": "ə",
+   "group": "short_vowel",
+   "examples": [
+    "about",
+    "banana",
+    "teacher"
+   ],
+   "tipVi": "Âm yếu nhất, rất nhẹ và ngắn, dùng ở âm tiết không nhấn. Bí quyết nói tự nhiên.",
+   "pairs": [
+    [
+     "a",
+     "the"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "Nco2ifowuTk"
+  },
+  {
+   "id": "er_long",
+   "symbol": "ɜː",
+   "group": "long_vowel",
+   "examples": [
+    "work",
+    "first",
+    "bird"
+   ],
+   "tipVi": "Kéo dài, lưỡi giữa miệng. Giọng Mỹ có cong lưỡi /r/.",
+   "pairs": [
+    [
+     "work",
+     "walk"
+    ],
+    [
+     "bird",
+     "bad"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "or_long",
+   "symbol": "ɔː",
+   "group": "long_vowel",
+   "examples": [
+    "call",
+    "door",
+    "talk"
+   ],
+   "tipVi": "Kéo dài, môi tròn, miệng mở vừa.",
+   "pairs": [
+    [
+     "walk",
+     "work"
+    ],
+    [
+     "caught",
+     "cot"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "ae",
+   "symbol": "æ",
+   "group": "short_vowel",
+   "examples": [
+    "cat",
+    "bad",
+    "app"
+   ],
+   "tipVi": "Mở miệng rộng, giữa 'a' và 'e'. Hay bị đọc thành 'e'.",
+   "pairs": [
+    [
+     "bad",
+     "bed"
+    ],
+    [
+     "man",
+     "men"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "uh",
+   "symbol": "ʌ",
+   "group": "short_vowel",
+   "examples": [
+    "cup",
+    "bug",
+    "run"
+   ],
+   "tipVi": "Ngắn, miệng mở vừa, giống 'â' tiếng Việt.",
+   "pairs": [
+    [
+     "cup",
+     "cap"
+    ],
+    [
+     "much",
+     "match"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "a_long",
+   "symbol": "ɑː",
+   "group": "long_vowel",
+   "examples": [
+    "car",
+    "start",
+    "father"
+   ],
+   "tipVi": "Kéo dài, mở miệng rộng, lưỡi thấp.",
+   "pairs": [
+    [
+     "heart",
+     "hat"
+    ],
+    [
+     "cart",
+     "cut"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "o_short",
+   "symbol": "ɒ",
+   "group": "short_vowel",
+   "examples": [
+    "hot",
+    "stop",
+    "job"
+   ],
+   "tipVi": "Giọng Anh: ngắn, môi hơi tròn. Giọng Mỹ đọc gần /ɑː/.",
+   "pairs": [
+    [
+     "cot",
+     "caught"
+    ],
+    [
+     "stop",
+     "step"
+    ]
+   ],
+   "videoUs": "c97xwLdSsXU",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "ia",
+   "symbol": "ɪə",
+   "group": "diphthong",
+   "examples": [
+    "here",
+    "near",
+    "clear"
+   ],
+   "tipVi": "Trượt từ /ɪ/ sang /ə/. Giọng Mỹ thêm /r/.",
+   "pairs": [
+    [
+     "here",
+     "hair"
+    ]
+   ],
+   "videoUs": "XajvB178Hhs",
+   "videoUk": "hNTgpeaEFk4"
+  },
+  {
+   "id": "ea",
+   "symbol": "eə",
+   "group": "diphthong",
+   "examples": [
+    "hair",
+    "care",
+    "where"
+   ],
+   "tipVi": "Trượt từ /e/ sang /ə/. Giọng Mỹ thêm /r/.",
+   "pairs": [
+    [
+     "hair",
+     "here"
+    ]
+   ],
+   "videoUs": "XajvB178Hhs",
+   "videoUk": "ElcNBKKTVBA"
+  },
+  {
+   "id": "ei",
+   "symbol": "eɪ",
+   "group": "diphthong",
+   "examples": [
+    "day",
+    "name",
+    "make"
+   ],
+   "tipVi": "Trượt từ /e/ sang /ɪ/, như 'ây'.",
+   "pairs": [
+    [
+     "late",
+     "let"
+    ],
+    [
+     "main",
+     "men"
+    ]
+   ],
+   "videoUs": "XajvB178Hhs",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "ua",
+   "symbol": "ʊə",
+   "group": "diphthong",
+   "examples": [
+    "sure",
+    "tour",
+    "pure"
+   ],
+   "tipVi": "Trượt từ /ʊ/ sang /ə/. Nhiều người nói /ɔː/.",
+   "pairs": [
+    [
+     "tour",
+     "tore"
+    ]
+   ],
+   "videoUs": "XajvB178Hhs",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "oi",
+   "symbol": "ɔɪ",
+   "group": "diphthong",
+   "examples": [
+    "boy",
+    "join",
+    "choice"
+   ],
+   "tipVi": "Trượt từ /ɔ/ sang /ɪ/, như 'oi'.",
+   "pairs": [
+    [
+     "boy",
+     "buy"
+    ]
+   ],
+   "videoUs": "XajvB178Hhs",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "ai",
+   "symbol": "aɪ",
+   "group": "diphthong",
+   "examples": [
+    "time",
+    "fine",
+    "buy"
+   ],
+   "tipVi": "Trượt từ /a/ sang /ɪ/, như 'ai'.",
+   "pairs": [
+    [
+     "buy",
+     "boy"
+    ],
+    [
+     "light",
+     "late"
+    ]
+   ],
+   "videoUs": "XajvB178Hhs",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "ou",
+   "symbol": "əʊ",
+   "group": "diphthong",
+   "examples": [
+    "go",
+    "no",
+    "phone"
+   ],
+   "tipVi": "Giọng Anh /əʊ/, giọng Mỹ /oʊ/: trượt và tròn môi dần.",
+   "pairs": [
+    [
+     "coat",
+     "caught"
+    ]
+   ],
+   "videoUs": "XajvB178Hhs",
+   "videoUk": "-DEMkOx42_M"
+  },
+  {
+   "id": "au",
+   "symbol": "aʊ",
+   "group": "diphthong",
+   "examples": [
+    "now",
+    "out",
+    "house"
+   ],
+   "tipVi": "Trượt từ /a/ sang /ʊ/, như 'ao'.",
+   "pairs": [
+    [
+     "now",
+     "no"
+    ]
+   ],
+   "videoUs": "XajvB178Hhs",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "p",
+   "symbol": "p",
+   "group": "consonant",
+   "examples": [
+    "pen",
+    "app",
+    "stop"
+   ],
+   "tipVi": "Bật hơi mạnh ở đầu từ. Cuối từ phải đóng môi rõ.",
+   "pairs": [
+    [
+     "pen",
+     "ben"
+    ],
+    [
+     "cap",
+     "cab"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "b",
+   "symbol": "b",
+   "group": "consonant",
+   "examples": [
+    "bug",
+    "job",
+    "build"
+   ],
+   "tipVi": "Hữu thanh, rung cổ. Cuối từ vẫn phải phát âm.",
+   "pairs": [
+    [
+     "bat",
+     "pat"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "t",
+   "symbol": "t",
+   "group": "consonant",
+   "examples": [
+    "test",
+    "ten",
+    "late"
+   ],
+   "tipVi": "Bật hơi, đầu lưỡi chạm lợi trên. Không đọc như 'th' tiếng Việt.",
+   "pairs": [
+    [
+     "ten",
+     "den"
+    ],
+    [
+     "write",
+     "ride"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "vv7cBMCBUdk"
+  },
+  {
+   "id": "d",
+   "symbol": "d",
+   "group": "consonant",
+   "examples": [
+    "day",
+    "need",
+    "did"
+   ],
+   "tipVi": "Hữu thanh. Đuôi -ed sau âm hữu thanh đọc /d/.",
+   "pairs": [
+    [
+     "dime",
+     "time"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "vv7cBMCBUdk"
+  },
+  {
+   "id": "k",
+   "symbol": "k",
+   "group": "consonant",
+   "examples": [
+    "code",
+    "click",
+    "back"
+   ],
+   "tipVi": "Bật hơi. Cuối từ (back, check) phải bật nhẹ, không nuốt.",
+   "pairs": [
+    [
+     "coat",
+     "goat"
+    ],
+    [
+     "back",
+     "bag"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "g",
+   "symbol": "g",
+   "group": "consonant",
+   "examples": [
+    "go",
+    "bug",
+    "login"
+   ],
+   "tipVi": "Hữu thanh, rung cổ.",
+   "pairs": [
+    [
+     "goat",
+     "coat"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "f",
+   "symbol": "f",
+   "group": "consonant",
+   "examples": [
+    "fix",
+    "fine",
+    "off"
+   ],
+   "tipVi": "Răng trên chạm môi dưới, thổi hơi.",
+   "pairs": [
+    [
+     "fan",
+     "van"
+    ],
+    [
+     "fine",
+     "pine"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "v",
+   "symbol": "v",
+   "group": "consonant",
+   "examples": [
+    "very",
+    "have",
+    "video"
+   ],
+   "tipVi": "Như /f/ nhưng rung cổ. Đừng đọc thành /w/ hay /b/.",
+   "pairs": [
+    [
+     "van",
+     "fan"
+    ],
+    [
+     "vest",
+     "west"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "th_voiceless",
+   "symbol": "θ",
+   "group": "consonant",
+   "examples": [
+    "think",
+    "three",
+    "month"
+   ],
+   "tipVi": "Đặt lưỡi giữa hai răng, thổi hơi. Không đọc thành 't' hay 's'.",
+   "pairs": [
+    [
+     "think",
+     "sink"
+    ],
+    [
+     "three",
+     "tree"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "th_voiced",
+   "symbol": "ð",
+   "group": "consonant",
+   "examples": [
+    "this",
+    "the",
+    "they"
+   ],
+   "tipVi": "Lưỡi giữa hai răng, rung cổ. Không đọc thành 'đ' hay 'z'.",
+   "pairs": [
+    [
+     "they",
+     "day"
+    ],
+    [
+     "then",
+     "zen"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "s",
+   "symbol": "s",
+   "group": "consonant",
+   "examples": [
+    "see",
+    "test",
+    "bus"
+   ],
+   "tipVi": "Âm 's' cuối từ rất quan trọng (số nhiều, ngôi thứ ba).",
+   "pairs": [
+    [
+     "sink",
+     "think"
+    ],
+    [
+     "sip",
+     "ship"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "z",
+   "symbol": "z",
+   "group": "consonant",
+   "examples": [
+    "zoo",
+    "is",
+    "bugs"
+   ],
+   "tipVi": "Như /s/ nhưng rung cổ. Đuôi -s sau âm hữu thanh đọc /z/.",
+   "pairs": [
+    [
+     "zip",
+     "sip"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "sh",
+   "symbol": "ʃ",
+   "group": "consonant",
+   "examples": [
+    "she",
+    "ship",
+    "push"
+   ],
+   "tipVi": "Môi chu ra, như 's' nặng tiếng Việt.",
+   "pairs": [
+    [
+     "ship",
+     "sip"
+    ],
+    [
+     "shoes",
+     "choose"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "zh",
+   "symbol": "ʒ",
+   "group": "consonant",
+   "examples": [
+    "usually",
+    "vision",
+    "measure"
+   ],
+   "tipVi": "Như /ʃ/ nhưng rung cổ.",
+   "pairs": [
+    [
+     "vision",
+     "fission"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "ch",
+   "symbol": "tʃ",
+   "group": "consonant",
+   "examples": [
+    "check",
+    "chat",
+    "watch"
+   ],
+   "tipVi": "Bắt đầu bằng /t/ rồi /ʃ/, như 'ch' bật mạnh.",
+   "pairs": [
+    [
+     "chair",
+     "share"
+    ],
+    [
+     "chip",
+     "ship"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "j",
+   "symbol": "dʒ",
+   "group": "consonant",
+   "examples": [
+    "job",
+    "just",
+    "page"
+   ],
+   "tipVi": "Như /tʃ/ nhưng rung cổ. Không đọc thành 'z' hay 'gi'.",
+   "pairs": [
+    [
+     "jeep",
+     "cheap"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "m",
+   "symbol": "m",
+   "group": "consonant",
+   "examples": [
+    "meet",
+    "team",
+    "more"
+   ],
+   "tipVi": "Mím môi, âm mũi. Cuối từ phải mím môi.",
+   "pairs": [
+    [
+     "mice",
+     "nice"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "n",
+   "symbol": "n",
+   "group": "consonant",
+   "examples": [
+    "new",
+    "ten",
+    "run"
+   ],
+   "tipVi": "Đầu lưỡi chạm lợi trên, âm mũi.",
+   "pairs": [
+    [
+     "night",
+     "light"
+    ],
+    [
+     "sin",
+     "sing"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "ng",
+   "symbol": "ŋ",
+   "group": "consonant",
+   "examples": [
+    "sing",
+    "testing",
+    "long"
+   ],
+   "tipVi": "Cuống lưỡi chạm vòm mềm, như 'ng' tiếng Việt. Đuôi -ing không đọc /n/.",
+   "pairs": [
+    [
+     "sing",
+     "sin"
+    ],
+    [
+     "thing",
+     "thin"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "h",
+   "symbol": "h",
+   "group": "consonant",
+   "examples": [
+    "help",
+    "how",
+    "hello"
+   ],
+   "tipVi": "Chỉ thổi hơi nhẹ, không khàn như 'h' tiếng Việt.",
+   "pairs": [
+    [
+     "hat",
+     "at"
+    ],
+    [
+     "high",
+     "eye"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "l",
+   "symbol": "l",
+   "group": "consonant",
+   "examples": [
+    "log",
+    "please",
+    "feel"
+   ],
+   "tipVi": "Đầu lưỡi chạm lợi trên. 'l' cuối từ (feel, call) phải giữ lưỡi.",
+   "pairs": [
+    [
+     "light",
+     "right"
+    ],
+    [
+     "long",
+     "wrong"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "r",
+   "symbol": "r",
+   "group": "consonant",
+   "examples": [
+    "run",
+    "bug report",
+    "very"
+   ],
+   "tipVi": "Cong lưỡi, không chạm vòm, môi hơi tròn. Không rung như 'r' tiếng Việt.",
+   "pairs": [
+    [
+     "right",
+     "light"
+    ],
+    [
+     "read",
+     "lead"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "w",
+   "symbol": "w",
+   "group": "consonant",
+   "examples": [
+    "work",
+    "we",
+    "window"
+   ],
+   "tipVi": "Chu môi tròn rồi mở ra nhanh.",
+   "pairs": [
+    [
+     "west",
+     "vest"
+    ],
+    [
+     "wine",
+     "vine"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  },
+  {
+   "id": "y",
+   "symbol": "j",
+   "group": "consonant",
+   "examples": [
+    "yes",
+    "you",
+    "year"
+   ],
+   "tipVi": "Như 'd' miền Nam: 'yes' đọc 'iét'.",
+   "pairs": [
+    [
+     "yet",
+     "jet"
+    ],
+    [
+     "year",
+     "ear"
+    ]
+   ],
+   "videoUs": "b_qcAuHhJIc",
+   "videoUk": "HRNsqoFMkes"
+  }
+ ]
+}

@@ -1,0 +1,670 @@
+{
+ "questions": [
+  {
+   "id": "p01",
+   "skill": "grammar",
+   "level": "A1",
+   "prompt": "She ___ a teacher.",
+   "audio": "",
+   "options": [
+    "is",
+    "are",
+    "be",
+    "am"
+   ],
+   "answer": "is"
+  },
+  {
+   "id": "p02",
+   "skill": "grammar",
+   "level": "A1",
+   "prompt": "I ___ coffee every morning.",
+   "audio": "",
+   "options": [
+    "drinks",
+    "drinking",
+    "drink",
+    "drank"
+   ],
+   "answer": "drink"
+  },
+  {
+   "id": "p03",
+   "skill": "grammar",
+   "level": "A1",
+   "prompt": "___ you like tea?",
+   "audio": "",
+   "options": [
+    "Do",
+    "Does",
+    "Are",
+    "Is"
+   ],
+   "answer": "Do"
+  },
+  {
+   "id": "p04",
+   "skill": "grammar",
+   "level": "A2",
+   "prompt": "Yesterday I ___ to the market.",
+   "audio": "",
+   "options": [
+    "goes",
+    "went",
+    "go",
+    "going"
+   ],
+   "answer": "went"
+  },
+  {
+   "id": "p05",
+   "skill": "grammar",
+   "level": "A2",
+   "prompt": "He is ___ than his brother.",
+   "audio": "",
+   "options": [
+    "tall",
+    "tallest",
+    "taller",
+    "more tall"
+   ],
+   "answer": "taller"
+  },
+  {
+   "id": "p06",
+   "skill": "grammar",
+   "level": "A2",
+   "prompt": "There isn't ___ milk in the fridge.",
+   "audio": "",
+   "options": [
+    "any",
+    "many",
+    "some",
+    "a"
+   ],
+   "answer": "any"
+  },
+  {
+   "id": "p07",
+   "skill": "grammar",
+   "level": "B1",
+   "prompt": "If it rains tomorrow, we ___ at home.",
+   "audio": "",
+   "options": [
+    "will stay",
+    "would stay",
+    "stayed",
+    "stay"
+   ],
+   "answer": "will stay"
+  },
+  {
+   "id": "p08",
+   "skill": "grammar",
+   "level": "B1",
+   "prompt": "I have worked here ___ 2019.",
+   "audio": "",
+   "options": [
+    "from",
+    "for",
+    "since",
+    "during"
+   ],
+   "answer": "since"
+  },
+  {
+   "id": "p09",
+   "skill": "grammar",
+   "level": "B1",
+   "prompt": "The report ___ by the tester yesterday.",
+   "audio": "",
+   "options": [
+    "is written",
+    "has wrote",
+    "wrote",
+    "was written"
+   ],
+   "answer": "was written"
+  },
+  {
+   "id": "p10",
+   "skill": "grammar",
+   "level": "B2",
+   "prompt": "If I ___ more time, I would test it again.",
+   "audio": "",
+   "options": [
+    "would have",
+    "have",
+    "will have",
+    "had"
+   ],
+   "answer": "had"
+  },
+  {
+   "id": "p11",
+   "skill": "grammar",
+   "level": "B2",
+   "prompt": "She asked me where ___.",
+   "audio": "",
+   "options": [
+    "I do live",
+    "did I live",
+    "I lived",
+    "do I live"
+   ],
+   "answer": "I lived"
+  },
+  {
+   "id": "p12",
+   "skill": "grammar",
+   "level": "B2",
+   "prompt": "By the time we arrived, the meeting ___.",
+   "audio": "",
+   "options": [
+    "has already started",
+    "already starts",
+    "already started",
+    "had already started"
+   ],
+   "answer": "had already started"
+  },
+  {
+   "id": "p13",
+   "skill": "vocab",
+   "level": "A1",
+   "prompt": "A person who cooks food in a restaurant is a ___.",
+   "audio": "",
+   "options": [
+    "doctor",
+    "chef",
+    "driver",
+    "teacher"
+   ],
+   "answer": "chef"
+  },
+  {
+   "id": "p14",
+   "skill": "vocab",
+   "level": "A1",
+   "prompt": "The day after Monday is ___.",
+   "audio": "",
+   "options": [
+    "Friday",
+    "Tuesday",
+    "Wednesday",
+    "Sunday"
+   ],
+   "answer": "Tuesday"
+  },
+  {
+   "id": "p15",
+   "skill": "vocab",
+   "level": "A1",
+   "prompt": "It is cold today. Please close the ___.",
+   "audio": "",
+   "options": [
+    "bag",
+    "coffee",
+    "floor",
+    "window"
+   ],
+   "answer": "window"
+  },
+  {
+   "id": "p16",
+   "skill": "vocab",
+   "level": "A2",
+   "prompt": "A ___ is a person you work with.",
+   "audio": "",
+   "options": [
+    "colleague",
+    "neighbour",
+    "stranger",
+    "guest"
+   ],
+   "answer": "colleague"
+  },
+  {
+   "id": "p17",
+   "skill": "vocab",
+   "level": "A2",
+   "prompt": "The opposite of 'cheap' is ___.",
+   "audio": "",
+   "options": [
+    "expensive",
+    "early",
+    "heavy",
+    "quiet"
+   ],
+   "answer": "expensive"
+  },
+  {
+   "id": "p18",
+   "skill": "vocab",
+   "level": "A2",
+   "prompt": "I need to ___ a room at the hotel for two nights.",
+   "audio": "",
+   "options": [
+    "book",
+    "keep",
+    "catch",
+    "wear"
+   ],
+   "answer": "book"
+  },
+  {
+   "id": "p19",
+   "skill": "vocab",
+   "level": "B1",
+   "prompt": "We need to ___ the problem before the release.",
+   "audio": "",
+   "options": [
+    "spend",
+    "borrow",
+    "win",
+    "solve"
+   ],
+   "answer": "solve"
+  },
+  {
+   "id": "p20",
+   "skill": "vocab",
+   "level": "B1",
+   "prompt": "The new feature is very ___; users love it.",
+   "audio": "",
+   "options": [
+    "narrow",
+    "empty",
+    "rude",
+    "popular"
+   ],
+   "answer": "popular"
+  },
+  {
+   "id": "p21",
+   "skill": "vocab",
+   "level": "B1",
+   "prompt": "The meeting was ___ until next week because the manager was sick.",
+   "audio": "",
+   "options": [
+    "attended",
+    "postponed",
+    "arranged",
+    "prevented"
+   ],
+   "answer": "postponed"
+  },
+  {
+   "id": "p22",
+   "skill": "vocab",
+   "level": "B2",
+   "prompt": "Which word means 'happening sometimes, not all the time'?",
+   "audio": "",
+   "options": [
+    "intermittent",
+    "obvious",
+    "harmless",
+    "permanent"
+   ],
+   "answer": "intermittent"
+  },
+  {
+   "id": "p23",
+   "skill": "vocab",
+   "level": "B2",
+   "prompt": "The manager asked us to ___ the tasks, starting with the most urgent.",
+   "audio": "",
+   "options": [
+    "prioritise",
+    "cancel",
+    "ignore",
+    "repeat"
+   ],
+   "answer": "prioritise"
+  },
+  {
+   "id": "p24",
+   "skill": "vocab",
+   "level": "B2",
+   "prompt": "The new test results were ___ with the earlier report, so we trusted them.",
+   "audio": "",
+   "options": [
+    "hostile",
+    "reluctant",
+    "contrary",
+    "consistent"
+   ],
+   "answer": "consistent"
+  },
+  {
+   "id": "p25",
+   "skill": "listening",
+   "level": "A1",
+   "prompt": "What is Anna's job?",
+   "audio": "Hello, my name is Anna. I am from Spain. I am a doctor.",
+   "options": [
+    "driver",
+    "tester",
+    "doctor",
+    "teacher"
+   ],
+   "answer": "doctor"
+  },
+  {
+   "id": "p26",
+   "skill": "listening",
+   "level": "A1",
+   "prompt": "When does the shop open?",
+   "audio": "The shop opens at nine and closes at six.",
+   "options": [
+    "At six",
+    "At nine",
+    "At eight",
+    "At ten"
+   ],
+   "answer": "At nine"
+  },
+  {
+   "id": "p27",
+   "skill": "listening",
+   "level": "A1",
+   "prompt": "How many brothers does the speaker have?",
+   "audio": "I have two brothers and one sister.",
+   "options": [
+    "One",
+    "Two",
+    "Three",
+    "Four"
+   ],
+   "answer": "Two"
+  },
+  {
+   "id": "p28",
+   "skill": "listening",
+   "level": "A2",
+   "prompt": "Where is the station?",
+   "audio": "Excuse me, where is the station? Go straight, then turn left at the bank. It is next to the post office.",
+   "options": [
+    "Next to the post office",
+    "Next to the school",
+    "In front of the hotel",
+    "Behind the market"
+   ],
+   "answer": "Next to the post office"
+  },
+  {
+   "id": "p29",
+   "skill": "listening",
+   "level": "A2",
+   "prompt": "Why is the meeting later?",
+   "audio": "The meeting is not at ten today. It is at eleven thirty because Tom is late.",
+   "options": [
+    "The boss is sick",
+    "The room is full",
+    "It is lunchtime",
+    "Tom is late"
+   ],
+   "answer": "Tom is late"
+  },
+  {
+   "id": "p30",
+   "skill": "listening",
+   "level": "A2",
+   "prompt": "Where will they sit?",
+   "audio": "I would like a table for two, please. Sorry, we only have a table by the window. That is fine.",
+   "options": [
+    "Near the door",
+    "At the bar",
+    "By the window",
+    "Outside"
+   ],
+   "answer": "By the window"
+  },
+  {
+   "id": "p31",
+   "skill": "listening",
+   "level": "B1",
+   "prompt": "What is the problem?",
+   "audio": "Hi Sam, it's Mia. I tested the payment page this morning. The button works, but the error message is in the wrong language. I will send you a screenshot after lunch.",
+   "options": [
+    "The error message language is wrong",
+    "The page is very slow",
+    "The payment always fails",
+    "The button does not work"
+   ],
+   "answer": "The error message language is wrong"
+  },
+  {
+   "id": "p32",
+   "skill": "listening",
+   "level": "B1",
+   "prompt": "What should passengers do?",
+   "audio": "Because of heavy rain, the flight to Hanoi is delayed by two hours. Passengers should wait at gate twelve.",
+   "options": [
+    "Go home",
+    "Wait at gate twelve",
+    "Change their ticket",
+    "Call the airline"
+   ],
+   "answer": "Wait at gate twelve"
+  },
+  {
+   "id": "p33",
+   "skill": "listening",
+   "level": "B1",
+   "prompt": "Why did the speaker cycle today?",
+   "audio": "I usually take the bus to work, but today I cycled because the bus drivers were on strike.",
+   "options": [
+    "The weather was nice",
+    "He wanted exercise",
+    "The bus drivers were on strike",
+    "The bus was full"
+   ],
+   "answer": "The bus drivers were on strike"
+  },
+  {
+   "id": "p34",
+   "skill": "listening",
+   "level": "B2",
+   "prompt": "What does the speaker prefer?",
+   "audio": "We were going to release on Thursday, but the client asked for one more change. If we agree, we will need an extra week for testing. I would rather say no and keep the date.",
+   "options": [
+    "To accept the change",
+    "To keep the release date",
+    "To cancel the release",
+    "To wait a week"
+   ],
+   "answer": "To keep the release date"
+  },
+  {
+   "id": "p35",
+   "skill": "listening",
+   "level": "B2",
+   "prompt": "What are they thinking of adding?",
+   "audio": "The survey shows that most users like the new design. However, older users find the text too small, so we are thinking about adding a setting to change the font size.",
+   "options": [
+    "A font size setting",
+    "A help video",
+    "A new colour",
+    "A dark mode"
+   ],
+   "answer": "A font size setting"
+  },
+  {
+   "id": "p36",
+   "skill": "listening",
+   "level": "B2",
+   "prompt": "Why did the speaker not call earlier?",
+   "audio": "I would have called you earlier, but my phone died in the middle of the demo. By the time I found a charger, everyone had left.",
+   "options": [
+    "He forgot",
+    "The demo was cancelled",
+    "He lost the number",
+    "The phone had no battery"
+   ],
+   "answer": "The phone had no battery"
+  },
+  {
+   "id": "p37",
+   "skill": "grammar",
+   "level": "C1",
+   "prompt": "Not until the logs were checked ___ the real cause of the outage.",
+   "options": [
+    "we found",
+    "did we find",
+    "we did find",
+    "found we"
+   ],
+   "answer": "did we find"
+  },
+  {
+   "id": "p38",
+   "skill": "grammar",
+   "level": "C1",
+   "prompt": "___ the fix earlier, we would have avoided the rollback.",
+   "options": [
+    "Had we deployed",
+    "If we deployed",
+    "Were we deploy",
+    "We had deployed"
+   ],
+   "answer": "Had we deployed"
+  },
+  {
+   "id": "p39",
+   "skill": "grammar",
+   "level": "C1",
+   "prompt": "The client insisted that the report ___ before Friday.",
+   "options": [
+    "is sent",
+    "be sent",
+    "will be sent",
+    "was sending"
+   ],
+   "answer": "be sent"
+  },
+  {
+   "id": "p40",
+   "skill": "vocab",
+   "level": "C1",
+   "prompt": "The new process is meant to ___ the risk of human error during releases.",
+   "options": [
+    "mitigate",
+    "mediate",
+    "mitigation",
+    "militate"
+   ],
+   "answer": "mitigate"
+  },
+  {
+   "id": "p41",
+   "skill": "vocab",
+   "level": "C1",
+   "prompt": "She gave a ___ answer, so nobody knew whether she supported the plan.",
+   "options": [
+    "candid",
+    "noncommittal",
+    "blunt",
+    "straightforward"
+   ],
+   "answer": "noncommittal"
+  },
+  {
+   "id": "p42",
+   "skill": "vocab",
+   "level": "C1",
+   "prompt": "Choose the closest meaning: 'We need to get to the bottom of this issue.'",
+   "options": [
+    "Ignore it for now",
+    "Find the real cause",
+    "Report it to the manager",
+    "Make it less serious"
+   ],
+   "answer": "Find the real cause"
+  },
+  {
+   "id": "p43",
+   "skill": "listening",
+   "level": "C1",
+   "prompt": "What is the speaker's attitude to the proposal?",
+   "audio": "On paper the proposal looks great, and I can see why people like it. That said, I'm not convinced we have the people to support it, and I'd hate to commit to something we can't deliver.",
+   "options": [
+    "Enthusiastic",
+    "Cautious",
+    "Angry",
+    "Completely against it"
+   ],
+   "answer": "Cautious"
+  },
+  {
+   "id": "p44",
+   "skill": "listening",
+   "level": "C1",
+   "prompt": "What does the speaker suggest?",
+   "audio": "Rather than arguing about whose fault the incident was, I'd much prefer that we spend the next hour working out how to stop it happening again.",
+   "options": [
+    "Finding who is to blame",
+    "Ending the meeting early",
+    "Focusing on prevention",
+    "Writing a report for the client"
+   ],
+   "answer": "Focusing on prevention"
+  },
+  {
+   "id": "p45",
+   "skill": "listening",
+   "level": "C1",
+   "prompt": "What can we infer about the release?",
+   "audio": "Well, the release did go out on Friday, technically. Whether you'd call a product that crashed for half our users a success is another question entirely.",
+   "options": [
+    "It was a clear success",
+    "It was cancelled",
+    "It went out but had serious problems",
+    "It was delayed until Monday"
+   ],
+   "answer": "It went out but had serious problems"
+  }
+ ],
+ "speaking": [
+  {
+   "level": "A1",
+   "prompt": "Tell me your name and your job."
+  },
+  {
+   "level": "A1",
+   "prompt": "Tell me about your family."
+  },
+  {
+   "level": "A2",
+   "prompt": "What did you do last weekend?"
+  },
+  {
+   "level": "A2",
+   "prompt": "Describe your normal day at work."
+  },
+  {
+   "level": "B1",
+   "prompt": "Tell me about a problem you solved at work. What did you do?"
+  },
+  {
+   "level": "B1",
+   "prompt": "Do you like working from home or in the office? Why?"
+  },
+  {
+   "level": "B2",
+   "prompt": "Tell me about a time you disagreed with a colleague. How did you handle it?"
+  },
+  {
+   "level": "B2",
+   "prompt": "What are the pros and cons of releasing software every week?"
+  },
+  {
+   "level": "C1",
+   "prompt": "A release has failed and the client is upset. Explain what happened and what you will do next."
+  },
+  {
+   "level": "C1",
+   "prompt": "Should companies measure testers by the number of bugs they find? Give your view."
+  }
+ ]
+}

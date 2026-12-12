@@ -1,0 +1,3239 @@
+{
+ "units": [
+  {
+   "id": "l01",
+   "title": "Names and introductions",
+   "titleVi": "Tên và giới thiệu",
+   "level": "A1",
+   "sentences": [
+    "Hi, my name is Lan.",
+    "Nice to meet you, I'm from Hanoi.",
+    "I work in a small software company.",
+    "My friend is Tom, and he is from Canada.",
+    "Tom is a teacher, and he is thirty.",
+    "We are both new in this English class."
+   ],
+   "questions": [
+    {
+     "q": "Where is Lan from?",
+     "options": [
+      "Hue",
+      "Hanoi",
+      "Hoi An"
+     ],
+     "answer": "Hanoi"
+    },
+    {
+     "q": "What is Tom's job?",
+     "options": [
+      "An engineer",
+      "A doctor",
+      "A teacher"
+     ],
+     "answer": "A teacher"
+    },
+    {
+     "q": "Where is Tom from?",
+     "options": [
+      "Canada",
+      "Australia",
+      "England"
+     ],
+     "answer": "Canada"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l02",
+   "title": "Family",
+   "titleVi": "Gia đình",
+   "level": "A1",
+   "sentences": [
+    "This is a photo of my family.",
+    "My father is a driver, and my mother is a nurse.",
+    "I have one older brother and one little sister.",
+    "My brother is married and has two children.",
+    "My sister is twelve years old, and she loves music.",
+    "We all eat dinner together on Sunday."
+   ],
+   "questions": [
+    {
+     "q": "What is the speaker's mother's job?",
+     "options": [
+      "A teacher",
+      "A driver",
+      "A nurse"
+     ],
+     "answer": "A nurse"
+    },
+    {
+     "q": "How many children does the brother have?",
+     "options": [
+      "Two",
+      "One",
+      "Three"
+     ],
+     "answer": "Two"
+    },
+    {
+     "q": "What does the little sister love?",
+     "options": [
+      "Sports",
+      "Music",
+      "Cooking"
+     ],
+     "answer": "Music"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l03",
+   "title": "Numbers and prices",
+   "titleVi": "Số và giá cả",
+   "level": "A1",
+   "sentences": [
+    "A: Excuse me, how much is this notebook?",
+    "B: It is four dollars and fifty cents.",
+    "A: And how much are these two pens?",
+    "B: They are two dollars each.",
+    "A: Okay, I'll take the notebook and both pens.",
+    "B: That is eight dollars and fifty cents, please."
+   ],
+   "questions": [
+    {
+     "q": "How much is the notebook?",
+     "options": [
+      "$4.50",
+      "$4",
+      "$5.50"
+     ],
+     "answer": "$4.50"
+    },
+    {
+     "q": "How much is one pen?",
+     "options": [
+      "$4",
+      "$2",
+      "$1"
+     ],
+     "answer": "$2"
+    },
+    {
+     "q": "What is the total price?",
+     "options": [
+      "$6.50",
+      "$10",
+      "$8.50"
+     ],
+     "answer": "$8.50"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l04",
+   "title": "Time and schedules",
+   "titleVi": "Thời gian và lịch trình",
+   "level": "A1",
+   "sentences": [
+    "The English class starts at half past eight.",
+    "It finishes at ten fifteen in the morning.",
+    "Then there is a break for twenty minutes.",
+    "The next class begins at ten thirty-five.",
+    "Lunch is at twelve, and we eat in the canteen.",
+    "On Friday, the last class ends at three o'clock."
+   ],
+   "questions": [
+    {
+     "q": "When does the first class start?",
+     "options": [
+      "At 8:15",
+      "At 8:30",
+      "At 9:30"
+     ],
+     "answer": "At 8:30"
+    },
+    {
+     "q": "How long is the break?",
+     "options": [
+      "Fifteen minutes",
+      "Thirty minutes",
+      "Twenty minutes"
+     ],
+     "answer": "Twenty minutes"
+    },
+    {
+     "q": "Where do they eat lunch?",
+     "options": [
+      "In the canteen",
+      "At home",
+      "In a restaurant"
+     ],
+     "answer": "In the canteen"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l05",
+   "title": "Daily routines",
+   "titleVi": "Thói quen hằng ngày",
+   "level": "A1",
+   "sentences": [
+    "I get up at six o'clock every day.",
+    "First, I brush my teeth and drink some coffee.",
+    "I take the bus to the office at seven thirty.",
+    "I start work at eight and finish at five.",
+    "In the evening, I cook dinner and watch TV.",
+    "I usually go to bed before eleven."
+   ],
+   "questions": [
+    {
+     "q": "How does the speaker go to work?",
+     "options": [
+      "By motorbike",
+      "On foot",
+      "By bus"
+     ],
+     "answer": "By bus"
+    },
+    {
+     "q": "When does the speaker start work?",
+     "options": [
+      "At eight",
+      "At seven thirty",
+      "At nine"
+     ],
+     "answer": "At eight"
+    },
+    {
+     "q": "What does the speaker do in the evening?",
+     "options": [
+      "Goes to the gym",
+      "Cooks dinner and watches TV",
+      "Studies English"
+     ],
+     "answer": "Cooks dinner and watches TV"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l06",
+   "title": "Locations and directions",
+   "titleVi": "Vị trí và chỉ đường",
+   "level": "A1",
+   "sentences": [
+    "A: Excuse me, where is the post office?",
+    "B: Go straight and turn left at the bank.",
+    "A: Is it far from here?",
+    "B: No, it is about five minutes on foot.",
+    "B: It is next to the big supermarket.",
+    "A: Thank you so much for your help."
+   ],
+   "questions": [
+    {
+     "q": "Where should A turn left?",
+     "options": [
+      "At the bank",
+      "At the school",
+      "At the park"
+     ],
+     "answer": "At the bank"
+    },
+    {
+     "q": "How far is the post office?",
+     "options": [
+      "Ten minutes by bus",
+      "Five minutes on foot",
+      "One hour by car"
+     ],
+     "answer": "Five minutes on foot"
+    },
+    {
+     "q": "What is next to the post office?",
+     "options": [
+      "A hotel",
+      "A cafe",
+      "A supermarket"
+     ],
+     "answer": "A supermarket"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l07",
+   "title": "Shopping",
+   "titleVi": "Mua sắm",
+   "level": "A1",
+   "sentences": [
+    "A: Hello, I'm looking for a blue shirt.",
+    "B: What size do you need?",
+    "A: I think medium, but I want to try it on.",
+    "B: Sure, the fitting room is over there.",
+    "A: It fits well, and the color is nice.",
+    "A: Great, I'll buy it and pay by card."
+   ],
+   "questions": [
+    {
+     "q": "What is the customer looking for?",
+     "options": [
+      "A red jacket",
+      "A blue shirt",
+      "Black shoes"
+     ],
+     "answer": "A blue shirt"
+    },
+    {
+     "q": "What size does the customer want?",
+     "options": [
+      "Large",
+      "Small",
+      "Medium"
+     ],
+     "answer": "Medium"
+    },
+    {
+     "q": "How does the customer pay?",
+     "options": [
+      "By card",
+      "With cash",
+      "With a phone"
+     ],
+     "answer": "By card"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l08",
+   "title": "Food and restaurants",
+   "titleVi": "Đồ ăn và nhà hàng",
+   "level": "A1",
+   "sentences": [
+    "A: Good evening, are you ready to order?",
+    "B: Yes, I'd like the chicken soup, please.",
+    "A: Would you like something to drink?",
+    "B: Just a glass of water, thank you.",
+    "A: Do you want any dessert after dinner?",
+    "B: No, thanks, but I'll have the bill later."
+   ],
+   "questions": [
+    {
+     "q": "What does B order to eat?",
+     "options": [
+      "Fish and rice",
+      "Noodles",
+      "Chicken soup"
+     ],
+     "answer": "Chicken soup"
+    },
+    {
+     "q": "What does B drink?",
+     "options": [
+      "Water",
+      "Tea",
+      "Orange juice"
+     ],
+     "answer": "Water"
+    },
+    {
+     "q": "Does B want dessert?",
+     "options": [
+      "Yes, ice cream",
+      "No, no dessert",
+      "Yes, cake"
+     ],
+     "answer": "No, no dessert"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l09",
+   "title": "Weather",
+   "titleVi": "Thời tiết",
+   "level": "A1",
+   "sentences": [
+    "Today is cloudy, and it is quite cold.",
+    "The temperature is only twelve degrees this morning.",
+    "This afternoon it will rain for a few hours.",
+    "Tomorrow will be sunny, but still windy.",
+    "On Saturday, the weather will be warm and dry.",
+    "So please take an umbrella to work today."
+   ],
+   "questions": [
+    {
+     "q": "How is the weather this morning?",
+     "options": [
+      "Cloudy and cold",
+      "Hot and sunny",
+      "Windy and warm"
+     ],
+     "answer": "Cloudy and cold"
+    },
+    {
+     "q": "When will it rain?",
+     "options": [
+      "Tomorrow",
+      "This afternoon",
+      "On Saturday"
+     ],
+     "answer": "This afternoon"
+    },
+    {
+     "q": "What should people take to work today?",
+     "options": [
+      "Sunglasses",
+      "A sun hat",
+      "An umbrella"
+     ],
+     "answer": "An umbrella"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l10",
+   "title": "Free time",
+   "titleVi": "Thời gian rảnh",
+   "level": "A1",
+   "sentences": [
+    "In my free time, I like to play football.",
+    "I play with my friends every Saturday morning.",
+    "On Sunday, I stay at home and read books.",
+    "My wife prefers swimming, so she goes to the pool.",
+    "Sometimes we watch a movie together at night.",
+    "We never play video games because they are boring."
+   ],
+   "questions": [
+    {
+     "q": "When does the speaker play football?",
+     "options": [
+      "Sunday afternoon",
+      "Saturday morning",
+      "Friday night"
+     ],
+     "answer": "Saturday morning"
+    },
+    {
+     "q": "What does the speaker's wife like?",
+     "options": [
+      "Reading",
+      "Football",
+      "Swimming"
+     ],
+     "answer": "Swimming"
+    },
+    {
+     "q": "What does the speaker do on Sunday?",
+     "options": [
+      "Reads books at home",
+      "Plays football",
+      "Goes swimming"
+     ],
+     "answer": "Reads books at home"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l11",
+   "title": "Past weekend",
+   "titleVi": "Cuối tuần vừa rồi",
+   "level": "A2",
+   "sentences": [
+    "Last weekend, I visited my grandmother in Hue.",
+    "We cooked a big lunch together on Saturday.",
+    "In the afternoon, we walked around the old town.",
+    "It rained a little, so we went to a cafe.",
+    "On Sunday, I took the train home.",
+    "I was tired, but I had a good time."
+   ],
+   "questions": [
+    {
+     "q": "Where did the speaker visit?",
+     "options": [
+      "Hanoi",
+      "Da Nang",
+      "Hue"
+     ],
+     "answer": "Hue"
+    },
+    {
+     "q": "What did they do when it rained?",
+     "options": [
+      "Went to a cafe",
+      "Went home",
+      "Cooked lunch"
+     ],
+     "answer": "Went to a cafe"
+    },
+    {
+     "q": "How did the speaker go home?",
+     "options": [
+      "By bus",
+      "By train",
+      "By plane"
+     ],
+     "answer": "By train"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l12",
+   "title": "Travel",
+   "titleVi": "Du lịch",
+   "level": "A2",
+   "sentences": [
+    "I booked a flight to Da Nang for next month.",
+    "The flight leaves at seven forty in the morning.",
+    "I will stay in a hotel near the beach.",
+    "The hotel costs forty dollars a night.",
+    "I plan to stay there for four nights.",
+    "I must pack my bag and bring my ID card."
+   ],
+   "questions": [
+    {
+     "q": "Where is the speaker going?",
+     "options": [
+      "Da Nang",
+      "Hue",
+      "Nha Trang"
+     ],
+     "answer": "Da Nang"
+    },
+    {
+     "q": "What time does the flight leave?",
+     "options": [
+      "7:14 in the morning",
+      "7:40 in the morning",
+      "9:40 in the morning"
+     ],
+     "answer": "7:40 in the morning"
+    },
+    {
+     "q": "How many nights will the speaker stay?",
+     "options": [
+      "Three",
+      "Five",
+      "Four"
+     ],
+     "answer": "Four"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l13",
+   "title": "Health",
+   "titleVi": "Sức khỏe",
+   "level": "A2",
+   "sentences": [
+    "A: Hello, doctor. I have a bad headache.",
+    "B: How long have you had it?",
+    "A: Since yesterday, and I also feel very tired.",
+    "B: Let me check your temperature now.",
+    "B: You need to rest and drink more water.",
+    "B: Take this medicine twice a day after meals."
+   ],
+   "questions": [
+    {
+     "q": "What is A's problem?",
+     "options": [
+      "A sore leg",
+      "A bad headache",
+      "A cough"
+     ],
+     "answer": "A bad headache"
+    },
+    {
+     "q": "How long has A had the problem?",
+     "options": [
+      "For one week",
+      "Since this morning",
+      "Since yesterday"
+     ],
+     "answer": "Since yesterday"
+    },
+    {
+     "q": "How often should A take the medicine?",
+     "options": [
+      "Twice a day",
+      "Once a day",
+      "Three times a day"
+     ],
+     "answer": "Twice a day"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l14",
+   "title": "Jobs",
+   "titleVi": "Nghề nghiệp",
+   "level": "A2",
+   "sentences": [
+    "My name is Minh, and I am a nurse.",
+    "I work at a big hospital in the city.",
+    "I start at seven and finish at three.",
+    "My brother is an engineer, and he builds bridges.",
+    "My sister is a waitress in a small restaurant.",
+    "All of us are tired, but we like our jobs."
+   ],
+   "questions": [
+    {
+     "q": "What is Minh's job?",
+     "options": [
+      "An engineer",
+      "A waitress",
+      "A nurse"
+     ],
+     "answer": "A nurse"
+    },
+    {
+     "q": "What does Minh's brother do?",
+     "options": [
+      "Builds bridges",
+      "Drives a bus",
+      "Cooks food"
+     ],
+     "answer": "Builds bridges"
+    },
+    {
+     "q": "Where does Minh's sister work?",
+     "options": [
+      "In a hospital",
+      "In a restaurant",
+      "In a bank"
+     ],
+     "answer": "In a restaurant"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l15",
+   "title": "Phone messages",
+   "titleVi": "Tin nhắn điện thoại",
+   "level": "A2",
+   "sentences": [
+    "A: Hello, this is Anna. Can I speak to Mr. Brown?",
+    "B: I'm sorry, he is in a meeting right now.",
+    "B: Would you like to leave a message?",
+    "A: Yes, please tell him to call me back.",
+    "A: My number is zero nine one, two three four, five six seven.",
+    "B: Okay, I will give him your message today."
+   ],
+   "questions": [
+    {
+     "q": "Why can't Mr. Brown talk now?",
+     "options": [
+      "He is in a meeting",
+      "He is at lunch",
+      "He is sick"
+     ],
+     "answer": "He is in a meeting"
+    },
+    {
+     "q": "What does Anna want Mr. Brown to do?",
+     "options": [
+      "Send an email",
+      "Call her back",
+      "Visit her office"
+     ],
+     "answer": "Call her back"
+    },
+    {
+     "q": "What is Anna's phone number?",
+     "options": [
+      "091 234 576",
+      "019 234 567",
+      "091 234 567"
+     ],
+     "answer": "091 234 567"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l16",
+   "title": "Plans",
+   "titleVi": "Kế hoạch",
+   "level": "A2",
+   "sentences": [
+    "Next week is going to be very busy.",
+    "On Monday, I am going to visit a new client.",
+    "On Wednesday, we will have a team lunch.",
+    "On Friday, I plan to leave work early.",
+    "This weekend, we are going to a wedding.",
+    "I hope the weather will be nice."
+   ],
+   "questions": [
+    {
+     "q": "What will the speaker do on Monday?",
+     "options": [
+      "Have a team lunch",
+      "Visit a new client",
+      "Leave work early"
+     ],
+     "answer": "Visit a new client"
+    },
+    {
+     "q": "What is happening on Wednesday?",
+     "options": [
+      "A wedding",
+      "A client visit",
+      "A team lunch"
+     ],
+     "answer": "A team lunch"
+    },
+    {
+     "q": "What is the speaker doing this weekend?",
+     "options": [
+      "Going to a wedding",
+      "Staying at home",
+      "Visiting a client"
+     ],
+     "answer": "Going to a wedding"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l17",
+   "title": "Daily standup",
+   "titleVi": "Họp đứng hằng ngày",
+   "level": "A2",
+   "sentences": [
+    "A: Good morning, team. Let's start the standup.",
+    "B: Yesterday I finished testing the login page.",
+    "B: Today I will test the new payment screen.",
+    "B: My only problem is the missing test data.",
+    "A: Okay, I will ask the admin about it today.",
+    "B: Thanks, that will help me a lot."
+   ],
+   "questions": [
+    {
+     "q": "What did B finish yesterday?",
+     "options": [
+      "Testing the payment screen",
+      "Writing a report",
+      "Testing the login page"
+     ],
+     "answer": "Testing the login page"
+    },
+    {
+     "q": "What will B test today?",
+     "options": [
+      "The payment screen",
+      "The login page",
+      "The search page"
+     ],
+     "answer": "The payment screen"
+    },
+    {
+     "q": "What is B's problem?",
+     "options": [
+      "A broken laptop",
+      "Missing test data",
+      "A late meeting"
+     ],
+     "answer": "Missing test data"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l18",
+   "title": "Reporting a bug",
+   "titleVi": "Báo cáo lỗi",
+   "level": "A2",
+   "sentences": [
+    "A: Hi Tom, I found a bug on the invoice page.",
+    "B: Can you tell me the steps to repeat it?",
+    "A: Click Save with an empty customer name field.",
+    "A: The page shows a white screen and no error.",
+    "B: Thanks. Please add a screenshot to the ticket.",
+    "A: Sure, I will attach it in two minutes."
+   ],
+   "questions": [
+    {
+     "q": "Where is the bug?",
+     "options": [
+      "On the invoice page",
+      "On the login page",
+      "On the home page"
+     ],
+     "answer": "On the invoice page"
+    },
+    {
+     "q": "What happens after clicking Save?",
+     "options": [
+      "The page closes",
+      "A white screen appears",
+      "An error message shows"
+     ],
+     "answer": "A white screen appears"
+    },
+    {
+     "q": "What should A add to the ticket?",
+     "options": [
+      "A video",
+      "An email",
+      "A screenshot"
+     ],
+     "answer": "A screenshot"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l19",
+   "title": "Asking a developer a question",
+   "titleVi": "Hỏi lập trình viên",
+   "level": "A2",
+   "sentences": [
+    "A: Hi Sara, do you have a minute?",
+    "B: Sure, I have five minutes. What's up?",
+    "A: Is the search filter working on the test server?",
+    "B: Yes, I deployed it this morning.",
+    "A: But I can't see the new Status option.",
+    "B: Please refresh the page and clear the cache."
+   ],
+   "questions": [
+    {
+     "q": "What does A ask about?",
+     "options": [
+      "The login page",
+      "The search filter",
+      "The test data"
+     ],
+     "answer": "The search filter"
+    },
+    {
+     "q": "When did B deploy the change?",
+     "options": [
+      "Yesterday",
+      "Last week",
+      "This morning"
+     ],
+     "answer": "This morning"
+    },
+    {
+     "q": "What should A do?",
+     "options": [
+      "Refresh and clear the cache",
+      "Restart the server",
+      "Write a new ticket"
+     ],
+     "answer": "Refresh and clear the cache"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l20",
+   "title": "Sprint planning meeting",
+   "titleVi": "Họp lập kế hoạch sprint",
+   "level": "A2",
+   "sentences": [
+    "A: This sprint is two weeks long, starting Monday.",
+    "A: We have eight stories, and the team has forty points.",
+    "B: The payment story looks too big for one sprint.",
+    "A: Then let's split it into two smaller stories.",
+    "B: Good idea. I can test the first part this week.",
+    "A: Great, we will add both stories to the sprint."
+   ],
+   "questions": [
+    {
+     "q": "How long is the sprint?",
+     "options": [
+      "One week",
+      "Three weeks",
+      "Two weeks"
+     ],
+     "answer": "Two weeks"
+    },
+    {
+     "q": "Which story is too big?",
+     "options": [
+      "The payment story",
+      "The login story",
+      "The report story"
+     ],
+     "answer": "The payment story"
+    },
+    {
+     "q": "What will the team do with it?",
+     "options": [
+      "Remove it",
+      "Split it into two stories",
+      "Move it to next year"
+     ],
+     "answer": "Split it into two stories"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l21",
+   "title": "Product demo",
+   "titleVi": "Demo sản phẩm",
+   "level": "A2",
+   "sentences": [
+    "Thank you for joining our demo today, everyone.",
+    "First, I will show you the new dashboard.",
+    "You can see all your jobs on one screen.",
+    "Next, I click here to create a new invoice.",
+    "It takes only three clicks, and then it is done.",
+    "Please ask any questions at the end of the demo."
+   ],
+   "questions": [
+    {
+     "q": "What will the speaker show first?",
+     "options": [
+      "The new dashboard",
+      "A new invoice",
+      "A report"
+     ],
+     "answer": "The new dashboard"
+    },
+    {
+     "q": "How many clicks does a new invoice take?",
+     "options": [
+      "Five",
+      "Three",
+      "Ten"
+     ],
+     "answer": "Three"
+    },
+    {
+     "q": "When can people ask questions?",
+     "options": [
+      "At the start",
+      "During the break",
+      "At the end"
+     ],
+     "answer": "At the end"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l22",
+   "title": "Customer support call",
+   "titleVi": "Cuộc gọi hỗ trợ khách hàng",
+   "level": "A2",
+   "sentences": [
+    "A: Thank you for calling support. How can I help?",
+    "B: I can't log in to my account since this morning.",
+    "A: Okay. Can I have your email address, please?",
+    "B: Yes, it is sam at greenfield dot com.",
+    "A: I sent a reset link to that email just now.",
+    "B: I got it. Thank you, the problem is fixed."
+   ],
+   "questions": [
+    {
+     "q": "What is the customer's problem?",
+     "options": [
+      "He lost his phone",
+      "He can't log in",
+      "He can't pay a bill"
+     ],
+     "answer": "He can't log in"
+    },
+    {
+     "q": "What does A ask for?",
+     "options": [
+      "A phone number",
+      "A password",
+      "An email address"
+     ],
+     "answer": "An email address"
+    },
+    {
+     "q": "What did A send to the customer?",
+     "options": [
+      "A reset link",
+      "A new password",
+      "An invoice"
+     ],
+     "answer": "A reset link"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l23",
+   "title": "Release day",
+   "titleVi": "Ngày phát hành",
+   "level": "A2",
+   "sentences": [
+    "A: Today is release day, so let's stay focused.",
+    "B: All the tests passed on the staging server.",
+    "A: Good. We will deploy at six in the evening.",
+    "B: I will watch the logs for any errors.",
+    "A: If something goes wrong, we will roll back quickly.",
+    "B: Understood. I will message the team when it is finished."
+   ],
+   "questions": [
+    {
+     "q": "What time will they deploy?",
+     "options": [
+      "Six in the morning",
+      "Noon",
+      "Six in the evening"
+     ],
+     "answer": "Six in the evening"
+    },
+    {
+     "q": "What will B watch?",
+     "options": [
+      "The logs",
+      "The clock",
+      "The emails"
+     ],
+     "answer": "The logs"
+    },
+    {
+     "q": "What will they do if something goes wrong?",
+     "options": [
+      "Stop work",
+      "Roll back quickly",
+      "Call the customer"
+     ],
+     "answer": "Roll back quickly"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l24",
+   "title": "Retro meeting",
+   "titleVi": "Họp nhìn lại sprint",
+   "level": "A2",
+   "sentences": [
+    "A: Welcome to our retro. Let's talk about the last sprint.",
+    "B: One good thing is that we finished all the stories.",
+    "B: One bad thing is the late test environment.",
+    "A: Yes, it was ready only on Thursday.",
+    "B: Next time, let's check it on Monday.",
+    "A: Agreed. I will write that as an action."
+   ],
+   "questions": [
+    {
+     "q": "What went well in the last sprint?",
+     "options": [
+      "They finished all the stories",
+      "They had no bugs",
+      "They finished early"
+     ],
+     "answer": "They finished all the stories"
+    },
+    {
+     "q": "What was the bad thing?",
+     "options": [
+      "A broken laptop",
+      "The late test environment",
+      "Too many meetings"
+     ],
+     "answer": "The late test environment"
+    },
+    {
+     "q": "When was the test environment ready?",
+     "options": [
+      "On Monday",
+      "On Friday",
+      "On Thursday"
+     ],
+     "answer": "On Thursday"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l25",
+   "title": "Making weekend plans",
+   "titleVi": "Lên kế hoạch cuối tuần",
+   "level": "B1",
+   "sentences": [
+    "A: Are you doing anything special this weekend?",
+    "B: Not really. I was thinking of going hiking if the weather is good.",
+    "A: That sounds fun. Would you mind if I joined you?",
+    "B: Not at all. We could leave early on Saturday morning.",
+    "A: Great, but I have to finish my report first, so I might be a bit late.",
+    "B: No problem. If it rains, we can see a film instead.",
+    "A: Perfect. I'll text you tomorrow to confirm the time."
+   ],
+   "questions": [
+    {
+     "q": "What does B want to do at the weekend?",
+     "options": [
+      "Go hiking",
+      "Visit a museum",
+      "Stay at home"
+     ],
+     "answer": "Go hiking"
+    },
+    {
+     "q": "Why might A be late?",
+     "options": [
+      "A has to finish a report",
+      "A has a doctor's appointment",
+      "A needs to buy new shoes"
+     ],
+     "answer": "A has to finish a report"
+    },
+    {
+     "q": "What will they do if it rains?",
+     "options": [
+      "Cancel everything",
+      "Watch a film",
+      "Go shopping"
+     ],
+     "answer": "Watch a film"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l26",
+   "title": "Asking for a restaurant recommendation",
+   "titleVi": "Xin gợi ý nhà hàng",
+   "level": "B1",
+   "sentences": [
+    "A: My parents are visiting next week. Can you recommend a good restaurant?",
+    "B: What kind of food do they like?",
+    "A: They enjoy seafood, but my dad can't eat anything too spicy.",
+    "B: Then you should try Blue Harbour. The fish there is fresh and not spicy at all.",
+    "A: Is it expensive?",
+    "B: It's a little pricey, but the portions are big, so it's worth it.",
+    "A: Do I need to book a table?",
+    "B: Yes, definitely. It's always full on weekends."
+   ],
+   "questions": [
+    {
+     "q": "Why does A ask for a recommendation?",
+     "options": [
+      "A's parents are coming to visit",
+      "A has a work party",
+      "A wants to try something new"
+     ],
+     "answer": "A's parents are coming to visit"
+    },
+    {
+     "q": "Why does B suggest Blue Harbour?",
+     "options": [
+      "It is cheap and quick",
+      "It serves fresh fish that is not spicy",
+      "It has live music"
+     ],
+     "answer": "It serves fresh fish that is not spicy"
+    },
+    {
+     "q": "What does B say about weekends?",
+     "options": [
+      "The restaurant is closed",
+      "A table should be booked",
+      "The prices are lower"
+     ],
+     "answer": "A table should be booked"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l27",
+   "title": "Complaining about a hotel room",
+   "titleVi": "Phàn nàn về phòng khách sạn",
+   "level": "B1",
+   "sentences": [
+    "A: Excuse me, I'm calling from room 305. There's a problem with the air conditioning.",
+    "B: I'm sorry to hear that. What exactly is wrong?",
+    "A: It's making a loud noise, and the room is still very hot.",
+    "B: I'll send someone from maintenance right away.",
+    "A: Thank you. Also, nobody has cleaned the room since yesterday.",
+    "B: I apologise for that. Would you like to move to another room?",
+    "A: Yes, please. A quiet room on a higher floor would be ideal.",
+    "B: Certainly. I'll have the new key ready at the front desk in ten minutes."
+   ],
+   "questions": [
+    {
+     "q": "What is wrong with the room?",
+     "options": [
+      "The bed is too small",
+      "The air conditioning is noisy and not cooling",
+      "The window won't open"
+     ],
+     "answer": "The air conditioning is noisy and not cooling"
+    },
+    {
+     "q": "What other complaint does A make?",
+     "options": [
+      "The room has not been cleaned",
+      "The breakfast was cold",
+      "The lift is broken"
+     ],
+     "answer": "The room has not been cleaned"
+    },
+    {
+     "q": "What will probably happen next?",
+     "options": [
+      "A will leave the hotel",
+      "A will get a different room",
+      "B will give A a refund"
+     ],
+     "answer": "A will get a different room"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l28",
+   "title": "A workplace phone call",
+   "titleVi": "Cuộc gọi công việc",
+   "level": "B1",
+   "sentences": [
+    "A: Good morning, Redwood Software. How can I help you?",
+    "B: Hello, this is Linh from Delta Print. Could I speak to Mr Carter, please?",
+    "A: I'm afraid he's in a meeting until eleven. Would you like to leave a message?",
+    "B: Yes, please. Could you ask him to call me back about the new contract?",
+    "A: Of course. Could you spell your surname for me?",
+    "B: Sure. It's N-G-U-Y-E-N, and my number is 0412 555 019.",
+    "A: Thank you, Linh. I'll give him the message as soon as he's free."
+   ],
+   "questions": [
+    {
+     "q": "Why can't Mr Carter come to the phone?",
+     "options": [
+      "He is on holiday",
+      "He is in a meeting",
+      "He is having lunch"
+     ],
+     "answer": "He is in a meeting"
+    },
+    {
+     "q": "What does Linh want Mr Carter to do?",
+     "options": [
+      "Send a contract by email",
+      "Call her back",
+      "Visit her office"
+     ],
+     "answer": "Call her back"
+    },
+    {
+     "q": "What does the receptionist ask Linh to spell?",
+     "options": [
+      "Her company name",
+      "Her surname",
+      "Her street"
+     ],
+     "answer": "Her surname"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l29",
+   "title": "Explaining a bug to a developer",
+   "titleVi": "Giải thích lỗi cho lập trình viên",
+   "level": "B1",
+   "sentences": [
+    "A: Hi Sam, I've found a problem with the export button on the reports page.",
+    "B: What happens when you click it?",
+    "A: The file downloads, but half of the rows are missing.",
+    "B: Does it happen every time, or only with large reports?",
+    "A: Only when there are more than a thousand rows. I've tried it three times.",
+    "B: That's useful. It might be a limit in the database query.",
+    "A: I've attached the file and a screen recording to the ticket.",
+    "B: Thanks. I'll look into it after lunch and let you know what I find."
+   ],
+   "questions": [
+    {
+     "q": "What is the problem with the export?",
+     "options": [
+      "The button does not appear",
+      "Some rows are missing from the file",
+      "The file will not open"
+     ],
+     "answer": "Some rows are missing from the file"
+    },
+    {
+     "q": "When does the problem happen?",
+     "options": [
+      "With reports of more than a thousand rows",
+      "Only on Mondays",
+      "When the user is offline"
+     ],
+     "answer": "With reports of more than a thousand rows"
+    },
+    {
+     "q": "What does Sam think the cause could be?",
+     "options": [
+      "A limit in the database query",
+      "A slow internet connection",
+      "A mistake in the user's settings"
+     ],
+     "answer": "A limit in the database query"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l30",
+   "title": "An onboarding talk for new staff",
+   "titleVi": "Buổi giới thiệu cho nhân viên mới",
+   "level": "B1",
+   "sentences": [
+    "Welcome to the team, everyone. I'm Anna, and I'll be guiding you through your first week.",
+    "Today you will pick up your laptops and set up your email accounts.",
+    "Tomorrow morning, the IT team will explain how to use our project tools.",
+    "You'll each have a buddy who can answer any questions you have.",
+    "Lunch is usually at half past twelve, and most people eat together in the kitchen.",
+    "On Friday afternoon, we have a short meeting where you can share your first impressions.",
+    "Please don't be afraid to ask for help. Everyone here was new once."
+   ],
+   "questions": [
+    {
+     "q": "Who will explain the project tools?",
+     "options": [
+      "Anna",
+      "The IT team",
+      "The new buddies"
+     ],
+     "answer": "The IT team"
+    },
+    {
+     "q": "What will each new person have?",
+     "options": [
+      "A buddy to help them",
+      "A company car",
+      "A private office"
+     ],
+     "answer": "A buddy to help them"
+    },
+    {
+     "q": "What happens on Friday afternoon?",
+     "options": [
+      "A team party",
+      "A meeting to share first impressions",
+      "A test on company rules"
+     ],
+     "answer": "A meeting to share first impressions"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l31",
+   "title": "A travel announcement",
+   "titleVi": "Thông báo chuyến đi",
+   "level": "B1",
+   "sentences": [
+    "Attention, please. This is an announcement for passengers on flight BX 204 to Singapore.",
+    "Due to heavy rain, this flight has been delayed by about two hours.",
+    "The new departure time is a quarter past six in the evening.",
+    "Passengers are asked to stay near the gate, as the time may change again.",
+    "Free sandwiches and drinks are available at the information desk.",
+    "If you have a connecting flight, please speak to a member of staff.",
+    "We are sorry for the inconvenience and thank you for your patience."
+   ],
+   "questions": [
+    {
+     "q": "Why is the flight late?",
+     "options": [
+      "Because of bad weather",
+      "Because of a technical problem",
+      "Because of a strike"
+     ],
+     "answer": "Because of bad weather"
+    },
+    {
+     "q": "What can passengers get at the information desk?",
+     "options": [
+      "Free food and drinks",
+      "New tickets",
+      "A hotel voucher"
+     ],
+     "answer": "Free food and drinks"
+    },
+    {
+     "q": "What should passengers with a connecting flight do?",
+     "options": [
+      "Go home",
+      "Speak to a member of staff",
+      "Wait at the bus stop"
+     ],
+     "answer": "Speak to a member of staff"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l32",
+   "title": "A sprint review",
+   "titleVi": "Buổi sprint review",
+   "level": "B1",
+   "sentences": [
+    "A: Thanks, everyone, for coming to the sprint review. Let's see what we finished.",
+    "B: We completed eight of the ten stories, including the new search filter.",
+    "A: What about the two that are left?",
+    "B: The payment screen needs more testing, and the report page was blocked by a bug.",
+    "C: I tested the search filter yesterday, and it works well on all browsers.",
+    "A: That's good news. Will the payment screen be ready by next sprint?",
+    "B: I think so, as long as the test environment stays stable.",
+    "A: Okay, let's move both stories to the next sprint and plan them on Monday."
+   ],
+   "questions": [
+    {
+     "q": "How many stories did the team finish?",
+     "options": [
+      "Two",
+      "Eight",
+      "Ten"
+     ],
+     "answer": "Eight"
+    },
+    {
+     "q": "Why was the report page not finished?",
+     "options": [
+      "A bug blocked it",
+      "Nobody had time",
+      "The client cancelled it"
+     ],
+     "answer": "A bug blocked it"
+    },
+    {
+     "q": "What will the team do with the two unfinished stories?",
+     "options": [
+      "Delete them",
+      "Move them to the next sprint",
+      "Give them to another team"
+     ],
+     "answer": "Move them to the next sprint"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l33",
+   "title": "A job interview",
+   "titleVi": "Buổi phỏng vấn xin việc",
+   "level": "B1",
+   "sentences": [
+    "A: Thank you for coming in today. Could you tell me a little about yourself?",
+    "B: Of course. I've been working as a software tester for three years.",
+    "A: What do you enjoy most about your job?",
+    "B: I like finding problems before the customers do, and I enjoy working with developers.",
+    "A: Can you tell me about a time you solved a difficult problem?",
+    "B: Last year, I found a bug that deleted data. I reported it, and we fixed it before the release.",
+    "A: That's impressive. Do you have any questions for us?",
+    "B: Yes. What would a typical day look like in this role?"
+   ],
+   "questions": [
+    {
+     "q": "How long has B worked as a tester?",
+     "options": [
+      "One year",
+      "Three years",
+      "Ten years"
+     ],
+     "answer": "Three years"
+    },
+    {
+     "q": "What does B like about the job?",
+     "options": [
+      "Finding problems early",
+      "Working alone",
+      "Writing long reports"
+     ],
+     "answer": "Finding problems early"
+    },
+    {
+     "q": "What does B ask at the end?",
+     "options": [
+      "How much the salary is",
+      "What a typical day looks like",
+      "When the holidays are"
+     ],
+     "answer": "What a typical day looks like"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l34",
+   "title": "Getting health advice",
+   "titleVi": "Xin lời khuyên về sức khỏe",
+   "level": "B1",
+   "sentences": [
+    "A: You look tired, Mai. Are you feeling all right?",
+    "B: Not really. I've had a headache for three days, and I can't sleep well.",
+    "A: Have you been looking at your screen for too long?",
+    "B: Probably. I work late most nights, and I often forget to drink water.",
+    "A: You should take a break every hour and go for a short walk.",
+    "B: That's a good idea. Do you think I should see a doctor?",
+    "A: If the headache doesn't go away by Friday, I'd make an appointment."
+   ],
+   "questions": [
+    {
+     "q": "How long has Mai had a headache?",
+     "options": [
+      "One day",
+      "Three days",
+      "A week"
+     ],
+     "answer": "Three days"
+    },
+    {
+     "q": "What does A suggest Mai does every hour?",
+     "options": [
+      "Drink coffee",
+      "Take a break and walk",
+      "Call a doctor"
+     ],
+     "answer": "Take a break and walk"
+    },
+    {
+     "q": "When should Mai see a doctor?",
+     "options": [
+      "If the headache continues until Friday",
+      "Immediately",
+      "Only if she has a fever"
+     ],
+     "answer": "If the headache continues until Friday"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l35",
+   "title": "Renting a flat",
+   "titleVi": "Thuê căn hộ",
+   "level": "B1",
+   "sentences": [
+    "A: Hello, I'm calling about the one-bedroom flat you advertised online.",
+    "B: Yes, it's still available. It's on the third floor, close to the metro station.",
+    "A: How much is the rent per month?",
+    "B: It's six hundred pounds, and the bills are not included.",
+    "A: Is it possible to have a pet? I have a small cat.",
+    "B: I'd need to ask the owner, but I think a cat should be fine.",
+    "A: Could I see the flat this week?",
+    "B: Certainly. I'm free on Thursday after five if that suits you."
+   ],
+   "questions": [
+    {
+     "q": "Where is the flat?",
+     "options": [
+      "Near a metro station",
+      "Next to a park",
+      "Above a shop"
+     ],
+     "answer": "Near a metro station"
+    },
+    {
+     "q": "What does A ask about the rules?",
+     "options": [
+      "Whether A can keep a cat",
+      "Whether A can paint the walls",
+      "Whether A can have a party"
+     ],
+     "answer": "Whether A can keep a cat"
+    },
+    {
+     "q": "When can A see the flat?",
+     "options": [
+      "Thursday after five",
+      "Tomorrow morning",
+      "Saturday afternoon"
+     ],
+     "answer": "Thursday after five"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l36",
+   "title": "Choosing a place for the team lunch",
+   "titleVi": "Chọn chỗ ăn trưa cho cả nhóm",
+   "level": "B1",
+   "sentences": [
+    "A: We need to decide where to go for the team lunch on Friday.",
+    "B: How about the Italian place near the office? Their pasta is great.",
+    "C: I'd rather not. Tom is vegetarian, and there are only a few choices for him.",
+    "A: Good point. What about the Thai restaurant by the river?",
+    "B: It's lovely, but it takes twenty minutes to walk there.",
+    "C: We could order taxis, or maybe go by bus if the weather is nice.",
+    "A: Let's do that. I'll book a table for eight at twelve thirty.",
+    "B: Perfect. I'll tell the others and ask if anyone has allergies."
+   ],
+   "questions": [
+    {
+     "q": "Why does C not want the Italian restaurant?",
+     "options": [
+      "It is too expensive",
+      "There are few vegetarian dishes",
+      "It is too far away"
+     ],
+     "answer": "There are few vegetarian dishes"
+    },
+    {
+     "q": "What is the problem with the Thai restaurant?",
+     "options": [
+      "It is a long walk",
+      "It is closed on Fridays",
+      "It does not take bookings"
+     ],
+     "answer": "It is a long walk"
+    },
+    {
+     "q": "What does A decide to do?",
+     "options": [
+      "Book a table for eight",
+      "Cancel the lunch",
+      "Order food to the office"
+     ],
+     "answer": "Book a table for eight"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l37",
+   "title": "Release go/no-go meeting",
+   "titleVi": "Họp quyết định phát hành",
+   "level": "B2",
+   "sentences": [
+    "A: Let's start the go/no-go. Where do we stand with the regression suite?",
+    "B: We ran four hundred cases, and only two failed, both in the invoice export.",
+    "B: One is cosmetic, but the other drops the VAT line on credit notes.",
+    "C: Then I would rather delay than ship something finance has to fix by hand.",
+    "A: I agree. Can the developers fix it by Wednesday?",
+    "C: Probably, as long as nobody adds any new scope.",
+    "A: Fine. We will meet again on Wednesday at ten, so for now it is a no-go."
+   ],
+   "questions": [
+    {
+     "q": "What is the decision at the end of the meeting?",
+     "options": [
+      "The release is postponed until the bug is fixed",
+      "The release goes ahead with a warning",
+      "The release is cancelled for good"
+     ],
+     "answer": "The release is postponed until the bug is fixed"
+    },
+    {
+     "q": "What is wrong with the credit notes?",
+     "options": [
+      "The total is calculated twice",
+      "The VAT line is missing",
+      "The customer name is wrong"
+     ],
+     "answer": "The VAT line is missing"
+    },
+    {
+     "q": "Why does speaker C prefer to delay the release?",
+     "options": [
+      "The developers are on holiday",
+      "Finance would have to correct documents manually",
+      "The cosmetic failure looks very bad"
+     ],
+     "answer": "Finance would have to correct documents manually"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l38",
+   "title": "A customer complaint call",
+   "titleVi": "Cuộc gọi khiếu nại của khách hàng",
+   "level": "B2",
+   "sentences": [
+    "A: Thank you for calling Brightline support. How can I help?",
+    "B: Your engineer was supposed to visit on Monday, but nobody showed up, and I lost a whole morning.",
+    "A: I am very sorry about that. Let me check the job notes.",
+    "A: It looks like the visit was moved to Tuesday, but the message went to an old email address.",
+    "B: That is not good enough. I have a client waiting for that machine to be repaired.",
+    "A: I understand. I cannot undo the delay, but I can book an engineer for tomorrow first thing.",
+    "B: Fine, but I want it in writing, and I expect some compensation as well.",
+    "A: I will email the confirmation now and ask my manager about a discount on your next service."
+   ],
+   "questions": [
+    {
+     "q": "Why did nobody come on Monday?",
+     "options": [
+      "The engineer was ill",
+      "The customer cancelled the visit",
+      "The new date was sent to an old email address"
+     ],
+     "answer": "The new date was sent to an old email address"
+    },
+    {
+     "q": "What does the support agent offer first?",
+     "options": [
+      "A visit tomorrow morning",
+      "A full refund today",
+      "A new machine"
+     ],
+     "answer": "A visit tomorrow morning"
+    },
+    {
+     "q": "How does the customer probably feel at the end of the call?",
+     "options": [
+      "Completely happy",
+      "Still annoyed, but willing to accept the offer",
+      "Ready to stop using the company"
+     ],
+     "answer": "Still annoyed, but willing to accept the offer"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l39",
+   "title": "A root cause discussion",
+   "titleVi": "Thảo luận tìm nguyên nhân gốc",
+   "level": "B2",
+   "sentences": [
+    "A: So why did the payment page time out for forty minutes last night?",
+    "B: The database ran out of connections, because one report was holding them open.",
+    "A: Was that report new?",
+    "B: No, but a customer ran it with a date range of five years instead of five days.",
+    "C: So the real problem is that we never put a limit on the range.",
+    "B: Exactly. The slow query was only the trigger, not the root cause.",
+    "A: Then we need a limit, an alert, and a test that tries a huge range.",
+    "C: I will write the ticket today and add it to the next sprint."
+   ],
+   "questions": [
+    {
+     "q": "How long was the payment page down?",
+     "options": [
+      "Five days",
+      "Forty minutes",
+      "Five years"
+     ],
+     "answer": "Forty minutes"
+    },
+    {
+     "q": "What made the database run out of connections?",
+     "options": [
+      "A report that kept connections open",
+      "A new release of the payment page",
+      "A sudden rise in payments"
+     ],
+     "answer": "A report that kept connections open"
+    },
+    {
+     "q": "What does B mean by \"the slow query was only the trigger\"?",
+     "options": [
+      "The query was written by a new developer",
+      "The missing limit was the deeper problem",
+      "The query should be deleted"
+     ],
+     "answer": "The missing limit was the deeper problem"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l40",
+   "title": "A conference talk excerpt",
+   "titleVi": "Trích đoạn bài nói tại hội nghị",
+   "level": "B2",
+   "sentences": [
+    "Good morning, everyone. Today I want to talk about why most test automation projects quietly fail.",
+    "Teams often start with great enthusiasm and automate every single click they can find.",
+    "Within a year, half of those tests break whenever the interface changes slightly.",
+    "Nobody has the time to repair them, so people stop trusting the results.",
+    "My advice is to automate fewer things, but choose the ones that protect real business risk.",
+    "Ask yourself one question: if this test failed, would anyone actually change a decision?",
+    "If the answer is no, you are probably paying for a test that gives you nothing."
+   ],
+   "questions": [
+    {
+     "q": "What is the main message of the talk?",
+     "options": [
+      "Automate everything you can",
+      "Stop using automation completely",
+      "Automate fewer tests, but pick the important ones"
+     ],
+     "answer": "Automate fewer tests, but pick the important ones"
+    },
+    {
+     "q": "Why do people stop trusting the results?",
+     "options": [
+      "Broken tests are not repaired",
+      "The tests run too slowly",
+      "The tests are written by managers"
+     ],
+     "answer": "Broken tests are not repaired"
+    },
+    {
+     "q": "What would the speaker probably say about a test for a page nobody cares about?",
+     "options": [
+      "It is the best place to start",
+      "It needs more checks",
+      "It is not worth keeping"
+     ],
+     "answer": "It is not worth keeping"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l41",
+   "title": "Negotiating a deadline",
+   "titleVi": "Thương lượng thời hạn",
+   "level": "B2",
+   "sentences": [
+    "A: The client wants the new dashboard by the end of the month. Is that realistic?",
+    "B: Honestly, no. The reporting part alone needs three more weeks, including testing.",
+    "A: Could we release it in two stages?",
+    "B: Yes. We could ship the main charts on the thirtieth and the export feature two weeks later.",
+    "A: That might work. The client cares most about the charts anyway.",
+    "B: In that case I would like a promise that the requirements will not change again.",
+    "A: I cannot promise that, but I can agree to a formal review of any change.",
+    "B: That is fair. Let's put it in the plan and send it to the client today."
+   ],
+   "questions": [
+    {
+     "q": "What do they decide to do?",
+     "options": [
+      "Cancel the export feature",
+      "Release the dashboard in two stages",
+      "Ask the client for three more weeks"
+     ],
+     "answer": "Release the dashboard in two stages"
+    },
+    {
+     "q": "When would the export feature be ready?",
+     "options": [
+      "Two weeks after the end of the month",
+      "At the end of the month",
+      "Three weeks before the end of the month"
+     ],
+     "answer": "Two weeks after the end of the month"
+    },
+    {
+     "q": "Why does B ask for a promise about the requirements?",
+     "options": [
+      "The client has never given requirements",
+      "B wants to leave the project",
+      "Changes have probably caused delays before"
+     ],
+     "answer": "Changes have probably caused delays before"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l42",
+   "title": "A performance review",
+   "titleVi": "Buổi đánh giá hiệu suất",
+   "level": "B2",
+   "sentences": [
+    "A: Thanks for coming in. Overall, I think you have had a strong year.",
+    "B: Thank you. I hope the new test framework counted for something.",
+    "A: It did. It cut the regression time from two days to four hours, which everyone noticed.",
+    "A: If I am honest, the area to work on is communication with the other teams.",
+    "B: Do you mean that I do not speak up enough in meetings?",
+    "A: Partly. You often find the problem but wait too long before raising it.",
+    "B: That is useful to hear. I will try to flag risks as soon as I see them.",
+    "A: Good. Let's also talk about whether you would like to lead the next project."
+   ],
+   "questions": [
+    {
+     "q": "How long does the regression run take now?",
+     "options": [
+      "Two days",
+      "Four hours",
+      "Two hours"
+     ],
+     "answer": "Four hours"
+    },
+    {
+     "q": "What is the main point B should improve?",
+     "options": [
+      "Raising problems earlier",
+      "Writing more test cases",
+      "Arriving at work on time"
+     ],
+     "answer": "Raising problems earlier"
+    },
+    {
+     "q": "What does A's last sentence suggest?",
+     "options": [
+      "A plans to give B a warning",
+      "A thinks B could take more responsibility",
+      "A wants B to leave the team"
+     ],
+     "answer": "A thinks B could take more responsibility"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l43",
+   "title": "A podcast about remote work",
+   "titleVi": "Podcast về làm việc từ xa",
+   "level": "B2",
+   "sentences": [
+    "A: Welcome back to Work Talk. Today we ask whether remote work is really as productive as people say.",
+    "B: In my experience, it depends on the person. I get more done at home, but I miss the casual chats.",
+    "A: Many companies report the same thing, with a drop in spontaneous ideas.",
+    "B: Right, and juniors suffer most, because they learn by watching others rather than by reading documents.",
+    "A: So is the answer a hybrid model, with two or three days in the office?",
+    "B: It can be, provided the office days are used for teamwork and not for sitting on video calls.",
+    "A: That is a good point. After the break, we will hear from a manager who tried it."
+   ],
+   "questions": [
+    {
+     "q": "What is the podcast mainly about?",
+     "options": [
+      "How to choose a laptop for home",
+      "Whether working from home is productive",
+      "Why offices are too expensive"
+     ],
+     "answer": "Whether working from home is productive"
+    },
+    {
+     "q": "Who suffers most from remote work, according to B?",
+     "options": [
+      "Managers",
+      "Customers",
+      "Junior staff"
+     ],
+     "answer": "Junior staff"
+    },
+    {
+     "q": "What is B's attitude to a hybrid model?",
+     "options": [
+      "Positive, but only with a condition",
+      "Completely against it",
+      "Not interested at all"
+     ],
+     "answer": "Positive, but only with a condition"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l44",
+   "title": "A news report",
+   "titleVi": "Bản tin thời sự",
+   "level": "B2",
+   "sentences": [
+    "Police say a power cut hit much of the city centre shortly after six this morning.",
+    "Around forty thousand homes and businesses lost electricity, and several traffic lights stopped working.",
+    "The energy company blames a fault at a substation, and says engineers found the problem within an hour.",
+    "Power has now returned to most areas, although some streets could remain dark until this evening.",
+    "Commuters were advised to avoid the centre, and many trains ran late as signals failed.",
+    "The mayor has asked the company to explain why its backup system did not start."
+   ],
+   "questions": [
+    {
+     "q": "What caused the power cut, according to the energy company?",
+     "options": [
+      "A storm",
+      "A fault at a substation",
+      "A traffic accident"
+     ],
+     "answer": "A fault at a substation"
+    },
+    {
+     "q": "Is the power fully back on at the time of the report?",
+     "options": [
+      "Yes, everywhere",
+      "No, it is still off in the whole city",
+      "Not everywhere yet"
+     ],
+     "answer": "Not everywhere yet"
+    },
+    {
+     "q": "Why does the mayor ask the company for an explanation?",
+     "options": [
+      "He expects the backup system to have prevented the problem",
+      "He wants the company to pay for the trains",
+      "He thinks the police made a mistake"
+     ],
+     "answer": "He expects the backup system to have prevented the problem"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l45",
+   "title": "A travel disruption",
+   "titleVi": "Chuyến bay bị gián đoạn",
+   "level": "B2",
+   "sentences": [
+    "A: Excuse me, my flight to Singapore has been cancelled. What are my options?",
+    "B: I am sorry about that. There is a technical problem with the aircraft.",
+    "B: I can put you on tomorrow's morning flight, or we can look at a different route today.",
+    "A: Is there anything this evening? I have a meeting at nine tomorrow.",
+    "B: There is a flight via Bangkok at eight, but you would have a four-hour wait there.",
+    "A: That still gets me there before the meeting, so I will take it.",
+    "B: Of course. I will also give you a voucher for a meal and a lounge pass."
+   ],
+   "questions": [
+    {
+     "q": "Why was the flight cancelled?",
+     "options": [
+      "Bad weather",
+      "A strike by the crew",
+      "A technical problem"
+     ],
+     "answer": "A technical problem"
+    },
+    {
+     "q": "Why does the passenger choose the evening flight?",
+     "options": [
+      "She wants to see Bangkok",
+      "She needs to arrive before a meeting",
+      "It is much cheaper"
+     ],
+     "answer": "She needs to arrive before a meeting"
+    },
+    {
+     "q": "What can we infer about the new route?",
+     "options": [
+      "It is shorter than the original flight",
+      "It is direct",
+      "It is less convenient, but it works"
+     ],
+     "answer": "It is less convenient, but it works"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l46",
+   "title": "A product pitch",
+   "titleVi": "Thuyết trình giới thiệu sản phẩm",
+   "level": "B2",
+   "sentences": [
+    "A: Imagine spending half your week copying data from emails into your job system.",
+    "A: Our tool reads those emails for you and creates the job in seconds.",
+    "A: In our pilot, offices saved around ten hours a week, and mistakes fell by a third.",
+    "B: That sounds impressive, but what happens when the email is messy or unclear?",
+    "A: Good question. Anything the tool is unsure about goes to a person for a quick check.",
+    "B: And how long would it take to connect it to our current system?",
+    "A: Usually two weeks, and we handle the setup, so your team barely needs to get involved."
+   ],
+   "questions": [
+    {
+     "q": "What does the tool do?",
+     "options": [
+      "It writes replies to customers",
+      "It books engineers on holiday",
+      "It turns emails into jobs automatically"
+     ],
+     "answer": "It turns emails into jobs automatically"
+    },
+    {
+     "q": "How much time did offices save in the pilot?",
+     "options": [
+      "Around ten hours a week",
+      "Half of their week",
+      "Two weeks in total"
+     ],
+     "answer": "Around ten hours a week"
+    },
+    {
+     "q": "What is B's attitude to the product?",
+     "options": [
+      "Bored and uninterested",
+      "Interested, but asking careful questions",
+      "Angry about the price"
+     ],
+     "answer": "Interested, but asking careful questions"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l47",
+   "title": "A sprint retrospective",
+   "titleVi": "Họp nhìn lại sprint",
+   "level": "B2",
+   "sentences": [
+    "A: Let's begin with what went well this sprint.",
+    "B: The pairing between testers and developers worked really well, and we caught bugs much earlier.",
+    "C: I agree, but the daily handover to the support team was messy.",
+    "A: What exactly went wrong with it?",
+    "C: We kept sending notes in three different places, so people missed important updates.",
+    "B: Maybe we should agree on one channel and one short template.",
+    "A: Let's try that for the next two sprints and then review it.",
+    "C: Sounds good. I will draft the template and share it tomorrow."
+   ],
+   "questions": [
+    {
+     "q": "What worked well in the sprint?",
+     "options": [
+      "The handover to support",
+      "Testers and developers working in pairs",
+      "The daily meetings"
+     ],
+     "answer": "Testers and developers working in pairs"
+    },
+    {
+     "q": "Why did people miss important updates?",
+     "options": [
+      "Notes were spread over three places",
+      "Nobody wrote any notes",
+      "The template was too long"
+     ],
+     "answer": "Notes were spread over three places"
+    },
+    {
+     "q": "What will the team do after two sprints?",
+     "options": [
+      "Stop the daily handover",
+      "Check whether the new way works",
+      "Ask support to write the notes"
+     ],
+     "answer": "Check whether the new way works"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l48",
+   "title": "A hiring panel",
+   "titleVi": "Hội đồng tuyển dụng",
+   "level": "B2",
+   "sentences": [
+    "A: Let's compare notes on the three candidates. Maria first.",
+    "B: She has the strongest technical skills, but she seemed nervous and gave short answers.",
+    "C: True, yet her test task was the best, and she asked sharp questions about our process.",
+    "A: What about Daniel? He spoke well, but his experience is mostly in manual testing.",
+    "B: Right. He would need training in automation, which means a slow start.",
+    "C: Then Maria is my choice, as long as we give her some support in her first month.",
+    "A: I think we agree. I will call her this afternoon and make the offer."
+   ],
+   "questions": [
+    {
+     "q": "Who will get the job offer?",
+     "options": [
+      "Daniel",
+      "A third candidate",
+      "Maria"
+     ],
+     "answer": "Maria"
+    },
+    {
+     "q": "What is Daniel's weakness?",
+     "options": [
+      "He has little automation experience",
+      "He speaks poorly",
+      "He was late for the interview"
+     ],
+     "answer": "He has little automation experience"
+    },
+    {
+     "q": "What does the panel think about Maria being nervous?",
+     "options": [
+      "It is a reason to reject her",
+      "It matters less than her skills",
+      "It was not noticed by anyone"
+     ],
+     "answer": "It matters less than her skills"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l49",
+   "title": "Incident postmortem",
+   "titleVi": "Họp rút kinh nghiệm sau sự cố",
+   "level": "C1",
+   "sentences": [
+    "A: Let's walk through the timeline, because the outage lasted forty minutes longer than it should have.",
+    "B: The root cause was a config change that bypassed review, but the real failure was that nobody noticed for an hour.",
+    "A: So the alert fired, yet it went to a channel that nobody monitors anymore.",
+    "B: Exactly. We never retired that channel when the team was reorganised, and that is on us, not on the engineer who deployed.",
+    "A: I'd rather we avoid naming individuals; the question is why the process allowed one person to push that change alone.",
+    "B: Fair point. I propose a mandatory second approver for production config, plus an on-call rota that is actually reviewed every quarter.",
+    "A: That sounds sensible, though I'd want a rollback drill included, otherwise we're just adding paperwork.",
+    "B: Agreed. I'll draft the action items today and we can revisit them at the next postmortem."
+   ],
+   "questions": [
+    {
+     "q": "What does speaker B see as the real failure?",
+     "options": [
+      "A config change that skipped review",
+      "Nobody noticed the alert for an hour",
+      "A slow rollback process"
+     ],
+     "answer": "Nobody noticed the alert for an hour"
+    },
+    {
+     "q": "What is speaker A's attitude towards blaming the engineer?",
+     "options": [
+      "Focus on the process instead",
+      "The engineer should explain himself",
+      "It is unavoidable"
+     ],
+     "answer": "Focus on the process instead"
+    },
+    {
+     "q": "What can you infer about A's view of the second approver proposal?",
+     "options": [
+      "A rejects it completely",
+      "A supports it but worries it could become empty bureaucracy",
+      "A thinks it is unnecessary"
+     ],
+     "answer": "A supports it but worries it could become empty bureaucracy"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l50",
+   "title": "Stakeholder escalation call",
+   "titleVi": "Cuộc gọi leo thang với bên liên quan",
+   "level": "C1",
+   "sentences": [
+    "A: Thanks for joining at short notice. I'll be frank: the board is losing patience with the delays on the reporting module.",
+    "B: I understand the frustration, and I'm not going to pretend the schedule slipped for reasons outside our control.",
+    "A: Then what exactly went wrong? Last month you assured me we were on track.",
+    "B: We underestimated the data migration, and by the time we realised, we had already committed to the date.",
+    "A: That is precisely what worries me. If you misjudged this, how can I trust the new estimate?",
+    "B: Fair challenge. That is why I'm proposing weekly checkpoints, and an independent review of the plan before we commit again.",
+    "A: I'll accept that for now, but if the next checkpoint slips, I will have to involve the executive sponsor.",
+    "B: Understood. You will have a written update from me every Friday, whether the news is good or bad."
+   ],
+   "questions": [
+    {
+     "q": "Why did the project slip, according to speaker B?",
+     "options": [
+      "The team underestimated the data migration",
+      "The client changed the requirements",
+      "A key developer left"
+     ],
+     "answer": "The team underestimated the data migration"
+    },
+    {
+     "q": "How would you describe speaker A's tone?",
+     "options": [
+      "Warm and reassuring",
+      "Firm and sceptical",
+      "Confused and hesitant"
+     ],
+     "answer": "Firm and sceptical"
+    },
+    {
+     "q": "What does A imply at the end of the call?",
+     "options": [
+      "Another delay would lead to escalation",
+      "A is satisfied with the plan",
+      "The project will be cancelled today"
+     ],
+     "answer": "Another delay would lead to escalation"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l51",
+   "title": "Keynote on AI in testing",
+   "titleVi": "Bài phát biểu về AI trong kiểm thử",
+   "level": "C1",
+   "sentences": [
+    "Good morning. I'll start with a claim that may sound provocative: AI will not replace testers, but testers who use AI will replace those who don't.",
+    "Over the past two years, we have seen tools that generate test cases in seconds, and the temptation is to treat that output as finished work.",
+    "It is not. A generated test is a hypothesis about how the product should behave, and somebody still has to judge whether that hypothesis is right.",
+    "What worries me is not the technology itself, but the quiet erosion of curiosity when people stop asking why a test exists.",
+    "Where these tools genuinely shine is in the tedious middle: drafting data, summarising logs, and spotting patterns across thousands of failed runs.",
+    "That frees us for the work machines handle poorly, namely exploring ambiguity, questioning requirements, and understanding what users actually feel.",
+    "So my advice is simple. Adopt the tools eagerly, verify their output ruthlessly, and never outsource your judgement."
+   ],
+   "questions": [
+    {
+     "q": "What is the speaker's main message?",
+     "options": [
+      "Testers should avoid AI tools entirely",
+      "Testers should use AI but keep their own judgement",
+      "AI will soon make testers unnecessary"
+     ],
+     "answer": "Testers should use AI but keep their own judgement"
+    },
+    {
+     "q": "What concern does the speaker raise?",
+     "options": [
+      "AI tools are too expensive",
+      "People may lose their curiosity",
+      "Generated tests are always wrong"
+     ],
+     "answer": "People may lose their curiosity"
+    },
+    {
+     "q": "What does the speaker imply about humans in testing?",
+     "options": [
+      "They are best at exploring ambiguity and user feelings",
+      "They are faster than AI at writing data",
+      "They should only review logs"
+     ],
+     "answer": "They are best at exploring ambiguity and user feelings"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l52",
+   "title": "Debate: quality versus speed",
+   "titleVi": "Tranh luận: chất lượng hay tốc độ",
+   "level": "C1",
+   "sentences": [
+    "A: My position is simple: shipping fast is a form of quality, because feedback from real users beats any test plan we write.",
+    "B: I'd push back on that. Speed is only valuable if what you ship doesn't erode customer trust.",
+    "A: But surely a small defect that reaches users on Tuesday is better than a perfect feature that arrives next quarter.",
+    "B: It depends on the defect. A cosmetic glitch, yes; a billing error, never. The cost isn't symmetrical.",
+    "A: Fair enough, but you concede that perfectionism has killed more products than bugs ever did.",
+    "B: I wouldn't go that far. I'd say that neither extreme survives contact with reality, and the skill lies in knowing which risks to accept.",
+    "A: So we agree on the principle and disagree only on where the line sits.",
+    "B: Precisely, and that line should move depending on what a failure would cost the customer."
+   ],
+   "questions": [
+    {
+     "q": "What is speaker A's opening argument?",
+     "options": [
+      "Real user feedback matters more than detailed planning",
+      "Perfect testing is always affordable",
+      "Bugs should never reach users"
+     ],
+     "answer": "Real user feedback matters more than detailed planning"
+    },
+    {
+     "q": "How does speaker B respond to the claim about perfectionism?",
+     "options": [
+      "B agrees completely",
+      "B partly disagrees and calls for balance",
+      "B ignores the point"
+     ],
+     "answer": "B partly disagrees and calls for balance"
+    },
+    {
+     "q": "What do the speakers finally conclude?",
+     "options": [
+      "Speed should always win",
+      "They share the principle but differ on the acceptable risk",
+      "Quality is impossible to define"
+     ],
+     "answer": "They share the principle but differ on the acceptable risk"
+    }
+   ],
+   "tracks": [
+    "it"
+   ]
+  },
+  {
+   "id": "l53",
+   "title": "Leadership podcast",
+   "titleVi": "Podcast về lãnh đạo",
+   "level": "C1",
+   "sentences": [
+    "A: Welcome back to the show. Today I'm joined by Mira, who has led engineering teams for over fifteen years.",
+    "A: Mira, what's the biggest mistake new managers make?",
+    "B: Honestly, it's trying to stay the best engineer on the team. They keep solving problems themselves, and the team never grows.",
+    "A: That's a difficult habit to break, isn't it, especially when you know you could do it faster?",
+    "B: Absolutely, and that's the trap. Faster today means slower next year, because nobody else has learned anything.",
+    "A: So how do you let go without lowering standards?",
+    "B: You set the outcome clearly, agree how you'll check in, and then you tolerate imperfect solutions that still meet the goal.",
+    "B: Frankly, the discomfort of watching someone struggle is the price of building a team that doesn't need you."
+   ],
+   "questions": [
+    {
+     "q": "What does Mira consider the biggest mistake of new managers?",
+     "options": [
+      "Hiring too slowly",
+      "Trying to remain the best engineer",
+      "Holding too many meetings"
+     ],
+     "answer": "Trying to remain the best engineer"
+    },
+    {
+     "q": "Why does Mira say doing the work yourself is a trap?",
+     "options": [
+      "It costs more money",
+      "The team stops learning, so progress slows later",
+      "Managers get no recognition"
+     ],
+     "answer": "The team stops learning, so progress slows later"
+    },
+    {
+     "q": "What does Mira imply about good delegation?",
+     "options": [
+      "It involves accepting some discomfort",
+      "It requires lowering the quality bar",
+      "It means avoiding all check-ins"
+     ],
+     "answer": "It involves accepting some discomfort"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l54",
+   "title": "Board-style update",
+   "titleVi": "Báo cáo kiểu họp hội đồng quản trị",
+   "level": "C1",
+   "sentences": [
+    "Thank you, Chair. I'll keep this brief and focus on three points: delivery, risk, and the decision we need from you today.",
+    "On delivery, we shipped the new scheduling engine two weeks late, but adoption is already ahead of forecast.",
+    "On risk, the principal exposure is our reliance on a single cloud region, which we first flagged in the spring.",
+    "We have mitigated the worst scenarios, yet I would be misleading you if I claimed the risk had gone away.",
+    "Resolving it fully would cost roughly four hundred thousand pounds and take two quarters of engineering capacity.",
+    "That is why I am asking the board to approve the investment now, rather than after the next incident.",
+    "I appreciate that this is a considerable sum, and I am happy to take questions before you decide."
+   ],
+   "questions": [
+    {
+     "q": "What decision does the speaker want from the board?",
+     "options": [
+      "Approval for an investment to reduce risk",
+      "Permission to delay the next release",
+      "A change of cloud provider immediately"
+     ],
+     "answer": "Approval for an investment to reduce risk"
+    },
+    {
+     "q": "How does the speaker describe the current risk?",
+     "options": [
+      "Completely resolved",
+      "Reduced but still present",
+      "Impossible to estimate"
+     ],
+     "answer": "Reduced but still present"
+    },
+    {
+     "q": "What can you infer about the speaker's attitude?",
+     "options": [
+      "Defensive and evasive",
+      "Candid and prepared to be challenged",
+      "Indifferent to the outcome"
+     ],
+     "answer": "Candid and prepared to be challenged"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l55",
+   "title": "Interview with a founder",
+   "titleVi": "Phỏng vấn một nhà sáng lập",
+   "level": "C1",
+   "sentences": [
+    "A: You started the company in a spare bedroom. Looking back, what nearly sank it?",
+    "B: Not the lack of money, surprisingly. It was a decision to chase every customer request, which left us with a product nobody could describe.",
+    "A: And how did you recover from that?",
+    "B: We lost two big clients on purpose, which sounds absurd, but it forced us to decide who we actually served.",
+    "A: That must have been terrifying for a company that small.",
+    "B: It was. I barely slept for a month, and in hindsight I'd probably make the same call, only sooner.",
+    "A: What would you tell a founder facing that dilemma today?",
+    "B: That saying no is not a lack of ambition. It is how a focused company gets to say yes to the right things."
+   ],
+   "questions": [
+    {
+     "q": "What nearly sank the company, according to the founder?",
+     "options": [
+      "A shortage of funding",
+      "Following every customer request",
+      "Losing the original team"
+     ],
+     "answer": "Following every customer request"
+    },
+    {
+     "q": "Why did the founder let two big clients go?",
+     "options": [
+      "To decide who the company really served",
+      "Because they stopped paying",
+      "To cut the workload for a month"
+     ],
+     "answer": "To decide who the company really served"
+    },
+    {
+     "q": "What does the founder suggest about the decision in hindsight?",
+     "options": [
+      "It was a mistake",
+      "It was right but should have come earlier",
+      "It made no difference"
+     ],
+     "answer": "It was right but should have come earlier"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l56",
+   "title": "Lecture on cognitive bias",
+   "titleVi": "Bài giảng về thiên kiến nhận thức",
+   "level": "C1",
+   "sentences": [
+    "Today I want to talk about confirmation bias, which is our tendency to favour evidence that supports what we already believe.",
+    "Consider a developer who is convinced that a bug lives in the network layer; he will read every log line as proof of it.",
+    "Contradicting data does not simply get ignored. More subtly, it gets explained away as an anomaly or a one-off.",
+    "What makes this bias so persistent is that it feels like careful reasoning from the inside.",
+    "Experienced professionals are not immune; if anything, expertise gives us more sophisticated ways to defend a wrong conclusion.",
+    "The most reliable remedy is structural rather than personal: invite someone to argue the opposite case before you commit.",
+    "So next time you feel certain, treat that certainty as a prompt to look for the one fact that would prove you wrong."
+   ],
+   "questions": [
+    {
+     "q": "What is confirmation bias, as defined by the lecturer?",
+     "options": [
+      "Favouring evidence that matches existing beliefs",
+      "Refusing to collect any data",
+      "Trusting senior colleagues blindly"
+     ],
+     "answer": "Favouring evidence that matches existing beliefs"
+    },
+    {
+     "q": "What does the lecturer suggest about experts?",
+     "options": [
+      "They are largely free from bias",
+      "Their expertise can make bias harder to spot",
+      "They should avoid making decisions"
+     ],
+     "answer": "Their expertise can make bias harder to spot"
+    },
+    {
+     "q": "What remedy does the lecturer prefer?",
+     "options": [
+      "Relying on willpower alone",
+      "Having someone argue the opposite case",
+      "Collecting less data"
+     ],
+     "answer": "Having someone argue the opposite case"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l57",
+   "title": "Tense client negotiation",
+   "titleVi": "Đàm phán căng thẳng với khách hàng",
+   "level": "C1",
+   "sentences": [
+    "A: We were quoted a fixed price, so I'm struggling to see why there is now an additional invoice for change requests.",
+    "B: With respect, those changes were outside the original scope, and we flagged each one in writing.",
+    "A: Flagged, perhaps, but nobody told us the cost would run to six figures.",
+    "B: I accept the communication could have been clearer, and I'm prepared to absorb part of the cost for that reason.",
+    "A: Part is not good enough. Either you honour the original quote, or we reconsider the renewal next year.",
+    "B: I hear you, but I can't write off work that has already been delivered. What I can offer is a thirty percent reduction.",
+    "A: That's a start, though I'll need to take it to my director before I can agree to anything.",
+    "B: Of course. I'll put the offer in writing today so that you have something concrete to present."
+   ],
+   "questions": [
+    {
+     "q": "What is the client's main complaint?",
+     "options": [
+      "The project is badly built",
+      "An unexpected extra invoice despite a fixed price",
+      "The supplier was late"
+     ],
+     "answer": "An unexpected extra invoice despite a fixed price"
+    },
+    {
+     "q": "What concession does speaker B make?",
+     "options": [
+      "B cancels the invoice entirely",
+      "B offers a thirty percent reduction",
+      "B refuses any compromise"
+     ],
+     "answer": "B offers a thirty percent reduction"
+    },
+    {
+     "q": "What can you infer about the client's final position?",
+     "options": [
+      "The client accepts immediately",
+      "The client is open to the offer but needs approval",
+      "The client will end the contract today"
+     ],
+     "answer": "The client is open to the offer but needs approval"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l58",
+   "title": "Radio discussion on city life",
+   "titleVi": "Thảo luận trên radio về cuộc sống thành phố",
+   "level": "C1",
+   "sentences": [
+    "A: Our topic this afternoon is whether big cities are still worth the cost, and I suspect our listeners have strong opinions.",
+    "B: I'd argue they are, though not for the reasons people usually give. It isn't the nightlife; it's the density of opportunity.",
+    "A: But surely you can't ignore rents. Many young people now spend half their income on a tiny flat.",
+    "B: That's a legitimate concern, and I'd say it's the city's greatest failure, not an argument against urban living itself.",
+    "A: Isn't that a little convenient? Moving to a smaller town might simply be the more honest solution.",
+    "B: For some, certainly. Yet small towns rarely offer the careers, the culture, or the chance encounters that shape a life.",
+    "A: Well, we have had a flood of messages, so let's take our first caller before the news."
+   ],
+   "questions": [
+    {
+     "q": "What is speaker B's main reason for valuing big cities?",
+     "options": [
+      "The lively nightlife",
+      "The concentration of opportunity",
+      "Cheap housing"
+     ],
+     "answer": "The concentration of opportunity"
+    },
+    {
+     "q": "What is speaker A's attitude towards B's position on housing costs?",
+     "options": [
+      "Sceptical, suggesting it is a convenient excuse",
+      "Fully convinced",
+      "Bored by the topic"
+     ],
+     "answer": "Sceptical, suggesting it is a convenient excuse"
+    },
+    {
+     "q": "What does B suggest about small towns?",
+     "options": [
+      "They suit some people but lack certain opportunities",
+      "They are always cheaper and happier",
+      "They should be avoided by everyone"
+     ],
+     "answer": "They suit some people but lack certain opportunities"
+    }
+   ],
+   "tracks": []
+  },
+  {
+   "id": "l59",
+   "title": "Mentoring conversation",
+   "titleVi": "Cuộc trò chuyện cố vấn nghề nghiệp",
+   "level": "C1",
+   "sentences": [
+    "A: I've been offered a team lead role, but honestly I'm not sure I want to stop writing code.",
+    "B: That's a healthy doubt to have. What is it about the role that makes you hesitate?",
+    "A: I suppose I'm afraid of becoming the person who only sits in meetings and has opinions about code he no longer touches.",
+    "B: That risk is real, but it isn't inevitable. Some leads protect their technical time deliberately.",
+    "A: Is it realistic to do both, though? Everyone I know who tried ended up drowning.",
+    "B: Realistic for a while, perhaps. The better question is which kind of impact you'd regret not having in five years.",
+    "A: I hadn't thought of it that way. I think I'd regret never trying to grow people.",
+    "B: Then you already have your answer. Take the role, and review it honestly after six months."
+   ],
+   "questions": [
+    {
+     "q": "What is the mentee's main worry about the role?",
+     "options": [
+      "The salary is too low",
+      "Losing touch with coding",
+      "Disliking the other team members"
+     ],
+     "answer": "Losing touch with coding"
+    },
+    {
+     "q": "What approach does the mentor use?",
+     "options": [
+      "Telling the mentee exactly what to do at once",
+      "Asking questions so the mentee reflects",
+      "Warning the mentee against the role"
+     ],
+     "answer": "Asking questions so the mentee reflects"
+    },
+    {
+     "q": "What can you infer about the mentee at the end?",
+     "options": [
+      "The mentee is leaning towards accepting the role",
+      "The mentee has decided to leave the company",
+      "The mentee remains completely undecided"
+     ],
+     "answer": "The mentee is leaning towards accepting the role"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l60",
+   "title": "Crisis press statement",
+   "titleVi": "Thông cáo báo chí trong khủng hoảng",
+   "level": "C1",
+   "sentences": [
+    "Good afternoon. I want to address directly the data exposure that affected some of our customers earlier this week.",
+    "We discovered the issue on Monday, and within two hours the affected system had been taken offline.",
+    "At this stage, we believe that roughly eight thousand accounts were exposed, although the investigation is far from complete.",
+    "I will not offer excuses. The vulnerability should have been found by our own testing, and it was not.",
+    "Every affected customer will be contacted personally by tomorrow evening, and we will cover the cost of credit monitoring for two years.",
+    "An independent firm has been appointed to review our security practices, and we will publish its findings in full.",
+    "To our customers, I am sorry. You trusted us, and we are determined to earn that trust back."
+   ],
+   "questions": [
+    {
+     "q": "How quickly was the affected system taken offline?",
+     "options": [
+      "Within two hours of discovery",
+      "Within two days",
+      "Only after customers complained"
+     ],
+     "answer": "Within two hours of discovery"
+    },
+    {
+     "q": "What is the speaker's attitude towards responsibility?",
+     "options": [
+      "Blames an outside attacker only",
+      "Accepts responsibility without excuses",
+      "Refuses to comment on the cause"
+     ],
+     "answer": "Accepts responsibility without excuses"
+    },
+    {
+     "q": "What does 'far from complete' suggest about the investigation?",
+     "options": [
+      "The numbers may still change",
+      "The case is closed",
+      "Nothing has been found yet"
+     ],
+     "answer": "The numbers may still change"
+    }
+   ],
+   "tracks": [
+    "work"
+   ]
+  },
+  {
+   "id": "l61",
+   "title": "Asking for stock",
+   "titleVi": "Hỏi hàng còn không",
+   "level": "A2",
+   "sentences": [
+    "A: Hi David, this is Linh from Kim Long Mobile.",
+    "B: Hi Linh. How can I help you today?",
+    "A: Do you have the iPhone 16 in black, 128GB?",
+    "B: Let me check. Yes, we have forty units in stock.",
+    "A: Great. I need thirty units. Can you deliver on Monday?",
+    "B: Yes, Monday morning is fine.",
+    "A: Thank you. I will send the purchase order today."
+   ],
+   "questions": [
+    {
+     "q": "What colour does Linh want?",
+     "options": [
+      "Black",
+      "White",
+      "Blue"
+     ],
+     "answer": "Black"
+    },
+    {
+     "q": "How many units does she need?",
+     "options": [
+      "Forty",
+      "Thirty",
+      "Thirteen"
+     ],
+     "answer": "Thirty"
+    },
+    {
+     "q": "When is the delivery?",
+     "options": [
+      "Monday morning",
+      "Monday afternoon",
+      "Friday"
+     ],
+     "answer": "Monday morning"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "l62",
+   "title": "Changing an order",
+   "titleVi": "Thay đổi đơn hàng",
+   "level": "A2",
+   "sentences": [
+    "A: Good morning, Anna. This is Linh. I want to change my order from yesterday.",
+    "B: Sure. What do you want to change?",
+    "A: We ordered twenty iPads in pink. Can we change them to blue?",
+    "B: I'm sorry, blue is out of stock this week.",
+    "A: Oh. What about silver?",
+    "B: Silver is available. I can change it to silver.",
+    "A: Okay, please change it to silver. Thanks, Anna."
+   ],
+   "questions": [
+    {
+     "q": "Which colour did Linh order first?",
+     "options": [
+      "Pink",
+      "Blue",
+      "Silver"
+     ],
+     "answer": "Pink"
+    },
+    {
+     "q": "Why can't she get blue?",
+     "options": [
+      "It is out of stock",
+      "It is too expensive",
+      "It is the wrong model"
+     ],
+     "answer": "It is out of stock"
+    },
+    {
+     "q": "What colour does she choose in the end?",
+     "options": [
+      "Silver",
+      "Blue",
+      "Black"
+     ],
+     "answer": "Silver"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "l63",
+   "title": "Where is my delivery?",
+   "titleVi": "Hàng của tôi đâu rồi?",
+   "level": "A2",
+   "sentences": [
+    "A: Hello, this is Linh. Our MacBooks didn't arrive this morning.",
+    "B: I'm very sorry, Linh. The truck had a problem.",
+    "A: When will they arrive?",
+    "B: The new ETA is three o'clock this afternoon.",
+    "A: Okay. Please send me the tracking number.",
+    "B: Of course. I will email it to you in five minutes."
+   ],
+   "questions": [
+    {
+     "q": "What products are late?",
+     "options": [
+      "MacBooks",
+      "iPhones",
+      "AirPods"
+     ],
+     "answer": "MacBooks"
+    },
+    {
+     "q": "Why are they late?",
+     "options": [
+      "The truck had a problem",
+      "They are out of stock",
+      "The order was cancelled"
+     ],
+     "answer": "The truck had a problem"
+    },
+    {
+     "q": "What is the new ETA?",
+     "options": [
+      "3 pm today",
+      "Tomorrow morning",
+      "10 am today"
+     ],
+     "answer": "3 pm today"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "l64",
+   "title": "Asking for a better price",
+   "titleVi": "Xin giá tốt hơn",
+   "level": "B1",
+   "sentences": [
+    "A: David, thanks for the quotation for the iPad Air.",
+    "B: You're welcome, Linh. Is everything clear?",
+    "A: Yes, but the price is a bit high for us. Another supplier is cheaper.",
+    "B: How many units are you planning to order?",
+    "A: About three hundred units this quarter.",
+    "B: For three hundred units, I can offer an extra two percent discount.",
+    "A: That helps. Is the quotation still valid until the end of the month?",
+    "B: Yes, it is. I will send you the updated version today."
+   ],
+   "questions": [
+    {
+     "q": "Which product is the quotation for?",
+     "options": [
+      "iPad Air",
+      "iPhone",
+      "Apple Watch"
+     ],
+     "answer": "iPad Air"
+    },
+    {
+     "q": "How many units does Linh plan to order this quarter?",
+     "options": [
+      "About 300",
+      "About 30",
+      "About 3,000"
+     ],
+     "answer": "About 300"
+    },
+    {
+     "q": "What does David offer?",
+     "options": [
+      "An extra 2% discount",
+      "Free delivery",
+      "A longer warranty"
+     ],
+     "answer": "An extra 2% discount"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "l65",
+   "title": "A damaged shipment",
+   "titleVi": "Lô hàng bị hỏng",
+   "level": "B1",
+   "sentences": [
+    "A: Hi Anna, I'm calling about yesterday's shipment.",
+    "B: Hi Linh. Is there a problem?",
+    "A: Yes. Three boxes of AirPods were damaged, and five units were missing.",
+    "B: I'm sorry to hear that. Did you take photos?",
+    "A: Yes, I took photos when we opened the boxes. I can email them now.",
+    "B: Yes, please email them. I also need the delivery note with the signature.",
+    "A: Sure. Can you replace the damaged units this week?",
+    "B: I will check with the warehouse and confirm by tomorrow."
+   ],
+   "questions": [
+    {
+     "q": "What was damaged?",
+     "options": [
+      "Three boxes of AirPods",
+      "Five iPhones",
+      "One MacBook"
+     ],
+     "answer": "Three boxes of AirPods"
+    },
+    {
+     "q": "How many units were missing?",
+     "options": [
+      "Five",
+      "Three",
+      "Eight"
+     ],
+     "answer": "Five"
+    },
+    {
+     "q": "What does Anna ask Linh to send?",
+     "options": [
+      "Photos and the delivery note",
+      "A new purchase order",
+      "The payment receipt"
+     ],
+     "answer": "Photos and the delivery note"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "l66",
+   "title": "An invoice problem",
+   "titleVi": "Vấn đề hóa đơn",
+   "level": "B1",
+   "sentences": [
+    "A: Good afternoon, this is Linh from Kim Long. I have a question about an invoice.",
+    "B: Sure. Which invoice number is it?",
+    "A: Invoice 4521. The price for the Apple Watch is wrong.",
+    "B: Let me look. It shows the old price.",
+    "A: Yes. The new price is lower, and it started on the first of this month.",
+    "B: You're right. I'll issue a credit note for the difference.",
+    "A: Thank you. And can you extend the due date by one week?",
+    "B: I need to ask my manager, but I think that will be fine."
+   ],
+   "questions": [
+    {
+     "q": "What is wrong with the invoice?",
+     "options": [
+      "It shows the old price",
+      "The quantity is wrong",
+      "The name is wrong"
+     ],
+     "answer": "It shows the old price"
+    },
+    {
+     "q": "What will B issue?",
+     "options": [
+      "A credit note",
+      "A new quotation",
+      "A tracking number"
+     ],
+     "answer": "A credit note"
+    },
+    {
+     "q": "What else does Linh ask for?",
+     "options": [
+      "One more week to pay",
+      "A bigger discount",
+      "Faster delivery"
+     ],
+     "answer": "One more week to pay"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "l67",
+   "title": "Allocation for a new launch",
+   "titleVi": "Phân bổ hàng cho đợt ra mắt",
+   "level": "B2",
+   "sentences": [
+    "A: Priya, thanks for joining. I'd like to talk about our allocation for the launch.",
+    "B: Of course, Linh. You've been allocated four hundred units of the Pro models for the first two weeks.",
+    "A: To be honest, that won't cover our pre-orders. We already have more than six hundred customers on the list.",
+    "B: I understand. Demand is very high in every market, and supply is limited at the start.",
+    "A: Is there any chance of a second shipment in October?",
+    "B: There should be, but it depends on your sell-out data from the first two weeks.",
+    "A: That's fair. We'll share daily sell-out reports so you can see the real demand.",
+    "B: That would really help me make the case for you."
+   ],
+   "questions": [
+    {
+     "q": "How many units has Linh's company been allocated?",
+     "options": [
+      "400",
+      "600",
+      "200"
+     ],
+     "answer": "400"
+    },
+    {
+     "q": "Why is it not enough?",
+     "options": [
+      "They already have over 600 pre-orders",
+      "The price is too high",
+      "The store is too small"
+     ],
+     "answer": "They already have over 600 pre-orders"
+    },
+    {
+     "q": "What will a second shipment depend on?",
+     "options": [
+      "Sell-out data from the first two weeks",
+      "The payment terms",
+      "The weather"
+     ],
+     "answer": "Sell-out data from the first two weeks"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "l68",
+   "title": "Quarterly business review",
+   "titleVi": "Họp đánh giá kinh doanh quý",
+   "level": "B2",
+   "sentences": [
+    "A: Let's start with the numbers. Sell-in last quarter was eight percent above target.",
+    "B: That's good news. And what about sell-out?",
+    "A: Sell-out was a little slower, mainly for the iPad, so our stock level is around seven weeks.",
+    "B: Seven weeks is a bit high. What's your plan to bring it down?",
+    "A: We're planning a back-to-school promotion with student discounts and free cases.",
+    "B: Sounds sensible. Will you need any support from us?",
+    "A: Ideally, price protection if the iPad price drops before the end of the promotion.",
+    "B: I can't promise that today, but send me a short proposal and I'll discuss it with my team."
+   ],
+   "questions": [
+    {
+     "q": "How was sell-in last quarter?",
+     "options": [
+      "8% above target",
+      "8% below target",
+      "Exactly on target"
+     ],
+     "answer": "8% above target"
+    },
+    {
+     "q": "Which product sold more slowly?",
+     "options": [
+      "iPad",
+      "iPhone",
+      "AirPods"
+     ],
+     "answer": "iPad"
+    },
+    {
+     "q": "What does A ask for?",
+     "options": [
+      "Price protection",
+      "More demo units",
+      "A new contract"
+     ],
+     "answer": "Price protection"
+    }
+   ],
+   "tracks": [
+    "purchasing"
+   ]
+  },
+  {
+   "id": "l69",
+   "title": "Moving a meeting",
+   "titleVi": "Dời lịch họp",
+   "level": "A2",
+   "sentences": [
+    "A: Hi Tom, do you have a minute?",
+    "B: Sure, Linh. What's up?",
+    "A: I'm sorry, but I can't join the meeting at two today.",
+    "B: No problem. Can you do four o'clock?",
+    "A: Four is fine. Should I invite Mr. Hung too?",
+    "B: Yes, please. I'll send the agenda before the meeting."
+   ],
+   "questions": [
+    {
+     "q": "What time was the meeting first?",
+     "options": [
+      "Two o'clock",
+      "Four o'clock",
+      "Ten o'clock"
+     ],
+     "answer": "Two o'clock"
+    },
+    {
+     "q": "What is the new time?",
+     "options": [
+      "Four o'clock",
+      "Three o'clock",
+      "Tomorrow at two"
+     ],
+     "answer": "Four o'clock"
+    },
+    {
+     "q": "Who will send the agenda?",
+     "options": [
+      "Tom",
+      "Linh",
+      "Mr. Hung"
+     ],
+     "answer": "Tom"
+    }
+   ],
+   "tracks": [
+    "office"
+   ]
+  },
+  {
+   "id": "l70",
+   "title": "Waiting for approval",
+   "titleVi": "Chờ phê duyệt",
+   "level": "B1",
+   "sentences": [
+    "A: Mr. Hung, did you have a chance to look at the purchase request?",
+    "B: Not yet, Linh. Can you give me a short summary?",
+    "A: It's for two hundred iPhones for the weekend sale. The total is about four billion dong.",
+    "B: That's a big order. Did you compare prices with the other distributor?",
+    "A: Yes, I attached both quotations. This one is two percent cheaper.",
+    "B: Good. I'll approve it before lunch.",
+    "A: Thank you. The deadline for the order is three o'clock today."
+   ],
+   "questions": [
+    {
+     "q": "What is the purchase request for?",
+     "options": [
+      "200 iPhones",
+      "20 MacBooks",
+      "200 iPads"
+     ],
+     "answer": "200 iPhones"
+    },
+    {
+     "q": "Why does Linh choose this quotation?",
+     "options": [
+      "It is 2% cheaper",
+      "It has faster delivery",
+      "It includes free cases"
+     ],
+     "answer": "It is 2% cheaper"
+    },
+    {
+     "q": "When will Mr. Hung approve it?",
+     "options": [
+      "Before lunch",
+      "Tomorrow",
+      "At three o'clock"
+     ],
+     "answer": "Before lunch"
+    }
+   ],
+   "tracks": [
+    "office"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,475 @@
+[
+ {
+  "id": "l61",
+  "title": "Asking for stock",
+  "titleVi": "Hỏi hàng còn không",
+  "level": "A2",
+  "sentences": [
+   "A: Hi David, this is Linh from Kim Long Mobile.",
+   "B: Hi Linh. How can I help you today?",
+   "A: Do you have the iPhone 16 in black, 128GB?",
+   "B: Let me check. Yes, we have forty units in stock.",
+   "A: Great. I need thirty units. Can you deliver on Monday?",
+   "B: Yes, Monday morning is fine.",
+   "A: Thank you. I will send the purchase order today."
+  ],
+  "questions": [
+   {
+    "q": "What colour does Linh want?",
+    "options": [
+     "Black",
+     "White",
+     "Blue"
+    ],
+    "answer": "Black"
+   },
+   {
+    "q": "How many units does she need?",
+    "options": [
+     "Forty",
+     "Thirty",
+     "Thirteen"
+    ],
+    "answer": "Thirty"
+   },
+   {
+    "q": "When is the delivery?",
+    "options": [
+     "Monday morning",
+     "Monday afternoon",
+     "Friday"
+    ],
+    "answer": "Monday morning"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "l62",
+  "title": "Changing an order",
+  "titleVi": "Thay đổi đơn hàng",
+  "level": "A2",
+  "sentences": [
+   "A: Good morning, Anna. This is Linh. I want to change my order from yesterday.",
+   "B: Sure. What do you want to change?",
+   "A: We ordered twenty iPads in pink. Can we change them to blue?",
+   "B: I'm sorry, blue is out of stock this week.",
+   "A: Oh. What about silver?",
+   "B: Silver is available. I can change it to silver.",
+   "A: Okay, please change it to silver. Thanks, Anna."
+  ],
+  "questions": [
+   {
+    "q": "Which colour did Linh order first?",
+    "options": [
+     "Pink",
+     "Blue",
+     "Silver"
+    ],
+    "answer": "Pink"
+   },
+   {
+    "q": "Why can't she get blue?",
+    "options": [
+     "It is out of stock",
+     "It is too expensive",
+     "It is the wrong model"
+    ],
+    "answer": "It is out of stock"
+   },
+   {
+    "q": "What colour does she choose in the end?",
+    "options": [
+     "Silver",
+     "Blue",
+     "Black"
+    ],
+    "answer": "Silver"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "l63",
+  "title": "Where is my delivery?",
+  "titleVi": "Hàng của tôi đâu rồi?",
+  "level": "A2",
+  "sentences": [
+   "A: Hello, this is Linh. Our MacBooks didn't arrive this morning.",
+   "B: I'm very sorry, Linh. The truck had a problem.",
+   "A: When will they arrive?",
+   "B: The new ETA is three o'clock this afternoon.",
+   "A: Okay. Please send me the tracking number.",
+   "B: Of course. I will email it to you in five minutes."
+  ],
+  "questions": [
+   {
+    "q": "What products are late?",
+    "options": [
+     "MacBooks",
+     "iPhones",
+     "AirPods"
+    ],
+    "answer": "MacBooks"
+   },
+   {
+    "q": "Why are they late?",
+    "options": [
+     "The truck had a problem",
+     "They are out of stock",
+     "The order was cancelled"
+    ],
+    "answer": "The truck had a problem"
+   },
+   {
+    "q": "What is the new ETA?",
+    "options": [
+     "3 pm today",
+     "Tomorrow morning",
+     "10 am today"
+    ],
+    "answer": "3 pm today"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "l64",
+  "title": "Asking for a better price",
+  "titleVi": "Xin giá tốt hơn",
+  "level": "B1",
+  "sentences": [
+   "A: David, thanks for the quotation for the iPad Air.",
+   "B: You're welcome, Linh. Is everything clear?",
+   "A: Yes, but the price is a bit high for us. Another supplier is cheaper.",
+   "B: How many units are you planning to order?",
+   "A: About three hundred units this quarter.",
+   "B: For three hundred units, I can offer an extra two percent discount.",
+   "A: That helps. Is the quotation still valid until the end of the month?",
+   "B: Yes, it is. I will send you the updated version today."
+  ],
+  "questions": [
+   {
+    "q": "Which product is the quotation for?",
+    "options": [
+     "iPad Air",
+     "iPhone",
+     "Apple Watch"
+    ],
+    "answer": "iPad Air"
+   },
+   {
+    "q": "How many units does Linh plan to order this quarter?",
+    "options": [
+     "About 300",
+     "About 30",
+     "About 3,000"
+    ],
+    "answer": "About 300"
+   },
+   {
+    "q": "What does David offer?",
+    "options": [
+     "An extra 2% discount",
+     "Free delivery",
+     "A longer warranty"
+    ],
+    "answer": "An extra 2% discount"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "l65",
+  "title": "A damaged shipment",
+  "titleVi": "Lô hàng bị hỏng",
+  "level": "B1",
+  "sentences": [
+   "A: Hi Anna, I'm calling about yesterday's shipment.",
+   "B: Hi Linh. Is there a problem?",
+   "A: Yes. Three boxes of AirPods were damaged, and five units were missing.",
+   "B: I'm sorry to hear that. Did you take photos?",
+   "A: Yes, I took photos when we opened the boxes. I can email them now.",
+   "B: Yes, please email them. I also need the delivery note with the signature.",
+   "A: Sure. Can you replace the damaged units this week?",
+   "B: I will check with the warehouse and confirm by tomorrow."
+  ],
+  "questions": [
+   {
+    "q": "What was damaged?",
+    "options": [
+     "Three boxes of AirPods",
+     "Five iPhones",
+     "One MacBook"
+    ],
+    "answer": "Three boxes of AirPods"
+   },
+   {
+    "q": "How many units were missing?",
+    "options": [
+     "Five",
+     "Three",
+     "Eight"
+    ],
+    "answer": "Five"
+   },
+   {
+    "q": "What does Anna ask Linh to send?",
+    "options": [
+     "Photos and the delivery note",
+     "A new purchase order",
+     "The payment receipt"
+    ],
+    "answer": "Photos and the delivery note"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "l66",
+  "title": "An invoice problem",
+  "titleVi": "Vấn đề hóa đơn",
+  "level": "B1",
+  "sentences": [
+   "A: Good afternoon, this is Linh from Kim Long. I have a question about an invoice.",
+   "B: Sure. Which invoice number is it?",
+   "A: Invoice 4521. The price for the Apple Watch is wrong.",
+   "B: Let me look. It shows the old price.",
+   "A: Yes. The new price is lower, and it started on the first of this month.",
+   "B: You're right. I'll issue a credit note for the difference.",
+   "A: Thank you. And can you extend the due date by one week?",
+   "B: I need to ask my manager, but I think that will be fine."
+  ],
+  "questions": [
+   {
+    "q": "What is wrong with the invoice?",
+    "options": [
+     "It shows the old price",
+     "The quantity is wrong",
+     "The name is wrong"
+    ],
+    "answer": "It shows the old price"
+   },
+   {
+    "q": "What will B issue?",
+    "options": [
+     "A credit note",
+     "A new quotation",
+     "A tracking number"
+    ],
+    "answer": "A credit note"
+   },
+   {
+    "q": "What else does Linh ask for?",
+    "options": [
+     "One more week to pay",
+     "A bigger discount",
+     "Faster delivery"
+    ],
+    "answer": "One more week to pay"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "l67",
+  "title": "Allocation for a new launch",
+  "titleVi": "Phân bổ hàng cho đợt ra mắt",
+  "level": "B2",
+  "sentences": [
+   "A: Priya, thanks for joining. I'd like to talk about our allocation for the launch.",
+   "B: Of course, Linh. You've been allocated four hundred units of the Pro models for the first two weeks.",
+   "A: To be honest, that won't cover our pre-orders. We already have more than six hundred customers on the list.",
+   "B: I understand. Demand is very high in every market, and supply is limited at the start.",
+   "A: Is there any chance of a second shipment in October?",
+   "B: There should be, but it depends on your sell-out data from the first two weeks.",
+   "A: That's fair. We'll share daily sell-out reports so you can see the real demand.",
+   "B: That would really help me make the case for you."
+  ],
+  "questions": [
+   {
+    "q": "How many units has Linh's company been allocated?",
+    "options": [
+     "400",
+     "600",
+     "200"
+    ],
+    "answer": "400"
+   },
+   {
+    "q": "Why is it not enough?",
+    "options": [
+     "They already have over 600 pre-orders",
+     "The price is too high",
+     "The store is too small"
+    ],
+    "answer": "They already have over 600 pre-orders"
+   },
+   {
+    "q": "What will a second shipment depend on?",
+    "options": [
+     "Sell-out data from the first two weeks",
+     "The payment terms",
+     "The weather"
+    ],
+    "answer": "Sell-out data from the first two weeks"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "l68",
+  "title": "Quarterly business review",
+  "titleVi": "Họp đánh giá kinh doanh quý",
+  "level": "B2",
+  "sentences": [
+   "A: Let's start with the numbers. Sell-in last quarter was eight percent above target.",
+   "B: That's good news. And what about sell-out?",
+   "A: Sell-out was a little slower, mainly for the iPad, so our stock level is around seven weeks.",
+   "B: Seven weeks is a bit high. What's your plan to bring it down?",
+   "A: We're planning a back-to-school promotion with student discounts and free cases.",
+   "B: Sounds sensible. Will you need any support from us?",
+   "A: Ideally, price protection if the iPad price drops before the end of the promotion.",
+   "B: I can't promise that today, but send me a short proposal and I'll discuss it with my team."
+  ],
+  "questions": [
+   {
+    "q": "How was sell-in last quarter?",
+    "options": [
+     "8% above target",
+     "8% below target",
+     "Exactly on target"
+    ],
+    "answer": "8% above target"
+   },
+   {
+    "q": "Which product sold more slowly?",
+    "options": [
+     "iPad",
+     "iPhone",
+     "AirPods"
+    ],
+    "answer": "iPad"
+   },
+   {
+    "q": "What does A ask for?",
+    "options": [
+     "Price protection",
+     "More demo units",
+     "A new contract"
+    ],
+    "answer": "Price protection"
+   }
+  ],
+  "tracks": [
+   "purchasing"
+  ]
+ },
+ {
+  "id": "l69",
+  "title": "Moving a meeting",
+  "titleVi": "Dời lịch họp",
+  "level": "A2",
+  "sentences": [
+   "A: Hi Tom, do you have a minute?",
+   "B: Sure, Linh. What's up?",
+   "A: I'm sorry, but I can't join the meeting at two today.",
+   "B: No problem. Can you do four o'clock?",
+   "A: Four is fine. Should I invite Mr. Hung too?",
+   "B: Yes, please. I'll send the agenda before the meeting."
+  ],
+  "questions": [
+   {
+    "q": "What time was the meeting first?",
+    "options": [
+     "Two o'clock",
+     "Four o'clock",
+     "Ten o'clock"
+    ],
+    "answer": "Two o'clock"
+   },
+   {
+    "q": "What is the new time?",
+    "options": [
+     "Four o'clock",
+     "Three o'clock",
+     "Tomorrow at two"
+    ],
+    "answer": "Four o'clock"
+   },
+   {
+    "q": "Who will send the agenda?",
+    "options": [
+     "Tom",
+     "Linh",
+     "Mr. Hung"
+    ],
+    "answer": "Tom"
+   }
+  ],
+  "tracks": [
+   "office"
+  ]
+ },
+ {
+  "id": "l70",
+  "title": "Waiting for approval",
+  "titleVi": "Chờ phê duyệt",
+  "level": "B1",
+  "sentences": [
+   "A: Mr. Hung, did you have a chance to look at the purchase request?",
+   "B: Not yet, Linh. Can you give me a short summary?",
+   "A: It's for two hundred iPhones for the weekend sale. The total is about four billion dong.",
+   "B: That's a big order. Did you compare prices with the other distributor?",
+   "A: Yes, I attached both quotations. This one is two percent cheaper.",
+   "B: Good. I'll approve it before lunch.",
+   "A: Thank you. The deadline for the order is three o'clock today."
+  ],
+  "questions": [
+   {
+    "q": "What is the purchase request for?",
+    "options": [
+     "200 iPhones",
+     "20 MacBooks",
+     "200 iPads"
+    ],
+    "answer": "200 iPhones"
+   },
+   {
+    "q": "Why does Linh choose this quotation?",
+    "options": [
+     "It is 2% cheaper",
+     "It has faster delivery",
+     "It includes free cases"
+    ],
+    "answer": "It is 2% cheaper"
+   },
+   {
+    "q": "When will Mr. Hung approve it?",
+    "options": [
+     "Before lunch",
+     "Tomorrow",
+     "At three o'clock"
+    ],
+    "answer": "Before lunch"
+   }
+  ],
+  "tracks": [
+   "office"
+  ]
+ }
+]
