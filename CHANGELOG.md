@@ -2,6 +2,24 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.12.0] - 2026-12-12
+
+Home shows one next step and how today is going; switching tabs and profiles behaves.
+
+### Added
+- Home: a daily goal ring (minutes today of your goal; tap it for Tiến bộ), the streak and this week's days in one card.
+- Home: switch profile from the avatar button at the top when there are two or more profiles. Switching to a kid profile asks first, here and on the Hồ sơ screen, since coming back needs the PIN or a sum.
+
+### Changed
+- Home: today's lessons are rows of one card, with done rows marked "Đã xong", and the level test prompt is one row instead of a second red block.
+- Home waits until all of its data has loaded before drawing, so it no longer flashes "Xong bài hôm nay" or the wrong test card on start.
+- Pillar colours (red, teal, bronze, slate blue, burnt orange) are lighter in the dark theme, so bars, numbers and icons stay visible there.
+- The window behind the app starts in the app's own theme on Android 12 and later, also right after switching profile (kid profiles are always light).
+
+### Fixed
+- After the first-run setup, switching tabs and pressing Back walked back through every tab instead of leaving from Hôm nay.
+- TalkBack read each bottom tab's name twice.
+
 ## [3.11.0] - 2026-12-12
 
 Internal: progress, settings, profiles and backups now live in the shared code that the iOS app will use. Nothing changes for the learner.

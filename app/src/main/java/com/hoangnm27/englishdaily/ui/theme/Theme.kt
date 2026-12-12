@@ -61,13 +61,33 @@ data class ExtColors(
     val goodContainer: Color, val onGoodContainer: Color,
     val warnContainer: Color, val onWarnContainer: Color,
     val badContainer: Color, val onBadContainer: Color,
+    /** Pillar colours: at least 3:1 on the theme's surfaces (bars, nodes, icons), see [pillarColor]. */
+    val pillars: PillarColors,
 )
+
+/**
+ * One colour per learning pillar for one theme, plus [onPillar] for a numeral or icon drawn on a filled pillar
+ * shape (at least 4.5:1 against every pillar). Same hues in both themes; the dark set is lighter, so it still
+ * reaches 3:1 on graphite, and [onPillar] turns dark there.
+ */
+@Immutable
+data class PillarColors(
+    val pronunciation: Color, val grammar: Color, val vocab: Color,
+    val listening: Color, val speaking: Color, val neutral: Color, val onPillar: Color,
+) {
+    val all get() = listOf(pronunciation, grammar, vocab, listening, speaking, neutral)
+}
 
 internal val LightExt = ExtColors(
     good = Color(0xFF2E6B3A), warn = Color(0xFF85540F), bad = Color(0xFF9A3A31),
     goodContainer = Color(0xFFD5EBD6), onGoodContainer = Color(0xFF12361A),
     warnContainer = Color(0xFFF5E3C2), onWarnContainer = Color(0xFF3D2805),
     badContainer = Color(0xFFF6D9D4), onBadContainer = Color(0xFF4A1712),
+    pillars = PillarColors(
+        pronunciation = TitanRed, grammar = RetroTeal, vocab = Color(0xFF8D6E42),
+        listening = Color(0xFF52708C), speaking = Color(0xFFAC5E3A), neutral = TitanGrey,
+        onPillar = Color.White,
+    ),
 )
 
 internal val DarkExt = ExtColors(
@@ -75,6 +95,11 @@ internal val DarkExt = ExtColors(
     goodContainer = Color(0xFF2C4A33), onGoodContainer = Color(0xFFD3EED8),
     warnContainer = Color(0xFF4D3A1A), onWarnContainer = Color(0xFFF6E2BD),
     badContainer = Color(0xFF5A2A25), onBadContainer = Color(0xFFFADAD5),
+    pillars = PillarColors(
+        pronunciation = Color(0xFFC1736B), grammar = Color(0xFF4D958D), vocab = TitanBronze,
+        listening = Color(0xFF6D8CA9), speaking = Color(0xFFC47450), neutral = Color(0xFF8A8885),
+        onPillar = Graphite,
+    ),
 )
 
 /** Light by default, so the kids theme and previews (which provide nothing) still get readable colours. */
@@ -94,14 +119,21 @@ val Gold = Color(0xFFC9A25E)
 /** Kept for older call sites; now the brand red. */
 val Indigo = TitanRed
 
-fun pillarColor(p: Pillar?): Color = when (p) {
-    Pillar.PRONUNCIATION -> TitanRed
-    Pillar.GRAMMAR -> RetroTeal
-    Pillar.VOCAB -> TitanBronze
-    Pillar.LISTENING -> Color(0xFF52708C)   // slate blue
-    Pillar.SPEAKING -> Color(0xFFB8643E)    // burnt orange
-    null -> TitanGrey
+/** Titan red, retro teal, titan bronze, slate blue, burnt orange; lightness per theme (see [PillarColors]). */
+@Composable @ReadOnlyComposable
+fun pillarColor(p: Pillar?): Color = LocalExtColors.current.pillars.let {
+    when (p) {
+        Pillar.PRONUNCIATION -> it.pronunciation
+        Pillar.GRAMMAR -> it.grammar
+        Pillar.VOCAB -> it.vocab
+        Pillar.LISTENING -> it.listening
+        Pillar.SPEAKING -> it.speaking
+        null -> it.neutral
+    }
 }
+
+/** Colour for a numeral or icon drawn on a filled [pillarColor] shape. */
+val OnPillar: Color @Composable @ReadOnlyComposable get() = LocalExtColors.current.pillars.onPillar
 
 internal val LightScheme = lightColorScheme(
     primary = TitanRed,

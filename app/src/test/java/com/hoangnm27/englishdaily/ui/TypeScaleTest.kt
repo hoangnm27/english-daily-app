@@ -66,9 +66,10 @@ class TypeScaleTest {
     }
 
     @Test fun everyStatTileRowSharesOneHeight() {
-        val s = File("src/main/java/com/hoangnm27/englishdaily/ui/screens/Tabs.kt").readText()
+        val s = File("src/main/java/com/hoangnm27/englishdaily/ui/screens").listFiles()!!
+            .filter { it.name.endsWith("Tab.kt") }.joinToString("\n") { it.readText() }
         val calls = Regex("StatTile\\(Icons[^\n]*").findAll(s).map { it.value }.toList()
-        assertEquals(6, calls.size)
+        assertEquals(3, calls.size)
         calls.forEach { assertTrue(it, it.contains("fillMaxHeight()")) }
     }
 

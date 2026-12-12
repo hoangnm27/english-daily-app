@@ -26,6 +26,23 @@ class ThemeContrastTest {
         ).forEach { (n, p) -> assertTrue("$name $n: ${contrast(p.first, p.second)}", contrast(p.first, p.second) >= 4.5) }
     }
 
+    // Pillar colours are graphics (bars, nodes, leading bars, icons): 3:1 on every surface they sit on.
+    // The numeral on a filled pillar circle is text: 4.5:1.
+    private fun checkPillars(name: String, p: PillarColors, surfaces: List<Color>) {
+        p.all.forEach { c ->
+            surfaces.forEach { s -> assertTrue("$name pillar $c on $s: ${contrast(c, s)}", contrast(c, s) >= 3.0) }
+            assertTrue("$name onPillar on $c: ${contrast(p.onPillar, c)}", contrast(p.onPillar, c) >= 4.5)
+        }
+    }
+
+    @Test fun lightPillarsShowOnLightSurfaces() = with(LightScheme) {
+        checkPillars("light", LightExt.pillars, listOf(background, surface, surfaceContainerLow, surfaceContainer, surfaceContainerHigh))
+    }
+
+    @Test fun darkPillarsShowOnDarkSurfaces() = with(DarkScheme) {
+        checkPillars("dark", DarkExt.pillars, listOf(background, surface, surfaceContainerLow, surfaceContainer, surfaceContainerHigh))
+    }
+
     @Test fun lightTokensReadOnLightSurfaces() = with(LightScheme) {
         check("light", LightExt, listOf(background, surface, surfaceContainerLow, surfaceContainer, surfaceContainerHigh))
     }
