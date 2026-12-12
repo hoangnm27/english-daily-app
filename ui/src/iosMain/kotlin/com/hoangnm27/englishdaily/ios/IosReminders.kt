@@ -45,7 +45,7 @@ import kotlin.time.Instant
  * Shows a reminder while the app is in front, as a banner with sound: without this delegate iOS shows nothing for a
  * notification that arrives while its own app is open. The object is the strong reference; the center holds it weakly.
  */
-object IosNotificationDelegate : NSObject(), UNUserNotificationCenterDelegateProtocol {
+class IosNotificationDelegate : NSObject(), UNUserNotificationCenterDelegateProtocol {
     override fun userNotificationCenter(
         center: UNUserNotificationCenter,
         willPresentNotification: UNNotification,
@@ -63,8 +63,12 @@ object IosReminders {
     private const val PREFIX = "bikid.reminder."
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
 
+    // A class, not an object: Kotlin/Native cannot generate code for an object that subclasses NSObject.
+    // The center holds its delegate weakly, so this strong reference keeps it alive for the app's lifetime.
+    private val delegate = IosNotificationDelegate()
+
     /** Called once at start: banners while the app is in front. */
-    fun install() { center.delegate = IosNotificationDelegate }
+    fun install() { center.delegate = delegate }
 
     suspend fun status(): NotifStatus = suspendCancellableCoroutine { c ->
         center.getNotificationSettingsWithCompletionHandler { s ->
