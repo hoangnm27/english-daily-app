@@ -18,6 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -31,6 +34,7 @@ import com.hoangnm27.englishdaily.data.PrefsStores
 import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.data.createAppDb
+import com.hoangnm27.englishdaily.data.today
 import com.hoangnm27.englishdaily.ui.App
 import com.hoangnm27.englishdaily.ui.LocalStudyActivity
 import com.hoangnm27.englishdaily.ui.LocalStudyClock
@@ -47,6 +51,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,6 +88,7 @@ class IosRootState {
     val platform = IosPlatform(this)
     val container = MutableStateFlow(IosContainer(this, profiles.state.value.active))
     val message = MutableStateFlow<String?>(null)
+    val reminders = IosReminderScheduler(scope)
     private var messageJob: Job? = null
 
     // Adults: time without a touch, key press or audio for 5 minutes stops counting. Kids: real time in front, for the daily limit.
@@ -114,6 +120,8 @@ class IosRootState {
     }
 
     private fun resumed() {
+        // The permission or the time may have changed while the app was away.
+        reminders.poke()
         clock.resume(now(), container.value)
         ticker?.cancel()
         ticker = MainScope().launch { while (true) { delay(SessionClock.TICK_MS); clock.tick(now()) } }
@@ -166,12 +174,22 @@ fun IosRoot(root: IosRootState) {
         val onboarded = runCatching { c.prefs.profile.first().onboarded }.getOrDefault(false)
         println("BIKID ready content=$n home=${if (onboarded) 1 else 0}")
     }
-    DisposableEffect(Unit) { root.startClock(); onDispose { } }
+    DisposableEffect(Unit) { IosReminders.install(); root.startClock(); onDispose { } }
+    // Reschedules the reminders on any change of the settings or of today's XP (so "20 XP today" removes today's).
+    // todayLog fixes its day when collected, so it is collected again after local midnight.
+    var day by remember { mutableLongStateOf(today()) }
+    LaunchedEffect(Unit) { while (true) { delay(millisToNextMidnight()); day = today() } }
+    LaunchedEffect(c, day) {
+        combine(c.prefs.profile, c.progress.todayLog) { p, log ->
+            ReminderInputs(p.reminderOn, p.reminderHour, p.reminderMinute, p.onboarded, c.profile.age.isKid, log?.xp ?: 0) { c.db.dao().allDaysDesc() }
+        }.collect { root.reminders.update(it) }
+    }
+    val settingsExtras = remember { iosSettingsExtras() }
     val switcher: (Int) -> Unit = { id -> root.scope.launch { root.switchProfile(id) } }
     Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalProfileSwitcher provides switcher, LocalStudyClock provides root.clock, LocalStudyActivity provides root.activity) {
             // A new composition per profile: a fresh back stack, as the new activity gives on Android.
-            key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c) }
+            key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c, settingsExtras) }
         }
         AnimatedVisibility(
             message != null, enter = fadeIn(), exit = fadeOut(),

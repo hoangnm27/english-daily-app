@@ -30,11 +30,11 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationOpenSettingsURLString
 
-/** The iPhone platform. The AI tutor, Phòng phát âm and widget come later (4b). */
+/** The iPhone and iPad platform. The AI tutor, Phòng phát âm and widget come later (4b). */
 @OptIn(ExperimentalForeignApi::class)
 class IosPlatform(private val root: IosRootState) : Platform {
     override val features = Features(
-        tutor = false, pronLab = false, kids = true, widget = false, reminders = false, backupFiles = false,
+        tutor = false, pronLab = false, kids = true, widget = false, reminders = true, backupFiles = false,
         speech = true, offlineModelDownload = false, voiceSettings = false,
     )
     // Reduce Motion: read once, then kept current by the system's notification. The platform lives as long as the app.
@@ -78,7 +78,14 @@ class IosPlatform(private val root: IosRootState) : Platform {
     @Composable
     override fun rememberStartupPermissions(onDone: () -> Unit): () -> Unit {
         val done by rememberUpdatedState(onDone)
-        return remember { { if (IosMic.granted() || IosMic.blocked()) done() else IosMic.request { done() } } }
+        // The microphone first (and speech recognition with it), then notifications for the reminder; iOS shows each
+        // prompt only once, so on a later run this goes straight on.
+        return remember {
+            {
+                val notifications = { IosReminders.requestAuthorization { done() } }
+                if (IosMic.granted() || IosMic.blocked()) notifications() else IosMic.request { notifications() }
+            }
+        }
     }
 
     private fun open(url: String) {
