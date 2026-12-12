@@ -3,7 +3,7 @@ package com.hoangnm27.englishdaily.ui
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -26,7 +26,8 @@ class TabInsetsUiTest {
         runComposeUiTest {
             setContent {
                 CompositionLocalProvider(LocalWidthClass provides cls, LocalBarInset provides inset) {
-                    Box(Modifier.size(window, 820.dp)) {
+                    // requiredSize: the test window is the simulator's screen, narrower than 1180 dp; size() would be clamped to it.
+                    Box(Modifier.requiredSize(window, 820.dp)) {
                         BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) { seen = maxWidth }
                     }
                 }
