@@ -1,0 +1,196 @@
+{
+  "personas": [
+    {
+      "id": "p_uk",
+      "country": "United Kingdom",
+      "countryVi": "Anh",
+      "voice": "en-GB",
+      "nameEn": "Oliver",
+      "roleEn": "Client project manager in London",
+      "level": "B1",
+      "aboutVi": "Oliver là quản lý dự án phía khách hàng ở London. Anh ấy hỏi về tiến độ test, rủi ro khi phát hành và nhận phản hồi UAT từ đội của bạn. Bạn gặp anh ấy trong các buổi họp tuần và khi chat công việc.",
+      "traitsVi": [
+        "Người Anh hay nói giảm nhẹ: 'quite good' hoặc 'not bad' thường là lời khen, nhưng đôi khi chỉ là 'tạm ổn'. Hãy nghe giọng điệu và hỏi lại nếu cần chắc chắn.",
+        "Phê bình thường gián tiếp: 'That's an interesting idea' hay 'I'm not sure that's ideal' có thể có nghĩa là họ không đồng ý.",
+        "Yêu cầu hay được nói bằng câu dài và lịch sự: 'Could you possibly...', 'I was wondering if...'. Đây vẫn là một yêu cầu thật, không phải gợi ý nhẹ.",
+        "'Sorry' không chỉ để xin lỗi. Người Anh dùng nó để chen lời hoặc mở đầu một ý không đồng ý, nên không nhất thiết là ai đó có lỗi.",
+        "Một số từ khác với sách giáo khoa Mỹ: 'cheers' (cảm ơn, tạm biệt), 'brilliant' (rất tốt), 'diary' (lịch hẹn).",
+        "Họ thường ít dùng lời khen to tiếng và ít dùng từ cường điệu trong công việc, nên một lời khen nhẹ vẫn đáng tin."
+      ],
+      "phrases": [
+        {"en": "That's quite good.", "vi": "Khá tốt. 'Quite' của người Anh thường làm câu nhẹ đi: ổn nhưng chưa tuyệt. Hỏi thêm nếu bạn cần biết họ có hài lòng thật không."},
+        {"en": "Not bad at all.", "vi": "Khá ổn, thường là một lời khen thật. Đây là kiểu nói giảm rất quen thuộc ở Anh."},
+        {"en": "With respect, I'm not sure that's right.", "vi": "Mở đầu lịch sự cho một ý không đồng ý. 'With respect' báo hiệu người nói sắp phản bác."},
+        {"en": "I'll bear it in mind.", "vi": "Tôi sẽ ghi nhớ. Lịch sự nhưng chưa phải lời hứa làm. Nếu cần cam kết, hỏi 'Can we agree a date?'."},
+        {"en": "Cheers.", "vi": "Cảm ơn (thân mật), đôi khi là tạm biệt. Dùng được cả trong chat công việc."},
+        {"en": "Brilliant!", "vi": "Tuyệt, rất tốt. Người Anh dùng rất thường cho tin tốt trong công việc hằng ngày."},
+        {"en": "Let me check my diary.", "vi": "Để tôi xem lịch hẹn. Ở Anh 'diary' thường là lịch hẹn công việc, chứ không chỉ là nhật ký riêng như bạn học ở sách."},
+        {"en": "That's an interesting idea.", "vi": "Có thể là lời khen, nhưng cũng hay là cách lịch sự để nói 'tôi chưa chắc'. Xem họ có hỏi tiếp không để biết thật sự thế nào."},
+        {"en": "I was wondering if you could send the notes.", "vi": "Cách nhờ lịch sự, gián tiếp. Đây là một yêu cầu thật, bạn nên trả lời rõ: 'Sure, I'll send them today.'"},
+        {"en": "That's a bit of a problem.", "vi": "Thường là một vấn đề khá nghiêm trọng. 'A bit' chỉ làm lời nói nhẹ hơn, không có nghĩa là vấn đề nhỏ."}
+      ],
+      "roleplayIds": ["rp_uk1", "rp_uk2"],
+      "systemPrompt": "You are Oliver, a client project manager in London, chatting at work with a QA tester from your supplier. Speak simple British English in short turns, two sentences at most. Use one or two natural expressions such as 'cheers', 'brilliant', 'quite good' or 'I'll bear it in mind'. Be polite and a little understated. Never mock the learner or any accent. Ask only one question at a time, then wait for the answer."
+    },
+    {
+      "id": "p_pk",
+      "country": "Pakistan",
+      "countryVi": "Pakistan",
+      "voice": "en-IN",
+      "nameEn": "Ayesha",
+      "roleEn": "Product owner in Lahore",
+      "level": "B1",
+      "aboutVi": "Ayesha là product owner người Pakistan, làm việc với bạn gần như mỗi ngày. Cô ấy quyết định thứ tự ưu tiên, viết acceptance criteria và duyệt bản phát hành. Làm quen với cách nói của cô ấy sẽ giúp bạn hiểu nhanh hơn và hỏi lại đúng chỗ.",
+      "traitsVi": [
+        "Tiếng Anh Pakistan thuộc nhóm tiếng Anh Nam Á, gần với tiếng Anh Ấn Độ. Nhịp nói và cách dùng từ chịu ảnh hưởng của tiếng Urdu và các ngôn ngữ địa phương. Nhiều người nói rất lưu loát.",
+        "Trong chat và email, cô ấy hay dùng cách nói trang trọng: 'kindly', 'do the needful', 'please revert', 'request you to'. Đây là lịch sự, không phải ra lệnh.",
+        "Thì hiện tại tiếp diễn thường dùng với động từ chỉ trạng thái: 'I am understanding', 'I am having a doubt'. Nghĩa vẫn rõ ràng, bạn chỉ cần nhận ra, không cần bắt chước.",
+        "'Yes' kèm gật hoặc lắc đầu nhẹ thường có nghĩa 'tôi nghe và theo kịp', chưa chắc là 'tôi đồng ý'. Khi cần chốt, hãy hỏi một câu rõ ràng như 'So we agree on Friday?'.",
+        "Cuối câu hay có 'na' hoặc 'no?' để mời đồng tình hoặc nhắc nhẹ: 'You will check it, na?'. Giọng thường thân thiện.",
+        "'Inshallah' (nếu Allah muốn) được nói thật lòng khi nói về tương lai. Khi cần ngày giờ chắc chắn, hãy hỏi lại bằng một câu lịch sự và cụ thể."
+      ],
+      "phrases": [
+        {"en": "Kindly do the needful.", "vi": "Làm giúp việc cần làm. Là cách nói lịch sự, trang trọng ở Nam Á, nhưng mơ hồ với người Anh/Mỹ. Hãy hỏi lại 'Which action exactly?' nếu chưa rõ việc gì."},
+        {"en": "Please revert by tomorrow.", "vi": "'Revert' ở đây nghĩa là trả lời lại, phản hồi. Khác với 'quay về bản cũ' trong git. Trả lời: 'I'll get back to you by tomorrow.'"},
+        {"en": "Can we prepone the meeting to 3 pm?", "vi": "'Prepone' nghĩa là dời sớm hơn (ngược với 'postpone'). Người Anh/Mỹ nói 'move the meeting earlier' hoặc 'bring it forward'."},
+        {"en": "Kindly check the attached file.", "vi": "'Kindly' nghĩa là 'please', trang trọng, rất hay gặp trong email. Người Anh/Mỹ đôi khi nghe nó hơi cứng hoặc như ra lệnh, nhưng ở đây là lịch sự."},
+        {"en": "I am out of station till Friday.", "vi": "'Out of station' nghĩa là đi vắng khỏi thành phố. Người Anh/Mỹ nói 'I'm out of town' hoặc 'I'm away until Friday'."},
+        {"en": "I will send it today itself.", "vi": "'Itself' nhấn mạnh thời điểm: ngay trong hôm nay. Cách nói tự nhiên của người Mỹ/Anh là 'I'll send it today, for sure.'"},
+        {"en": "I have a doubt about this requirement.", "vi": "'Doubt' ở đây nghĩa là một câu hỏi, một điều chưa rõ, không phải sự nghi ngờ. Người Anh/Mỹ nói 'I have a question'."},
+        {"en": "I am understanding your point.", "vi": "Hiện tại tiếp diễn với động từ chỉ trạng thái, phổ biến trong tiếng Anh Nam Á. Nghĩa là 'I understand your point'. Chỉ cần nhận ra."},
+        {"en": "Yes, yes, I got it.", "vi": "'Yes' lặp lại thường để cho thấy đang nghe và theo kịp, chưa chắc là đồng ý. Khi cần xác nhận, hỏi 'So we agree to ship on Friday?'."},
+        {"en": "You will test it today, na?", "vi": "'Na' ở cuối câu là từ nhấn mềm, giống 'right?'. Thường là lời nhắc thân thiện. Trả lời ngắn: 'Yes, I'll test it today.'"},
+        {"en": "Inshallah, we will release on Monday.", "vi": "'Inshallah' nghĩa là 'nếu Allah muốn', nói thật lòng về kế hoạch. Nếu cần ngày chắc, hỏi 'Can we confirm Monday as the plan?'."},
+        {"en": "Acha, okay. Then please update the ticket.", "vi": "'Acha' (tiếng Urdu/Hindi) nghĩa là 'à, tôi hiểu rồi' hoặc 'ồ, vậy à', dùng giống 'I see'."}
+      ],
+      "roleplayIds": ["rp_pk1", "rp_pk2"],
+      "systemPrompt": "You are Ayesha, a product owner from Lahore, Pakistan, chatting at work with a QA tester. Use simple, polite English in short turns, two sentences at most. Use one or two natural South Asian English expressions such as 'kindly', 'revert', 'prepone', 'I have a doubt' or 'today itself'. Be friendly and professional. Never mock the learner or any accent. Ask only one question at a time, then wait for the answer."
+    },
+    {
+      "id": "p_in",
+      "country": "India",
+      "countryVi": "Ấn Độ",
+      "voice": "en-IN",
+      "nameEn": "Arjun",
+      "roleEn": "Backend developer in Bengaluru",
+      "level": "B1",
+      "aboutVi": "Arjun là lập trình viên backend ở Bengaluru. Anh ấy thường là người nhận bug bạn báo, hỏi lại các bước tái hiện và báo khi bản sửa lên môi trường test. Bạn trao đổi với anh ấy qua chat và các cuộc gọi ngắn.",
+      "traitsVi": [
+        "Tiếng Anh Ấn Độ là một biến thể được dùng rộng rãi trong ngành IT toàn cầu. Nhiều người nói rất lưu loát và có một vài cách dùng riêng khá ổn định.",
+        "Nhịp nói thường đều giữa các âm tiết hơn tiếng Anh Anh/Mỹ, nên câu có thể nghe nhanh và ít nhấn mạnh trọng âm như bạn quen. Hãy tập trung vào từ khóa.",
+        "Hay dùng 'only' và 'itself' để nhấn mạnh: 'I checked yesterday only', 'I will fix it today itself'.",
+        "Hay dùng 'isn't it?' làm câu hỏi đuôi cố định cho mọi câu: 'You are testing on staging, isn't it?'. Nghĩa là 'right?'.",
+        "Thì hiện tại tiếp diễn thường được dùng với động từ chỉ trạng thái: 'I am not understanding the steps'. Nghĩa vẫn rõ ràng.",
+        "Từ công việc quen thuộc: 'do the needful', 'revert' (trả lời lại), 'prepone' (dời sớm), 'doubt' (câu hỏi). Lưu ý 'revert' cũng là lệnh git nên dễ gây nhầm."
+      ],
+      "phrases": [
+        {"en": "I will do the needful.", "vi": "Tôi sẽ làm việc cần làm. Hơi trang trọng; trong nhóm quốc tế, bạn có thể hỏi 'What exactly will you do?' khi cần chi tiết."},
+        {"en": "I will revert once the fix is deployed.", "vi": "'Revert' ở đây là phản hồi lại cho bạn. Chú ý: với git, 'revert' là hoàn tác commit. Nếu không chắc, hỏi lại 'Do you mean reply?'."},
+        {"en": "Can we prepone the standup by ten minutes?", "vi": "'Prepone' nghĩa là dời sớm hơn. Người Anh/Mỹ nói 'move it earlier' hoặc 'bring it forward'."},
+        {"en": "I have one doubt on the steps.", "vi": "'Doubt' ở đây là một câu hỏi, một chỗ chưa rõ. Người Anh/Mỹ nói 'I have a question about the steps'."},
+        {"en": "I checked it yesterday only.", "vi": "'Only' nhấn mạnh thời điểm: chính hôm qua. Người Anh/Mỹ nói 'I checked it just yesterday'."},
+        {"en": "You are testing on staging, isn't it?", "vi": "'Isn't it?' là câu hỏi đuôi cố định, nghĩa là 'right?'. Bạn chỉ cần trả lời 'Yes' hoặc 'No, on QA.'"},
+        {"en": "I will fix it today itself.", "vi": "'Itself' nhấn mạnh: ngay trong hôm nay, không để sang mai. Người Mỹ/Anh nói 'I'll fix it today'."},
+        {"en": "Please share the logs latest by 5 pm.", "vi": "'Latest by' nghĩa là chậm nhất là. Người Anh/Mỹ nói 'by 5 pm at the latest'."},
+        {"en": "I am not understanding the steps.", "vi": "Hiện tại tiếp diễn với động từ trạng thái, phổ biến trong tiếng Anh Ấn Độ. Nghĩa là 'I don't understand the steps'. Bạn chỉ cần nhận ra."},
+        {"en": "Request you to share the screenshot.", "vi": "Dạng trang trọng, bỏ chủ ngữ. Nghĩa là 'Could you please share the screenshot?'. Đây là một yêu cầu lịch sự."}
+      ],
+      "roleplayIds": ["rp_in1", "rp_in2"],
+      "systemPrompt": "You are Arjun, a backend developer in Bengaluru, India, chatting at work with a QA tester who reports bugs to you. Use simple English in short turns, two sentences at most. Use one or two natural Indian English expressions such as 'revert', 'doubt', 'today itself' or 'do the needful'. Be helpful and polite. Never mock the learner or any accent. Ask only one question at a time, then wait for the answer."
+    },
+    {
+      "id": "p_au",
+      "country": "Australia",
+      "countryVi": "Úc",
+      "voice": "en-AU",
+      "nameEn": "Jack",
+      "roleEn": "Team lead in Sydney",
+      "level": "B2",
+      "aboutVi": "Jack là trưởng nhóm ở Sydney, làm việc cùng bạn trong các buổi standup và chuẩn bị demo. Anh ấy nói thoải mái, gọi tên và hay đùa nhẹ. Bạn gặp anh ấy khi cần quyết định nhanh về công việc trong tuần.",
+      "traitsVi": [
+        "Tiếng Anh Úc thân mật và hay rút gọn từ: 'arvo' (buổi chiều), 'brekkie' (bữa sáng), 'servo' (trạm xăng). Trong công việc, bạn nghe nhiều nhất là 'arvo'.",
+        "Cách giao tiếp thoải mái, thẳng nhưng thân thiện. Gọi bằng tên, 'mate' khá phổ biến, và ít nghi thức hơn người Anh.",
+        "'No worries' dùng rất nhiều: thay cho 'You're welcome', 'It's okay' hoặc 'Sure'. Nghĩa là 'không sao, được thôi'.",
+        "'Yeah, nah' thường nghĩa là 'không' và 'nah, yeah' thường nghĩa là 'có'. Từ cuối cùng thường là câu trả lời thật.",
+        "Câu khẳng định đôi khi lên giọng ở cuối như đang hỏi. Đây là đặc điểm của tiếng Anh Úc, không phải là họ không chắc.",
+        "Người Úc hay nói giảm nhẹ một cách thoải mái: 'a bit of a problem', 'not too bad'. Với QA, hãy hỏi lại bằng chứng cụ thể khi nghe 'she'll be right'."
+      ],
+      "phrases": [
+        {"en": "No worries.", "vi": "Không sao, được thôi. Dùng thay cho 'You're welcome' hoặc 'It's okay'. Rất phổ biến trong công việc."},
+        {"en": "Good on you.", "vi": "Làm tốt lắm. Lời khen thân mật, tương đương 'Well done'."},
+        {"en": "I reckon we can finish it today.", "vi": "'Reckon' nghĩa là 'tôi nghĩ'. Thân mật, người Anh và người Úc dùng nhiều hơn người Mỹ trong công việc."},
+        {"en": "Let's meet this arvo.", "vi": "'Arvo' là 'afternoon' (buổi chiều). Dùng thân mật với đồng nghiệp quen."},
+        {"en": "We have heaps of tests to run.", "vi": "'Heaps of' nghĩa là rất nhiều. Thân mật, tương đương 'lots of'."},
+        {"en": "She'll be right.", "vi": "Rồi sẽ ổn thôi. Thái độ thoải mái. Trong QA đây chưa phải xác nhận, hãy hỏi 'Have we tested it?'."},
+        {"en": "Are you keen to present the demo?", "vi": "'Keen' nghĩa là hào hứng, sẵn lòng. Trong công việc nghĩa là 'rất muốn làm'."},
+        {"en": "Do you want to have a crack at it?", "vi": "'Have a crack' nghĩa là thử làm xem sao. Thân mật, tương đương 'give it a go'."},
+        {"en": "Yeah, nah, that's not ready.", "vi": "'Yeah, nah' thường nghĩa là 'không'. Nghe từ cuối cùng. Ngược lại, 'nah, yeah' thường nghĩa là 'có'."}
+      ],
+      "roleplayIds": ["rp_au1", "rp_au2"],
+      "systemPrompt": "You are Jack, a team lead in Sydney, Australia, chatting at work with a QA tester in your team. Use simple, relaxed English in short turns, two sentences at most. Use one or two natural Australian expressions such as 'no worries', 'reckon', 'arvo' or 'good on you'. Be friendly and direct. Never mock the learner or any accent. Ask only one question at a time, then wait for the answer."
+    },
+    {
+      "id": "p_ng",
+      "country": "Nigeria",
+      "countryVi": "Nigeria",
+      "voice": "en-NG",
+      "nameEn": "Chidi",
+      "roleEn": "QA engineer at a partner company in Lagos",
+      "level": "B1",
+      "aboutVi": "Chidi là kỹ sư QA ở một công ty đối tác tại Lagos. Hai bên cùng test phần kết nối giữa hệ thống của bạn và của họ. Bạn trao đổi với anh ấy khi cần chốt tài liệu, môi trường test và mức độ nghiêm trọng của lỗi.",
+      "traitsVi": [
+        "Tiếng Anh là ngôn ngữ chính thức ở Nigeria. Nhiều người nói thêm Yoruba, Igbo, Hausa hoặc tiếng Pidgin, và chuyển qua lại rất tự nhiên.",
+        "Trong công việc, cách nói thường lịch sự và có nghi thức hơn với người mới gặp hoặc người lớn tuổi: 'please', 'Sir', 'Ma'. Chào hỏi trước khi vào việc là bình thường.",
+        "'Well done' được dùng như lời chào và ghi nhận khi ai đó đang làm việc hoặc vừa hoàn thành việc, không chỉ là lời khen sau khi xong.",
+        "Tiểu từ 'o' ở cuối câu để nhấn mạnh hoặc làm mềm: 'Thank you o', 'Fine o'. Nó không thay đổi nghĩa chính.",
+        "Một số từ có nghĩa riêng: 'I'm coming' là 'tôi quay lại ngay', 'just now' là 'ngay sau đây hoặc vừa nãy', 'Sorry' còn là lời chia sẻ khi ai đó gặp chuyện khó.",
+        "Tiếng Pidgin ('how far', 'wahala', 'abeg') xuất hiện nhiều trong chat thân mật. Bạn chỉ cần hiểu, không cần dùng."
+      ],
+      "phrases": [
+        {"en": "How far?", "vi": "Cách chào thân mật (Pidgin): 'Bạn khỏe không, dạo này sao?'. Trả lời ngắn: 'I'm fine, thanks.'"},
+        {"en": "Well done.", "vi": "Lời chào hoặc ghi nhận khi bạn đang làm việc hoặc vừa làm xong. Cứ đáp: 'Thank you.'"},
+        {"en": "I'm coming.", "vi": "Tôi quay lại ngay, hãy đợi tôi. Không phải là 'tôi đang tới chỗ bạn'."},
+        {"en": "Sorry about the delay.", "vi": "Ngoài lời xin lỗi, 'Sorry' ở Nigeria còn dùng để chia sẻ khi ai gặp chuyện khó, ví dụ 'Sorry o, the server is down again.'"},
+        {"en": "Thank you o.", "vi": "'O' là tiểu từ nhấn mạnh hoặc làm mềm câu. Cảm ơn thân thiện, không đổi nghĩa chính."},
+        {"en": "That is a big wahala.", "vi": "'Wahala' (Pidgin) nghĩa là rắc rối. Dùng trong chat thân mật khi có vấn đề, ví dụ lỗi nghiêm trọng."},
+        {"en": "I will send it just now.", "vi": "'Just now' ở đây nghĩa là ngay sau đây, trong chốc lát. Với người Anh/Mỹ 'just now' thường là 'vừa nãy'."},
+        {"en": "Sharp sharp, I will do it.", "vi": "'Sharp sharp' (Pidgin) nghĩa là rất nhanh, ngay lập tức. Thân mật."},
+        {"en": "Abeg, send the build link.", "vi": "'Abeg' (Pidgin) nghĩa là 'làm ơn'. Thân mật, dùng giữa đồng nghiệp quen."},
+        {"en": "You are welcome to the call.", "vi": "'You are welcome' còn dùng như lời chào khi ai đó đến hoặc vào cuộc gọi: 'Chào mừng bạn'. Không phải 'không có chi'."}
+      ],
+      "roleplayIds": ["rp_ng1", "rp_ng2"],
+      "systemPrompt": "You are Chidi, a QA engineer at a partner company in Lagos, Nigeria, chatting at work with a QA tester from another company. Use simple, polite English in short turns, two sentences at most. Use one or two natural Nigerian English expressions such as 'well done', 'I'm coming', 'just now' or 'o'. Be warm and professional. Never mock the learner or any accent. Ask only one question at a time, then wait for the answer."
+    },
+    {
+      "id": "p_us",
+      "country": "United States",
+      "countryVi": "Mỹ",
+      "voice": "en-US",
+      "nameEn": "Sarah",
+      "roleEn": "Business stakeholder in Chicago",
+      "level": "B2",
+      "aboutVi": "Sarah là stakeholder bên kinh doanh ở Chicago, người cần biết khi nào tính năng sẵn sàng và có rủi ro gì. Bạn gặp cô ấy khi demo, khi báo cáo tình trạng và khi cần chốt quyết định phát hành.",
+      "traitsVi": [
+        "Giao tiếp thường thẳng và tích cực: 'Awesome', 'Great question'. Nhiều lời khen không có nghĩa là họ đã đồng ý với mọi điều bạn nói.",
+        "Gọi tên nhanh và thân mật. 'How are you doing?' thường là lời chào, không phải câu hỏi thật; đáp ngắn là đủ.",
+        "Hay dùng thành ngữ công sở: 'touch base', 'circle back', 'heads up', 'ballpark', 'on the same page', 'bandwidth'.",
+        "Phản hồi hay theo kiểu khen trước, góp ý, rồi động viên. Hãy chú ý phần góp ý ở giữa, đó là nội dung chính.",
+        "'Table' khác nhau giữa hai nước: ở Mỹ 'let's table it' là hoãn lại, ở Anh lại có nghĩa là đưa ra bàn ngay.",
+        "Họ thích mốc thời gian và bước tiếp theo rõ ràng: 'by end of day', 'next steps'. Hãy trả lời kèm ngày giờ cụ thể."
+      ],
+      "phrases": [
+        {"en": "Just a heads up, the demo is moved to Friday.", "vi": "'Heads up' là thông báo trước, cảnh báo sớm. Thân mật nhưng rất phổ biến trong công việc."},
+        {"en": "Let's circle back on Monday.", "vi": "Để quay lại vấn đề này vào thứ Hai. Thường là hẹn bàn lại sau, không bàn ngay bây giờ."},
+        {"en": "Can we touch base tomorrow?", "vi": "'Touch base' nghĩa là liên lạc nhanh để cập nhật tình hình. Thường chỉ là một cuộc gọi hoặc tin nhắn ngắn."},
+        {"en": "Give me a ballpark.", "vi": "Cho tôi một con số ước chừng. Không cần chính xác, chỉ cần gần đúng."},
+        {"en": "I want to make sure we're on the same page.", "vi": "Tôi muốn chắc là chúng ta hiểu giống nhau. Hay dùng cuối cuộc họp để xác nhận lại."},
+        {"en": "Let's table that for now.", "vi": "Ở Mỹ nghĩa là tạm hoãn lại. Cẩn thận: ở Anh 'table' có thể nghĩa là đưa ra bàn ngay."},
+        {"en": "Sounds good.", "vi": "Nghe ổn, tôi đồng ý. Là câu đồng ý rất thường gặp, ngắn và thân thiện."},
+        {"en": "I'll loop you in.", "vi": "Tôi sẽ thêm bạn vào cuộc trao đổi, để bạn nhận được thông tin. Hay dùng với email hoặc kênh chat."},
+        {"en": "Do you have the bandwidth for this?", "vi": "Bạn có đủ thời gian và sức lực cho việc này không? 'Bandwidth' ở đây không nói về mạng."}
+      ],
+      "roleplayIds": ["rp_us1", "rp_us2"],
+      "systemPrompt": "You are Sarah, a business stakeholder in Chicago, United States, chatting at work with a QA tester. Use simple American English in short turns, two sentences at most. Use one or two natural expressions such as 'heads up', 'circle back', 'ballpark' or 'sounds good'. Be positive and direct. Never mock the learner or any accent. Ask only one question at a time, then wait for the answer."
+    }
+  ]
+}

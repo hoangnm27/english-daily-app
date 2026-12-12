@@ -1,0 +1,86 @@
+package com.hoangnm27.englishdaily
+
+import android.app.Application
+import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ai.Tutor
+import com.hoangnm27.englishdaily.core.AudioPlayer
+import com.hoangnm27.englishdaily.core.CrashLog
+import com.hoangnm27.englishdaily.core.Tts
+import com.hoangnm27.englishdaily.data.AppDb
+import com.hoangnm27.englishdaily.data.BackupRepository
+import com.hoangnm27.englishdaily.data.ContentRepository
+import com.hoangnm27.englishdaily.data.LearnerProfile
+import com.hoangnm27.englishdaily.data.Prefs
+import com.hoangnm27.englishdaily.data.ProfileStore
+import com.hoangnm27.englishdaily.data.ProgressRepository
+import com.hoangnm27.englishdaily.pron.PhonemeEngine
+import java.io.File
+
+/** Services shared by every profile: voices, models, course content, the profile list. */
+class Shared(app: Application) {
+    val content = ContentRepository { path -> app.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() } }
+    val tts = Tts(app)
+    val audio = AudioPlayer(app)
+    val tutor = Tutor(app)
+    val pron = PhonemeEngine(app)
+    val profiles = ProfileStore(File(app.filesDir, "profiles.json"))
+}
+
+/**
+ * Hand-made dependency container for the active profile: its own database and settings, plus the
+ * shared services. Switching profile builds a new container (see [EnglishDailyApp.switchProfile]).
+ */
+class AppContainer(app: Application, shared: Shared, val profile: LearnerProfile) {
+    val db = AppDb.create(app, profile.dbName)
+    val content = shared.content
+    val prefs = Prefs(app, profile.prefsName)
+    val progress = ProgressRepository(db.dao(), content, prefs)
+    val backup = BackupRepository(db, prefs)
+    val tts = shared.tts
+    val audio = shared.audio
+    val tutor = shared.tutor
+    val pron = shared.pron
+    val profiles = shared.profiles
+}
+
+class EnglishDailyApp : Application() {
+    lateinit var shared: Shared
+        private set
+    lateinit var container: AppContainer
+        private set
+
+    /** Work that must outlive an activity, such as saving study time while the activity finishes. */
+    val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+
+    override fun onCreate() {
+        super.onCreate()
+        CrashLog.install(this, BuildConfig.VERSION_NAME)
+        shared = Shared(this)
+        container = AppContainer(this, shared, shared.profiles.state.value.active)
+        // Parse the course JSON off the main thread at start-up, so the first screens open without a stall.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            with(container.content) { grammar; vocab; listening; shadowing; speaking; ipa; sources; global; phrasebank; placement; accents; personas; kids }
+        }
+    }
+
+    /** Makes [id] the active profile and rebuilds the container; the caller restarts the activity. */
+    suspend fun switchProfile(id: Int) {
+        shared.profiles.setActive(id)
+        val p = shared.profiles.state.value.active
+        if (p.id == container.profile.id) return
+        container = AppContainer(this, shared, p)
+        // The old profile's database stays open. Closing it (5 s after the switch, until 3.6.0) crashed the app
+        // when a screen of the old profile was still writing: "connection pool has been closed" (crash log of
+        // 2026-12-09, 3.0.1). Profile switches are rare, an idle Room database costs one open file, and the
+        // process ending releases it.
+    }
+
+    /** Deletes a profile that is not active, with its database and settings files. */
+    suspend fun deleteProfile(id: Int) {
+        val p = shared.profiles.state.value.profiles.firstOrNull { it.id == id } ?: return
+        if (id == 1 || id == container.profile.id) return
+        shared.profiles.remove(id)
+        deleteDatabase(p.dbName)
+        File(filesDir, "datastore/${p.prefsName}.preferences_pb").delete()
+    }
+}

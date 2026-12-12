@@ -1,0 +1,288 @@
+package com.hoangnm27.englishdaily.ui.kids
+
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.hoangnm27.englishdaily.ui.screens.VoicePicker
+import androidx.compose.material3.Switch
+import android.os.SystemClock
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.hoangnm27.englishdaily.AppContainer
+import com.hoangnm27.englishdaily.Session
+import com.hoangnm27.englishdaily.data.AgeGroup
+import com.hoangnm27.englishdaily.data.Emoji
+import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
+import com.hoangnm27.englishdaily.ui.screens.Avatar
+import com.hoangnm27.englishdaily.ui.screens.PinDialog
+import com.hoangnm27.englishdaily.ui.screens.PronLabScreen
+import com.hoangnm27.englishdaily.ui.screens.displayName
+import com.hoangnm27.englishdaily.ui.theme.KidCoral
+import com.hoangnm27.englishdaily.ui.theme.KidGrape
+import com.hoangnm27.englishdaily.ui.theme.KidLeaf
+import com.hoangnm27.englishdaily.ui.theme.KidSky
+import com.hoangnm27.englishdaily.ui.theme.KidSun
+import com.hoangnm27.englishdaily.ui.theme.KidTeal
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** Shows a sticker reward over any kids screen. */
+val LocalReward = staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/** Gives the next sticker the child does not have yet; returns its code point, or null when all are collected. */
+suspend fun AppContainer.awardSticker(activityId: String): String? {
+    progress.completeLesson("kid:$activityId", "kid", 100, xp = 5)
+    val all = content.kids.pack.stickers
+    val owned = prefs.current().stickers.split(',').filter { it.isNotBlank() }
+    val next = all.firstOrNull { it !in owned } ?: return null
+    prefs.update { it.copy(stickers = (owned + next).joinToString(",")) }
+    return next
+}
+
+private data class Tile(val title: String, val sub: String, val icon: String, val color: Color, val route: String)
+
+private fun tiles(age: AgeGroup): List<Tile> {
+    val words = Tile("Từ và tranh", "Nghe, nhìn, nói", "1F436", KidCoral, "k/words")
+    val stories = Tile("Truyện tranh", if (age == AgeGroup.KID_3_5) "Nghe kể chuyện" else "Đọc cùng bé", "1F4DA", KidSky, "k/stories")
+    val rhymes = Tile("Đồng dao", "Hát và nói theo", "1F3B5", KidGrape, "k/rhymes")
+    val game = Tile("Trò chơi", if (age == AgeGroup.KID_3_5) "Nghe, lật thẻ, bong bóng" else "Lật thẻ, bong bóng, ghép chữ", "1F3AF", KidTeal, "k/games")
+    val phonics = Tile("Chữ và âm", "Phonics từng âm", "1F524", KidSun, "k/phonics")
+    val sight = Tile("Từ hay gặp", "Đọc nhanh từ quen", "1F440", KidLeaf, "k/sight")
+    val phrases = Tile("Nói câu", "Câu giao tiếp hằng ngày", "1F4AC", KidTeal, "k/phrases")
+    val lab = Tile("Phòng phát âm", "Chấm từng âm", "1F3A4", KidGrape, "k/pronlab")
+    val album = Tile("Nhãn dán", "Bộ sưu tập của bé", "2B50", KidSun, "k/stickers")
+    return when (age) {
+        AgeGroup.KID_3_5 -> listOf(words, game, stories, rhymes, phrases, album)
+        AgeGroup.KID_6_8 -> listOf(words, phonics, stories, game, sight, rhymes, phrases, album)
+        else -> listOf(stories, words, phrases, phonics, sight, game, lab, album)
+    }
+}
+
+@Composable
+fun KidsApp() {
+    val app = LocalApp.current
+    val scope = rememberCoroutineScope()
+    val nav = rememberNavController()
+    val kid = app.profile
+    val prefsState by app.prefs.profile.collectAsState(initial = null)
+    val log by app.progress.todayLog.collectAsState(initial = null)
+    var reward by remember { mutableStateOf<String?>(null) }
+    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(Unit) { while (true) { delay(15_000); now = SystemClock.elapsedRealtime() } }
+    val live = if (Session.resumedAt > 0) ((now - Session.resumedAt) / 1000).toInt() else 0
+    val usedMin = ((log?.seconds ?: 0) + live) / 60
+    val p = prefsState
+    val bonus = if (p != null && p.bonusDay == today()) p.bonusMinutes else 0
+    val timeUp = kid.dailyLimitMin > 0 && usedMin >= kid.dailyLimitMin + bonus
+
+    androidx.compose.runtime.CompositionLocalProvider(LocalReward provides { s -> reward = s }) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
+            if (timeUp) {
+                TimeUpScreen(onUnlock = { scope.launch { app.prefs.update { it.copy(bonusDay = today(), bonusMinutes = bonus + 15) } } })
+            } else NavHost(nav, startDestination = "k/home") {
+                val back: () -> Unit = { nav.popBackStack() }
+                val go: (String) -> Unit = { nav.navigate(it) }
+                composable("k/home") { KidsHome(usedMin, bonus, go) }
+                composable("k/words") { KidTopicsScreen(back, go) }
+                composable("k/words/{id}") { e -> KidWordsScreen(e.arguments?.getString("id")!!, back) }
+                composable("k/listen") { KidListenGame(back) }
+                composable("k/games") { KidGamesScreen(back, go) }
+                composable("k/memory") { KidMemoryGame(back) }
+                composable("k/bubbles") { KidBubbleGame(back) }
+                composable("k/spell") { KidSpellGame(back) }
+                composable("k/stories") { KidStoriesScreen(back, go) }
+                composable("k/story/{id}") { e -> KidStoryReader(e.arguments?.getString("id")!!, back) }
+                composable("k/rhymes") { KidRhymesScreen(back, go) }
+                composable("k/rhyme/{id}") { e -> KidRhymeScreen(e.arguments?.getString("id")!!, back) }
+                composable("k/phonics") { KidPhonicsScreen(back) }
+                composable("k/sight") { KidSightScreen(back) }
+                composable("k/phrases") { KidPhrasesScreen(back) }
+                composable("k/stickers") { KidStickersScreen(back) }
+                composable("k/pronlab") { PronLabScreen(back) }
+                composable("k/parent") { ParentArea(usedMin, bonus, back) }
+            }
+        }
+    }
+    reward?.let { s ->
+        AlertDialog(
+            onDismissRequest = { reward = null },
+            title = { Text("Bé được nhãn dán mới!", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+            text = { Text(Emoji.of(s), fontSize = 96.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+            confirmButton = { Button(onClick = { reward = null }) { Text("Tuyệt!") } },
+        )
+    }
+}
+
+/** Top bar for kids screens: a big back button and a title. */
+@Composable
+fun KidBar(title: String, back: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (back != null) IconButton(onClick = back, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại", modifier = Modifier.size(32.dp))
+        }
+        Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 4.dp))
+    }
+}
+
+@Composable
+private fun KidsHome(usedMin: Int, bonusMin: Int, go: (String) -> Unit) {
+    val app = LocalApp.current
+    val kid = app.profile
+    val p by app.prefs.profile.collectAsState(initial = null)
+    val stickers = p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0
+    var gate by remember { mutableStateOf(false) }
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        item(span = { GridItemSpan(2) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Avatar(kid.avatar, 64)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Chào ${kid.displayName()}!", style = MaterialTheme.typography.headlineMedium)
+                    Text("${Emoji.of("2B50")} $stickers nhãn dán", style = MaterialTheme.typography.bodyLarge)
+                }
+                // Parent area behind the PIN (or a sum when no PIN is set).
+                IconButton(onClick = { gate = true }) { Icon(Icons.Filled.Lock, "Khu phụ huynh", tint = MaterialTheme.colorScheme.outline) }
+            }
+        }
+        if (kid.dailyLimitMin > 0) item(span = { GridItemSpan(2) }) {
+            val left = (kid.dailyLimitMin + bonusMin - usedMin).coerceAtLeast(0)
+            Text("Hôm nay còn $left phút chơi học", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // The pronunciation lab only shows when an adult has already downloaded its model.
+        val labReady = app.pron.modelFile.length() == com.hoangnm27.englishdaily.pron.PhonemeEngine.MODEL_BYTES
+        items(tiles(kid.age).filter { it.route != "k/pronlab" || labReady }) { t ->
+            Column(
+                Modifier.aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(t.color.copy(alpha = 0.16f))
+                    .clickable { go(t.route) }.padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(Emoji.of(t.icon), fontSize = 56.sp)
+                Spacer(Modifier.height(6.dp))
+                Text(t.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                Text(t.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    if (gate) PinDialog(app.profiles, onDismiss = { gate = false }) { gate = false; go("k/parent") }
+}
+
+@Composable
+private fun TimeUpScreen(onUnlock: () -> Unit) {
+    val app = LocalApp.current
+    val switch = LocalProfileSwitcher.current
+    var gate by remember { mutableStateOf(false) }
+    var toAdult by remember { mutableStateOf(false) }
+    // A parent may want the phone back while the child's time is up, without first adding time.
+    val profilesState by app.profiles.state.collectAsState()
+    val adult = profilesState.profiles.firstOrNull { !it.age.isKid }
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(Emoji.of("1F319"), fontSize = 96.sp)
+        Text("Hết giờ học hôm nay rồi!", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        Text("Bé học giỏi lắm. Mai mình học tiếp nhé.", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+        Spacer(Modifier.height(32.dp))
+        TextButton(onClick = { gate = true }) { Text("Bố mẹ: cho thêm 15 phút") }
+        if (adult != null) TextButton(onClick = { toAdult = true }) { Text("Bố mẹ: chuyển sang ${adult.displayName()}") }
+    }
+    if (gate) PinDialog(app.profiles, onDismiss = { gate = false }) { gate = false; onUnlock() }
+    if (toAdult && adult != null) PinDialog(app.profiles, onDismiss = { toAdult = false }) { toAdult = false; switch(adult.id) }
+}
+
+@Composable
+private fun ParentArea(usedMin: Int, bonusMin: Int, back: () -> Unit) {
+    val app = LocalApp.current
+    val switch = LocalProfileSwitcher.current
+    val state by app.profiles.state.collectAsState()
+    val lessons by app.progress.lessons.collectAsState(initial = emptyList())
+    val p by app.prefs.profile.collectAsState(initial = null)
+    val kid = app.profile
+    val done = lessons.filter { it.id.startsWith("kid:") }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxSize()) {
+        KidBar("Khu phụ huynh", back)
+        Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("${kid.displayName()} - ${kid.age.labelVi}", style = MaterialTheme.typography.titleLarge)
+            Text("Hôm nay: $usedMin phút" + if (kid.dailyLimitMin > 0) " / giới hạn ${kid.dailyLimitMin} phút" + (if (bonusMin > 0) " + $bonusMin phút thêm" else "") else "", style = MaterialTheme.typography.bodyLarge)
+            Text("Hoạt động đã xong: ${done.size}. Nhãn dán: ${p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0}.", style = MaterialTheme.typography.bodyLarge)
+            Text("Đổi giới hạn thời gian, thêm hoặc xoá hồ sơ trong hồ sơ người lớn: Cài đặt -> Hồ sơ người học và mã PIN.", style = MaterialTheme.typography.bodyMedium)
+            p?.let { pr ->
+                Text("Giọng đọc cho bé", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+                VoicePicker(pr.accent, pr.voice) { v -> scope.launch { app.prefs.update { it.copy(voice = v) } } }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Đọc giọng cao hơn (trẻ em thường thích hơn)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Switch(pr.highPitch, { on -> scope.launch { app.prefs.update { it.copy(highPitch = on) } } })
+                }
+                Text("Máy không có giọng trẻ em thật; giọng cao hơn là giọng người lớn được nâng tông.", style = MaterialTheme.typography.bodySmall)
+            }
+            Text("Chuyển sang hồ sơ", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            state.profiles.filter { it.id != kid.id }.forEach { other ->
+                OutlinedButton(onClick = { switch(other.id) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(Emoji.of(other.avatar) + "  " + other.displayName() + " (" + other.age.labelVi + ")")
+                }
+            }
+        }
+    }
+}

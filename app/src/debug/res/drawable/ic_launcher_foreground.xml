@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug build icon. BiKid's English: retro striped sunset in matte titanium tones, with a cream "B" monogram. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- horizon line -->
+    <path android:fillColor="#6E6C69" android:pathData="M18,80h72v2.5h-72z" />
+    <!-- striped sun, clipped to a circle -->
+    <group>
+        <clip-path android:pathData="M54,52m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
+        <path android:fillColor="#C9A25E" android:pathData="M20,20h68v26h-68z" />
+        <path android:fillColor="#C07A48" android:pathData="M20,48h68v8h-68z" />
+        <path android:fillColor="#AE5A44" android:pathData="M20,58.5h68v6.5h-68z" />
+        <path android:fillColor="#9E4A42" android:pathData="M20,67.5h68v5h-68z" />
+        <path android:fillColor="#843C37" android:pathData="M20,75h68v4h-68z" />
+    </group>
+    <!-- "B" monogram -->
+    <path
+        android:fillColor="#F1E8D6"
+        android:fillType="evenOdd"
+        android:strokeColor="#2E2D2B"
+        android:strokeWidth="2.4"
+        android:strokeLineJoin="round"
+        android:pathData="M43,33H56C62,33 65.5,36.5 65.5,41.5C65.5,44.8 63.8,47.4 61,48.6C64.8,49.8 67.5,53.2 67.5,57.6C67.5,63.6 63.2,68 56.6,68H43Z M50,39.5V46H55C57.4,46 58.6,44.8 58.6,42.8C58.6,40.7 57.4,39.5 55,39.5Z M50,51.8V61.5H56C58.9,61.5 60.4,59.9 60.4,56.6C60.4,53.4 58.9,51.8 56,51.8Z" />
+    <!-- DEV build marker: a teal band so the development install never looks like the real app. -->
+    <path android:fillColor="#3F7A74" android:strokeColor="#2E2D2B" android:strokeWidth="1.6"
+        android:pathData="M24,71h60v13h-60z" />
+    <path android:strokeColor="#F1E8D6" android:strokeWidth="2.4" android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M40,73.5v8h2.5c3,0 4.5,-1.6 4.5,-4s-1.5,-4 -4.5,-4z M57,73.5h-5.5v8h5.5 M51.5,77.5h4.5 M60.5,73.5l3.5,8l3.5,-8" />
+</vector>
