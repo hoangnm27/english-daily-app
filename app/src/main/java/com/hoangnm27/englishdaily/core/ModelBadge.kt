@@ -52,8 +52,28 @@ fun phaseOf(s: PronStatus): ModelPhase = when (s) {
     else -> ModelPhase.Idle
 }
 
-/** Whether Gemini Nano was seen available in this process. A false answer is asked again: the system can finish its own download meanwhile. */
-@Volatile private var nanoSeen = false
+/**
+ * What was last learned about Gemini Nano. A true answer holds for the process; a false one is reused for [ttlMs]
+ * (the system can finish its own download while the app runs, but asking on every poll floods the ML Kit log).
+ * Pure: the caller passes the clock reading.
+ */
+class NanoCache(private val ttlMs: Long = 60_000L) {
+    private var seen = false
+    private var falseAt: Long? = null
+
+    /** The remembered answer at [now], or null when the system must be asked again. */
+    fun cached(now: Long): Boolean? = when {
+        seen -> true
+        falseAt?.let { now - it < ttlMs } == true -> false
+        else -> null
+    }
+
+    fun store(available: Boolean, now: Long) {
+        if (available) seen = true else falseAt = now
+    }
+}
+
+private val nano = NanoCache()
 
 /**
  * The badge for the Practice tile at [route], or null for a tile without a model. Reads the live status and two
@@ -64,9 +84,10 @@ suspend fun modelBadge(app: EnglishDailyApp, route: String): String? = withConte
         "tutor" -> {
             val t = app.shared.tutor
             val phase = phaseOf(t.status.value)
-            // A live download decides the badge by itself, so the polling during one never asks the system.
-            if (!nanoSeen && phase != ModelPhase.Downloading) nanoSeen = t.nanoAvailable()
-            badgeFor(phase, t.modelFile.length(), t.partFile.length(), Tutor.MIN_MODEL_BYTES, nanoSeen, size = "1.6 GB")
+            val now = android.os.SystemClock.elapsedRealtime()
+            // A live download decides the badge by itself; otherwise a false answer is reused for a minute.
+            val available = nano.cached(now) ?: if (phase == ModelPhase.Downloading) false else t.nanoAvailable().also { nano.store(it, now) }
+            badgeFor(phase, t.modelFile.length(), t.partFile.length(), Tutor.MIN_MODEL_BYTES, available, size = "1.6 GB")
         }
         "pronlab" -> {
             val p = app.shared.pron

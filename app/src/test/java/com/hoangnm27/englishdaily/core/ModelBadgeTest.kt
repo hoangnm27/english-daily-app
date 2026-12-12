@@ -78,6 +78,25 @@ class ModelBadgeTest {
         assertEquals(ModelPhase.Idle, phaseOf(PronStatus.Failed("x")))
     }
 
+    @Test fun aFalseNanoAnswerIsReusedForAMinute() {
+        val c = NanoCache(ttlMs = 60_000)
+        assertEquals(null, c.cached(0))            // never asked
+        c.store(false, 1_000)
+        assertEquals(false, c.cached(1_000))
+        assertEquals(false, c.cached(60_999))      // still inside the minute
+        assertEquals(null, c.cached(61_000))       // a minute later: ask again
+        c.store(false, 61_000)
+        assertEquals(false, c.cached(100_000))
+    }
+
+    @Test fun aTrueNanoAnswerHoldsForTheProcess() {
+        val c = NanoCache(ttlMs = 60_000)
+        c.store(false, 0)
+        c.store(true, 70_000)
+        assertEquals(true, c.cached(70_000))
+        assertEquals(true, c.cached(Long.MAX_VALUE / 2))
+    }
+
     /** The badge only reads the live status and two file sizes: it never starts a check or loads a model. */
     @Test fun badgeCodeDoesNotRefreshOrLoadAModel() {
         val badge = UiSources.read("core/ModelBadge.kt")
