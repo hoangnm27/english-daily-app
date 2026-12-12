@@ -78,10 +78,11 @@ internal const val KID_GRANT_MIN = 15
 
 /**
  * The bonus to store for today after a grant: the bonus already given today, or the overshoot past the limit when the
- * child went over, plus [KID_GRANT_MIN]. So a grant always gives that many minutes from now, never fewer.
+ * child went over (used time rounded UP to whole minutes), plus [KID_GRANT_MIN]. So a grant always gives at least that many
+ * minutes from now, never fewer. [usedSeconds] is the time used today in seconds.
  */
-internal fun kidGrantedBonus(currentBonusToday: Int, usedMin: Int, limitMin: Int): Int =
-    maxOf(currentBonusToday, usedMin - limitMin) + KID_GRANT_MIN
+internal fun kidGrantedBonus(currentBonusToday: Int, usedSeconds: Int, limitMin: Int): Int =
+    maxOf(currentBonusToday, (usedSeconds + 59) / 60 - limitMin) + KID_GRANT_MIN
 
 /**
  * Left edge of the bubble in lane [lane] of [lanes] in an arena [arenaWidth] wide: centred in its lane, then kept inside the

@@ -677,8 +677,10 @@ fun rememberToday(): Long {
 @Composable
 fun LaunchedWhileStarted(key: Any? = Unit, block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) {
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    // The latest block runs on each start, without restarting the loop when the caller's lambda is rebuilt.
+    val current by rememberUpdatedState(block)
     LaunchedEffect(lifecycle, key) {
-        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED, block)
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { current() }
     }
 }
 

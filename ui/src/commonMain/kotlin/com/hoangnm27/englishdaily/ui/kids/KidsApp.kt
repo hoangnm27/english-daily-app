@@ -162,7 +162,7 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     // While the lock screen shows, the study clock is held, so the minutes spent locked do not eat a grant.
     LaunchedEffect(timeUp, clock) { clock?.hold(app.platform.uptimeMillis(), timeUp) }
     DisposableEffect(clock) { onDispose { clock?.hold(app.platform.uptimeMillis(), false) } }
-    val usedNow by rememberUpdatedState(usedMin)
+    val usedNowSeconds by rememberUpdatedState((log?.seconds ?: 0) + kidLiveSeconds(clock?.resumedAt ?: 0L, now))
 
     androidx.compose.runtime.CompositionLocalProvider(LocalReward provides { s -> reward = s }) {
         // The reward is a sibling of the padded content, so its scrim covers the system bars too. While it shows, a screen
@@ -174,7 +174,7 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
             ) {
                 if (timeUp) {
                     TimeUpScreen(onUnlock = {
-                        val used = usedNow
+                        val used = usedNowSeconds
                         scope.launch {
                             val cur = app.prefs.current()
                             val day0 = today()

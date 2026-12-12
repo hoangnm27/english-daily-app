@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SlowMotionVideo
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -241,12 +242,12 @@ fun DictationScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
                 if (qIdx < u.questions.size) {
                     val q = u.questions[qIdx]
                     Text("Câu hỏi ${qIdx + 1}/${u.questions.size}: ${q.q}", style = MaterialTheme.typography.titleMedium)
-                    q.options.forEach { o ->
+                    Column(Modifier.selectableGroup()) { q.options.forEach { o ->
                         OptionButton(
-                            o, enabled = qPick == null, selected = qPick == null && o == qSel,
+                            o, enabled = qPick == null, selected = o == (qPick ?: qSel),
                             state = when { qPick == null -> null; o == q.answer -> true; o == qPick -> false; else -> null },
                         ) { qSel = o }
-                    }
+                    } }
                 } else Text("Xong câu hỏi. Sang bước chép chính tả.", style = MaterialTheme.typography.bodyLarge)
             }
             3 -> {

@@ -72,13 +72,25 @@ class KidsLogicTest {
 
     @Test fun grantGivesFifteenMinutesFromNowWithAndWithoutOvershoot() {
         // limit 10, nothing granted, exactly at the limit: bonus 15, so 15 minutes left
-        assertEquals(15, kidGrantedBonus(0, 10, 10))
+        assertEquals(15, kidGrantedBonus(0, 10 * 60, 10))
         // 3 minutes over the limit (the lock screen showed a while): bonus 18 -> used 13, left 15
-        assertEquals(18, kidGrantedBonus(0, 13, 10))
+        assertEquals(18, kidGrantedBonus(0, 13 * 60, 10))
         // a second grant after the first ran out: bonus 15, used 25 -> 30, left 15
-        assertEquals(30, kidGrantedBonus(15, 25, 10))
+        assertEquals(30, kidGrantedBonus(15, 25 * 60, 10))
         // a stale low used count never lowers an existing bonus
         assertEquals(30, kidGrantedBonus(15, 0, 10))
+    }
+
+    @Test fun grantRoundsTheUsedTimeUpSoItNeverGivesLessThanFifteenMinutes() {
+        // 10 min 40 s used with a 10 minute limit: the display shows 10 (floor), but 11 are spent, so the bonus is 16, not 15
+        assertEquals(16, kidGrantedBonus(0, 10 * 60 + 40, 10))
+        // 59 s past the limit still counts as one more minute
+        assertEquals(16, kidGrantedBonus(0, 10 * 60 + 59, 10))
+        // whatever the seconds, limit + bonus - used time is at least 15 minutes
+        for (s in 600..900 step 7) {
+            val bonus = kidGrantedBonus(0, s, 10)
+            assertTrue((10 + bonus) * 60 - s >= 15 * 60, "at $s s")
+        }
     }
 
     @Test fun lockLatchSurvivesTheFlushThenLagSequence() {

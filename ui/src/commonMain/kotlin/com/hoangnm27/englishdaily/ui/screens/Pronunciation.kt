@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.CircularProgressIndicator
 import com.hoangnm27.englishdaily.data.Cefr
 import com.hoangnm27.englishdaily.data.IpaSound
@@ -320,11 +321,11 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (
                 }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Spacer(Modifier.width(6.dp)); Text("Đố: app đọc 1 từ, bạn chọn") }
                 quizWord?.let { qw ->
                     val pair = s.pairs.first { qw in it }
-                    pair.forEach { w ->
-                        OptionButton(w, state = when { quizPick == null -> null; w == qw -> true; w == quizPick -> false; else -> null }, enabled = quizPick == null) {
+                    Column(Modifier.selectableGroup()) { pair.forEach { w ->
+                        OptionButton(w, state = when { quizPick == null -> null; w == qw -> true; w == quizPick -> false; else -> null }, enabled = quizPick == null, selected = w == quizPick) {
                             quizPick = w
                         }
-                    }
+                    } }
                 }
             }
 

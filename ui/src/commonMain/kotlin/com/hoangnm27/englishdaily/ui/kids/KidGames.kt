@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,7 +105,7 @@ fun KidGamesScreen(back: () -> Unit, go: (String) -> Unit) {
         ) {
             itemsIndexed(games, key = { _, g -> g.route }) { _, g ->
                 Column(
-                    Modifier.height(tileHeight).clip(RoundedCornerShape(28.dp)).background(g.color.copy(alpha = 0.22f))
+                    Modifier.heightIn(min = tileHeight).clip(RoundedCornerShape(28.dp)).background(g.color.copy(alpha = 0.22f))
                         .kidClick("Mở trò ${g.title}") { go(g.route) }
                         .semantics { contentDescription = "${g.title}. ${g.sub}" }.padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

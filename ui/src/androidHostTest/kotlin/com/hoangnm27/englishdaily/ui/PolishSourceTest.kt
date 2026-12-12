@@ -143,4 +143,20 @@ class PolishSourceTest {
         assertTrue("LaunchedWhileStarted {" in app)
         assertFalse("a bare 15 s loop", Regex("""LaunchedEffect\(Unit\) \{ while \(true\) \{ delay\(15_000\)""").containsMatchIn(app))
     }
+
+    @Test fun reviewFixesKeepTilesAndOptionsAccessible() {
+        // tiles grow with the font instead of clipping
+        assertTrue("heightIn(min = tileHeight)" in text("kids/KidGames.kt"))
+        assertFalse("Modifier.height(tileHeight)" in text("kids/KidGames.kt"))
+        val acts = text("kids/KidActivities.kt")
+        assertTrue("Modifier.heightIn(min = 130.dp)" in acts && "aspectRatio(0.9f)" !in acts)
+        // options keep their selected state after checking, and sit in a selectable group
+        listOf("screens/LevelTest.kt", "screens/Listening.kt", "screens/Misc.kt", "screens/Pronunciation.kt", "screens/Study.kt").forEach { f ->
+            val t = text(f)
+            assertTrue("$f: options in a selectableGroup", "Modifier.selectableGroup()" in t)
+            assertFalse("$f: selected dropped after checking", Regex("""selected = (open|qPick == null|vPick == null) && """).containsMatchIn(t))
+        }
+        // the latest block runs without restarting the loop
+        assertTrue("rememberUpdatedState(block)" in body("components/Common.kt", "fun LaunchedWhileStarted("))
+    }
 }

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -213,12 +214,12 @@ fun CheckScreen(back: () -> Unit, goNext: (String) -> Unit) {
                         Text(it.word, style = MaterialTheme.typography.headlineMedium)
                         SpeakButton { app.tts.speak(it.word) }
                     }
-                    it.options.forEach { o ->
+                    Column(Modifier.selectableGroup()) { it.options.forEach { o ->
                         OptionButton(
-                            o, enabled = vPick == null, selected = vPick == null && o == vSel,
+                            o, enabled = vPick == null, selected = o == (vPick ?: vSel),
                             state = when { vPick == null -> null; o == it.answer -> true; o == vPick -> false; else -> null },
                         ) { vSel = o }
-                    }
+                    } }
                 }
                 is CheckItem.Grammar -> ExerciseBody(gState!!)
                 is CheckItem.Listen -> {

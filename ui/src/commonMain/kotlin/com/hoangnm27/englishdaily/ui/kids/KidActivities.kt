@@ -175,12 +175,13 @@ fun KidTopicsScreen(back: () -> Unit, go: (String) -> Unit) {
         LazyVerticalGrid(GridCells.Fixed(3), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(topics, key = { it.id }) { t ->
                 Column(
-                    Modifier.aspectRatio(0.9f).clip(RoundedCornerShape(22.dp)).background(KidSun.copy(alpha = 0.18f)).kidClick("Mở ${t.titleVi}") { go("k/words/${t.id}") }.padding(8.dp),
+                    Modifier.heightIn(min = 130.dp).clip(RoundedCornerShape(22.dp)).background(KidSun.copy(alpha = 0.18f)).kidClick("Mở ${t.titleVi}") { go("k/words/${t.id}") }.padding(8.dp),
                     // Top-aligned: the picture sits at the same height in every tile, whatever the title's line count.
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top,
                 ) {
                     Text(Emoji.of(t.icon), fontSize = 44.sp, modifier = Modifier.padding(top = 10.dp))
-                    Text(t.titleVi, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    // Two lines are reserved for the title; with a larger font the tile grows to fit (heightIn), nothing is cut.
+                    Text(t.titleVi, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, minLines = 2)
                 }
             }
         }

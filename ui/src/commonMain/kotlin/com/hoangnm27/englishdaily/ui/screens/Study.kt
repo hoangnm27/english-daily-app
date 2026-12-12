@@ -55,6 +55,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.InputChip
@@ -297,14 +298,14 @@ fun ExerciseBody(st: ExerciseState) {
         "mcq" -> {
             Text("Chọn đáp án đúng", style = MaterialTheme.typography.labelLarge)
             Text(ex.prompt, style = MaterialTheme.typography.titleLarge)
-            ex.options.forEach { o ->
+            Column(Modifier.selectableGroup()) { ex.options.forEach { o ->
                 val state = when {
                     !open && st.accepted.any { it.equals(o, true) } -> true
                     !open && o == st.given -> false
                     else -> null
                 }
-                OptionButton(o, enabled = open, state = state, selected = open && o == st.selected) { st.selected = o }
-            }
+                OptionButton(o, enabled = open, state = state, selected = o == st.selected) { st.selected = o }
+            } }
         }
         "fill" -> {
             Text("Điền vào chỗ trống", style = MaterialTheme.typography.labelLarge)
