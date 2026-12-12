@@ -1,5 +1,31 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.CircularProgressIndicator
+import com.hoangnm27.englishdaily.data.Cefr
+import com.hoangnm27.englishdaily.data.IpaSound
+import com.hoangnm27.englishdaily.data.nextSounds
+import com.hoangnm27.englishdaily.ui.ipaColumns
+import com.hoangnm27.englishdaily.ui.components.HowToCard
+import com.hoangnm27.englishdaily.ui.components.ListKind
+import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
+import com.hoangnm27.englishdaily.ui.components.StateRow
+import com.hoangnm27.englishdaily.ui.components.doneCount
+import com.hoangnm27.englishdaily.ui.components.rowState
 import com.hoangnm27.englishdaily.ui.components.LessonScaffold
 import com.hoangnm27.englishdaily.ui.components.LessonActions
 import com.hoangnm27.englishdaily.ui.components.MainAction
@@ -84,47 +110,102 @@ import com.hoangnm27.englishdaily.ui.theme.Good
 import kotlinx.coroutines.launch
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
-private fun groupVi(g: String) = when (g) {
-    "short_vowel" -> "Nguyên âm ngắn"
-    "long_vowel" -> "Nguyên âm dài"
-    "diphthong" -> "Nguyên âm đôi"
-    else -> "Phụ âm"
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IpaListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     val done by app.progress.lessons.collectAsState(initial = emptyList())
+    val profile by app.prefs.profile.collectAsState(initial = null)
     val ids = done.map { it.id }.toSet()
+    val level = profile?.level
+    // The same function as today's plan, so the tiles marked "Hôm nay" are the sounds the plan asks for.
+    val today = if (level == null) emptyList() else nextSounds(app.content.ipa, ids, level)
+    val todayIds = today.map { it.id }.toSet()
+    val fromB2 = level != null && Cefr.rank(level) >= Cefr.rank("B2")
+    val total = app.content.ipa.size
+    val doneN = ipaDoneCount(app.content.ipa, ids)
     Screen("IPA - 44 âm", back) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
-            item {
-                InfoCard {
-                    Text("Giai đoạn 1 - phát âm đúng từng âm", style = MaterialTheme.typography.titleMedium)
-                    Text("Phát âm có thể chưa hay nhưng phải rõ ràng. Học đúng chuẩn 44 âm, mỗi ngày 3 âm.", style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.height(8.dp))
-                    VideoChip("Rachel's English - IPA (giọng Mỹ)", "https://www.youtube.com/playlist?list=PL76E3034895AF6FF4")
-                    Spacer(Modifier.height(6.dp))
-                    VideoChip("English with Lucy - British pronunciation", "https://www.youtube.com/playlist?list=PLzMXToX8KzqgABZmT_LcYdED98Ixuc2Fx")
-                }
-            }
-            listOf("short_vowel", "long_vowel", "diphthong", "consonant").forEach { g ->
+        BoxWithConstraints(Modifier.fillMaxSize().padding(pad)) {
+            val cols = ipaColumns(maxWidth)
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
                 item {
-                    SectionTitle(groupVi(g))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        app.content.ipa.filter { it.group == g }.forEach { s ->
-                            val ok = "ipa:${s.id}" in ids
-                            AssistChip(
-                                onClick = { go("ipa/${s.id}") },
-                                label = { Text("/${s.symbol}/", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
-                                leadingIcon = if (ok) ({ Icon(Icons.Filled.CheckCircle, null, tint = Good, modifier = Modifier.width(16.dp)) }) else null,
-                            )
+                    HowToCard("ipa", "Giai đoạn 1 - phát âm đúng từng âm") {
+                        Text("Phát âm có thể chưa hay nhưng phải rõ ràng. Học đúng chuẩn 44 âm, mỗi ngày 3 âm.", style = MaterialTheme.typography.bodySmall)
+                        Spacer(Modifier.height(8.dp))
+                        VideoChip("Rachel's English - IPA (giọng Mỹ)", "https://www.youtube.com/playlist?list=PL76E3034895AF6FF4")
+                        Spacer(Modifier.height(6.dp))
+                        VideoChip("English with Lucy - British pronunciation", "https://www.youtube.com/playlist?list=PLzMXToX8KzqgABZmT_LcYdED98Ixuc2Fx")
+                    }
+                }
+                item {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                            .clearAndSetSemantics { contentDescription = ipaRingDescription(doneN, total) },
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(72.dp)) {
+                            CircularProgressIndicator(progress = { if (total == 0) 0f else doneN.toFloat() / total }, modifier = Modifier.size(72.dp))
+                            Text(ipaRingText(doneN, total), style = MaterialTheme.typography.labelMedium)
+                        }
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            if (fromB2) IPA_B2_NOTE else IPA_DAILY_NOTE,
+                            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                listOf("short_vowel", "long_vowel", "diphthong", "consonant").forEach { g ->
+                    item {
+                        SectionTitle(groupVi(g))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            app.content.ipa.filter { it.group == g }.chunked(cols).forEach { row ->
+                                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    row.forEach { s ->
+                                        IpaTile(s, ipaDone(s, ids), s.id in todayIds, Modifier.weight(1f).fillMaxHeight()) { go("ipa/${s.id}") }
+                                    }
+                                    // The last row of a group keeps its tiles the same width as the rows above it.
+                                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** One sound: symbol at 24 sp, example word at 14 sp on one line, a check when done, "Hôm nay" when the plan asks for it. */
+@Composable
+private fun IpaTile(s: IpaSound, done: Boolean, today: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    val scheme = MaterialTheme.colorScheme
+    val bg = when {
+        today -> scheme.primaryContainer
+        done -> Good.copy(alpha = 0.12f)
+        else -> scheme.surfaceContainerHigh
+    }
+    Box(
+        modifier = modifier.heightIn(min = 72.dp).clip(shape).background(bg)
+            .border(1.dp, if (today) scheme.primary else scheme.outlineVariant, shape)
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp)
+                .clearAndSetSemantics { contentDescription = ipaTileDescription(s, done, today) },
+        ) {
+            if (today) Text("Hôm nay", style = MaterialTheme.typography.labelSmall, color = scheme.primary, maxLines = 1)
+            Text("/${s.symbol}/", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(
+                s.examples.firstOrNull().orEmpty(), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+        if (done) Icon(
+            Icons.Filled.CheckCircle, null, tint = Good,
+            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(16.dp),
+        )
     }
 }
 
@@ -284,6 +365,7 @@ fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
     val done by app.progress.lessons.collectAsState(initial = emptyList())
     val best = done.associate { it.id to it.bestScore }
     val tv = trackView(app.content.shadowing) { it.tracks }
+    val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Shadowing - ngữ điệu", back) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
@@ -291,8 +373,7 @@ fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                InfoCard {
-                    Text("Giai đoạn 2 - đọc cho hay", style = MaterialTheme.typography.titleMedium)
+                HowToCard("shadow", "Giai đoạn 2 - đọc cho hay") {
                     Text("Nghe 1 câu -> bấm dừng -> nhại lại y chang: lên xuống, nhanh chậm, cảm xúc. Thu âm giọng mình rồi so với băng.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                     VideoChip("English Singsing - Theme playlist", "https://www.youtube.com/playlist?list=PLii5rkhsE0LecNHNQfsrFcxoG0ki_KVo_")
@@ -300,15 +381,11 @@ fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
             }
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            items(tv.items.filter { lvl == null || it.level == lvl }, key = { it.id }) { s ->
-                InfoCard(onClick = { go("shadow/${s.id}") }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(s.theme, style = MaterialTheme.typography.titleMedium)
-                            Text("${s.themeVi} - ${s.keyPhrase}", style = MaterialTheme.typography.bodySmall)
-                        }
-                        best[s.id]?.let { Text("$it", color = scoreColor(it), fontWeight = FontWeight.Bold) }
-                    }
+            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            items(shown, key = { it.id }) { s ->
+                StateRow(s.theme, rowState(ListKind.Shadowing, s.id, best), onClick = { go("shadow/${s.id}") }) {
+                    Text(s.theme, style = MaterialTheme.typography.titleMedium)
+                    Text("${s.themeVi} - ${s.keyPhrase}", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

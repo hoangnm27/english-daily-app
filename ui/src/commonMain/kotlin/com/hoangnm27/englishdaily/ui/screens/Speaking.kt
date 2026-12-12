@@ -1,5 +1,11 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.HowToCard
+import com.hoangnm27.englishdaily.ui.components.ListKind
+import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
+import com.hoangnm27.englishdaily.ui.components.StateRow
+import com.hoangnm27.englishdaily.ui.components.doneCount
+import com.hoangnm27.englishdaily.ui.components.rowState
 import com.hoangnm27.englishdaily.ui.components.LessonScaffold
 import com.hoangnm27.englishdaily.ui.components.LessonActions
 import com.hoangnm27.englishdaily.ui.components.MainAction
@@ -134,6 +140,7 @@ fun RoleplayListScreen(back: () -> Unit, go: (String) -> Unit) {
     val done by app.progress.lessons.collectAsState(initial = emptyList())
     val best = done.associate { it.id to it.bestScore }
     val tv = trackView(app.content.speaking.roleplays) { it.tracks }
+    val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Role-play", back) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
@@ -142,17 +149,13 @@ fun RoleplayListScreen(back: () -> Unit, go: (String) -> Unit) {
         ) {
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            tv.items.filter { lvl == null || it.level == lvl }.groupBy { it.category }.forEach { (cat, list) ->
+            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            shown.groupBy { it.category }.forEach { (cat, list) ->
                 item { Text(catVi(cat), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
                 items(list, key = { it.id }) { r ->
-                    InfoCard(onClick = { go("roleplay/${r.id}") }) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(r.situation, style = MaterialTheme.typography.titleMedium)
-                                Text("${r.situationVi} - với ${r.partnerRole}", style = MaterialTheme.typography.bodySmall)
-                            }
-                            best[r.id]?.let { Text("$it", color = scoreColor(it), fontWeight = FontWeight.Bold) }
-                        }
+                    StateRow(r.situation, rowState(ListKind.Roleplay, r.id, best), onClick = { go("roleplay/${r.id}") }) {
+                        Text(r.situation, style = MaterialTheme.typography.titleMedium)
+                        Text("${r.situationVi} - với ${r.partnerRole}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -259,6 +262,7 @@ fun StoryListScreen(back: () -> Unit, go: (String) -> Unit) {
     val done by app.progress.lessons.collectAsState(initial = emptyList())
     val best = done.associate { it.id to it.bestScore }
     val tv = trackView(app.content.speaking.stories) { it.tracks }
+    val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Mini story", back) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
@@ -266,8 +270,7 @@ fun StoryListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                InfoCard {
-                    Text("Phương pháp mini story", style = MaterialTheme.typography.titleMedium)
+                HowToCard("story", "Phương pháp mini story") {
                     Text("Nghe một chuyện ngắn, rồi trả lời liên tục nhiều câu hỏi dễ - trả lời nhanh, câu ngắn. Học tầm 10 bài là phản xạ nhanh hơn rõ.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                     VideoChip("A.J. Hoge - Effortless English (kênh chính chủ)", "https://www.youtube.com/channel/UCfYYi6aJNg70mFYnbBKcMQw")
@@ -275,15 +278,11 @@ fun StoryListScreen(back: () -> Unit, go: (String) -> Unit) {
             }
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            items(tv.items.filter { lvl == null || it.level == lvl }, key = { it.id }) { s ->
-                InfoCard(onClick = { go("story/${s.id}") }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(s.title, style = MaterialTheme.typography.titleMedium)
-                            Text("${s.level} - ${s.questions.size} câu hỏi", style = MaterialTheme.typography.bodySmall)
-                        }
-                        best[s.id]?.let { Text("$it", color = scoreColor(it), fontWeight = FontWeight.Bold) }
-                    }
+            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            items(shown, key = { it.id }) { s ->
+                StateRow(s.title, rowState(ListKind.Story, s.id, best), onClick = { go("story/${s.id}") }) {
+                    Text(s.title, style = MaterialTheme.typography.titleMedium)
+                    Text("${s.level} - ${s.questions.size} câu hỏi", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

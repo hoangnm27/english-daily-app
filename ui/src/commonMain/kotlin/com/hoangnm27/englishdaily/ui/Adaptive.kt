@@ -36,6 +36,9 @@ fun homeColumns(c: WidthClass): Int = if (c == WidthClass.Expanded) 2 else 1
 /** Practice tiles per row for the width of the tile area. */
 fun tilesPerRow(contentWidth: Dp): Int = if (contentWidth >= 700.dp) 3 else 2
 
+/** IPA sound tiles per row for the width of the IPA list: 4 on phones, 6 from 600 dp. */
+fun ipaColumns(width: Dp): Int = if (width >= 600.dp) 6 else 4
+
 /** The Practice tile area: the tab's width minus its 16 dp padding on each side, at most [PracticeMax]. */
 fun practiceContentWidth(maxWidth: Dp): Dp = (maxWidth - 32.dp).coerceIn(0.dp, PracticeMax)
 

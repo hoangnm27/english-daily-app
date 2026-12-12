@@ -1,5 +1,11 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.HowToCard
+import com.hoangnm27.englishdaily.ui.components.ListKind
+import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
+import com.hoangnm27.englishdaily.ui.components.StateRow
+import com.hoangnm27.englishdaily.ui.components.doneCount
+import com.hoangnm27.englishdaily.ui.components.rowState
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import com.hoangnm27.englishdaily.ui.components.noAi
@@ -57,8 +63,9 @@ fun EmailListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     var lvl by rememberLevelFilter()
     val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val ids = done.map { it.id }.toSet()
+    val best = done.associate { it.id to it.bestScore }
     val tv = trackView(app.content.emails) { it.tracks }
+    val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Viết email công việc", back) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
@@ -66,8 +73,7 @@ fun EmailListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                InfoCard {
-                    Text("Email ngắn, rõ, lịch sự", style = MaterialTheme.typography.titleMedium)
+                HowToCard("email", "Email ngắn, rõ, lịch sự") {
                     Text(
                         "Đọc mẫu, nghe đọc to, học các câu hay dùng, rồi tự viết lại theo tình huống của bạn. " +
                             "Câu đầu nói mục đích, có số liệu cụ thể (mã hàng, số lượng, ngày), cuối thư cảm ơn và ký tên.",
@@ -77,16 +83,13 @@ fun EmailListScreen(back: () -> Unit, go: (String) -> Unit) {
             }
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            items(tv.items.filter { lvl == null || it.level == lvl }, key = { it.id }) { e ->
-                InfoCard(onClick = { go("email/${e.id}") }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Pill(e.level, MaterialTheme.colorScheme.primary)
-                            Text(e.title, style = MaterialTheme.typography.titleMedium)
-                            Text(e.titleVi, style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (e.id in ids) Text("Đã viết", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    }
+            item { ListProgressHeader(doneCount(shown.map { it.id }, best), shown.size) }
+            items(shown, key = { it.id }) { e ->
+                // Email always saves 100, so the row shows done or not started and no score.
+                StateRow(e.title, rowState(ListKind.Email, e.id, best), onClick = { go("email/${e.id}") }) {
+                    Pill(e.level, MaterialTheme.colorScheme.primary)
+                    Text(e.title, style = MaterialTheme.typography.titleMedium)
+                    Text(e.titleVi, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
