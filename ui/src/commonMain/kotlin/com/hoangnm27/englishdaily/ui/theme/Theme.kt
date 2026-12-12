@@ -263,8 +263,16 @@ internal val KidsLight = lightColorScheme(
     onSurface = Color(0xFF2B2420),
     surfaceVariant = Color(0xFFF3E7D3),
     onSurfaceVariant = Color(0xFF5A4E44),
+    surfaceContainerLowest = Color(0xFFFFFDF8),
     surfaceContainerLow = Color(0xFFFFF3DF),
     surfaceContainer = Color(0xFFFCEBD0),
+    // Dialogs (high) and switches (highest) read these: warm cream, not the baseline lavender. High stays light enough for
+    // the coral dialog buttons to reach 4.5:1.
+    surfaceContainerHigh = Color(0xFFFEEFD6),
+    surfaceContainerHighest = Color(0xFFF6DAB4),
+    inverseSurface = Color(0xFF3B312A),
+    inverseOnSurface = Color(0xFFFFF1DC),
+    inversePrimary = Color(0xFFFF9C88),
     outline = Color(0xFF9A8B7C),
     outlineVariant = Color(0xFFE5D5BE),
     error = BadFill,

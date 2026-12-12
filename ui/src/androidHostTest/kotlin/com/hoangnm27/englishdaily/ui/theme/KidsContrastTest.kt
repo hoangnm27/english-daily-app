@@ -48,18 +48,30 @@ class KidsContrastTest {
         atLeast(3.0, "night outline on background", outline, background)
     }
 
-    @Test fun nightSurfacesThatDialogsAndSwitchesUseAreWarmAndReadable() = with(KidsNight) {
-        listOf("surfaceContainerLowest" to surfaceContainerLowest, "surfaceContainerHigh" to surfaceContainerHigh, "surfaceContainerHighest" to surfaceContainerHighest)
-            .forEach { (n, c) ->
-                atLeast(4.5, "night onSurface on $n", onSurface, c)
-                // The highest container only carries graphics (a switch track, a chip), so 3:1 there; text surfaces keep 4.5:1.
-                atLeast(if (n == "surfaceContainerHighest") 3.0 else 4.5, "night primary on $n", primary, c)
-                // Not the baseline grey of darkColorScheme: that is what these roles gave before they were set.
-                assertTrue("$n is still the baseline grey", c != androidx.compose.material3.darkColorScheme().let { b -> when (n) { "surfaceContainerLowest" -> b.surfaceContainerLowest; "surfaceContainerHigh" -> b.surfaceContainerHigh; else -> b.surfaceContainerHighest } })
-            }
-        atLeast(4.5, "night inverseOnSurface on inverseSurface", inverseOnSurface, inverseSurface)
-        atLeast(3.0, "night inversePrimary on inverseSurface", inversePrimary, inverseSurface)
+    private fun checkWarmSurfaces(name: String, s: androidx.compose.material3.ColorScheme, baseline: androidx.compose.material3.ColorScheme) = with(s) {
+        listOf(
+            Triple("surfaceContainerLowest", surfaceContainerLowest, baseline.surfaceContainerLowest),
+            Triple("surfaceContainerLow", surfaceContainerLow, baseline.surfaceContainerLow),
+            Triple("surfaceContainer", surfaceContainer, baseline.surfaceContainer),
+            Triple("surfaceContainerHigh", surfaceContainerHigh, baseline.surfaceContainerHigh),
+            Triple("surfaceContainerHighest", surfaceContainerHighest, baseline.surfaceContainerHighest),
+        ).forEach { (n, c, base) ->
+            atLeast(4.5, "$name onSurface on $n", onSurface, c)
+            // The highest container only carries graphics (a switch track, a chip), so 3:1 there; text surfaces keep 4.5:1.
+            if (n == "surfaceContainerLowest" || n == "surfaceContainerHigh") atLeast(4.5, "$name primary on $n", primary, c)
+            else if (n == "surfaceContainerHighest") atLeast(3.0, "$name primary on $n", primary, c)
+            // Not the baseline of the library: that is what these roles gave before they were set.
+            assertTrue("$name $n is still the baseline colour", c != base)
+        }
+        atLeast(4.5, "$name inverseOnSurface on inverseSurface", inverseOnSurface, inverseSurface)
+        atLeast(3.0, "$name inversePrimary on inverseSurface", inversePrimary, inverseSurface)
     }
+
+    @Test fun nightSurfacesThatDialogsAndSwitchesUseAreWarmAndReadable() =
+        checkWarmSurfaces("night", KidsNight, androidx.compose.material3.darkColorScheme())
+
+    @Test fun lightSurfacesThatDialogsAndSwitchesUseAreWarmAndReadable() =
+        checkWarmSurfaces("day", KidsLight, androidx.compose.material3.lightColorScheme())
 
     @Test fun theChartBarsAndTheTimeBarReachThreeToOneInBothSchemes() {
         listOf("day" to KidsLight, "night" to KidsNight).forEach { (n, s) ->
