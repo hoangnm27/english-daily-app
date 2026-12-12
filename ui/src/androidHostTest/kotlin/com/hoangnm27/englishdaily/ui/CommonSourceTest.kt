@@ -32,6 +32,42 @@ class CommonSourceTest {
         }
     }
 
+    private fun text(path: String) = File("src/commonMain/kotlin/com/hoangnm27/englishdaily/ui/$path").readText()
+
+    @Test fun noScreenGroupsByAUtcDay() {
+        // The app's day is epochDayOf (the phone's zone); dividing millis by a day is the UTC day (3.17.0).
+        val bad = common.filter { Regex("""/\s*86_?400_?000L?""").containsMatchIn(it.readText()) }.map { it.name }
+        assertTrue("UTC day arithmetic in $bad", bad.isEmpty())
+    }
+
+    @Test fun streakAndTotalsHaveOneSource() {
+        // Home, Tiến bộ and the lesson-complete screen read the same flow; none of them counts a streak itself.
+        listOf("screens/HomeTab.kt", "screens/ProgressTab.kt", "components/Lesson.kt").forEach { f ->
+            assertTrue("$f does not read progress.stats", "app.progress.stats" in text(f))
+            assertTrue("$f counts a streak itself", "statsOf(" !in text(f))
+        }
+        assertTrue("Home's week strip keeps its days", "app.progress.recentDays" in text("screens/HomeTab.kt"))
+    }
+
+    @Test fun progressTabHasOnePrimaryButtonAndNoLessonEmpty() {
+        val tab = text("screens/ProgressTab.kt")
+        assertEquals("filled primary buttons", 1, Regex("""(?<![A-Za-z])Button\(""").findAll(tab).count())
+        assertTrue("Ôn ngay is a tonal button", "FilledTonalButton(onClick = { go(\"vocab/session\") }" in tab)
+        assertTrue("OutlinedButton" !in tab)
+        assertTrue("LessonEmpty is gone", common.none { "LessonEmpty" in it.readText() })
+    }
+
+    @Test fun stateHostIsUsedWhereScreensWaitOrAreEmpty() {
+        listOf("screens/Study.kt", "screens/Misc.kt", "screens/ProgressTab.kt").forEach { f ->
+            assertTrue("$f has no StateHost", "StateHost(" in text(f))
+        }
+        // Misc.kt: Check while loading, ErrorReview while loading, and its two empty texts.
+        assertEquals(4, Regex("""StateHost\(""").findAll(text("screens/Misc.kt")).count())
+        assertTrue("Home draws its skeleton through DelayedSkeleton", "DelayedSkeleton {" in text("screens/HomeTab.kt"))
+        assertTrue("Tiến bộ draws its skeleton through DelayedSkeleton", "DelayedSkeleton {" in text("screens/ProgressTab.kt"))
+        assertTrue("the skeleton is announced", "\"Đang tải\"" in text("components/StateHost.kt"))
+    }
+
     @Test fun fmtDecimalAgreesWithStringFormat() {
         listOf(3.14159, 12.0, 0.0, -1.25, 2.675, 0.05, 1234.5678, -0.04).forEach { x ->
             listOf(0, 1, 2).forEach { d ->
