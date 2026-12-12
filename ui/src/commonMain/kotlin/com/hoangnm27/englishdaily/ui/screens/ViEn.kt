@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.theme.levelColor
 import com.hoangnm27.englishdaily.ui.components.LessonScaffold
 import com.hoangnm27.englishdaily.ui.components.LessonActions
 import com.hoangnm27.englishdaily.ui.components.LocalSnackbar
@@ -170,7 +171,7 @@ fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
         }
         Text("Nói câu này bằng tiếng Anh - ngay, không cần hoàn hảo", style = MaterialTheme.typography.labelLarge)
         InfoCard {
-            Pill(p.level, RetroTeal)
+            Pill(p.level, levelColor(p.level))
             Text(p.vi, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
         }
         MicButton(listener, enabled = result == null, beforeStart = { app.tts.stop() }) { res ->

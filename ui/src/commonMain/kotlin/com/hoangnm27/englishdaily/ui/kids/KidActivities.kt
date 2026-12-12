@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.kids
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import com.hoangnm27.englishdaily.ui.StudyActivityWhile
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -433,12 +434,12 @@ fun KidPhonicsScreen(back: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         KidBar("Chữ và âm", back)
         Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(mode == 0, { mode = 0 }, label = { Text("Âm và từ") })
-            FilterChip(mode == 1, { mode = 1 }, label = { Text("Nghe đúng từ") })
+            FilterChip(mode == 0, { mode = 0 }, label = { Text("Âm và từ") }, colors = appFilterChipColors())
+            FilterChip(mode == 1, { mode = 1 }, label = { Text("Nghe đúng từ") }, colors = appFilterChipColors())
         }
         if (mode == 1) { BlendGame(onWin = { scope.launch { app.awardSticker("blend")?.let(reward) } }); return@Column }
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            phases.forEachIndexed { i, p -> FilterChip(phase == i, { phase = i }, label = { Text(p.phase) }) }
+            phases.forEachIndexed { i, p -> FilterChip(phase == i, { phase = i }, label = { Text(p.phase) }, colors = appFilterChipColors()) }
         }
         val sounds = phases[phase].sounds
         FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -539,12 +540,12 @@ fun KidSightScreen(back: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         KidBar("Từ hay gặp", back)
         Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            lists.forEachIndexed { i, l -> FilterChip(li == i, { li = i; quiz = false }, label = { Text(l.list) }) }
+            lists.forEachIndexed { i, l -> FilterChip(li == i, { li = i; quiz = false }, label = { Text(l.list) }, colors = appFilterChipColors()) }
         }
         val words = lists[li].words
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!quiz, { quiz = false }, label = { Text("Thẻ từ") })
-            FilterChip(quiz, { quiz = true }, label = { Text("Đố bé") })
+            FilterChip(!quiz, { quiz = false }, label = { Text("Thẻ từ") }, colors = appFilterChipColors())
+            FilterChip(quiz, { quiz = true }, label = { Text("Đố bé") }, colors = appFilterChipColors())
         }
         if (!quiz) {
             FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

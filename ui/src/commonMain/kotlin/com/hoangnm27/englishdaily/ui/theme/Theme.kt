@@ -133,6 +133,25 @@ fun pillarColor(p: Pillar?): Color = LocalExtColors.current.pillars.let {
     }
 }
 
+/** The band of a CEFR level for its badge: A1-A2 basic, B1-B2 intermediate, C1-C2 advanced, anything else other. */
+enum class LevelBand { Basic, Intermediate, Advanced, Other }
+
+fun levelBand(level: String): LevelBand = when (level.trim().firstOrNull()?.uppercaseChar()) {
+    'A' -> LevelBand.Basic
+    'B' -> LevelBand.Intermediate
+    'C' -> LevelBand.Advanced
+    else -> LevelBand.Other
+}
+
+/** The one colour of a level badge (Grammar, Dictation, Email, Global, Personas, Việt sang Anh): teal, bronze, titan red by band. */
+@Composable @ReadOnlyComposable
+fun levelColor(level: String): Color = when (levelBand(level)) {
+    LevelBand.Basic -> RetroTeal
+    LevelBand.Intermediate -> TitanBronze
+    LevelBand.Advanced -> TitanRed
+    LevelBand.Other -> MaterialTheme.colorScheme.primary
+}
+
 /** Colour for a numeral or icon drawn on a filled [pillarColor] shape. */
 val OnPillar: Color @Composable @ReadOnlyComposable get() = LocalExtColors.current.pillars.onPillar
 

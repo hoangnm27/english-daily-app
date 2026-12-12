@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.theme.levelColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -85,7 +86,7 @@ fun PersonaListScreen(back: () -> Unit, go: (String) -> Unit) {
                         PersonaAvatar(p)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { Pill(p.countryVi, RetroTeal); Pill(p.level, MaterialTheme.colorScheme.tertiary) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { Pill(p.countryVi, RetroTeal); Pill(p.level, levelColor(p.level)) }
                             Text(p.nameEn, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
                             Text(p.roleEn, style = MaterialTheme.typography.bodySmall)
                         }

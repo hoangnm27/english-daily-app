@@ -140,4 +140,13 @@ class HomeLogicTest {
         assertTrue(u.tasks.first().weak)
         assertEquals("vocab", u.next?.id)
     }
+
+    @Test fun theDayCountAndTheBarSegmentsComeFromThePlanTasksOnly() {
+        // No tests yet, so the placement prompt row shows on Home; it is not a plan task, so it is not in x or N.
+        val tasks = listOf(task("pron", true), task("grammar", false), task("vocab", true), task("check", false))
+        val u = ui(plan = tasks, tests = emptyList())!!
+        assertEquals(TestPrompt.Placement, u.testPrompt)
+        assertEquals(4, u.tasks.size, "N and the number of segments")
+        assertEquals(2, u.doneCount, "x")
+    }
 }

@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.theme.levelColor
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
@@ -158,7 +159,7 @@ fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
                     details = listOf(g.titleVi, g.level, g.unitRef),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Pill(g.level, pillarColor(Pillar.GRAMMAR))
+                        Pill(g.level, levelColor(g.level))
                         if (g.unitRef.isNotBlank()) Text("  ${g.unitRef}", style = MaterialTheme.typography.labelSmall)
                     }
                     Text(g.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))

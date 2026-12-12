@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.components.HowToCard
 import com.hoangnm27.englishdaily.ui.components.ListKind
@@ -502,7 +503,7 @@ fun QuickScreen(back: () -> Unit, goNext: (String) -> Unit) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(listOf("all") + all.map { it.topic }.distinct()) { c ->
                 // A topic starts a new round, so it is locked while a round is under way.
-                FilterChip(topic == c, { topic = c; newRound(c) }, enabled = !dirty, label = { Text(if (c == "all") "Tất cả" else catVi(c)) })
+                FilterChip(topic == c, { topic = c; newRound(c) }, enabled = !dirty, label = { Text(if (c == "all") "Tất cả" else catVi(c)) }, colors = appFilterChipColors())
             }
         }
         if (q == null) {

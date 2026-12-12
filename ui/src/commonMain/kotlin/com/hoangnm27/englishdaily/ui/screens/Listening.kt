@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.theme.levelColor
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
@@ -122,7 +123,7 @@ fun ListeningListScreen(back: () -> Unit, go: (String) -> Unit) {
                     u.title, best?.let { rowState(ListKind.Listening, u.id, it) }, onClick = { go("listen/${u.id}") },
                     details = listOf(u.titleVi, u.level),
                 ) {
-                    Pill(u.level, MaterialTheme.colorScheme.primary)
+                    Pill(u.level, levelColor(u.level))
                     Text(u.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
                     Text(u.titleVi, style = MaterialTheme.typography.bodySmall)
                 }
@@ -234,7 +235,7 @@ fun DictationScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
                 Text("Bước 2 - Nghe đi nghe lại", style = MaterialTheme.typography.titleLarge)
                 Text("Không nhìn script. Nghe tới khi hiểu toàn bài rồi trả lời câu hỏi.", style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SpeakButton(Icons.Filled.PlayArrow, "Nghe cả bài") { app.tts.playAll(u.sentences) }
+                    SpeakButton(Icons.Filled.PlayArrow, "Cả bài") { app.tts.playAll(u.sentences) }
                     SpeakButton(Icons.Filled.SlowMotionVideo, "Chậm") { app.tts.playAll(u.sentences, slow = true) }
                 }
                 if (qIdx < u.questions.size) {

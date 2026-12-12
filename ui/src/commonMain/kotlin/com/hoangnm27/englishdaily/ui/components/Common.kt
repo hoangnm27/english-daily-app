@@ -246,6 +246,15 @@ fun StepProgress(current: Int, total: Int, modifier: Modifier = Modifier, onPrev
 /** "n / N" for the item at 0-based [current]: the first item reads "1 / N", never "0 / N". */
 fun stepLabel(current: Int, total: Int): String = "${(current + 1).coerceIn(if (total == 0) 0 else 1, total)} / $total"
 
+/** Colours of every filter chip: a selected chip is primaryContainer with onPrimaryContainer text, so it reads as chosen on both themes. */
+@Composable
+fun appFilterChipColors() = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+)
+
 /**
  * Colours for an outlined button with its label in the primary colour. Material 3 1.4 changed the default label colour
  * of outlined buttons to onSurfaceVariant; the app keeps primary so the buttons look as they did before.
@@ -366,9 +375,10 @@ fun TappableSentence(text: String, modifier: Modifier = Modifier, style: TextSty
 fun scoreColor(score: Int): Color = when { score >= 80 -> Good; score >= 50 -> Warn; else -> Bad }
 
 @Composable
-fun SpeakButton(icon: ImageVector = Icons.AutoMirrored.Filled.VolumeUp, label: String? = null, onClick: () -> Unit) {
+fun SpeakButton(icon: ImageVector = Icons.AutoMirrored.Filled.VolumeUp, label: String? = null, description: String? = null, onClick: () -> Unit) {
     if (label == null) {
-        IconButton(onClick = onClick) { Icon(icon, stringResource(Res.string.listen)) }
+        // [description] tells a screen reader apart two icon buttons that sit side by side ("Nghe" and "Nghe chậm").
+        IconButton(onClick = onClick) { Icon(icon, description ?: stringResource(Res.string.listen)) }
     } else {
         OutlinedButton(colors = appOutlinedColors(), onClick = onClick, shape = RoundedCornerShape(50)) {
             Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(label)
@@ -664,11 +674,11 @@ fun LevelChips(selected: String?, onSelect: (String?) -> Unit, counts: Map<Strin
     androidx.compose.runtime.LaunchedEffect(empty) { if (empty) onSelect(null) }
     // One scrollable line instead of wrapping onto a second row.
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        androidx.compose.material3.FilterChip(selected == null, { onSelect(null) }, { Text(stringResource(Res.string.all_levels)) })
+        androidx.compose.material3.FilterChip(selected == null, { onSelect(null) }, { Text(stringResource(Res.string.all_levels)) }, colors = appFilterChipColors())
         com.hoangnm27.englishdaily.data.Cefr.levels.forEach { l ->
             val n = counts[l]
             if (counts.isEmpty() || (n ?: 0) > 0) {
-                androidx.compose.material3.FilterChip(selected == l, { onSelect(l) }, { Text(if (n != null) "$l ($n)" else l) })
+                androidx.compose.material3.FilterChip(selected == l, { onSelect(l) }, { Text(if (n != null) "$l ($n)" else l) }, colors = appFilterChipColors())
             }
         }
     }
@@ -690,8 +700,8 @@ fun <T> trackView(all: List<T>, tracksOf: (T) -> List<String>): TrackView<T> {
     if (mine.size == all.size) return TrackView(all, null)
     return TrackView(if (showAll) all else mine) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            androidx.compose.material3.FilterChip(!showAll, { showAll = false }, { Text("Lĩnh vực của tôi (${mine.size})") })
-            androidx.compose.material3.FilterChip(showAll, { showAll = true }, { Text("Mọi lĩnh vực (${all.size})") })
+            androidx.compose.material3.FilterChip(!showAll, { showAll = false }, { Text("Lĩnh vực của tôi (${mine.size})") }, colors = appFilterChipColors())
+            androidx.compose.material3.FilterChip(showAll, { showAll = true }, { Text("Mọi lĩnh vực (${all.size})") }, colors = appFilterChipColors())
         }
     }
 }

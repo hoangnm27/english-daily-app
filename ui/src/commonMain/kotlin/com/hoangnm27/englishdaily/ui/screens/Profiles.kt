@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -108,6 +109,7 @@ fun LimitChips(profile: LearnerProfile, modifier: Modifier = Modifier) {
                 selected = profile.dailyLimitMin == m,
                 onClick = { scope.launch { app.profiles.update { s -> s.copy(profiles = s.profiles.map { if (it.id == profile.id) it.copy(dailyLimitMin = m) else it }) } } },
                 label = { Text(if (m == 0) "Không giới hạn" else "$m phút") },
+                colors = appFilterChipColors(),
             )
         }
     }
@@ -240,7 +242,7 @@ private fun AddProfileDialog(store: ProfileStore, onDismiss: () -> Unit, onCreat
                 OutlinedTextField(name, { name = it.take(20) }, label = { Text("Tên") }, singleLine = true)
                 Text("Dành cho")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AgeGroup.entries.filter { kids || !it.isKid }.forEach { g -> FilterChip(age == g, { age = g }, label = { Text(g.labelVi) }) }
+                    AgeGroup.entries.filter { kids || !it.isKid }.forEach { g -> FilterChip(age == g, { age = g }, label = { Text(g.labelVi) }, colors = appFilterChipColors()) }
                 }
                 Text("Hình đại diện")
                 FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

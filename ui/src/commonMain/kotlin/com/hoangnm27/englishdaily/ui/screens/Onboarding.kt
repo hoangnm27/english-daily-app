@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -125,17 +126,17 @@ fun OnboardingScreen(onDone: () -> Unit) {
                             OutlinedTextField(name, { name = it }, label = { Text("Tên của bạn") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                             Text("Mỗi ngày học bao nhiêu phút?", fontWeight = FontWeight.SemiBold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(15, 30, 45, 60).forEach { m -> FilterChip(goal == m, { goal = m }, label = { Text("$m phút") }) }
+                                listOf(15, 30, 45, 60).forEach { m -> FilterChip(goal == m, { goal = m }, label = { Text("$m phút") }, colors = appFilterChipColors()) }
                             }
                             Text("Muốn học giọng nào?", fontWeight = FontWeight.SemiBold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(accent == "UK", { accent = "UK" }, label = { Text("Anh (English with Lucy)") })
-                                FilterChip(accent == "US", { accent = "US" }, label = { Text("Mỹ (Rachel's English)") })
+                                FilterChip(accent == "UK", { accent = "UK" }, label = { Text("Anh (English with Lucy)") }, colors = appFilterChipColors())
+                                FilterChip(accent == "US", { accent = "US" }, label = { Text("Mỹ (Rachel's English)") }, colors = appFilterChipColors())
                             }
                             if (asksReminderHour(features)) {
                                 Text("Nhắc học lúc mấy giờ?", fontWeight = FontWeight.SemiBold)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    listOf(7, 12, 20, 22).forEach { h -> FilterChip(hour == h, { hour = h }, label = { Text("${h.toString().padStart(2, '0')}:00") }) }
+                                    listOf(7, 12, 20, 22).forEach { h -> FilterChip(hour == h, { hour = h }, label = { Text("${h.toString().padStart(2, '0')}:00") }, colors = appFilterChipColors()) }
                                 }
                             }
                         }

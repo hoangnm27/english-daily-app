@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,6 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.People
@@ -264,7 +264,7 @@ fun SettingsScreen(back: () -> Unit, go: (String) -> Unit, extras: SettingsExtra
                         RowDivider()
                         SettingsRow(Icons.Filled.Info, "Giới hạn cần biết", "App chấm được gì, chưa chấm được gì") { open(SettingsSheet.LIMITS) }
                         RowDivider()
-                        SettingsRow(Icons.Filled.NewReleases, "Phiên bản", app.platform.versionName, chevron = false, onClick = null)
+                        SettingsRow(Icons.Filled.Info, "Phiên bản", app.platform.versionName, chevron = false, onClick = null)
                     }
                 }
             }
@@ -514,8 +514,8 @@ fun VoicePicker(accent: String, selected: String, onPick: (String) -> Unit) {
     LaunchedEffect(country) { kotlinx.coroutines.delay(800); voices = app.tts.voicesFor(country) }
     Text("Chọn giọng ${if (country == "US") "Mỹ" else "Anh"} (bấm để nghe thử):", style = MaterialTheme.typography.bodyMedium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected.isBlank() || voices.none { it.name == selected }, { onPick(""); app.tts.speak(sample) }, label = { Text("Mặc định") })
-        voices.forEach { v -> FilterChip(selected == v.name, { onPick(v.name); app.tts.preview(v.name, sample) }, label = { Text(v.label) }) }
+        FilterChip(selected.isBlank() || voices.none { it.name == selected }, { onPick(""); app.tts.speak(sample) }, label = { Text("Mặc định") }, colors = appFilterChipColors())
+        voices.forEach { v -> FilterChip(selected == v.name, { onPick(v.name); app.tts.preview(v.name, sample) }, label = { Text(v.label) }, colors = appFilterChipColors()) }
     }
     val androidVoices = app.platform.features.voiceSettings
     if (voices.none { it.label.startsWith("Nam") }) Text(

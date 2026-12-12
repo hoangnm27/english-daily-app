@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.AppContainer
 import com.hoangnm27.englishdaily.AndroidPlatform
@@ -313,7 +314,7 @@ private fun SentenceLab(scroll: ScrollState) {
 
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         LAB_SETS.forEachIndexed { i, (name, _) ->
-            FilterChip(selected = set == i && custom.isBlank(), onClick = { set = i; idx = 0; custom = "" }, label = { Text(name) })
+            FilterChip(selected = set == i && custom.isBlank(), onClick = { set = i; idx = 0; custom = "" }, label = { Text(name) }, colors = appFilterChipColors())
         }
     }
     InfoCard {

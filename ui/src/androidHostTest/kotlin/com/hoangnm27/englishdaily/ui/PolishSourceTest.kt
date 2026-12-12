@@ -61,4 +61,32 @@ class PolishSourceTest {
         val practice = body("screens/PracticeTab.kt", "private fun PracticeTile(")
         assertTrue("Text(t.sub" in practice && "maxLines = 2" in practice.substringAfter("Text(t.sub").substringBefore("\n"))
     }
+
+    @Test fun everySelectedFilterChipUsesTheSharedColours() {
+        val files = File("src/commonMain/kotlin").walkTopDown().filter { it.extension == "kt" }.toList() +
+            File("../app/src/main/java").walkTopDown().filter { it.extension == "kt" && it.name != "TutorScreen.kt" }.toList()
+        val bad = files.flatMap { f ->
+            val t = f.readText()
+            Regex("""FilterChip\(""").findAll(t).filter { m ->
+                val before = t.substring(maxOf(0, t.lastIndexOf('\n', m.range.first) + 1), m.range.first)
+                !before.contains("fun ") && !before.trimStart().startsWith("import")
+            }.filterNot { m -> "appFilterChipColors()" in t.substring(m.range.first, minOf(t.length, m.range.first + 400)) }
+                .map { m -> "${f.name}:${t.substring(0, m.range.first).count { it == '\n' } + 1}" }.toList()
+        }
+        assertTrue("FilterChip without appFilterChipColors(): $bad", bad.isEmpty())
+        assertTrue("primaryContainer" in body("components/Common.kt", "fun appFilterChipColors("))
+    }
+
+    @Test fun smallItemsOfC6() {
+        assertTrue("Icons.Filled.Info, \"Phiên bản\"" in text("screens/Settings.kt"))
+        assertTrue("trackColor = MaterialTheme.colorScheme.outlineVariant" in body("screens/Pronunciation.kt", "fun IpaListScreen(").ifEmpty { text("screens/Pronunciation.kt") })
+        assertTrue("Nghe mẫu" in text("screens/Pronunciation.kt") && "Nghe lại bản thu" in text("screens/Pronunciation.kt"))
+        assertTrue("\"Cả bài\"" in text("screens/Listening.kt"))
+        // one level colour for every level badge
+        listOf("screens/Study.kt", "screens/Listening.kt", "screens/Email.kt", "screens/Global.kt", "screens/Personas.kt", "screens/ViEn.kt").forEach {
+            assertTrue("$it: level badge without levelColor", "levelColor(" in text(it))
+        }
+        // the tip of a sound never breaks an IPA token
+        assertTrue("softWrap = false" in body("screens/Pronunciation.kt", "private fun IpaTipText("))
+    }
 }
