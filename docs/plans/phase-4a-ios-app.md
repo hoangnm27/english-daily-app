@@ -543,6 +543,28 @@ Result (2026-12-12, iPhone 11, iOS 27.2.1, sideloaded with Impactor and a free A
    - Done in code (2026-12-12): `IosListener` (SFSpeechRecognizer en-US, on-device when supported, partial results, `contextualStrings`, AVAudioEngine tap with RMS level, latency to the first loud buffer, 2 s silence / 8 s no speech / 15 s cap), `IosRecorder` (m4a in Caches, AVAudioPlayer playback), `IosMic` (microphone then speech authorisation), a play-and-record session while listening, cancellation on audio interruptions and when the app resigns active. The mic-blocked and online-only notes moved behind `Platform` so iOS shows its own wording. The silence threshold (RMS 0.02) is a first guess to calibrate on the phone.
 2. CI, install, then the full device check. Record the results in this plan.
 
+**I2 Result (2026-12-12, iPhone 11, iOS 27.2.1, build 3.14.0 (3) from CI run 48930986165).** Evidence in
+`docs/plans/evidence/p4i2/`.
+
+- CI: the first device Release build ran out of Java heap in `linkReleaseFrameworkIosArm64` at 4 GB. The iOS workflow
+  now stops the earlier Gradle daemon and gives the device step 5 GB; simulator tests, the simulator smoke test
+  ("BIKID ready content=13 home=0") and the unsigned IPA then passed.
+- Install over the I1 build kept the profile, streak, XP and finished vocab.
+- Permissions: the first mic tap asks for the microphone, then for speech recognition, each with the Vietnamese
+  usage text. Listening starts after both are allowed.
+- Recognition with a real voice: "Was Nam a tester?" came back as "What's the name a tester", reaction 1.4 s; the
+  answer was scored and the sample sentence shown. The engine stopped about 2 s after the speech ended, as designed.
+  The same check in airplane mode also returned text, so on-device recognition works on this phone.
+- A synthetic voice from the laptop speaker was not heard: no buffer passed RMS 0.02 and the recognizer returned
+  nothing, so the 8 s no-speech message appeared. A real voice at normal distance passed it, so 0.02 stays.
+- Recorder: "Thu âm" records, "Dừng" stops, "Giọng mình" plays the recording back (an output audio queue starts).
+- Voices: the English list shows "Mặc định", Nam 1, Nam 2, Nữ 1; the eight genderless voices are gone.
+- The left-edge back swipe from Settings returns to Home (checked by hand).
+- No crash in the syslog for the whole session (one process from launch to the end).
+- Seen, not changed: Home showed "239 trên 30 phút" today. The app had stayed open in front on the test phone since
+  the morning check, and the study clock counts time in front as Android does (capped at 3 hours per stretch).
+  Whether to stop counting after a long idle stretch is a product question for both platforms, not an iOS defect.
+
 ## Tests
 
 ### Moved tests
