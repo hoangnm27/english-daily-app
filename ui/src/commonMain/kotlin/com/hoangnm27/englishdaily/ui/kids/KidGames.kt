@@ -197,7 +197,7 @@ fun KidMemoryGame(back: () -> Unit) {
                     // The front is drawn turned back by 180 degrees, so the picture and the word are not mirrored.
                     when {
                         !front -> Text("?", fontSize = face, fontWeight = FontWeight.Bold, color = Color.White)
-                        c.showWord -> Text(c.word.en, fontSize = (face.value * 0.55f).coerceAtLeast(14f).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.graphicsLayer { rotationY = 180f }.padding(6.dp))
+                        c.showWord -> Text(c.word.en, fontSize = memoryWordSize(c.word.en, grid.cardWidth.value, face.value).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.graphicsLayer { rotationY = 180f }.padding(6.dp))
                         else -> Text(Emoji.of(c.word.emoji), fontSize = face, modifier = Modifier.graphicsLayer { rotationY = 180f })
                     }
                 }

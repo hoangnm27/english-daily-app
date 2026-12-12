@@ -176,3 +176,12 @@ fun rememberKidNight(on: Boolean): Boolean {
     LaunchedWhileStarted(on) { kidNightFlow(on, { kidLocalHour() }, { delay(60_000) }).collect { night = it } }
     return night
 }
+
+/**
+ * Font size in sp for a word on a memory card, so a long word such as "television" stays on one line.
+ * A bold glyph is taken as about 0.62 em wide; 12 dp of the card is padding.
+ */
+internal fun memoryWordSize(word: String, cardWidthDp: Float, faceSp: Float): Float {
+    val fit = (cardWidthDp - 12f) / (word.length.coerceAtLeast(1) * 0.62f)
+    return minOf(faceSp * 0.55f, fit).coerceAtLeast(10f)
+}

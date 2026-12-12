@@ -34,6 +34,7 @@ import com.hoangnm27.englishdaily.ui.kids.lastSevenDays
 import com.hoangnm27.englishdaily.ui.kids.listenOptionHeight
 import com.hoangnm27.englishdaily.ui.kids.hearLabel
 import com.hoangnm27.englishdaily.ui.kids.memoryGrid
+import com.hoangnm27.englishdaily.ui.kids.memoryWordSize
 import com.hoangnm27.englishdaily.ui.components.compactHeight
 import com.hoangnm27.englishdaily.ui.components.micDeniedText
 import com.hoangnm27.englishdaily.ui.kids.weekChartSummary
@@ -307,5 +308,15 @@ class KidsLogicTest {
     @Test fun theTimeBarShowsAMoonAtNightAndASunByDay() {
         assertEquals("1F319", kidTimeIcon(true))
         assertEquals("1F31E", kidTimeIcon(false))
+    }
+
+    @Test fun memoryWordSizeKeepsLongWordOnOneLine() {
+        // "television" on a 150 dp card: 10 letters x 0.62 em must fit in 138 dp.
+        val size = memoryWordSize("television", 150f, 60f)
+        assertTrue(size * 0.62f * 10 <= 138f, "size $size")
+        // A short word keeps the normal size.
+        assertEquals(60f * 0.55f, memoryWordSize("cat", 150f, 60f))
+        // Never below the floor.
+        assertEquals(10f, memoryWordSize("supercalifragilistic", 60f, 60f))
     }
 }
