@@ -48,6 +48,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayCircle
@@ -250,12 +253,17 @@ fun stepLabel(current: Int, total: Int): String = "${(current + 1).coerceIn(if (
 @Composable
 fun appOutlinedColors() = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
 
-/** One answer option of a multiple-choice question. state: null = not answered, true = correct, false = wrong choice. */
+/**
+ * One answer option of a multiple-choice question. state: null = not answered, true = correct, false = wrong choice.
+ * The text is onSurface (the brand red reads as wrong); before checking a radio circle leads and the border is the outline
+ * colour, after checking the border keeps its right or wrong colour and a check or a cross leads. A screen reader gets a
+ * radio button with its selected state.
+ */
 @Composable
 fun OptionButton(text: String, state: Boolean?, enabled: Boolean, selected: Boolean = false, onClick: () -> Unit) {
     val border = when (state) {
         true -> Good; false -> Bad
-        null -> if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+        null -> if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     }
     val bg = when (state) {
         true -> Good.copy(alpha = 0.10f); false -> Bad.copy(alpha = 0.10f)
@@ -264,12 +272,27 @@ fun OptionButton(text: String, state: Boolean?, enabled: Boolean, selected: Bool
     OutlinedButton(
         onClick = onClick, enabled = enabled,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            .semantics { this.selected = selected },
+            .semantics {
+                role = androidx.compose.ui.semantics.Role.RadioButton
+                this.selected = selected
+                if (state != null) stateDescription = if (state) "đúng" else "sai"
+            },
         border = BorderStroke(if (selected || state != null) 2.dp else 1.5.dp, border),
         shape = RoundedCornerShape(14.dp),
         colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = bg, disabledContainerColor = bg,
-            contentColor = MaterialTheme.colorScheme.primary, disabledContentColor = MaterialTheme.colorScheme.onSurface),
-    ) { Text(text, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), textAlign = TextAlign.Start) }
+            contentColor = MaterialTheme.colorScheme.onSurface, disabledContentColor = MaterialTheme.colorScheme.onSurface),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val mark = when (state) {
+                true -> Icons.Filled.Check
+                false -> Icons.Filled.Close
+                null -> if (selected) Icons.Filled.RadioButtonChecked else Icons.Filled.RadioButtonUnchecked
+            }
+            Icon(mark, null, Modifier.size(22.dp), tint = if (state != null || selected) border else MaterialTheme.colorScheme.outline)
+            Spacer(Modifier.width(12.dp))
+            Text(text, modifier = Modifier.weight(1f).padding(vertical = 6.dp), textAlign = TextAlign.Start)
+        }
+    }
 }
 
 /**

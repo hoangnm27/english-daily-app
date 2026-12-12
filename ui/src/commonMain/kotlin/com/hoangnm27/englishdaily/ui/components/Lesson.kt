@@ -128,6 +128,9 @@ fun rememberExitGuard(dirty: Boolean, onExit: () -> Unit, text: String = DEFAULT
     return { if (dirty) ask = true else onExit() }
 }
 
+/** The lesson bar's fill: 0..1, but never under 3% so the first question shows a sliver of progress. */
+internal fun lessonProgressShown(progress: Float): Float = progress.coerceIn(0.03f, 1f)
+
 /**
  * Frame of a lesson. [progress] is 0..1 (null hides the bar), [progressLabel] reads like "3 / 8".
  * [bottomBar] holds [LessonActions] or a [FeedbackPanel].
@@ -164,9 +167,11 @@ fun LessonScaffold(
                         )
                     },
                 )
+                // The track is outlineVariant (the default is nearly the paper colour), and question 1 already shows a sliver of fill.
                 if (progress != null) LinearProgressIndicator(
-                    progress = { progress.coerceIn(0f, 1f) },
+                    progress = { lessonProgressShown(progress) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(6.dp).clip(RoundedCornerShape(6.dp)),
+                    trackColor = MaterialTheme.colorScheme.outlineVariant,
                     drawStopIndicator = {},
                 )
             }
