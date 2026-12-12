@@ -27,6 +27,9 @@ fun millisToNextDay(now: Long = nowMillis(), zone: TimeZone = TimeZone.currentSy
 /** Today as an epoch day, in the phone's time zone. */
 fun today(zone: TimeZone = TimeZone.currentSystemDefault(), now: Long = nowMillis()): Long = epochDayOf(now, zone)
 
+/** How well a word came back: forgotten ("Quên"), hard ("Khó") or easy ("Dễ"). */
+enum class Grade { Forgot, Hard, Easy }
+
 /**
  * Spaced repetition exactly as the roadmap video describes it:
  * learn, then review after 3 days, 1 week, 2 weeks, 3 weeks, 1 month.
@@ -39,12 +42,22 @@ object Srs {
     fun learnedNow(key: String, topicId: String): CardState =
         CardState(key, topicId, stage = 1, dueDay = today() + intervals[0])
 
-    fun review(c: CardState, remembered: Boolean): CardState = if (remembered) {
-        val next = c.stage + 1
-        if (next >= MASTERED) c.copy(stage = MASTERED, dueDay = Long.MAX_VALUE / 2, lastReviewed = nowMillis())
-        else c.copy(stage = next, dueDay = today() + intervals[next - 1], lastReviewed = nowMillis())
-    } else {
-        c.copy(stage = maxOf(1, c.stage - 1), dueDay = today() + 1, lapses = c.lapses + 1, lastReviewed = nowMillis())
+    /** The two-outcome review of before 3.20.0: remembered is [Grade.Easy], forgotten is [Grade.Forgot]. */
+    fun review(c: CardState, remembered: Boolean): CardState = review(c, if (remembered) Grade.Easy else Grade.Forgot)
+
+    /**
+     * How a card moves after a review. [Grade.Easy] moves it up a step and [Grade.Forgot] back one, exactly as before.
+     * [Grade.Hard] keeps the stage and brings the next review forward to half the interval of its stage (at least a day),
+     * with no lapse: the learner knew it, but not comfortably.
+     */
+    fun review(c: CardState, grade: Grade): CardState = when (grade) {
+        Grade.Easy -> {
+            val next = c.stage + 1
+            if (next >= MASTERED) c.copy(stage = MASTERED, dueDay = Long.MAX_VALUE / 2, lastReviewed = nowMillis())
+            else c.copy(stage = next, dueDay = today() + intervals[next - 1], lastReviewed = nowMillis())
+        }
+        Grade.Forgot -> c.copy(stage = maxOf(1, c.stage - 1), dueDay = today() + 1, lapses = c.lapses + 1, lastReviewed = nowMillis())
+        Grade.Hard -> c.copy(dueDay = today() + maxOf(1, intervals[c.stage.coerceIn(1, intervals.size) - 1] / 2), lastReviewed = nowMillis())
     }
 
     fun stageLabel(stage: Int): String = when (stage) {
@@ -167,9 +180,11 @@ class ProgressRepository(
         if (dao.card(key) == null) dao.upsertCard(Srs.learnedNow(key, topicId))
     }
 
-    suspend fun reviewWord(key: String, remembered: Boolean) {
+    suspend fun reviewWord(key: String, remembered: Boolean) = reviewWord(key, if (remembered) Grade.Easy else Grade.Forgot)
+
+    suspend fun reviewWord(key: String, grade: Grade) {
         val c = dao.card(key) ?: return
-        dao.upsertCard(Srs.review(c, remembered))
+        dao.upsertCard(Srs.review(c, grade))
     }
 
     suspend fun dueCards(limit: Int = 30) = dao.dueCards(today(), limit)
