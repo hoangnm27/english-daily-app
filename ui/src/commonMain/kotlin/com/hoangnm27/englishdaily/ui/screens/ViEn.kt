@@ -126,7 +126,7 @@ fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
     val n = queue.size
     val p = queue.getOrNull(idx)
     LessonScaffold(
-        title = "Phản xạ Việt -> Anh", progress = if (n == 0) null else idx.toFloat() / n,
+        title = "Phản xạ Việt sang Anh", progress = if (n == 0) null else idx.toFloat() / n,
         progressLabel = if (n == 0) null else stepLabel(idx, n),
         dirty = answers.isNotEmpty() || result != null || hiddenLast, onExit = back,
         bottomBar = {

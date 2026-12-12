@@ -99,6 +99,17 @@ import com.hoangnm27.englishdaily.ui.theme.Warn
 import kotlinx.coroutines.launch
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
+/**
+ * Row text under a group header without the group's own name: "Daily standup - normal day" under "Daily standup" reads
+ * "Normal day". Text that does not start with the group name, or would be empty without it, stays as it is.
+ */
+internal fun withoutGroupName(text: String, group: String): String {
+    val prefix = "$group - "
+    if (!text.startsWith(prefix, ignoreCase = true)) return text
+    val rest = text.substring(prefix.length).trim()
+    return if (rest.isEmpty()) text else rest.replaceFirstChar { it.uppercase() }
+}
+
 private fun catVi(c: String) = when (c) {
     "standup" -> "Daily standup"
     "bug" -> "Bug / test với dev, PO"
@@ -166,8 +177,10 @@ fun RoleplayListScreen(back: () -> Unit, go: (String) -> Unit) {
                         r.situation, best?.let { rowState(ListKind.Roleplay, r.id, it) }, onClick = { go("roleplay/${r.id}") },
                         details = listOf(r.situationVi, r.partnerRole),
                     ) {
-                        Text(r.situation, style = MaterialTheme.typography.titleMedium)
-                        Text("${r.situationVi} - với ${r.partnerRole}", style = MaterialTheme.typography.bodySmall)
+                        // Under the group header the group's name is not repeated; the screen reader still gets the full name.
+                        val group = catVi(cat)
+                        Text(withoutGroupName(r.situation, group), style = MaterialTheme.typography.titleMedium)
+                        Text("${withoutGroupName(r.situationVi, group)} - với ${r.partnerRole}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

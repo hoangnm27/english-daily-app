@@ -35,4 +35,30 @@ class PolishSourceTest {
     @Test fun theHowToBannerIconIsQuiet() {
         assertTrue("Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant" in text("components/HowTo.kt"))
     }
+
+    @Test fun noArrowsInTheTextTheUserReads() {
+        // 3.22.0 C5: the three arrows of the plan are words now (settings breadcrumbs "Cài đặt -> ..." keep theirs).
+        listOf("screens/RoadmapTab.kt", "screens/PracticeTab.kt", "screens/ViEn.kt", "screens/Pronunciation.kt").forEach { f ->
+            val bad = text(f).lines().filter { l -> l.contains("\"") && Regex("\"[^\"]* -> [^\"]*\"").containsMatchIn(l) && !l.trimStart().startsWith("//") }
+            assertTrue("$f has an arrow in a string: $bad", bad.isEmpty())
+        }
+        assertFalse("\"Việt -> Anh\"" in text("screens/PracticeTab.kt"))
+    }
+
+    @Test fun theCopyOfC4() {
+        val all = File("src/commonMain/kotlin").walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
+        assertFalse("đúng như video" in all)
+        assertFalse("Ngưỡng ngập ngừng" in all)
+        assertFalse("đọc cho hay" in all)
+        assertTrue("Thời gian chờ gợi ý" in text("screens/Settings.kt"))
+        assertTrue("Giai đoạn 2 - đọc tự nhiên" in text("screens/Pronunciation.kt"))
+    }
+
+    @Test fun subtitlesAndTheRingFollowFontScale() {
+        val home = text("screens/HomeTab.kt")
+        assertTrue("ringLabelFontScale(density.fontScale)" in home)
+        assertTrue("maxLines = 2" in body("screens/HomeTab.kt", "private fun TaskRow("))
+        val practice = body("screens/PracticeTab.kt", "private fun PracticeTile(")
+        assertTrue("Text(t.sub" in practice && "maxLines = 2" in practice.substringAfter("Text(t.sub").substringBefore("\n"))
+    }
 }

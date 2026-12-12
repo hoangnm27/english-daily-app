@@ -144,7 +144,7 @@ fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
             item {
                 HowToCard(howTo, "Mất gốc: Elementary (A1-A2) là đủ để nói chuyện.") {
                     Text(
-                        "A1-A2 theo Essential Grammar in Use, đúng như video. Vững rồi thì lên B1-B2 (Grammar in Use Intermediate) " +
+                        "A1-A2 theo Essential Grammar in Use. Vững rồi thì lên B1-B2 (Grammar in Use Intermediate) " +
                             "và C1 (Advanced Grammar in Use). Mỗi bài 1 điểm ngữ pháp: đọc giải thích, xem ví dụ, làm 8 câu.",
                         style = MaterialTheme.typography.bodySmall,
                     )

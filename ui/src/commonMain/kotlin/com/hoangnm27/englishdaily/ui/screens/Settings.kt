@@ -229,7 +229,7 @@ fun SettingsScreen(back: () -> Unit, go: (String) -> Unit, extras: SettingsExtra
                         RowDivider()
                         SettingsRow(Icons.Filled.Speed, "Tốc độ đọc", rateSummary(p.speechRate)) { open(SettingsSheet.RATE) }
                         RowDivider()
-                        SettingsRow(Icons.Filled.Mic, "Ngưỡng ngập ngừng", "${p.hesitationSec} giây") { open(SettingsSheet.HESITATION) }
+                        SettingsRow(Icons.Filled.Mic, "Thời gian chờ gợi ý", "${p.hesitationSec} giây") { open(SettingsSheet.HESITATION) }
                         extras.voiceRows(this, host)
                     }
                 }
@@ -312,10 +312,10 @@ fun SettingsScreen(back: () -> Unit, go: (String) -> Unit, extras: SettingsExtra
             Slider(v, { v = (it * 20).toInt() / 20f }, valueRange = 0.5f..1.3f, onValueChangeFinished = { upd { it.copy(speechRate = v) } })
             TextButton(onClick = { app.tts.speak("Hello! Let's practise English together today.") }) { Text("Nghe thử") }
         }
-        SettingsSheet.HESITATION -> SettingsSheetFrame("Ngưỡng ngập ngừng", ::closeSheet) {
+        SettingsSheet.HESITATION -> SettingsSheetFrame("Thời gian chờ gợi ý", ::closeSheet) {
             var v by remember { mutableFloatStateOf(p.hesitationSec.toFloat()) }
             SheetHelp("Khi đang nói mà im lâu hơn số giây này, app tính là ngập ngừng.")
-            Text("Ngưỡng ngập ngừng khi nói: ${v.toInt()}s", style = MaterialTheme.typography.titleMedium)
+            Text("Thời gian chờ gợi ý khi nói: ${v.toInt()}s", style = MaterialTheme.typography.titleMedium)
             Slider(v, { v = it }, valueRange = 2f..10f, steps = 7, onValueChangeFinished = { upd { it.copy(hesitationSec = v.toInt()) } })
         }
         SettingsSheet.THEME -> SettingsSheetFrame("Chủ đề", ::closeSheet) {

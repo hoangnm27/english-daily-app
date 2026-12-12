@@ -95,10 +95,13 @@ fun DoneMark(done: Boolean, modifier: Modifier = Modifier, weak: Boolean = false
     else Icon(Icons.Filled.RadioButtonUnchecked, null, tint = MaterialTheme.colorScheme.outline, modifier = modifier.size(24.dp))
 }
 
-/** The best score of a scored row: "85%" in the score colour. */
+/** The score chip's text: "Điểm 85%". */
+fun scoreChipText(score: Int): String = "Điểm $score%"
+
+/** The best score of a scored row: "Điểm 85%" in the score colour. */
 @Composable
 fun ScoreBadge(score: Int, modifier: Modifier = Modifier) {
-    Pill("$score%", scoreColor(score), modifier)
+    Pill(scoreChipText(score), scoreColor(score), modifier)
 }
 
 /**

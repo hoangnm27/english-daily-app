@@ -354,7 +354,7 @@ fun RecordCompare(text: String, showText: Boolean = true) {
             }
         }
         Text(
-            "Nghe mẫu -> thu âm -> nghe lại giọng mình -> tìm chỗ khác mẫu -> sửa và thu lại.",
+            "Nghe mẫu, thu âm, nghe lại giọng mình, tìm chỗ khác mẫu, rồi sửa và thu lại.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp),
         )
         if (mic.blocked) MicBlockedNotice()
@@ -379,8 +379,8 @@ fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                HowToCard(howTo, "Giai đoạn 2 - đọc cho hay") {
-                    Text("Nghe 1 câu -> bấm dừng -> nhại lại y chang: lên xuống, nhanh chậm, cảm xúc. Thu âm giọng mình rồi so với băng.", style = MaterialTheme.typography.bodySmall)
+                HowToCard(howTo, "Giai đoạn 2 - đọc tự nhiên") {
+                    Text("Nghe 1 câu, bấm dừng, rồi nhại lại y chang: lên xuống, nhanh chậm, cảm xúc. Thu âm giọng mình rồi so với băng.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                     VideoChip("English Singsing - Theme playlist", "https://www.youtube.com/playlist?list=PLii5rkhsE0LecNHNQfsrFcxoG0ki_KVo_")
                 }

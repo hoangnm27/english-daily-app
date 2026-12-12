@@ -56,6 +56,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import kotlinx.datetime.toLocalDateTime
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -100,6 +104,29 @@ import com.hoangnm27.englishdaily.ui.theme.Warn
 import com.hoangnm27.englishdaily.ui.theme.pillarColor
 
 // ======================= HOME =======================
+
+/** The diameter of the daily-goal ring on Hôm nay. */
+private val RING_DIAMETER = 56.dp
+
+/** The largest font scale the ring label follows; above it the label stays this size. */
+internal const val RING_LABEL_MAX_FONT_SCALE = 1.15f
+
+internal fun ringLabelFontScale(systemScale: Float): Float = minOf(systemScale, RING_LABEL_MAX_FONT_SCALE)
+
+/** Font size (sp at font scale 1) of the minutes in the ring: 28 percent of the ring's diameter. */
+internal fun ringNumberSp(diameter: Dp): Float = diameter.value * 0.28f
+
+/** Font size (sp at font scale 1) of the "/30p" under it: 19 percent of the ring's diameter. */
+internal fun ringUnitSp(diameter: Dp): Float = diameter.value * 0.19f
+
+/**
+ * The subtitle of a plan row: the pillar name and the plan's own text. When the title already starts with the pillar name
+ * ("Ngữ pháp: am / is / are") the name is not repeated.
+ */
+internal fun planRowSubtitle(title: String, pillarName: String, subtitle: String): String {
+    val repeated = title.startsWith(pillarName) && (title.length == pillarName.length || !title[pillarName.length].isLetter())
+    return if (repeated) subtitle else "$pillarName - $subtitle"
+}
 
 private val weekdayLong = listOf("thứ 2", "thứ 3", "thứ 4", "thứ 5", "thứ 6", "thứ 7", "chủ nhật")
 
@@ -213,14 +240,19 @@ private fun TodaySummary(ui: HomeUi, openProgress: () -> Unit) {
                 ) {
                     CircularProgressIndicator(
                         progress = { goalProgress(ui.minutesToday * 60, ui.goalMinutes) },
-                        modifier = Modifier.size(56.dp),
+                        modifier = Modifier.size(RING_DIAMETER),
                         strokeWidth = 6.dp,
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.outlineVariant,
                     )
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("${ui.minutesToday}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("/${ui.goalMinutes}p", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // The ring has a full content description, so its label does not grow with the system font: a fixed ring
+                    // cannot hold an uncapped label. The label is sized from the ring, and its font scale stops at 1.15.
+                    val density = LocalDensity.current
+                    CompositionLocalProvider(LocalDensity provides Density(density.density, ringLabelFontScale(density.fontScale))) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("${ui.minutesToday}", fontSize = ringNumberSp(RING_DIAMETER).sp, lineHeight = ringNumberSp(RING_DIAMETER).sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("/${ui.goalMinutes}p", fontSize = ringUnitSp(RING_DIAMETER).sp, lineHeight = ringUnitSp(RING_DIAMETER).sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                        }
                     }
                 }
                 Spacer(Modifier.width(16.dp))
@@ -310,7 +342,7 @@ private fun PlanCard(ui: HomeUi, go: (String) -> Unit) {
                 divider()
                 TaskRow(
                     if (t.done && t.weak) Icons.Filled.Refresh else if (t.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-                    pillarColor(t.pillar), t.title, "${t.pillar?.vi ?: "Kiểm tra"} - ${t.subtitle}",
+                    pillarColor(t.pillar), t.title, planRowSubtitle(t.title, t.pillar?.vi ?: "Kiểm tra", t.subtitle),
                     if (t.done && t.weak) WEAK_LABEL else if (t.done) "Đã xong" else "${t.minutes} phút", done = t.done, weak = t.weak,
                 ) { go(t.route) }
             }
@@ -340,7 +372,7 @@ private fun TaskRow(icon: ImageVector, color: Color, title: String, sub: String,
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
         Text(trailing, style = MaterialTheme.typography.bodySmall, color = if (done == true && weak) Warn else if (done == true) Good else MaterialTheme.colorScheme.onSurfaceVariant)
