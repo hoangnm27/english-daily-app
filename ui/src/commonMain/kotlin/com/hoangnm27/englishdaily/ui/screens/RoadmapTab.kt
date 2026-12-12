@@ -1,151 +1,355 @@
 package com.hoangnm27.englishdaily.ui.screens
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import com.hoangnm27.englishdaily.ui.components.rememberLevelFilter
-import com.hoangnm27.englishdaily.ui.components.LevelChips
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.BoxWithConstraints
-import com.hoangnm27.englishdaily.ui.tabInsets
-import com.hoangnm27.englishdaily.ui.tabPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.hoangnm27.englishdaily.data.Pillar
+import com.hoangnm27.englishdaily.data.LevelTest
+import com.hoangnm27.englishdaily.ui.ReadingMax
 import com.hoangnm27.englishdaily.ui.components.InfoCard
+import com.hoangnm27.englishdaily.ui.components.LevelChips
+import com.hoangnm27.englishdaily.ui.components.LevelFilter
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.components.Pill
+import com.hoangnm27.englishdaily.ui.components.rememberLevelFilterState
+import com.hoangnm27.englishdaily.ui.tabInsets
+import com.hoangnm27.englishdaily.ui.tabPadding
+import com.hoangnm27.englishdaily.ui.theme.Good
+import com.hoangnm27.englishdaily.ui.theme.OnPillar
 import com.hoangnm27.englishdaily.ui.theme.pillarColor
-import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
+import kotlinx.coroutines.delay
 
 // ======================= LEARN (roadmap) =======================
 
 @Composable
 fun LearnScreen(go: (String) -> Unit) {
     val app = LocalApp.current
-    val tab = com.hoangnm27.englishdaily.ui.LocalTabNavigator.current
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val cards by app.progress.allCards.collectAsState(initial = emptyList())
-    var lvl by rememberLevelFilter()
-    val ids = done.map { it.id }.toSet()
+    // Every source starts as null and the screen draws only when all of them are in (see roadmapUi), so the first
+    // frame is never "all levels" or an empty path that then jumps.
+    val profile by app.prefs.profile.collectAsState(initial = null)
+    val lessons by app.progress.lessons.collectAsState(initial = null)
+    val cards by app.progress.allCards.collectAsState(initial = null)
+    val plan by remember { app.progress.plan() }.collectAsState(initial = null)
+    val levelProg by remember { app.progress.levelProgress() }.collectAsState(initial = null)
+    val tests by app.progress.tests.collectAsState(initial = null)
+    var filter by rememberLevelFilterState()
     val c = app.content
-    fun ok(level: String) = lvl == null || level == lvl
-    val ipaDone = c.ipa.count { "ipa:${it.id}" in ids }
-    val sh = c.shadowing.filter { ok(it.level) }
-    val gr = c.grammar.filter { ok(it.level) }
-    val li = c.listening.filter { ok(it.level) }
-    val sp = c.speaking.roleplays.filter { ok(it.level) }.map { it.id } + c.speaking.stories.filter { ok(it.level) }.map { it.id }
-    val topics = c.vocab.filter { ok(it.level) }
-    val topicIds = topics.map { it.id }.toSet()
-    val wordsLearned = cards.count { it.topicId in topicIds }
-    // Book used at each level: the video's books for A1-A2, the next books of the same series above.
-    val grammarBook = when (lvl) {
-        "A1", "A2" -> "Essential Grammar in Use (sách trong video)"
-        "B1", "B2" -> "English Grammar in Use (Intermediate)"
-        "C1" -> "Advanced Grammar in Use"
-        else -> "Essential -> Intermediate -> Advanced Grammar in Use"
+    val p = profile
+    val l = lessons
+    val k = cards
+    val counts = remember(p?.tracks, l, k, filter) {
+        if (p == null || l == null || k == null || !filter.initialised) null
+        else roadmapCounts(
+            filter.value, p.tracks, l.map { it.id }.toSet(), k,
+            c.ipa, c.shadowing, c.grammar, c.vocab, c.listening, c.speaking.roleplays, c.speaking.stories, c.global,
+        )
     }
-    val vocabBook = when (lvl) {
-        "A1", "A2" -> "English Vocabulary in Use Elementary (sách trong video)"
-        "B1" -> "Vocabulary in Use Pre-intermediate & Intermediate"
-        "B2" -> "Vocabulary in Use Upper-intermediate"
-        "C1" -> "Vocabulary in Use Advanced"
-        else -> "Vocabulary in Use Elementary -> Advanced"
-    } + " + lặp lại ngắt quãng"
-    val listenBook = when (lvl) {
-        "A1", "A2" -> "Tactics for Listening Basic (sách trong video)"
-        "B1" -> "Tactics for Listening Developing"
-        "B2" -> "Tactics for Listening Expanding"
-        "C1" -> "Họp, bài nói, podcast - BBC Learning English"
-        else -> "Tactics for Listening Basic -> Developing -> Expanding"
-    } + " - chép chính tả 5 bước"
-    val shadowSrc = if (lvl == "A1" || lvl == "A2") "English Singsing - nghe 1 câu, dừng, nhại lại y chang"
-        else "Singsing (A1-A2), Rachel's English (B1-C1) - nghe, dừng, nhại lại"
+    val ui = roadmapUi(p?.level, filter, counts, plan, levelProg)
 
+    // A skeleton only when loading is slow enough to be seen; a short load shows the plain background.
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(200); slow = true }
+    Crossfade(targetState = ui != null, label = "roadmap") { ready ->
+        if (ready && ui != null) RoadmapContent(ui, filter.value, tests, go) { filter = LevelFilter(true, it) }
+        else if (slow) RoadmapSkeleton()
+        else Box(Modifier.fillMaxSize())
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RoadmapContent(ui: RoadmapUi, level: String?, tests: List<LevelTest>?, go: (String) -> Unit, onLevel: (String?) -> Unit) {
+    var credits by remember { mutableStateOf(false) }
+    var speakSheet by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = tabPadding(maxWidth, com.hoangnm27.englishdaily.ui.ReadingMax),
+            contentPadding = tabPadding(maxWidth, ReadingMax),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text("Lộ trình A1 - C1", style = MaterialTheme.typography.headlineMedium)
-                Text("Phát âm -> Ngữ pháp -> Từ vựng -> Nghe -> Nói", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            item { LevelChips(lvl, { lvl = it }) }
-            item {
-                RoadmapCard(1, Pillar.PRONUNCIATION, "Giai đoạn 1: IPA 44 âm", "Rachel's English (Mỹ) / English with Lucy (Anh) - mọi cấp", ipaDone, c.ipa.size) { go("ipa") }
-            }
-            item {
-                RoadmapCard(2, Pillar.PRONUNCIATION, "Giai đoạn 2: Ngữ điệu - shadowing", shadowSrc, sh.count { it.id in ids }, sh.size) { go("shadow") }
-            }
-            item { RoadmapCard(3, Pillar.GRAMMAR, "Ngữ pháp", grammarBook, gr.count { it.id in ids }, gr.size) { go("grammar") } }
-            item { RoadmapCard(4, Pillar.VOCAB, "Từ vựng theo chủ đề", vocabBook, wordsLearned, topics.sumOf { it.words.size }) { go("vocab") } }
-            item { RoadmapCard(5, Pillar.LISTENING, "Nghe chép chính tả", listenBook, li.count { it.id in ids }, li.size) { go("listen") } }
-            item {
-                RoadmapCard(6, Pillar.SPEAKING, "Phản xạ nói", "Mini story kiểu A.J. Hoge (sách trong video) + role-play công việc", sp.count { it in ids }, sp.size) { tab("practice") }
-            }
-            item {
-                val gl = c.global.filter { ok(it.level) }
-                RoadmapCard(7, Pillar.SPEAKING, "Giao tiếp quốc tế", "Hỏi lại, xác nhận, nói đơn giản, nghe nhiều giọng - để người nước nào cũng hiểu",
-                    gl.count { it.practiceId in ids }, gl.size) { go("global") }
-            }
-            item {
-                OutlinedButton(colors = appOutlinedColors(), onClick = { go("sources") }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.AutoMirrored.Filled.LibraryBooks, null); Spacer(Modifier.width(8.dp)); Text("Nguồn học gốc trong video")
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Lộ trình A1 - C1", style = MaterialTheme.typography.headlineMedium)
+                        Text("Phát âm -> Ngữ pháp -> Từ vựng -> Nghe -> Nói", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { credits = true }) { Icon(Icons.Filled.Info, "Nguồn học") }
                 }
+            }
+            item { RoadmapHeader(ui, tests, go) }
+            item { LevelChips(level, onLevel) }
+            item {
+                Column {
+                    ui.steps.forEachIndexed { i, s ->
+                        PathItem(s, ui.learnerLevel, first = i == 0, last = i == ui.steps.lastIndex,
+                            onOpen = { if (s.n == 6) speakSheet = true else go(s.route ?: "") }, go = go)
+                    }
+                }
+            }
+        }
+    }
+    if (credits) CreditsSheet(level, onDismiss = { credits = false }, onSources = { credits = false; go("sources") })
+    if (speakSheet) SpeakSheet(ui, onDismiss = { speakSheet = false }) { route -> speakSheet = false; go(route) }
+}
+
+/** Ring of the learner's level progress, what comes next, and today's line. */
+@Composable
+private fun RoadmapHeader(ui: RoadmapUi, tests: List<LevelTest>?, go: (String) -> Unit) {
+    val next = ui.nextLevel
+    InfoCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(64.dp).clearAndSetSemantics { contentDescription = "Đã xong ${ui.percent}% cấp ${ui.learnerLevel}" },
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(
+                    progress = { ui.percent / 100f }, modifier = Modifier.size(64.dp), strokeWidth = 6.dp,
+                    color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                )
+                Text("${ui.percent}%", style = MaterialTheme.typography.titleSmall)
+            }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (next != null) "${ui.learnerLevel} -> $next: ${ui.percent}%" else "${ui.learnerLevel}: ${ui.percent}%",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                if (ui.levelFinished) Text("Đã xong lộ trình ${ui.learnerLevel}", style = MaterialTheme.typography.bodyMedium)
+                else if (next == null) Text("Cấp cao nhất", style = MaterialTheme.typography.bodyMedium)
+                else if (ui.percent < 80) {
+                    Text("Xong 80% để làm bài kiểm tra lên cấp", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (ui.planFinished) {
+                    Text("Xong bài hôm nay", style = MaterialTheme.typography.labelLarge, color = Good, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+        }
+        // Tonal, so the "Học bài hôm nay" button stays the one primary action on the screen.
+        if (next != null && tests != null && (ui.percent >= 80 || ui.levelFinished)) {
+            FilledTonalButton(
+                onClick = { go(if (tests.isEmpty()) "test/placement" else "test/weekly") },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            ) { Text("Kiểm tra lên $next") }
+        }
+    }
+}
+
+private val NodeSize = 36.dp
+private val NodeTop = 12.dp
+
+/** One step of the path: the node and its connector in a 48 dp column, then the card (and today's button). */
+@Composable
+private fun PathItem(s: RoadmapStep, learnerLevel: String, first: Boolean, last: Boolean, onOpen: () -> Unit, go: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        PathNode(s, first, last)
+        Column(Modifier.weight(1f).padding(bottom = if (last) 0.dp else 12.dp)) {
+            RoadmapCard(s, learnerLevel, onOpen)
+            s.today?.let { t ->
+                Button(onClick = { go(t.route) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Học bài hôm nay") }
             }
         }
     }
 }
 
+/** The 36 dp node with a 2 dp connector from the top of the item to the node and from the node to the item's end. */
 @Composable
-private fun RoadmapCard(step: Int, p: Pillar, title: String, sub: String, done: Int, total: Int, onClick: () -> Unit) {
-    InfoCard(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(pillarColor(p)), contentAlignment = Alignment.Center) {
-                Text("$step", color = com.hoangnm27.englishdaily.ui.theme.OnPillar, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(Icons.Filled.ChevronRight, null)
+private fun PathNode(s: RoadmapStep, first: Boolean, last: Boolean) {
+    val line = MaterialTheme.colorScheme.outlineVariant
+    val pillar = pillarColor(s.pillar)
+    val grey = s.state == StepState.Empty || s.state == StepState.Skipped || s.count.total == 0
+    val done = s.state == StepState.Done
+    Box(
+        Modifier.width(48.dp).fillMaxHeight().clearAndSetSemantics { }.drawBehind {
+            val w = 2.dp.toPx()
+            val x = (size.width - w) / 2
+            val top = NodeTop.toPx()
+            val bottom = top + NodeSize.toPx()
+            if (!first) drawRect(line, Offset(x, 0f), Size(w, top))
+            if (!last) drawRect(line, Offset(x, bottom), Size(w, size.height - bottom))
+        },
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        val node = Modifier.padding(top = NodeTop).size(NodeSize).clip(CircleShape)
+        Box(
+            when {
+                grey -> node.border(2.dp, line, CircleShape)
+                done -> node.background(pillar)
+                else -> node.border(2.dp, pillar, CircleShape)
+            },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (done) Icon(Icons.Filled.Check, null, tint = OnPillar)
+            else Text(
+                "${s.n}", fontWeight = FontWeight.Bold,
+                color = if (grey) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
         }
-        Spacer(Modifier.height(10.dp))
-        LinearProgressIndicator(
-            progress = { if (total == 0) 0f else done.toFloat() / total }, color = pillarColor(p),
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
+    }
+}
+
+/** One card, one action. A screen reader gets one sentence; the Hôm nay card has a primary border and a lifted surface. */
+@Composable
+private fun RoadmapCard(s: RoadmapStep, learnerLevel: String, onOpen: () -> Unit) {
+    val today = s.today != null
+    val empty = s.count.total == 0
+    InfoCard(
+        modifier = Modifier.semantics { contentDescription = stepDescription(s) },
+        color = if (today) MaterialTheme.colorScheme.surfaceContainerHigh else null,
+        border = if (today) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+        onClick = onOpen,
+    ) {
+        Column(Modifier.clearAndSetSemantics { }) {
+            if (today) Pill("Hôm nay", MaterialTheme.colorScheme.primary, Modifier.padding(bottom = 6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(s.title, style = MaterialTheme.typography.titleMedium)
+                    Text(s.benefit, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Icon(Icons.Filled.ChevronRight, null)
+            }
+            if (!empty) {
+                LinearProgressIndicator(
+                    progress = { s.count.done.toFloat() / s.count.total }, color = pillarColor(s.pillar),
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(8.dp)),
+                )
+            }
+            CounterText(s, learnerLevel, empty, today)
+        }
+    }
+}
+
+@Composable
+private fun CounterText(s: RoadmapStep, learnerLevel: String, empty: Boolean, today: Boolean) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val pad = Modifier.padding(top = 4.dp)
+    when {
+        // On an empty step the marker wins: say where today's work is instead.
+        empty && today -> Text("Chưa có bài ở $learnerLevel - hôm nay học bài cấp khác", style = MaterialTheme.typography.labelMedium, color = muted, modifier = pad)
+        empty -> Text("Chưa có bài ở cấp này", style = MaterialTheme.typography.labelMedium, color = muted, modifier = pad)
+        s.state == StepState.Skipped -> Text(
+            "Bỏ qua từ $IPA_SKIPPED_FROM" + if (s.count.done > 0) " - ${s.count.done} / ${s.count.total}" else "",
+            style = MaterialTheme.typography.labelMedium, color = muted, modifier = pad,
         )
-        Text("$done / $total", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+        s.state == StepState.NotStarted -> Text("Chưa bắt đầu", style = MaterialTheme.typography.labelMedium, color = muted, modifier = pad)
+        else -> Text("${s.count.done} / ${s.count.total}", style = MaterialTheme.typography.bodySmall, color = muted, modifier = pad)
+    }
+}
+
+/** Every credit, step by step, and a way to the full list of sources. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CreditsSheet(level: String?, onDismiss: () -> Unit, onSources: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 16.dp)) {
+            Text("Nguồn học", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(vertical = 8.dp))
+            roadmapCredits(level).forEachIndexed { i, (title, text) ->
+                Column(Modifier.padding(vertical = 6.dp)) {
+                    Text("Bước ${i + 1}. $title", style = MaterialTheme.typography.labelLarge)
+                    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            TextButton(onClick = onSources) { Text("Xem danh sách nguồn học") }
+        }
+    }
+}
+
+/** Step 6 in place: the mini story and the role-plays, each with its own counter. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SpeakSheet(ui: RoadmapUi, onDismiss: () -> Unit, open: (String) -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+            Text("Phản xạ nói", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+            SpeakRow("Mini story", ui.story) { open("story") }
+            SpeakRow("Role-play công việc", ui.roleplay) { open("roleplay") }
+        }
+    }
+}
+
+@Composable
+private fun SpeakRow(title: String, c: StepCount, onClick: () -> Unit) {
+    val text = if (c.total == 0) "Chưa có bài ở cấp này" else "${c.done} / ${c.total}"
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "$title, $text" }) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Filled.ChevronRight, null)
+    }
+}
+
+/** Grey shapes where the header and the path will be; shown only when loading takes over 200 ms. */
+@Composable
+private fun RoadmapSkeleton() {
+    val c = MaterialTheme.colorScheme.surfaceVariant
+    BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
+        Column(
+            Modifier.fillMaxSize().padding(tabPadding(maxWidth, ReadingMax)).clearAndSetSemantics { contentDescription = "Đang tải" },
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.fillMaxWidth(0.6f).height(32.dp).clip(RoundedCornerShape(8.dp)).background(c))
+            Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(16.dp)).background(c))
+            repeat(4) { Box(Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(16.dp)).background(c)) }
+        }
     }
 }
