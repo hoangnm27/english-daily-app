@@ -68,8 +68,8 @@ val vietnameseAscii: Set<String> = setOf(
 
 private class Token(val start: Int, val end: Int, val word: String)
 
-private fun isQuote(c: Char) = c == '"' || c == '“' || c == '”'
-private fun isApostrophe(c: Char) = c == '\'' || c == '’'
+private fun isQuote(c: Char) = c == '"' || c == '\u201C' || c == '\u201D'
+private fun isApostrophe(c: Char) = c == '\'' || c == '\u2019'
 
 /** Words of whole letters and digits; an apostrophe between two of them stays inside ("I'm", "wasn't"). */
 private fun tokens(text: String): List<Token> {
