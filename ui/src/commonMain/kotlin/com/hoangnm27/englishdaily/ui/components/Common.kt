@@ -508,6 +508,22 @@ fun rememberLevelFilter(): MutableState<String?> {
     }
 }
 
+/**
+ * Today as an epoch day, as state: it changes at local midnight, so anything keyed on it (a query window, a
+ * suggestion) moves on without the screen being rebuilt. Re-checked at least every minute, so a phone that slept
+ * through midnight or changed time zone catches up.
+ */
+@Composable
+fun rememberToday(): Long {
+    val day by androidx.compose.runtime.produceState(com.hoangnm27.englishdaily.data.today()) {
+        while (true) {
+            kotlinx.coroutines.delay(com.hoangnm27.englishdaily.data.millisToNextDay().coerceIn(1_000L, 60_000L))
+            value = com.hoangnm27.englishdaily.data.today()
+        }
+    }
+    return day
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LevelChips(selected: String?, onSelect: (String?) -> Unit, counts: Map<String, Int> = emptyMap()) {

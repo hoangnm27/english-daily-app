@@ -25,7 +25,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.hoangnm27.englishdaily.data.Pillar
 import com.hoangnm27.englishdaily.data.dayStartMillis
-import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ui.components.rememberToday
+import androidx.compose.foundation.layout.heightIn
+import kotlinx.coroutines.delay
 import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.theme.Warn
 import com.hoangnm27.englishdaily.ui.theme.pillarColor
@@ -78,7 +80,7 @@ fun PracticeScreen(go: (String) -> Unit) {
     val app = LocalApp.current
     val features = app.platform.features
     val sections = practiceSections(features)
-    val today = today()
+    val today = rememberToday()
     // The window moves at midnight: the query is rebuilt when the day changes.
     val since = remember(today) { dayStartMillis(today - (RECENT_DAYS - 1)) }
     // Null until loaded: the card and the chips appear once, with their final content.
@@ -98,6 +100,8 @@ fun PracticeScreen(go: (String) -> Unit) {
             levelContentKinds(prof.level, prof.tracks, c.shadowing, c.speaking.roleplays, c.speaking.stories), features, today,
         )
     }
+    // Both sources in: until then a placeholder of the final height holds the place, so the tiles below never jump.
+    val loaded = att != null && err != null && rev != null && prof != null
     val recent = remember(att, features) { if (att == null) emptyList() else recentKinds(att, features) }
 
     // Model badges (Android): read again each time the tab is resumed, so a download that finished meanwhile shows.
@@ -105,9 +109,15 @@ fun PracticeScreen(go: (String) -> Unit) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle, features) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            sections.flatMap { it.second }.map { it.route }.filter { it == "tutor" || it == "pronlab" }.forEach { r ->
-                val b = app.platform.practiceBadge(r)
-                if (b != null) badges[r] = b else badges.remove(r)
+            val routes = sections.flatMap { it.second }.map { it.route }.filter { it == "tutor" || it == "pronlab" }
+            while (true) {
+                routes.forEach { r ->
+                    val b = app.platform.practiceBadge(r)
+                    if (b != null) badges[r] = b else badges.remove(r)
+                }
+                // A download changes the badge when it ends: look again every 2 s while one is running (until paused).
+                if (badges.values.none { it == "Đang tải" }) break
+                delay(2_000)
             }
         }
     }
@@ -124,8 +134,13 @@ fun PracticeScreen(go: (String) -> Unit) {
                 Text("Luyện tập", style = MaterialTheme.typography.headlineMedium)
                 Text("Chọn một kỹ năng - trả lời ngay, không chuẩn bị.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            suggestion?.let { s -> item(key = "suggestion") { SuggestionCard(s, go) } }
-            if (recent.isNotEmpty()) item(key = "recent") { RecentChips(recent, go) }
+            if (!loaded) {
+                item(key = "suggestion") { Spacer(Modifier.height(SuggestionHeight)) }
+                item(key = "recent") { Spacer(Modifier.height(RecentHeight)) }
+            } else {
+                suggestion?.let { s -> item(key = "suggestion") { SuggestionCard(s, go) } }
+                if (recent.isNotEmpty()) item(key = "recent") { RecentChips(recent, go) }
+            }
             sections.forEach { (title, tiles) ->
                 item(key = title) { SectionTitle(title) }
                 val pillar = sectionPillar(title)
@@ -140,6 +155,10 @@ fun PracticeScreen(go: (String) -> Unit) {
         }
     }
 }
+
+/** The suggestion card and the "Gần đây" row keep at least these heights, which the placeholders have while loading. */
+private val SuggestionHeight = 96.dp
+private val RecentHeight = 56.dp
 
 /** The pillar a section belongs to, for the tint of its icons. */
 private fun sectionPillar(title: String): Pillar = when (title) {
@@ -167,7 +186,7 @@ private fun TintedIcon(icon: ImageVector, pillar: Pillar?) {
 @Composable
 private fun SuggestionCard(s: PracticeSuggestion, go: (String) -> Unit) {
     val (pillar, icon) = tileOf(s.route)
-    InfoCard(color = MaterialTheme.colorScheme.surfaceContainerHigh, onClick = { go(s.route) }) {
+    InfoCard(modifier = Modifier.heightIn(min = SuggestionHeight), color = MaterialTheme.colorScheme.surfaceContainerHigh, onClick = { go(s.route) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TintedIcon(icon, pillar)
             Spacer(Modifier.width(12.dp))
@@ -184,7 +203,7 @@ private fun SuggestionCard(s: PracticeSuggestion, go: (String) -> Unit) {
 /** The kinds practised lately, newest first, one tap away. */
 @Composable
 private fun RecentChips(routes: List<String>, go: (String) -> Unit) {
-    Column {
+    Column(Modifier.heightIn(min = RecentHeight)) {
         Text("Gần đây", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 4.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             routes.forEach { r ->

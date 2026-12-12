@@ -7,6 +7,7 @@ import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,9 +50,13 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
         if (modelFile.exists() && modelFile.length() > MIN_MODEL_BYTES) load() else _status.value = AiStatus.NeedDownload
     }
 
-    internal suspend fun nanoAvailable(): Boolean = runCatching {
+    internal suspend fun nanoAvailable(): Boolean = try {
         Generation.getClient().checkStatus() == FeatureStatus.AVAILABLE
-    }.getOrElse { false }
+    } catch (e: CancellationException) {
+        throw e // a cancelled check is not "not available"
+    } catch (e: Throwable) {
+        false
+    }
 
     private suspend fun load() = withContext(Dispatchers.Default) {
         _status.value = AiStatus.Loading

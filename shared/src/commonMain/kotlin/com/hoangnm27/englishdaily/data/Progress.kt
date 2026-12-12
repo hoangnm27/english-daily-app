@@ -20,6 +20,10 @@ fun epochDayOf(millis: Long, zone: TimeZone = TimeZone.currentSystemDefault()): 
 fun dayStartMillis(day: Long, zone: TimeZone = TimeZone.currentSystemDefault()): Long =
     LocalDate.fromEpochDays(day).atStartOfDayIn(zone).toEpochMilliseconds()
 
+/** Milliseconds from [now] to the start of the next day in [zone]. */
+fun millisToNextDay(now: Long = nowMillis(), zone: TimeZone = TimeZone.currentSystemDefault()): Long =
+    dayStartMillis(epochDayOf(now, zone) + 1, zone) - now
+
 /** Today as an epoch day, in the phone's time zone. */
 fun today(zone: TimeZone = TimeZone.currentSystemDefault(), now: Long = nowMillis()): Long = epochDayOf(now, zone)
 

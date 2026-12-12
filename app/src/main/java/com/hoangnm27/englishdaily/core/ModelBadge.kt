@@ -63,8 +63,10 @@ suspend fun modelBadge(app: EnglishDailyApp, route: String): String? = withConte
     when (route) {
         "tutor" -> {
             val t = app.shared.tutor
-            if (!nanoSeen) nanoSeen = t.nanoAvailable()
-            badgeFor(phaseOf(t.status.value), t.modelFile.length(), t.partFile.length(), Tutor.MIN_MODEL_BYTES, nanoSeen, size = "1.6 GB")
+            val phase = phaseOf(t.status.value)
+            // A live download decides the badge by itself, so the polling during one never asks the system.
+            if (!nanoSeen && phase != ModelPhase.Downloading) nanoSeen = t.nanoAvailable()
+            badgeFor(phase, t.modelFile.length(), t.partFile.length(), Tutor.MIN_MODEL_BYTES, nanoSeen, size = "1.6 GB")
         }
         "pronlab" -> {
             val p = app.shared.pron

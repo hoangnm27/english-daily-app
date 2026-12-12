@@ -55,6 +55,31 @@ class RoadmapPracticeSourceTest {
         assertFalse("iOS has no badge", "practiceBadge" in ios)
     }
 
+    @Test fun roadmapWaitsForTestsAndSpeakRowIsOneStop() {
+        assertTrue("ui != null && t != null" in roadmap)
+        val row = roadmap.substringAfter("private fun SpeakRow(")
+        assertEquals("one merged semantics block on the row", 1, Regex("""semantics\(mergeDescendants = true\)""").findAll(row).count())
+        assertTrue(Regex("""semantics\(mergeDescendants = true\)[^\n]*\n?\s*\.clickable""").containsMatchIn(row))
+        assertFalse("Column(Modifier.weight(1f).semantics" in row)
+        // the header is one sentence
+        assertTrue("clearAndSetSemantics { contentDescription = headerDescription(ui) }" in roadmap)
+    }
+
+    @Test fun practiceHoldsPlaceAndMovesAtMidnightAndPollsDownloads() {
+        assertTrue("rememberToday()" in practice)
+        assertFalse("today()" in practice.replace("rememberToday()", ""))
+        assertTrue("if (!loaded)" in practice)
+        assertTrue("Spacer(Modifier.height(SuggestionHeight))" in practice)
+        assertTrue("delay(2_000)" in practice && "\"Đang tải\"" in practice)
+    }
+
+    @Test fun nanoCheckRethrowsCancellation() {
+        val tutor = UiSources.read("ai/Tutor.kt")
+        val fn = tutor.substringAfter("internal suspend fun nanoAvailable()").substringBefore("private suspend fun load()")
+        assertTrue("catch (e: CancellationException)" in fn && "throw e" in fn)
+        assertFalse("runCatching" in fn)
+    }
+
     @Test fun aTappableCardIsAButton() {
         val common = UiSources.read("ui/components/Common.kt")
         assertTrue("Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button)" in common)

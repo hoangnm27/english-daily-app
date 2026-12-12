@@ -12,6 +12,7 @@ import com.hoangnm27.englishdaily.data.ShadowSet
 import com.hoangnm27.englishdaily.data.VocabTopic
 import com.hoangnm27.englishdaily.data.Word
 import com.hoangnm27.englishdaily.ui.components.LevelFilter
+import com.hoangnm27.englishdaily.ui.screens.HeaderNote
 import com.hoangnm27.englishdaily.ui.screens.RoadmapCounts
 import com.hoangnm27.englishdaily.ui.screens.RoadmapUi
 import com.hoangnm27.englishdaily.ui.screens.StepCount
@@ -20,6 +21,9 @@ import com.hoangnm27.englishdaily.ui.screens.roadmapCounts
 import com.hoangnm27.englishdaily.ui.screens.roadmapCredits
 import com.hoangnm27.englishdaily.ui.screens.roadmapStepOf
 import com.hoangnm27.englishdaily.ui.screens.roadmapUi
+import com.hoangnm27.englishdaily.ui.screens.headerDescription
+import com.hoangnm27.englishdaily.ui.screens.headerNote
+import com.hoangnm27.englishdaily.ui.screens.showsTestButton
 import com.hoangnm27.englishdaily.ui.screens.stepDescription
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -208,6 +212,37 @@ class RoadmapLogicTest {
         assertEquals(c(2, 3), all.listening)
     }
 
+    // ---------- header ----------
+
+    private val everyStepDone = counts(ipa = c(44, 44), shadow = c(10, 10), grammar = c(20, 20), vocab = c(100, 100), listening = c(8, 8), roleplay = c(6, 6), story = c(4, 4), global = c(3, 3))
+
+    @Test fun headerNoteByProgress() {
+        assertEquals(HeaderNote.NeedEighty, headerNote(ui()!!))
+        assertEquals(HeaderNote.None, headerNote(ui(levelProgress = Triple("A1", 80, "A2"))!!))
+        assertEquals(HeaderNote.LevelDone, headerNote(ui(counts = everyStepDone, levelProgress = Triple("A1", 100, "A2"))!!))
+    }
+
+    @Test fun theHighestLevelWinsOverLevelFinished() {
+        val c1 = ui(level = "C1", filter = LevelFilter(true, "C1"), counts = everyStepDone, levelProgress = Triple("C1", 100, null))!!
+        assertTrue(c1.levelFinished)
+        assertEquals(HeaderNote.Highest, headerNote(c1))
+        assertFalse(showsTestButton(c1))
+        assertEquals("Cấp C1, đã xong 100%, cấp cao nhất", headerDescription(c1))
+    }
+
+    @Test fun testButtonFrom80PercentOrWhenTheLevelIsDone() {
+        assertFalse(showsTestButton(ui()!!))
+        assertTrue(showsTestButton(ui(levelProgress = Triple("A1", 80, "A2"))!!))
+        assertTrue(showsTestButton(ui(counts = everyStepDone, levelProgress = Triple("A1", 50, "A2"))!!))
+    }
+
+    @Test fun headerIsOneSentenceWithoutArrows() {
+        assertEquals("Cấp A1, đã xong 34%, tiếp theo A2, xong 80% để làm bài kiểm tra lên cấp", headerDescription(ui()!!))
+        val done = ui(plan = plan(setOf("pron", "grammar", "vocab", "listen", "speak", "check")), levelProgress = Triple("A1", 85, "A2"))!!
+        assertEquals("Cấp A1, đã xong 85%, tiếp theo A2, xong bài hôm nay", headerDescription(done))
+        assertFalse("->" in headerDescription(ui()!!))
+    }
+
     // ---------- words ----------
 
     @Test fun stepSentenceForAScreenReader() {
@@ -241,7 +276,11 @@ class RoadmapLogicTest {
             assertFalse(cr.any { "(sách trong video)" in it.second }, "level $l")
         }
         assertTrue("Rachel's English" in roadmapCredits("A1")[0].second && "English with Lucy" in roadmapCredits("A1")[0].second)
-        assertTrue("A.J. Hoge" in roadmapCredits("A1")[5].second)
+        listOf("A1", "A2", "B1", "B2", "C1", null).forEach { l ->
+            assertTrue("A.J. Hoge" in roadmapCredits(l)[5].second && "(sách gợi ý trong video gốc)" in roadmapCredits(l)[5].second, "step 6 at $l")
+        }
+        // every book the old cards marked "(sách trong video)" is marked in the sheet
+        listOf(2, 3, 4).forEach { i -> assertTrue("(sách gợi ý trong video gốc)" in roadmapCredits("A2")[i].second, "step ${i + 1}") }
         assertTrue("sách gợi ý trong video gốc" in roadmapCredits("A1")[2].second)
         assertFalse(r.steps.any { s -> listOf("Rachel", "Hoge", "Singsing", "Grammar in Use").any { it in s.benefit } })
     }

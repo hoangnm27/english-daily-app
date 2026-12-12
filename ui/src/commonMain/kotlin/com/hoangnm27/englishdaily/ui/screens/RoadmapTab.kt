@@ -105,8 +105,10 @@ fun LearnScreen(go: (String) -> Unit) {
     // A skeleton only when loading is slow enough to be seen; a short load shows the plain background.
     var slow by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { delay(200); slow = true }
-    Crossfade(targetState = ui != null, label = "roadmap") { ready ->
-        if (ready && ui != null) RoadmapContent(ui, filter.value, tests, go) { filter = LevelFilter(true, it) }
+    // The test button depends on the tests list, so the screen waits for it too: the button never pops in.
+    val t = tests
+    Crossfade(targetState = ui != null && t != null, label = "roadmap") { ready ->
+        if (ready && ui != null && t != null) RoadmapContent(ui, filter.value, t, go) { filter = LevelFilter(true, it) }
         else if (slow) RoadmapSkeleton()
         else Box(Modifier.fillMaxSize())
     }
@@ -114,7 +116,7 @@ fun LearnScreen(go: (String) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RoadmapContent(ui: RoadmapUi, level: String?, tests: List<LevelTest>?, go: (String) -> Unit, onLevel: (String?) -> Unit) {
+private fun RoadmapContent(ui: RoadmapUi, level: String?, tests: List<LevelTest>, go: (String) -> Unit, onLevel: (String?) -> Unit) {
     var credits by remember { mutableStateOf(false) }
     var speakSheet by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
@@ -150,14 +152,12 @@ private fun RoadmapContent(ui: RoadmapUi, level: String?, tests: List<LevelTest>
 
 /** Ring of the learner's level progress, what comes next, and today's line. */
 @Composable
-private fun RoadmapHeader(ui: RoadmapUi, tests: List<LevelTest>?, go: (String) -> Unit) {
+private fun RoadmapHeader(ui: RoadmapUi, tests: List<LevelTest>, go: (String) -> Unit) {
     val next = ui.nextLevel
     InfoCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(64.dp).clearAndSetSemantics { contentDescription = "Đã xong ${ui.percent}% cấp ${ui.learnerLevel}" },
-                contentAlignment = Alignment.Center,
-            ) {
+        // One stop for a screen reader: the ring, the text and the notes are read as one sentence ("->" is not read aloud).
+        Row(Modifier.clearAndSetSemantics { contentDescription = headerDescription(ui) }, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     progress = { ui.percent / 100f }, modifier = Modifier.size(64.dp), strokeWidth = 6.dp,
                     color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -170,10 +170,11 @@ private fun RoadmapHeader(ui: RoadmapUi, tests: List<LevelTest>?, go: (String) -
                     if (next != null) "${ui.learnerLevel} -> $next: ${ui.percent}%" else "${ui.learnerLevel}: ${ui.percent}%",
                     style = MaterialTheme.typography.titleMedium,
                 )
-                if (ui.levelFinished) Text("Đã xong lộ trình ${ui.learnerLevel}", style = MaterialTheme.typography.bodyMedium)
-                else if (next == null) Text("Cấp cao nhất", style = MaterialTheme.typography.bodyMedium)
-                else if (ui.percent < 80) {
-                    Text("Xong 80% để làm bài kiểm tra lên cấp", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                when (headerNote(ui)) {
+                    HeaderNote.Highest -> Text("Cấp cao nhất", style = MaterialTheme.typography.bodyMedium)
+                    HeaderNote.LevelDone -> Text("Đã xong lộ trình ${ui.learnerLevel}", style = MaterialTheme.typography.bodyMedium)
+                    HeaderNote.NeedEighty -> Text("Xong 80% để làm bài kiểm tra lên cấp", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    HeaderNote.None -> {}
                 }
                 if (ui.planFinished) {
                     Text("Xong bài hôm nay", style = MaterialTheme.typography.labelLarge, color = Good, modifier = Modifier.padding(top = 2.dp))
@@ -181,7 +182,7 @@ private fun RoadmapHeader(ui: RoadmapUi, tests: List<LevelTest>?, go: (String) -
             }
         }
         // Tonal, so the "Học bài hôm nay" button stays the one primary action on the screen.
-        if (next != null && tests != null && (ui.percent >= 80 || ui.levelFinished)) {
+        if (next != null && showsTestButton(ui)) {
             FilledTonalButton(
                 onClick = { go(if (tests.isEmpty()) "test/placement" else "test/weekly") },
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -327,10 +328,11 @@ private fun SpeakSheet(ui: RoadmapUi, onDismiss: () -> Unit, open: (String) -> U
 private fun SpeakRow(title: String, c: StepCount, onClick: () -> Unit) {
     val text = if (c.total == 0) "Chưa có bài ở cấp này" else "${c.done} / ${c.total}"
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$title, $text" }
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "$title, $text" }) {
+        Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
