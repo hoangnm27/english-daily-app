@@ -303,11 +303,22 @@ fun androidSettingsExtras(): SettingsExtras {
             val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                 if (uri == null) return@rememberLauncherForActivityResult
                 scope.launch {
-                    val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        runCatching { ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) } }
-                    }
                     val schema = com.hoangnm27.englishdaily.data.AppDb.VERSION
-                    text.mapCatching { com.hoangnm27.englishdaily.data.BackupFile.parse(it, schema).getOrThrow() }
+                    // Read and parse off the main thread. The size is checked before reading (the provider's own figure
+                    // when it gives one) and again while reading, which stops one byte past the cap.
+                    val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        runCatching {
+                            val declared = ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)?.use { c ->
+                                if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+                            }
+                            require(declared == null || com.hoangnm27.englishdaily.data.BackupFile.sizeAllowed(declared)) { com.hoangnm27.englishdaily.data.BackupFile.UNREADABLE }
+                            val bytes = ctx.contentResolver.openInputStream(uri)!!.use {
+                                com.hoangnm27.englishdaily.core.readCapped(it, com.hoangnm27.englishdaily.data.BackupFile.MAX_IMPORT_BYTES)
+                            } ?: throw IllegalArgumentException(com.hoangnm27.englishdaily.data.BackupFile.UNREADABLE)
+                            com.hoangnm27.englishdaily.data.BackupFile.parse(bytes.toString(Charsets.UTF_8), schema, forImport = true).getOrThrow()
+                        }
+                    }
+                    parsed
                         .onSuccess { pendingImport = it }
                         .onFailure { host.say(it.message ?: "Không đọc được file.") }
                 }

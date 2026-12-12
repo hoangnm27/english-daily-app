@@ -47,4 +47,51 @@ class BackupFileTest {
         assertTrue(!old.contains("kidNight"))
         assertEquals(false, BackupFile.parse(old, 2).getOrThrow().profile.kidNight)
     }
+
+    private fun encode(b: BackupFile) = BackupFile.json.encodeToString(BackupFile.serializer(), b)
+
+    @Test fun aCraftedProfileIsClampedOnImportAndNeverThrows() {
+        val crafted = encode(sample.copy(profile = sample.profile.copy(reminderHour = 99, hesitationSec = 50, speechRate = 40f, level = "Z")))
+        val b = BackupFile.parse(crafted, 2, forImport = true).getOrThrow()
+        assertEquals(23, b.profile.reminderHour)
+        assertEquals(10, b.profile.hesitationSec)
+        assertEquals(SPEECH_RATE_MAX, b.profile.speechRate)
+        assertEquals("A1", b.profile.level)
+        assertEquals(sample.cards, b.cards)
+    }
+
+    @Test fun theExportSelfCheckStaysLenient() {
+        val crafted = encode(sample.copy(profile = sample.profile.copy(reminderHour = 99)))
+        assertEquals(99, BackupFile.parse(crafted, 2).getOrThrow().profile.reminderHour)
+    }
+
+    @Test fun aCurrentExportRoundTripsUnchangedOnImport() {
+        assertEquals(sample, BackupFile.parse(encode(sample), 2, forImport = true).getOrThrow())
+        assertEquals(sample.profile, ProfileBounds.coerce(sample.profile))
+    }
+
+    @Test fun aFileWithTooManyRowsIsRejectedOnImportOnly() {
+        val rows = List(BackupFile.MAX_IMPORT_ROWS + 1) { HiddenItem("phrase:$it", "phrase", "", 1) }
+        val text = encode(sample.copy(hidden = rows))
+        val e = BackupFile.parse(text, 2, forImport = true).exceptionOrNull()
+        assertTrue(e is IllegalArgumentException && e.message!!.startsWith("File"))
+        assertTrue(BackupFile.parse(text, 2).isSuccess)
+        val atCap = encode(sample.copy(hidden = rows.take(BackupFile.MAX_IMPORT_ROWS - sample.rowCount() + sample.hidden.size)))
+        assertTrue(BackupFile.parse(atCap, 2, forImport = true).isSuccess)
+    }
+
+    @Test fun nonFiniteNumbersAreRejectedOnImport() {
+        val lenient = kotlinx.serialization.json.Json { allowSpecialFloatingPointValues = true }
+        val text = lenient.encodeToString(BackupFile.serializer(), sample.copy(profile = sample.profile.copy(speechRate = Float.NaN)))
+        assertTrue(text.contains("NaN"))
+        assertTrue(BackupFile.parse(text, 2, forImport = true).isFailure)
+    }
+
+    @Test fun theSizeCapHelper() {
+        assertTrue(BackupFile.sizeAllowed(0))
+        assertTrue(BackupFile.sizeAllowed(BackupFile.MAX_IMPORT_BYTES))
+        assertTrue(!BackupFile.sizeAllowed(BackupFile.MAX_IMPORT_BYTES + 1))
+        assertTrue(!BackupFile.sizeAllowed(-1))
+        assertEquals(20L * 1024 * 1024, BackupFile.MAX_IMPORT_BYTES)
+    }
 }

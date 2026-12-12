@@ -32,6 +32,7 @@ import com.hoangnm27.englishdaily.ui.screens.SettingsRow
 import com.hoangnm27.englishdaily.ui.screens.SwitchRow
 import com.hoangnm27.englishdaily.ui.screens.reminderTime
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -143,7 +144,7 @@ fun iosSettingsExtras(): SettingsExtras {
             launchers.import = {
                 scope.launch {
                     val picked = IosFilePicker.pickText() ?: return@launch
-                    picked.mapCatching { BackupFile.parse(it, AppDb.VERSION).getOrThrow() }
+                    withContext(Dispatchers.Default) { picked.mapCatching { BackupFile.parse(it, AppDb.VERSION, forImport = true).getOrThrow() } }
                         .onSuccess { pendingImport = it }
                         .onFailure { host.say(it.message ?: "Không đọc được file.") }
                 }

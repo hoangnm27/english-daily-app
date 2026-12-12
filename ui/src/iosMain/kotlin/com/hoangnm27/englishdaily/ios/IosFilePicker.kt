@@ -1,10 +1,14 @@
 package com.hoangnm27.englishdaily.ios
 
+import com.hoangnm27.englishdaily.data.BackupFile
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSData
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
+import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
 import platform.Foundation.dataWithContentsOfURL
 import platform.Foundation.writeToURL
@@ -89,7 +93,11 @@ object IosFilePicker {
         } ?: return null
         val scoped = url.startAccessingSecurityScopedResource()
         try {
-            val data = NSData.dataWithContentsOfURL(url) ?: return Result.failure(IllegalStateException("Không đọc được file."))
+            // The size is checked from the file attributes before anything is read into memory.
+            val size = (NSFileManager.defaultManager.attributesOfItemAtPath(url.path ?: "", null)?.get(NSFileSize) as? NSNumber)?.longLongValue
+            if (size != null && !BackupFile.sizeAllowed(size)) return Result.failure(IllegalStateException(BackupFile.UNREADABLE))
+            val data = NSData.dataWithContentsOfURL(url) ?: return Result.failure(IllegalStateException(BackupFile.UNREADABLE))
+            if (!BackupFile.sizeAllowed(data.length.toLong())) return Result.failure(IllegalStateException(BackupFile.UNREADABLE))
             return Result.success(data.toByteArray().decodeToString())
         } finally {
             if (scoped) url.stopAccessingSecurityScopedResource()

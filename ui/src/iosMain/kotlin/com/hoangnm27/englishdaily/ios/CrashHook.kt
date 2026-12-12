@@ -5,6 +5,7 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
+import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.writeToFile
 
 /**
@@ -14,6 +15,13 @@ import platform.Foundation.writeToFile
 @OptIn(ExperimentalForeignApi::class, kotlin.experimental.ExperimentalNativeApi::class, kotlinx.cinterop.BetaInteropApi::class)
 object CrashHook {
     val file: String get() = IosStorage.dir + "/crash.txt"
+
+    /** Records an error that was caught and survived, after what is already in the log, so Settings can still send it. */
+    fun record(what: String, t: Throwable) {
+        val old = NSString.stringWithContentsOfFile(file, NSUTF8StringEncoding, null) ?: ""
+        val text = old + "\n$what\n${NSDate()}\n${t.stackTraceToString()}\n"
+        NSString.create(string = text.takeLast(64 * 1024)).writeToFile(file, true, NSUTF8StringEncoding, null)
+    }
 
     fun install(version: String) {
         val previous = setUnhandledExceptionHook { t ->

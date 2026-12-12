@@ -45,7 +45,14 @@ object Reminder {
     private const val CHANNEL = "daily"
     private const val WORK = "daily-reminder"
 
+    /** Never throws: a bad stored time must not take the app down at every start; the failure goes to crash.log. */
     fun schedule(context: Context, hour: Int, minute: Int, on: Boolean) {
+        runCatching { scheduleUnsafe(context, hour, minute, on) }.onFailure {
+            com.hoangnm27.englishdaily.core.CrashLog.caught(context, com.hoangnm27.englishdaily.BuildConfig.VERSION_NAME, "reminder", it)
+        }
+    }
+
+    private fun scheduleUnsafe(context: Context, hour: Int, minute: Int, on: Boolean) {
         val wm = WorkManager.getInstance(context)
         if (!on) { wm.cancelUniqueWork(WORK); return }
         val now = LocalDateTime.now()

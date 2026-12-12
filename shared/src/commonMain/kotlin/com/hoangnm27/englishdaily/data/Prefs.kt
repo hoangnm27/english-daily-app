@@ -83,7 +83,9 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[K.howToSeen] = (it[K.howToSeen] ?: emptySet()) + key }
     }
 
-    private fun Preferences.toProfile() = Profile(
+    private fun Preferences.toProfile() = ProfileBounds.coerce(rawProfile())
+
+    private fun Preferences.rawProfile() = Profile(
         onboarded = this[K.onboarded] ?: false,
         name = this[K.name] ?: "",
         goalMinutes = this[K.goal] ?: 30,
@@ -107,7 +109,7 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
 
     suspend fun update(block: (Profile) -> Profile) {
         dataStore.edit { p ->
-            val n = block(p.toProfile())
+            val n = ProfileBounds.coerce(block(p.toProfile()))
             p[K.onboarded] = n.onboarded
             p[K.name] = n.name
             p[K.goal] = n.goalMinutes

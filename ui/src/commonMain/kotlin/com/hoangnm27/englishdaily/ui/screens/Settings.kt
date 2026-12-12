@@ -91,6 +91,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ai.AiStatus
 import com.hoangnm27.englishdaily.data.Profile
+import com.hoangnm27.englishdaily.data.SPEECH_RATE_MAX
+import com.hoangnm27.englishdaily.data.SPEECH_RATE_MIN
 import com.hoangnm27.englishdaily.data.Tracks
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.Screen
@@ -309,7 +311,7 @@ fun SettingsScreen(back: () -> Unit, go: (String) -> Unit, extras: SettingsExtra
         SettingsSheet.RATE -> SettingsSheetFrame("Tốc độ đọc", ::closeSheet) {
             var v by remember { mutableFloatStateOf(p.speechRate) }
             Text("Tốc độ đọc: ${rateSummary(v)}", style = MaterialTheme.typography.titleMedium)
-            Slider(v, { v = (it * 20).toInt() / 20f }, valueRange = 0.5f..1.3f, onValueChangeFinished = { upd { it.copy(speechRate = v) } })
+            Slider(v, { v = (it * 20).toInt() / 20f }, valueRange = SPEECH_RATE_MIN..SPEECH_RATE_MAX, onValueChangeFinished = { upd { it.copy(speechRate = v) } })
             TextButton(onClick = { app.tts.speak("Hello! Let's practise English together today.") }) { Text("Nghe thử") }
         }
         SettingsSheet.HESITATION -> SettingsSheetFrame("Ngưỡng ngập ngừng", ::closeSheet) {
