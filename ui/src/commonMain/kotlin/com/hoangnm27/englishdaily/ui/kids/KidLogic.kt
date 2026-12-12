@@ -81,6 +81,16 @@ internal const val KID_GRANT_MIN = 15
 internal fun kidGrantedBonus(currentBonusToday: Int, usedMin: Int, limitMin: Int): Int =
     maxOf(currentBonusToday, usedMin - limitMin) + KID_GRANT_MIN
 
+/**
+ * Left edge of the bubble in lane [lane] of [lanes] in an arena [arenaWidth] wide: centred in its lane, then kept inside the
+ * arena (a lane narrower than the bubble would push it past the edge).
+ */
+internal fun bubbleX(arenaWidth: Dp, lanes: Int, lane: Int, size: Dp): Dp {
+    val laneW = arenaWidth / lanes.coerceAtLeast(1)
+    val x = laneW * lane + (laneW - size) / 2
+    return x.coerceIn(0.dp, maxOf(0.dp, arenaWidth - size))
+}
+
 /** The emoji at the start of the home time bar: a sun by day, a crescent moon while the night scheme shows. */
 internal fun kidTimeIcon(night: Boolean): String = if (night) "1F319" else "1F31E"
 

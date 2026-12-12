@@ -4,6 +4,7 @@ import com.hoangnm27.englishdaily.ui.kids.kidTimeIcon
 import com.hoangnm27.englishdaily.core.VoiceOption
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.ui.kids.confettiDots
+import com.hoangnm27.englishdaily.ui.kids.bubbleX
 import com.hoangnm27.englishdaily.ui.kids.kidGrantedBonus
 import com.hoangnm27.englishdaily.ui.kids.kidLiveSeconds
 import com.hoangnm27.englishdaily.ui.kids.kidLocked
@@ -95,6 +96,23 @@ class KidsLogicTest {
         assertEquals(false, kidLocked(false, 500, 0, 0))
         // an exact boundary with a bonus
         assertEquals(true, kidLocked(false, 25, limit, 15))
+    }
+
+    @Test fun bubblesStayInsideTheArenaWhateverTheLaneCount() {
+        val size = 110.dp
+        listOf(300.dp, 340.dp, 420.dp, 800.dp).forEach { w ->
+            listOf(3, 4).forEach { n ->
+                for (lane in 0 until n) {
+                    val x = bubbleX(w, n, lane, size)
+                    assertTrue(x >= 0.dp, "x >= 0 at width $w, $n lanes, lane $lane")
+                    assertTrue(x + size <= w, "right edge inside at width $w, $n lanes, lane $lane")
+                }
+            }
+        }
+        // lanes wide enough for the bubble keep it centred in its lane
+        assertEquals(15.dp, bubbleX(420.dp, 3, 0, size))
+        // an arena narrower than the bubble puts it at 0
+        assertEquals(0.dp, bubbleX(90.dp, 3, 2, size))
     }
 
     private class FakeSpeaker : Speaker {

@@ -89,4 +89,30 @@ class PolishSourceTest {
         // the tip of a sound never breaks an IPA token
         assertTrue("softWrap = false" in body("screens/Pronunciation.kt", "private fun IpaTipText("))
     }
+
+    @Test fun kidsLayoutOfC7() {
+        val acts = text("kids/KidActivities.kt")
+        // Trước/Tiếp sit in a bottom bar under the scrolling column on every paged screen
+        listOf("fun KidWordsScreen(", "fun KidStoryReader(", "fun KidPhrasesScreen(").forEach { fn ->
+            val b = body("kids/KidActivities.kt", fn)
+            val bar = b.indexOf("KidNavButtons(")
+            assertTrue("$fn has no nav bar", bar > 0)
+            assertTrue("$fn: the nav bar is inside the scrolling column", b.substring(bar).count { it == '}' } >= 2 && "verticalScroll" in b.substring(0, bar))
+            assertTrue("$fn: scrolling column takes the room above the bar", "Modifier.weight(1f).fillMaxWidth().verticalScroll" in b)
+        }
+        // one hear row of two same-size buttons, on a centred row
+        assertTrue("size = 52" !in acts)
+        assertTrue("spacedBy(16.dp, Alignment.CenterHorizontally)" in body("kids/KidActivities.kt", "internal fun KidHearRow("))
+        assertTrue("KidHearRow(w.en)" in acts && "KidHearRow(ph.en)" in acts)
+        // the sticker book explains itself while empty
+        assertTrue("Xong một hoạt động để nhận nhãn dán" in acts && "if (owned.isEmpty())" in acts)
+        // the phonics letters are centred
+        assertTrue("Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {\n            sounds.forEachIndexed" in acts.replace("\r", ""))
+        // grid tiles of one row share a height
+        assertTrue("minLines = 2, maxLines = 2" in acts && "minLines = 3" in acts)
+        // the bubble arena is the kids surfaceVariant and bubbles are clamped
+        val games = text("kids/KidGames.kt")
+        assertTrue("background(MaterialTheme.colorScheme.surfaceVariant)" in body("kids/KidGames.kt", "fun KidBubbleGame("))
+        assertTrue("bubbleX(maxWidth, n, i, size)" in games)
+    }
 }
