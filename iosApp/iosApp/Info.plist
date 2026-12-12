@@ -14,6 +14,15 @@
   <key>LSRequiresIPhoneOS</key><true/>
   <key>UILaunchScreen</key><dict/>
   <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+  <key>UISupportedInterfaceOrientations~ipad</key><array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+  <key>UIApplicationSceneManifest</key><dict>
+    <key>UIApplicationSupportsMultipleScenes</key><false/>
+  </dict>
   <key>CADisableMinimumFrameDurationOnPhone</key><true/>
   <key>NSMicrophoneUsageDescription</key><string>Micro dùng để bạn luyện nói: app nghe câu trả lời tiếng Anh và chấm độ rõ. Giọng nói không gửi đi đâu khi máy nhận được offline.</string>
   <key>NSSpeechRecognitionUsageDescription</key><string>Nhận giọng nói để biết bạn vừa nói câu tiếng Anh nào và chấm điểm.</string>

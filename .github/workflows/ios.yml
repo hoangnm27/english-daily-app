@@ -3,6 +3,7 @@ name: iOS
 on:
   push:
     branches: [main, 'feat/ios-**']
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -11,6 +12,8 @@ concurrency:
 
 jobs:
   ios:
+    # A feat/ios-* branch runs once, on push (its IPA comes from that run); any other branch once, on its pull request.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'feat/ios-')
     runs-on: macos-15
     timeout-minutes: 75
     steps:
@@ -63,6 +66,30 @@ jobs:
           xcrun simctl io "$UDID" screenshot screen-onboarding.png
           tail -30 launch.log
           grep -E "BIKID ready content=13 home=0" launch.log
+      - name: Smoke test in iPad simulator
+        run: |
+          xcrun simctl shutdown all || true
+          read -r UDID NAME < <(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']
+          def ver(k):
+              m = re.search(r'iOS-(\d+)-(\d+)', k)
+              return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+          pads = [(ver(k), x['name'].startswith('iPad Air'), x['udid'], x['name']) for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPad')]
+          pads.sort(key=lambda p: (p[0], p[1]))
+          print(pads[-1][2], pads[-1][3])
+          ")
+          echo "iPad simulator: $NAME ($UDID)"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/dd/Build/Products -path '*iphonesimulator*' -name 'BiKid.app' | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          (xcrun simctl launch --console-pty "$UDID" com.hoangnm27.bikid > launch-ipad.log 2>&1 &)
+          for i in $(seq 1 45); do grep -q "BIKID ready" launch-ipad.log && break; sleep 2; done
+          sleep 4
+          xcrun simctl io "$UDID" screenshot screen-ipad-onboarding.png
+          tail -30 launch-ipad.log
+          grep -E "BIKID ready content=13 home=0" launch-ipad.log
       - name: Device build and unsigned IPA
         run: |
           set -o pipefail
@@ -87,6 +114,8 @@ jobs:
             out/*.ipa
             out/*.dSYM
             screen-onboarding.png
+            screen-ipad-onboarding.png
             launch.log
+            launch-ipad.log
             build-sim.log
             build-dev.log
