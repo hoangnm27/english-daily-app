@@ -82,6 +82,7 @@ import com.hoangnm27.englishdaily.ui.theme.KidSun
 import com.hoangnm27.englishdaily.ui.theme.KidTeal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 private val band @Composable get() = LocalApp.current.profile.age.band
 private val young @Composable get() = LocalApp.current.profile.age == AgeGroup.KID_3_5
@@ -123,7 +124,7 @@ private fun SayIt(target: String, onPass: () -> Unit) {
                 Icon(if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord, null)
                 Text(if (recording) " Xong" else " Bé nói")
             }
-            if (has) OutlinedButton(onClick = { rec.play() }) { Icon(Icons.Filled.PlayArrow, null); Text(" Nghe bé") }
+            if (has) OutlinedButton(colors = appOutlinedColors(), onClick = { rec.play() }) { Icon(Icons.Filled.PlayArrow, null); Text(" Nghe bé") }
         }
     } else {
         val listener = rememberListener()
@@ -198,7 +199,7 @@ fun KidWordsScreen(topicId: String, back: () -> Unit) {
         }
         SayIt(w.en) { scope.launch { app.progress.logSpeech("kid", w.en, "", 100, 0) } }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(16.dp)) {
-            OutlinedButton(enabled = i > 0, onClick = { i-- }) { Text("Trước", fontSize = 18.sp) }
+            OutlinedButton(colors = appOutlinedColors(), enabled = i > 0, onClick = { i-- }) { Text("Trước", fontSize = 18.sp) }
             Button(onClick = { i = (i + 1) % topic.words.size }) { Text("Tiếp", fontSize = 18.sp) }
         }
     }
@@ -332,7 +333,7 @@ fun KidStoryReader(id: String, back: () -> Unit) {
         }
         Text("${minOf(page + 1, last)} / $last", style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
-            OutlinedButton(enabled = page > 0, onClick = { auto = false; app.tts.stop(); page-- }) { Text("Trước", fontSize = 18.sp) }
+            OutlinedButton(colors = appOutlinedColors(), enabled = page > 0, onClick = { auto = false; app.tts.stop(); page-- }) { Text("Trước", fontSize = 18.sp) }
             if (page < s.pages.size) HearButton(s.pages[page], slow = isYoung, size = 56, turtle = false)
             Button(enabled = page < last, onClick = { auto = false; app.tts.stop(); page++ }) { Text("Tiếp", fontSize = 18.sp) }
         }
@@ -602,7 +603,7 @@ fun KidPhrasesScreen(back: () -> Unit) {
             if (passed == 5) scope.launch { app.awardSticker("phrases")?.let(reward) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(16.dp)) {
-            OutlinedButton(enabled = i > 0, onClick = { i-- }) { Text("Trước", fontSize = 18.sp) }
+            OutlinedButton(colors = appOutlinedColors(), enabled = i > 0, onClick = { i-- }) { Text("Trước", fontSize = 18.sp) }
             Button(onClick = { i = (i + 1) % list.size }) { Text("Tiếp", fontSize = 18.sp) }
         }
     }

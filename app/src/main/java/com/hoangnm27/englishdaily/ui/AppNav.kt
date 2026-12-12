@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.InsertChart
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -62,7 +62,7 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 
 private val tabs = listOf(
     Tab("home", "Hôm nay", Icons.Filled.Home),
-    Tab("learn", "Lộ trình", Icons.Filled.MenuBook),
+    Tab("learn", "Lộ trình", Icons.AutoMirrored.Filled.MenuBook),
     Tab("practice", "Luyện tập", Icons.Filled.RecordVoiceOver),
     Tab("progress", "Tiến bộ", Icons.Filled.InsertChart),
 )

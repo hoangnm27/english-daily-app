@@ -180,6 +180,13 @@ fun StepProgress(current: Int, total: Int, modifier: Modifier = Modifier, onPrev
 /** "n / N" for the item at 0-based [current]: the first item reads "1 / N", never "0 / N". */
 fun stepLabel(current: Int, total: Int): String = "${(current + 1).coerceIn(if (total == 0) 0 else 1, total)} / $total"
 
+/**
+ * Colours for an outlined button with its label in the primary colour. Material 3 1.4 changed the default label colour
+ * of outlined buttons to onSurfaceVariant; the app keeps primary so the buttons look as they did before.
+ */
+@Composable
+fun appOutlinedColors() = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+
 /** One answer option of a multiple-choice question. state: null = not answered, true = correct, false = wrong choice. */
 @Composable
 fun OptionButton(text: String, state: Boolean?, enabled: Boolean, selected: Boolean = false, onClick: () -> Unit) {
@@ -198,7 +205,7 @@ fun OptionButton(text: String, state: Boolean?, enabled: Boolean, selected: Bool
         border = BorderStroke(if (selected || state != null) 2.dp else 1.5.dp, border),
         shape = RoundedCornerShape(14.dp),
         colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = bg, disabledContainerColor = bg,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface),
+            contentColor = MaterialTheme.colorScheme.primary, disabledContentColor = MaterialTheme.colorScheme.onSurface),
     ) { Text(text, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), textAlign = TextAlign.Start) }
 }
 
@@ -256,7 +263,7 @@ fun SpeakButton(icon: ImageVector = Icons.AutoMirrored.Filled.VolumeUp, label: S
     if (label == null) {
         IconButton(onClick = onClick) { Icon(icon, "Nghe") }
     } else {
-        OutlinedButton(onClick = onClick, shape = RoundedCornerShape(50)) {
+        OutlinedButton(colors = appOutlinedColors(), onClick = onClick, shape = RoundedCornerShape(50)) {
             Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(label)
         }
     }

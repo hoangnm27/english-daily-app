@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.LibraryBooks
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +42,7 @@ import com.hoangnm27.englishdaily.data.Pillar
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.theme.pillarColor
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 // ======================= LEARN (roadmap) =======================
 
@@ -115,8 +116,8 @@ fun LearnScreen(go: (String) -> Unit) {
                 gl.count { it.practiceId in ids }, gl.size) { go("global") }
         }
         item {
-            OutlinedButton(onClick = { go("sources") }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Filled.LibraryBooks, null); Spacer(Modifier.width(8.dp)); Text("Nguồn học gốc trong video")
+            OutlinedButton(colors = appOutlinedColors(), onClick = { go("sources") }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.AutoMirrored.Filled.LibraryBooks, null); Spacer(Modifier.width(8.dp)); Text("Nguồn học gốc trong video")
             }
         }
     }

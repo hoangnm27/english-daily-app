@@ -46,6 +46,7 @@ import com.hoangnm27.englishdaily.ui.theme.Bad
 import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.theme.RetroTeal
 import kotlinx.coroutines.launch
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 private val countryVi = mapOf(
     "UK" to "Anh", "USA" to "Mỹ", "Australia" to "Úc", "Ireland" to "Ireland", "India" to "Ấn Độ",
@@ -175,7 +176,7 @@ private fun GuessTab() {
                     c == picked -> Bad
                     else -> null
                 }
-                OutlinedButton(onClick = {
+                OutlinedButton(colors = appOutlinedColors(), onClick = {
                     if (picked == null) { picked = c; done++; if (c == s.country) right++ }
                 }) { Text(countryNameVi(c), color = color ?: MaterialTheme.colorScheme.primary, fontWeight = if (color != null) FontWeight.Bold else null) }
             }

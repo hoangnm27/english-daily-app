@@ -90,6 +90,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 /** Practice sentences grouped by the sounds Vietnamese speakers find hardest. */
 private val LAB_SETS = listOf(
@@ -295,8 +296,8 @@ private fun SentenceLab() {
         }
         Text("/$ipa/", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-            OutlinedButton(onClick = { app.tts.speak(text) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Text(" Mẫu") }
-            OutlinedButton(onClick = { app.tts.speak(text, slow = true) }) { Text("Chậm") }
+            OutlinedButton(colors = appOutlinedColors(), onClick = { app.tts.speak(text) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Text(" Mẫu") }
+            OutlinedButton(colors = appOutlinedColors(), onClick = { app.tts.speak(text, slow = true) }) { Text("Chậm") }
             if (custom.isBlank()) TextButton(onClick = { idx++ }) { Text("Câu khác") }
         }
     }
@@ -363,7 +364,7 @@ private fun SentenceLab() {
                     Text("Độ chuẩn từng âm", style = MaterialTheme.typography.titleMedium)
                     Text("Bấm vào một từ để xem từng âm", style = MaterialTheme.typography.bodySmall)
                 }
-                OutlinedButton(onClick = { playMine() }) { Icon(Icons.Filled.PlayArrow, null); Text(" Giọng mình") }
+                OutlinedButton(colors = appOutlinedColors(), onClick = { playMine() }) { Icon(Icons.Filled.PlayArrow, null); Text(" Giọng mình") }
             }
             val onSurface = MaterialTheme.colorScheme.onSurface
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 10.dp)) {
@@ -543,7 +544,7 @@ private fun PairLab() {
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { i++ }) { Text("Cặp tiếp theo") }
+        OutlinedButton(colors = appOutlinedColors(), onClick = { i++ }) { Text("Cặp tiếp theo") }
         TextButton(onClick = { i = (i + PAIRS.size - 1) % PAIRS.size }) { Text("Cặp trước") }
     }
     Text("Cặp ${i % PAIRS.size + 1}/${PAIRS.size}", style = MaterialTheme.typography.labelSmall)
