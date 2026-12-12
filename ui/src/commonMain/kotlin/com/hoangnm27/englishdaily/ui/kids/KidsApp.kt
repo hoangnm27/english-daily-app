@@ -129,14 +129,17 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     val nav = rememberNavController()
     val kid = app.profile
     val prefsState by app.prefs.profile.collectAsState(initial = null)
-    val log by app.progress.todayLog.collectAsState(initial = null)
+    // todayLog fixes its day when collected: the day is read again with the clock below, so a phone that slept past
+    // midnight (a timer does not count sleep) shows the new day's time within 15 seconds of waking.
+    var day by remember { mutableLongStateOf(today()) }
+    val log by remember(day) { app.progress.todayLog }.collectAsState(initial = null)
     var reward by remember { mutableStateOf<String?>(null) }
     var now by remember { mutableLongStateOf(app.platform.uptimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(15_000); now = app.platform.uptimeMillis() } }
+    LaunchedEffect(Unit) { while (true) { delay(15_000); now = app.platform.uptimeMillis(); day = today() } }
     val clock = LocalStudyClock.current
     val usedMin = kidUsedMinutes(log?.seconds ?: 0, kidLiveSeconds(clock?.resumedAt ?: 0L, now))
     val p = prefsState
-    val bonus = if (p != null && p.bonusDay == today()) p.bonusMinutes else 0
+    val bonus = if (p != null && p.bonusDay == day) p.bonusMinutes else 0
     val timeUp = kid.dailyLimitMin > 0 && usedMin >= kid.dailyLimitMin + bonus
 
     androidx.compose.runtime.CompositionLocalProvider(LocalReward provides { s -> reward = s }) {

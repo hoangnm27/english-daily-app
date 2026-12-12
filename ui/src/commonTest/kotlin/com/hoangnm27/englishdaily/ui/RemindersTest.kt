@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ui
 
 import com.hoangnm27.englishdaily.data.DayLog
+import com.hoangnm27.englishdaily.data.Profile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -70,5 +71,27 @@ class RemindersTest {
         assertEquals("Giữ chuỗi 3 ngày nhé - 30 phút hôm nay đang chờ.", reminderBody(3, first = true))
         assertEquals("Đến giờ luyện tiếng Anh 30 phút rồi.", reminderBody(0, first = true))
         assertEquals("Đến giờ luyện tiếng Anh 30 phút rồi.", reminderBody(3, first = false))
+    }
+
+    private val prof = Profile(reminderOn = true, reminderHour = 20, reminderMinute = 0, onboarded = true)
+
+    @Test fun moreXpOnceStudiedDoesNotChangeTheKey() {
+        assertEquals(reminderKey(prof, false, 20), reminderKey(prof, false, 55))
+        assertEquals(reminderKey(prof, false, 0), reminderKey(prof, false, 19))
+    }
+
+    @Test fun reachingTwentyXpChangesTheKey() {
+        assertEquals(false, reminderKey(prof, false, 19) == reminderKey(prof, false, 20))
+    }
+
+    @Test fun theSettingsThatDecideTheScheduleChangeTheKey() {
+        val base = reminderKey(prof, false, 0)
+        assertEquals(false, base == reminderKey(prof.copy(reminderOn = false), false, 0))
+        assertEquals(false, base == reminderKey(prof.copy(reminderHour = 21), false, 0))
+        assertEquals(false, base == reminderKey(prof.copy(reminderMinute = 5), false, 0))
+        assertEquals(false, base == reminderKey(prof.copy(onboarded = false), false, 0))
+        assertEquals(false, base == reminderKey(prof, true, 0))
+        // Anything else in the profile (the name, the level) leaves it alone.
+        assertEquals(base, reminderKey(prof.copy(name = "Lan", level = "B1"), false, 0))
     }
 }

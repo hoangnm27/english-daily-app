@@ -31,7 +31,10 @@ import com.hoangnm27.englishdaily.ui.screens.SettingsGroup
 import com.hoangnm27.englishdaily.ui.screens.SettingsRow
 import com.hoangnm27.englishdaily.ui.screens.SwitchRow
 import com.hoangnm27.englishdaily.ui.screens.reminderTime
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
@@ -121,15 +124,19 @@ fun iosSettingsExtras(): SettingsExtras {
             launchers.export = {
                 scope.launch {
                     val tmp = NSTemporaryDirectory() + "bikid-backup-" + backupStamp() + ".json"
-                    val message = runCatching {
-                        val text = app.backup.export(app.platform.versionName)
-                        val summary = BackupFile.parse(text, Int.MAX_VALUE).getOrThrow().summaryVi()
-                        val url = NSURL.fileURLWithPath(tmp)
-                        check(IosFilePicker.write(text, url)) { "không ghi được file tạm" }
-                        // Saved: say so. Cancelled or swiped away: say nothing.
-                        if (IosFilePicker.export(url)) "Đã xuất: $summary" else ""
-                    }.getOrElse { "Không xuất được: ${it.message}" }
-                    IosStorage.delete(tmp)
+                    val message = try {
+                        runCatching {
+                            val text = app.backup.export(app.platform.versionName)
+                            val summary = BackupFile.parse(text, Int.MAX_VALUE).getOrThrow().summaryVi()
+                            val url = NSURL.fileURLWithPath(tmp)
+                            check(IosFilePicker.write(text, url)) { "không ghi được file tạm" }
+                            // Saved: say so. Cancelled or swiped away: say nothing.
+                            if (IosFilePicker.export(url)) "Đã xuất: $summary" else ""
+                        }.getOrElse { if (it is CancellationException) throw it else "Không xuất được: ${it.message}" }
+                    } finally {
+                        // Also when the screen is left while the picker is open and this coroutine is cancelled.
+                        withContext(NonCancellable) { IosStorage.delete(tmp) }
+                    }
                     if (message.isNotEmpty()) host.say(message)
                 }
             }

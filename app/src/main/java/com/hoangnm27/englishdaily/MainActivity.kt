@@ -39,20 +39,15 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private var ticker: Job? = null
     private var switching = false
-    private var pausing = false
+    // The latest save the clock started, so the widget refresh on pause can wait for it.
+    private var lastSave: Job? = null
     private fun now() = android.os.SystemClock.elapsedRealtime()
 
     // Study time: counted from resume to pause and saved every minute, to the container (profile) it belongs to.
-    // The kids' daily limit reads it through LocalStudyClock. The widget is refreshed after the save on pause.
+    // The kids' daily limit reads it through LocalStudyClock. The widget is refreshed on pause, after any save.
     // Adults: time without a touch, key press or audio for 5 minutes stops counting. Kids: real time in front, for the daily limit.
     private val clock = SessionClock<AppContainer>(
-        { c, sec ->
-            val refreshWidget = pausing
-            c.scope.launch {
-                c.progress.addSeconds(sec)
-                if (refreshWidget) BikidWidget.refresh(applicationContext)
-            }
-        },
+        { c, sec -> lastSave = c.scope.launch { c.progress.addSeconds(sec) } },
         { c -> if (c.profile.age.isKid) null else SessionClock.IDLE_MS },
     )
     private val studyActivity: () -> Unit = { clock.activity(now()) }
@@ -141,9 +136,14 @@ class MainActivity : ComponentActivity() {
         ticker?.cancel()
         ticker = null
         app.container.tts.stop()
-        pausing = true
+        lastSave = null
         clock.pause(now())
-        pausing = false
+        // Always refresh the widget on pause, after the save that the pause started (a flush of 0 seconds saves nothing).
+        val save = lastSave
+        app.appScope.launch {
+            save?.join()
+            BikidWidget.refresh(applicationContext)
+        }
     }
 }
 

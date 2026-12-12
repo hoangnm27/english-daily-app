@@ -18,6 +18,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSDateComponents
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionSound
@@ -109,6 +111,8 @@ object IosReminders {
         days.forEachIndexed { i, epochDay ->
             val date = LocalDate.fromEpochDays(epochDay)
             val parts = NSDateComponents().apply {
+                // The date is the Gregorian one whatever calendar the phone uses (Buddhist, Japanese, ...).
+                calendar = NSCalendar.calendarWithIdentifier(NSCalendarIdentifierGregorian)
                 year = date.year.toLong(); month = date.month.number.toLong(); day = date.day.toLong()
                 this.hour = hour.toLong(); this.minute = minute.toLong()
             }
@@ -154,9 +158,6 @@ class IosReminderScheduler(scope: CoroutineScope) {
     }
 
     fun update(i: ReminderInputs) { inputs = i; kick.trySend(Unit) }
-
-    /** The app became active: the permission or the time may have changed. */
-    fun poke() { kick.trySend(Unit) }
 
     private suspend fun run(i: ReminderInputs) {
         when (reminderAction(IosReminders.status(), i.on, i.onboarded, i.isKid)) {

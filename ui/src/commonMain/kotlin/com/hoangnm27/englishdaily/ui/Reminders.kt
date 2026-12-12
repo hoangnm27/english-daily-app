@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ui
 
 import com.hoangnm27.englishdaily.data.DayLog
+import com.hoangnm27.englishdaily.data.Profile
 
 // The rules of the daily reminder that do not depend on the platform. Android's worker (notify/Reminder.kt) applies the
 // same rules at fire time; iOS cannot run code at fire time, so it schedules a week of one-shot notifications ahead.
@@ -38,6 +39,22 @@ fun reminderAction(status: NotifStatus, on: Boolean, onboarded: Boolean, isKid: 
         NotifStatus.Authorized -> ReminderAction.Schedule
     }
 }
+
+/**
+ * What decides the scheduled reminders. Today's XP matters only as "reached [REMINDER_XP] or not", so earning more XP
+ * (or the minute passing) does not change the key and nothing is rescheduled.
+ */
+data class ReminderKey(
+    val on: Boolean,
+    val hour: Int,
+    val minute: Int,
+    val onboarded: Boolean,
+    val isKid: Boolean,
+    val studiedToday: Boolean,
+)
+
+fun reminderKey(p: Profile, isKid: Boolean, xpToday: Int) =
+    ReminderKey(p.reminderOn, p.reminderHour, p.reminderMinute, p.onboarded, isKid, xpToday >= REMINDER_XP)
 
 /**
  * The epoch days to schedule: [today] and the six after it, but not [today] when the learner already earned
