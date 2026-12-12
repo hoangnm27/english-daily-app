@@ -56,11 +56,20 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
         val voice = stringPreferencesKey("voice")
         val highPitch = booleanPreferencesKey("high_pitch")
         val tracks = stringPreferencesKey("tracks")
+        /** UI state, not part of [Profile] and so not in backups: the epoch day the error review was last finished. */
+        val errorsReviewedDay = longPreferencesKey("errors_reviewed_day")
     }
 
     val profile: Flow<Profile> = dataStore.data.map { it.toProfile() }
 
     suspend fun current(): Profile = profile.first()
+
+    /** The epoch day the error-review drill was last finished; 0 = never. Kept outside [Profile], so backups skip it. */
+    val errorsReviewedDay: Flow<Long> = dataStore.data.map { it[K.errorsReviewedDay] ?: 0L }
+
+    suspend fun setErrorsReviewedDay(day: Long) {
+        dataStore.edit { it[K.errorsReviewedDay] = day }
+    }
 
     private fun Preferences.toProfile() = Profile(
         onboarded = this[K.onboarded] ?: false,

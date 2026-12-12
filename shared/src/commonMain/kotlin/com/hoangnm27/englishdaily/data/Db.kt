@@ -124,6 +124,7 @@ interface AppDao {
     // speech
     @Insert suspend fun insertAttempt(a: SpeechAttempt)
     @Query("SELECT * FROM SpeechAttempt ORDER BY at DESC LIMIT :n") fun recentAttempts(n: Int): Flow<List<SpeechAttempt>>
+    @Query("SELECT * FROM SpeechAttempt WHERE at >= :since ORDER BY at DESC") fun attemptsSince(since: Long): Flow<List<SpeechAttempt>>
 
     // level tests
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertTest(t: LevelTest)

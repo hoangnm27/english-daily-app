@@ -6,13 +6,19 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /** The epoch day, in [zone], of a moment given in epoch milliseconds. */
 fun epochDayOf(millis: Long, zone: TimeZone = TimeZone.currentSystemDefault()): Long =
     Instant.fromEpochMilliseconds(millis).toLocalDateTime(zone).date.toEpochDays()
+
+/** The first millisecond of epoch day [day] in [zone]. */
+fun dayStartMillis(day: Long, zone: TimeZone = TimeZone.currentSystemDefault()): Long =
+    LocalDate.fromEpochDays(day).atStartOfDayIn(zone).toEpochMilliseconds()
 
 /** Today as an epoch day, in the phone's time zone. */
 fun today(zone: TimeZone = TimeZone.currentSystemDefault(), now: Long = nowMillis()): Long = epochDayOf(now, zone)
@@ -175,6 +181,9 @@ class ProgressRepository(
 
     suspend fun logSpeech(kind: String, target: String, heard: String, score: Int, latencyMs: Long) =
         dao.insertAttempt(SpeechAttempt(kind = kind, target = target, heard = heard, score = score, latencyMs = latencyMs))
+
+    /** Every speech attempt at or after [since] (epoch milliseconds), newest first. */
+    fun attemptsSince(since: Long): Flow<List<SpeechAttempt>> = dao.attemptsSince(since)
 
     suspend fun saveTest(t: LevelTest) = dao.insertTest(t)
     suspend fun lastTest() = dao.lastTest()
