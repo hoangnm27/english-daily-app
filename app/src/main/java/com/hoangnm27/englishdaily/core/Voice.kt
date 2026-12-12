@@ -281,6 +281,9 @@ class Listener(private val context: Context) : SpeechListener {
     /** True when the phone's offline recognizer has no English pack (error 13), so speech goes to an online recognizer. */
     private val _onlineOnly = MutableStateFlow(false)
     override val onlineOnly: StateFlow<Boolean> = _onlineOnly.asStateFlow()
+    private val _missHint = MutableStateFlow(false)
+    override val missHint: StateFlow<Boolean> = _missHint.asStateFlow()
+    private var expectedNow: String? = null
 
     override fun available(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 
@@ -325,14 +328,6 @@ class Listener(private val context: Context) : SpeechListener {
         return r
     }
 
-    /** Asks the system to download the offline English speech model (Android 13+). */
-    fun downloadOfflineModel(): Boolean {
-        if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) return false
-        val r = cache.getOrPut(Mode.ON_DEVICE) { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }
-        r.triggerModelDownload(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US"))
-        return true
-    }
-
     /**
      * Must be called on the main thread. [expected] is the word or sentence the learner is asked to repeat,
      * if any: on Android 13+ it is passed to the recognizer as a hint so rare phrases ("scope creep") are
@@ -340,6 +335,8 @@ class Listener(private val context: Context) : SpeechListener {
      */
     override fun start(onResult: (SpeechResult) -> Unit, onFail: (String) -> Unit, expected: String?) {
         lastError = ""
+        _missHint.value = false
+        expectedNow = expected
         startedAt = SystemClock.elapsedRealtime()
         attempt(modes(), 0, onResult, onFail, expected, retried = false)
     }
@@ -386,6 +383,7 @@ class Listener(private val context: Context) : SpeechListener {
                     return
                 }
                 if (userError) preferred = mode
+                if (error == SpeechRecognizer.ERROR_NO_MATCH) noteMiss(mode, MissEnd.NoMatch)
                 lastError = errorText(error)
                 _state.value = if (userError && error != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) ListenState.IDLE else ListenState.ERROR
                 _level.value = 0f
@@ -403,18 +401,9 @@ class Listener(private val context: Context) : SpeechListener {
             }
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
-            if (mode == Mode.ON_DEVICE) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
-            if (Build.VERSION.SDK_INT >= 33 && !expected.isNullOrBlank()) {
-                putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, arrayListOf(expected))
-            }
-        }
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putAll(recognizerExtras(mode == Mode.ON_DEVICE, expected, Build.VERSION.SDK_INT))
+            .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
         r.startListening(intent)
     }
 
@@ -424,9 +413,14 @@ class Listener(private val context: Context) : SpeechListener {
         _level.value = 0f
         val latency = if (speechAt > 0) speechAt - startedAt else SystemClock.elapsedRealtime() - startedAt
         if (list.isEmpty()) {
+            noteMiss(mode, MissEnd.EmptyResults)
             lastError = "Không nghe rõ, thử lại nhé"
             onFail(lastError)
         } else onResult(SpeechResult(list.first(), list, latency))
+    }
+
+    private fun noteMiss(mode: Mode, end: MissEnd) {
+        _missHint.value = shortWordMiss(expectedNow, mode == Mode.ON_DEVICE, end, speechAt > 0)
     }
 
     override fun stop() { recognizer?.stopListening() }
@@ -450,7 +444,7 @@ class Listener(private val context: Context) : SpeechListener {
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Lỗi mạng khi nhận diện giọng nói"
         SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Micro đang bận, thử lại"
         SpeechRecognizer.ERROR_SERVER, ERROR_SERVER_DISCONNECTED -> "Dịch vụ nhận giọng nói bị ngắt ($e), bấm micro thử lại"
-        ERROR_LANGUAGE_UNAVAILABLE, ERROR_LANGUAGE_NOT_SUPPORTED -> "Máy chưa có gói nhận giọng tiếng Anh ($e): Cài đặt -> Tải gói nhận diện giọng nói offline"
+        ERROR_LANGUAGE_UNAVAILABLE, ERROR_LANGUAGE_NOT_SUPPORTED -> "Máy chưa có gói nhận giọng tiếng Anh ($e): Cài đặt -> Gói nhận giọng offline"
         else -> "Lỗi nhận diện giọng nói ($e)"
     }
 

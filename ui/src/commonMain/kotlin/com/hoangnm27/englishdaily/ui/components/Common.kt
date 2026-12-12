@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -89,6 +91,12 @@ val LocalApp = staticCompositionLocalOf<AppServices> { error("AppServices not pr
 val noAi: kotlinx.coroutines.flow.StateFlow<com.hoangnm27.englishdaily.ai.AiStatus> =
     kotlinx.coroutines.flow.MutableStateFlow(com.hoangnm27.englishdaily.ai.AiStatus.NeedDownload)
 
+/**
+ * Opens the adult Settings from inside a drill. Provided only by AppNav, so Kids mode (no adult Settings without the
+ * PIN) never shows the button that uses it.
+ */
+val LocalOpenSpeechSettings = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
+
 /** Makes another profile active and reopens the app on it. */
 val LocalProfileSwitcher = staticCompositionLocalOf<(Int) -> Unit> { {} }
 
@@ -115,8 +123,12 @@ fun Screen(
                 RetroStripes()
             }
         },
-        content = content,
-    )
+    ) { pad ->
+        // Full-width bar, content in a centred reading column on wide windows (same as before on phones).
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = com.hoangnm27.englishdaily.ui.ReadingMax).fillMaxSize()) { content(pad) }
+        }
+    }
 }
 
 /** Three thin bands in the brand tones (titanium red, bronze, teal): the retro signature under titles. */
@@ -348,6 +360,19 @@ fun MicButton(
             color = Bad,
             modifier = Modifier.padding(top = 4.dp).fillMaxWidth(),
         )
+        val missHint by listener.missHint.collectAsState()
+        val openSettings = LocalOpenSpeechSettings.current
+        if (missHint && openSettings != null && app.platform.canDownloadSpeechPack) Column(
+            Modifier.padding(top = 4.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                "Từ ngắn nhận qua mạng hay bị trượt. Tải gói nhận giọng offline để nhận chính xác hơn.",
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+            )
+            TextButton(onClick = openSettings) { Text("Mở Cài đặt") }
+        }
         // Typed fallback: when the mic fails or the learner cannot speak right now.
         var typing by remember { mutableStateOf(false) }
         var typed by remember { mutableStateOf("") }

@@ -50,7 +50,7 @@ class SettingsLayoutTest {
         val labels = listOf(
             "Hồ sơ người học và mã PIN", "\"Tên\"", "Mục tiêu mỗi ngày", "Cấp độ đang học", "Chưa chọn: app đang cho học mọi lĩnh vực",
             "TrackPicker(", "\"Anh\"", "\"Mỹ\"", "\"Nhiều nước\"", "Nghe thử", "VoicePicker(", "Mỗi câu một giọng khác nhau",
-            "Tốc độ đọc", "Tải gói nhận diện giọng nói offline (en-US)", "downloadOfflineModel()", "Máy không hỗ trợ tải gói offline",
+            "Tốc độ đọc", "Gói nhận giọng offline (en-US)", "SpeechPack(", "packText(st)",
             "Ngưỡng ngập ngừng", "Nhắc mỗi ngày", "TimePicker(", "reminderMinute = state.minute",
             "Theo máy", "\"Sáng\"", "\"Tối\"", "Thêm widget ra màn hình chính", "isRequestPinAppWidgetSupported",
             "AiStatusCard(", "Chạy AI bằng", "CPU nạp nhanh, GPU trả lời nhanh", "app.tutor.backend = b", "Xoá model AI",
