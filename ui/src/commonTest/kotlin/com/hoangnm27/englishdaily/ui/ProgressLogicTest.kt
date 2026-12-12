@@ -227,6 +227,13 @@ class ProgressLogicTest {
         assertEquals(-1, u.testDelta!!.rawDiff)
     }
 
+    @Test fun aLearnerWhoSkippedTheTestStillGetsACardThatOffersIt() {
+        val u = ui(tests = emptyList())!!
+        assertEquals("test/placement", u.levelAction.route)
+        assertEquals("Làm bài kiểm tra đầu vào", u.levelAction.label)
+        assertEquals("test/weekly", ui()!!.levelAction.route)
+    }
+
     @Test fun percentRoundsHalfAwayFromZeroOnBothSides() {
         listOf(0.4 to 0, 0.5 to 1, 0.6 to 1, 1.4 to 1, 1.5 to 2, 2.5 to 3, 12.0 to 12).forEach { (x, r) ->
             assertEquals(r, roundedPercent(x), "+$x")

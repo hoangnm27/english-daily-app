@@ -24,9 +24,9 @@ class SettingsLayoutTest {
     /** The Settings screen: its shared part and the Android rows, sheets and dialogs. */
     private val settingsText by lazy { read("screens/Settings.kt") + "\n" + read("screens/SettingsAndroid.kt") }
 
-    /** Route patterns registered with composable("..."), without the "?arg=" part. */
+    /** Route patterns registered with composable("...") or the screen("...") wrapper, without the "?arg=" part. */
     private val routes: Set<String> by lazy {
-        Regex("""composable\(\s*"([^"]+)"""").findAll(read("AppNav.kt") + read("AndroidRoutes.kt")).map { it.groupValues[1].substringBefore('?') }.toSet()
+        Regex("""(?:composable|screen)\(\s*"([^"]+)"""").findAll(read("AppNav.kt") + read("AndroidRoutes.kt")).map { it.groupValues[1].substringBefore('?') }.toSet()
     }
 
     @Test fun everyPracticeTileOpensARegisteredRoute() {
