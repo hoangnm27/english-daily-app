@@ -342,7 +342,7 @@ fun MicButton(
         )
         if (mic.blocked) MicBlockedNotice()
         if (onlineOnly) Text(
-            "Máy chưa có gói nhận giọng tiếng Anh offline nên đang nhận giọng qua mạng (chậm và hay lỗi khi sóng yếu). Khi có Wi-Fi: Cài đặt -> Tải gói nhận diện giọng nói offline.",
+            app.platform.onlineOnlyText,
             style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
             color = Bad,
@@ -411,7 +411,7 @@ fun MicBlockedNotice() {
     val app = LocalApp.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Text(
-            "Micro đang bị tắt cho app. Bật lại trong cài đặt Android: Quyền -> Micro -> Cho phép.",
+            app.platform.micBlockedText,
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Bad,
         )
         TextButton(onClick = { app.platform.openAppSettings() }) { Text("Mở cài đặt") }

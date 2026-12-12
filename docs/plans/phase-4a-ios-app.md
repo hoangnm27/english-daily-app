@@ -524,9 +524,23 @@ Result (2026-12-12, emulator Pixel 7 API 34, 3.13.0 and 3.14.0 on the same data,
 2. Add `iosApp/` and `ios.yml`. CI must be green, including the smoke.
 3. Install on the iPhone 11 and run device-check items 1-5 without speech.
 
+Result (2026-12-12, iPhone 11, iOS 27.2.1, sideloaded with Impactor and a free Apple ID; driven over go-ios and WebDriverAgent):
+
+- CI run 48914275305: shared UI tests on the simulator, simulator launch logs `BIKID ready content=13 home=0`, unsigned device IPA (27.6 MB).
+- Item 1: the app installs and opens on onboarding with the Bitter heading.
+- Item 2: name typed, track "Mua hàng, nhà cung cấp" chosen, all 50 placement questions answered or skipped, the speaking questions show the typed field with the iPhone note, result A1.
+- Item 3: grammar lesson with feedback and the exit dialog; vocab session of 5 words (review date 15/12); the "Nghe" button speaks through the built-in speaker (syslog: BiKid TextToSpeech audio queue started); a bundled accent clip plays (button turns into "Dừng", audio session active).
+- Item 4: Settings opens; the UK voice list shows male and female voices; theme Sáng applies and is kept; the rate shows "0,90x" with the phone's decimal comma; "Nhật ký lỗi" stays hidden while there is no crash, as on Android.
+- Item 5: after a kill and relaunch, Home keeps 11 minutes, streak 1, 40 XP and the finished vocab task.
+- AI tutor and Phòng phát âm are not shown in Luyện tập.
+- Found and fixed in the next build (`fix(ios)` commit): black bars under the status bar and home indicator (the SwiftUI host ignored only the keyboard safe area), the left-edge back swipe did not leave Settings in an automated swipe (PlatformBackHandler now uses the common BackHandler; to confirm by hand), and eight genderless "Giọng 1-8" UK voices (Eloquence and novelty voices are now filtered; inferred from the missing gender, to confirm on the phone).
+- The audio session is activated on the main thread (an AVAudioSession performance fault in the syslog); harmless, to move off the main thread later.
+- Evidence: `evidence/p4i1/`.
+
 ### I2
 
 1. Add the speech listener, recorder, audio session and permissions. Set `Features.speech = true`.
+   - Done in code (2026-12-12): `IosListener` (SFSpeechRecognizer en-US, on-device when supported, partial results, `contextualStrings`, AVAudioEngine tap with RMS level, latency to the first loud buffer, 2 s silence / 8 s no speech / 15 s cap), `IosRecorder` (m4a in Caches, AVAudioPlayer playback), `IosMic` (microphone then speech authorisation), a play-and-record session while listening, cancellation on audio interruptions and when the app resigns active. The mic-blocked and online-only notes moved behind `Platform` so iOS shows its own wording. The silence threshold (RMS 0.02) is a first guess to calibrate on the phone.
 2. CI, install, then the full device check. Record the results in this plan.
 
 ## Tests

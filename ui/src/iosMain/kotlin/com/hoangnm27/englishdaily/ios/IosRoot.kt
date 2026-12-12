@@ -1,0 +1,187 @@
+package com.hoangnm27.englishdaily.ios
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.ComposeUIViewController
+import com.hoangnm27.englishdaily.data.AppDb
+import com.hoangnm27.englishdaily.data.BackupRepository
+import com.hoangnm27.englishdaily.data.ContentRepository
+import com.hoangnm27.englishdaily.data.LearnerProfile
+import com.hoangnm27.englishdaily.data.Prefs
+import com.hoangnm27.englishdaily.data.PrefsStores
+import com.hoangnm27.englishdaily.data.ProfileStore
+import com.hoangnm27.englishdaily.data.ProgressRepository
+import com.hoangnm27.englishdaily.data.createAppDb
+import com.hoangnm27.englishdaily.ui.App
+import com.hoangnm27.englishdaily.ui.SessionClock
+import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
+import com.hoangnm27.englishdaily.ui.platform.AppServices
+import com.hoangnm27.englishdaily.ui.platform.Platform
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okio.Path.Companion.toPath
+import platform.AVFAudio.AVAudioSessionInterruptionNotification
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
+import platform.Foundation.NSProcessInfo
+import platform.UIKit.UIApplicationDidBecomeActiveNotification
+import platform.UIKit.UIApplicationWillResignActiveNotification
+import platform.UIKit.UIViewController
+
+/** The active profile's services on iPhone: its own database and settings, plus the shared voice and content. */
+class IosContainer(root: IosRootState, override val profile: LearnerProfile) : AppServices {
+    override val db: AppDb = createAppDb(IosStorage.dir + "/" + profile.dbName)
+    override val content: ContentRepository = root.content
+    override val prefs = Prefs(PrefsStores.get(IosStorage.dir, profile.prefsName))
+    override val progress = ProgressRepository(db.dao(), content, prefs)
+    override val backup = BackupRepository(db, prefs)
+    override val profiles: ProfileStore = root.profiles
+    override val tts = root.tts
+    override val audio = root.audio
+    override val ai = null
+    override val platform: Platform = root.platform
+    override val scope: CoroutineScope = root.scope
+}
+
+/** Services shared by every profile, the active container, profile switching, study time and messages. */
+class IosRootState {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val content = ContentRepository { IosStorage.bundleText(it) }
+    val profiles = ProfileStore((IosStorage.dir + "/profiles.json").toPath())
+    val tts = IosTts()
+    val audio = IosAudio()
+    val platform = IosPlatform(this)
+    val container = MutableStateFlow(IosContainer(this, profiles.state.value.active))
+    val message = MutableStateFlow<String?>(null)
+    private var messageJob: Job? = null
+
+    private val clock = SessionClock<IosContainer> { c, sec -> c.scope.launch { c.progress.addSeconds(sec) } }
+    private fun now(): Long = (NSProcessInfo.processInfo.systemUptime * 1000).toLong()
+    private var ticker: Job? = null
+
+    fun toast(text: String, long: Boolean) {
+        messageJob?.cancel()
+        message.value = text
+        messageJob = MainScope().launch { delay(if (long) 3500 else 2000); message.value = null }
+    }
+
+    /** Applies the Android MainActivity's study-time rules to the app becoming active and resigning. */
+    fun startClock() {
+        val center = NSNotificationCenter.defaultCenter
+        center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> resumed() }
+        center.addObserverForName(UIApplicationWillResignActiveNotification, null, NSOperationQueue.mainQueue) { _ -> paused() }
+        // A call or Siri takes the audio: stop listening and speaking; they restart only on the next tap.
+        center.addObserverForName(AVAudioSessionInterruptionNotification, null, NSOperationQueue.mainQueue) { _ ->
+            IosSpeech.cancelAll(); tts.stop(); audio.stop()
+        }
+        resumed()
+    }
+
+    private fun resumed() {
+        clock.resume(now(), container.value)
+        ticker?.cancel()
+        ticker = MainScope().launch { while (true) { delay(SessionClock.TICK_MS); clock.tick(now()) } }
+    }
+
+    private fun paused() {
+        ticker?.cancel()
+        IosSpeech.cancelAll()
+        clock.pause(now())
+        tts.stop()
+        audio.stop()
+    }
+
+    /** Makes [id] the active profile: the time so far goes to the profile being left, then a fresh composition. */
+    suspend fun switchProfile(id: Int) {
+        profiles.setActive(id)
+        val p = profiles.state.value.active
+        if (p.id == container.value.profile.id) return
+        tts.stop()
+        val next = IosContainer(this, p)
+        clock.switchTo(now(), next)
+        container.value = next
+    }
+
+    suspend fun deleteProfile(id: Int) {
+        val p = profiles.state.value.profiles.firstOrNull { it.id == id } ?: return
+        if (id == 1 || id == container.value.profile.id) return
+        profiles.remove(id)
+        listOf("", "-wal", "-shm").forEach { IosStorage.delete(IosStorage.dir + "/" + p.dbName + it) }
+        IosStorage.delete(IosStorage.dir + "/datastore/" + p.prefsName + ".preferences_pb")
+    }
+
+    /** Parses every content file, as the Android app does at start, and returns how many loaded. */
+    suspend fun warmUp(): Int = withContext(Dispatchers.Default) {
+        with(content) {
+            listOf({ grammar }, { vocab }, { listening }, { shadowing }, { speaking }, { ipa }, { sources }, { global },
+                { phrasebank }, { placement }, { accents }, { personas }, { kids })
+                .count { runCatching { it() }.onFailure { e -> println("BIKID content failed: $e") }.isSuccess }
+        }
+    }
+}
+
+@Composable
+fun IosRoot(root: IosRootState) {
+    val c by root.container.collectAsState()
+    val message by root.message.collectAsState()
+    LaunchedEffect(Unit) {
+        val n = root.warmUp()
+        // home=1: the learner has finished onboarding, so the app opens on Home; 0: it opens on onboarding.
+        val onboarded = runCatching { c.prefs.profile.first().onboarded }.getOrDefault(false)
+        println("BIKID ready content=$n home=${if (onboarded) 1 else 0}")
+    }
+    DisposableEffect(Unit) { root.startClock(); onDispose { } }
+    val switcher: (Int) -> Unit = { id -> root.scope.launch { root.switchProfile(id) } }
+    Box(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalProfileSwitcher provides switcher) {
+            // A new composition per profile: a fresh back stack, as the new activity gives on Android.
+            key(c.profile.id) { App(c) }
+        }
+        AnimatedVisibility(
+            message != null, enter = fadeIn(), exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp, start = 24.dp, end = 24.dp),
+        ) {
+            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.inverseSurface) {
+                Text(message.orEmpty(), color = MaterialTheme.colorScheme.inverseOnSurface, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+            }
+        }
+    }
+}
+
+/** Entry point called from Swift. */
+@OptIn(ExperimentalForeignApi::class)
+fun MainViewController(): UIViewController {
+    val root = IosRootState()
+    CrashHook.install(root.platform.versionName)
+    // Compose Multiplatform 1.11 turns the left-edge back swipe on by default; it pops the navigation back stack
+    // and reaches PlatformBackHandler, as Android's back gesture does.
+    return ComposeUIViewController { IosRoot(root) }
+}
