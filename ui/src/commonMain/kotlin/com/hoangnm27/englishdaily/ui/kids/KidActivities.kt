@@ -49,7 +49,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -169,7 +173,7 @@ fun KidTopicsScreen(back: () -> Unit, go: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         KidBar("Từ và tranh", back)
         LazyVerticalGrid(GridCells.Fixed(3), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(topics) { t ->
+            items(topics, key = { it.id }) { t ->
                 Column(
                     Modifier.aspectRatio(0.9f).clip(RoundedCornerShape(22.dp)).background(KidSun.copy(alpha = 0.18f)).kidClick("Mở ${t.titleVi}") { go("k/words/${t.id}") }.padding(8.dp),
                     // Top-aligned: the picture sits at the same height in every tile, whatever the title's line count.
@@ -290,12 +294,37 @@ fun KidListenGame(back: () -> Unit) {
 
 // ======================= STORIES =======================
 
+/** Where a story picture stands: still decoding, ready, or not there (a missing or bad file shows nothing, as before). */
+internal sealed interface StoryPic {
+    data object Loading : StoryPic
+    class Ready(val bitmap: androidx.compose.ui.graphics.ImageBitmap) : StoryPic
+    data object Missing : StoryPic
+}
+
+/**
+ * A story picture decoded on Dispatchers.Default, so a page turn or a scrolling list never waits on a WebP decode. While it
+ * decodes, a box of the same size holds the place ([modifier] fixes the size), so nothing jumps when the picture arrives.
+ */
 @Composable
-private fun storyImage(id: String, n: Int): androidx.compose.ui.graphics.ImageBitmap? {
+private fun StoryPicture(id: String, n: Int, contentScale: ContentScale, modifier: Modifier) {
     val platform = LocalApp.current.platform
     val path = storyImagePath(id, n)
-    // Decoded in the first frame: story pictures are small WebP files. A bad file gives null, as before.
-    return remember(path) { runCatching { platform.assetBytes(path)?.decodeToImageBitmap() }.getOrNull() }
+    val pic by produceState<StoryPic>(StoryPic.Loading, path) {
+        value = withContext(Dispatchers.Default) {
+            try {
+                platform.assetBytes(path)?.decodeToImageBitmap()?.let { StoryPic.Ready(it) } ?: StoryPic.Missing
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                StoryPic.Missing
+            }
+        }
+    }
+    when (val p = pic) {
+        StoryPic.Loading -> Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+        is StoryPic.Ready -> Image(p.bitmap, null, contentScale = contentScale, modifier = modifier)
+        StoryPic.Missing -> {}
+    }
 }
 
 /** The bundled picture of page [n] of story [id]; page 0 is the cover. */
@@ -310,9 +339,9 @@ fun KidStoriesScreen(back: () -> Unit, go: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         KidBar("Truyện tranh", back)
         LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(stories) { s ->
+            items(stories, key = { it.id }) { s ->
                 Column(Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).kidClick("Mở truyện ${s.title}") { go("k/story/${s.id}") }) {
-                    storyImage(s.id, 0)?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f)) }
+                    StoryPicture(s.id, 0, ContentScale.Crop, Modifier.fillMaxWidth().aspectRatio(1f))
                     Text(
                         (if ("kid:story:${s.id}" in read) Emoji.of("2705") + " " else "") + s.title,
                         // Two lines are always reserved, so the tiles of a row are the same height and the pictures line up.
@@ -349,9 +378,7 @@ fun KidStoryReader(id: String, back: () -> Unit) {
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar(s.title, back)
         if (page < s.pages.size) {
-            storyImage(s.id, page + 1)?.let {
-                Image(it, null, contentScale = ContentScale.Fit, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
-            }
+            StoryPicture(s.id, page + 1, ContentScale.Fit, Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
             Text(
                 s.pages[page], fontSize = if (isYoung) 26.sp else 22.sp, lineHeight = if (isYoung) 36.sp else 31.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp).kidClick("Nghe lại trang này", shape = RoundedCornerShape(12.dp)) { readPage(page) },
@@ -386,7 +413,7 @@ fun KidRhymesScreen(back: () -> Unit, go: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         KidBar("Đồng dao", back)
         LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(rhymes) { r ->
+            items(rhymes, key = { it.id }) { r ->
                 Column(
                     Modifier.clip(RoundedCornerShape(22.dp)).background(KidSky.copy(alpha = 0.14f)).kidClick("Mở bài ${r.title}") { go("k/rhyme/${r.id}") }.padding(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -661,7 +688,7 @@ fun KidStickersScreen(back: () -> Unit) {
         // Until the first one is earned the book says how to get it (above the grid, which fills the screen).
         if (owned.isEmpty()) Text(STICKER_HINT, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         LazyVerticalGrid(GridCells.Fixed(4), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-            items(app.content.kids.pack.stickers) { s ->
+            items(app.content.kids.pack.stickers, key = { it }) { s ->
                 Box(
                     Modifier.aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(if (s in owned) KidSun.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,

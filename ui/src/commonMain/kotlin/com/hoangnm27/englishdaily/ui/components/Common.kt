@@ -85,6 +85,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -656,13 +657,29 @@ fun rememberLevelFilter(): MutableState<String?> {
  */
 @Composable
 fun rememberToday(): Long {
-    val day by androidx.compose.runtime.produceState(com.hoangnm27.englishdaily.data.today()) {
+    var day by remember { androidx.compose.runtime.mutableLongStateOf(com.hoangnm27.englishdaily.data.today()) }
+    // Runs only while the screen is started: a phone in the pocket does not wake every minute, and the day is read at once when it starts.
+    LaunchedWhileStarted {
+        day = com.hoangnm27.englishdaily.data.today()
         while (true) {
             kotlinx.coroutines.delay(com.hoangnm27.englishdaily.data.millisToNextDay().coerceIn(1_000L, 60_000L))
-            value = com.hoangnm27.englishdaily.data.today()
+            day = com.hoangnm27.englishdaily.data.today()
         }
     }
     return day
+}
+
+/**
+ * Runs [block] while the lifecycle is at least STARTED: it starts again after each return to the front and is cancelled when
+ * the app goes to the background, so a polling loop never runs for an app nobody is looking at. [block] reads the clock first,
+ * so what it shows is current as soon as the app is back.
+ */
+@Composable
+fun LaunchedWhileStarted(key: Any? = Unit, block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) {
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, key) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED, block)
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

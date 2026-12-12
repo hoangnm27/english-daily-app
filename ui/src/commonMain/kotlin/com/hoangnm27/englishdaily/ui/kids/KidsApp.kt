@@ -69,6 +69,7 @@ import com.hoangnm27.englishdaily.data.AgeGroup
 import com.hoangnm27.englishdaily.data.Emoji
 import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ui.components.LaunchedWhileStarted
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.screens.Avatar
@@ -89,7 +90,7 @@ import kotlinx.coroutines.launch
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 /** Seconds of the current stretch in front, from the study clock's [resumedAt] (0 while the app is not in front). */
-internal fun kidLiveSeconds(resumedAt: Long, now: Long): Int = if (resumedAt > 0) ((now - resumedAt) / 1000).toInt() else 0
+internal fun kidLiveSeconds(resumedAt: Long, now: Long): Int = if (resumedAt > 0) ((now - resumedAt) / 1000).toInt().coerceAtLeast(0) else 0
 
 /** Minutes of today shown against the daily limit: what the clock has saved plus the stretch not yet saved. */
 internal fun kidUsedMinutes(savedSeconds: Int, liveSeconds: Int): Int = (savedSeconds + liveSeconds) / 60
@@ -145,7 +146,11 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     var reward by remember { mutableStateOf<String?>(null) }
     var parentUnlocked by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(app.platform.uptimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(15_000); now = app.platform.uptimeMillis(); day = today() } }
+    // The 15 second loop runs only while the app is started, and reads the clock and the day first when it starts again.
+    LaunchedWhileStarted {
+        now = app.platform.uptimeMillis(); day = today()
+        while (true) { delay(15_000); now = app.platform.uptimeMillis(); day = today() }
+    }
     val clock = LocalStudyClock.current
     val usedMin = kidUsedMinutes(log?.seconds ?: 0, kidLiveSeconds(clock?.resumedAt ?: 0L, now))
     val p = prefsState
@@ -259,7 +264,7 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
                 }
             }
             if (time != null) item(span = { GridItemSpan(columns) }) { KidTimeBar(time, rememberKidNight(p?.kidNight == true)) }
-            items(list) { t ->
+            items(list, key = { it.route }) { t ->
                 Column(
                     Modifier.heightIn(min = tileHeight).clip(RoundedCornerShape(28.dp)).background(t.color.copy(alpha = 0.16f))
                         .kidClick("Mở ${t.title}") { go(t.route) }

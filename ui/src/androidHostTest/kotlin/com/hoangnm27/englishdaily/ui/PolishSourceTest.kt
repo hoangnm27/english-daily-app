@@ -115,4 +115,32 @@ class PolishSourceTest {
         assertTrue("background(MaterialTheme.colorScheme.surfaceVariant)" in body("kids/KidGames.kt", "fun KidBubbleGame("))
         assertTrue("bubbleX(maxWidth, n, i, size)" in games)
     }
+
+    @Test fun d2KidsStoryPicturesDecodeOffTheMainThreadWithAPlaceholder() {
+        val acts = text("kids/KidActivities.kt")
+        val b = body("kids/KidActivities.kt", "private fun StoryPicture(")
+        assertTrue("produceState<StoryPic>(StoryPic.Loading" in b)
+        assertTrue("withContext(Dispatchers.Default)" in b)
+        assertTrue("StoryPic.Loading -> Box(modifier" in b)
+        assertFalse("the old in-frame decode is gone", "remember(path) { runCatching" in acts)
+        assertTrue(Regex("StoryPicture\\(").findAll(acts).count() >= 3)
+    }
+
+    @Test fun d4KidsGridsHaveStableKeys() {
+        val acts = text("kids/KidActivities.kt")
+        listOf("items(topics, key = { it.id })", "items(stories, key = { it.id })", "items(rhymes, key = { it.id })", "key = { it }) { s ->").forEach {
+            assertTrue("missing $it", it in acts)
+        }
+        assertTrue("items(list, key = { it.route })" in text("kids/KidsApp.kt"))
+        assertTrue("key = { _, g -> g.route }" in text("kids/KidGames.kt"))
+    }
+
+    @Test fun d5PollingLoopsRunOnlyWhileStarted() {
+        assertTrue("repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED" in body("components/Common.kt", "fun LaunchedWhileStarted("))
+        assertTrue("LaunchedWhileStarted" in body("components/Common.kt", "fun rememberToday("))
+        assertTrue("LaunchedWhileStarted(on)" in body("kids/KidLogic.kt", "fun rememberKidNight("))
+        val app = body("kids/KidsApp.kt", "fun KidsApp(")
+        assertTrue("LaunchedWhileStarted {" in app)
+        assertFalse("a bare 15 s loop", Regex("""LaunchedEffect\(Unit\) \{ while \(true\) \{ delay\(15_000\)""").containsMatchIn(app))
+    }
 }

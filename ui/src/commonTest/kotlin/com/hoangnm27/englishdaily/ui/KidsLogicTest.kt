@@ -52,6 +52,8 @@ class KidsLogicTest {
         assertEquals(0, kidLiveSeconds(0L, 5_000_000L))
         assertEquals(90, kidLiveSeconds(1_000_000L, 1_090_000L))
         assertEquals(0, kidLiveSeconds(1_000_000L, 1_000_999L))
+        // a stale `now` from before the app was backgrounded never gives negative time
+        assertEquals(0, kidLiveSeconds(1_000_000L, 940_000L))
     }
 
     @Test fun usedMinutesAddSavedAndLiveSeconds() {
