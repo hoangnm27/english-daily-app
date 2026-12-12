@@ -123,4 +123,18 @@ class AdaptiveSourceTest {
     }
 
     private val UI_FILES = listOf("Study", "Listening", "Speaking", "Pronunciation", "Email", "Global").map { "screens/$it.kt" }
+
+    @Test fun barAndRailAreMeasuredAndLabelsStayOnOneLine() {
+        val nav = code("AppNav.kt")
+        assertTrue("bar height is not measured", "NavigationBar(Modifier.onSizeChanged { barHeightPx = it.height })" in nav)
+        assertTrue("rail width is not measured", ".onSizeChanged { railWidthPx = it.width }" in nav)
+        assertTrue("measured sizes do not reach LocalBarInset", "barInsetFor(navKind(cls), bottomInset, startInset, measuredBar, measuredRail)" in nav)
+        assertEquals("every tab label goes through BarLabel", 2, Regex("""label = \{ BarLabel\(t\.label\) \}""").findAll(nav).count())
+        val label = nav.substringAfter("private fun BarLabel(")
+        assertTrue("label wraps", "maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis" in label)
+        assertTrue("label font scale is not capped", "barLabelFontScale(d.fontScale)" in label)
+        val practice = code("screens/PracticeTab.kt")
+        assertTrue("Practice columns ignore the font scale", "practiceColumns(maxWidth, LocalDensity.current.fontScale)" in practice)
+        assertTrue("tile titles cannot wrap to two lines", Regex("""Text\(t\.title,[^\n]*maxLines = 2""").containsMatchIn(practice))
+    }
 }

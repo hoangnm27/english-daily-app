@@ -1,5 +1,11 @@
 package com.hoangnm27.englishdaily.ui
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavBackStackEntry
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
@@ -37,6 +43,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -134,6 +141,10 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
     val features = com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.features
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
+    // The bar's height and the rail's width as laid out, in px (0 = not measured yet). They grow with the font scale, so
+    // tab roots reserve what the bar really covers; the 80 dp constants only stand in for the first frames.
+    var barHeightPx by remember { mutableIntStateOf(0) }
+    var railWidthPx by remember { mutableIntStateOf(0) }
     val motion = rememberSaveable(saver = NavMotion.Saver) { NavMotion() }
     val reduce by com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.reduceMotion.collectAsState()
     val showBar = tabs.any { it.route == route }
@@ -149,9 +160,12 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
             val startInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start).asPaddingValues()
             val startInset = if (layoutDirection == LayoutDirection.Ltr) startInsets.calculateLeftPadding(layoutDirection)
             else startInsets.calculateRightPadding(layoutDirection)
+            val density = LocalDensity.current
+            val measuredBar = if (barHeightPx > 0) with(density) { barHeightPx.toDp() } else null
+            val measuredRail = if (railWidthPx > 0) with(density) { railWidthPx.toDp() } else null
             CompositionLocalProvider(
                 LocalWidthClass provides cls,
-                LocalBarInset provides barInsetFor(navKind(cls), bottomInset, startInset),
+                LocalBarInset provides barInsetFor(navKind(cls), bottomInset, startInset, measuredBar, measuredRail),
                 LocalTabNavigator provides { r: String -> nav.navigateTab(r) },
                 com.hoangnm27.englishdaily.ui.components.LocalOpenSpeechSettings provides { nav.navigate("settings") },
             ) {
@@ -175,14 +189,14 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                     enter = fadeIn(tween(BAR_FADE_IN_MS, delayMillis = BAR_FADE_IN_DELAY_MS)),
                     exit = fadeOut(tween(BAR_FADE_OUT_MS)),
                 ) {
-                    NavigationBar {
+                    NavigationBar(Modifier.onSizeChanged { barHeightPx = it.height }) {
                         tabs.forEach { t ->
                             NavigationBarItem(
                                 selected = route == t.route,
                                 onClick = { nav.navigateTab(t.route) },
                                 // The label already names the tab; a description too made TalkBack read it twice.
                                 icon = { Icon(t.icon, null) },
-                                label = { Text(t.label) },
+                                label = { BarLabel(t.label) },
                             )
                         }
                     }
@@ -194,7 +208,7 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                     exit = fadeOut(tween(BAR_FADE_OUT_MS)),
                 ) {
                     NavigationRail(
-                        modifier = Modifier.fillMaxHeight(),
+                        modifier = Modifier.fillMaxHeight().onSizeChanged { railWidthPx = it.width },
                         windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical),
                     ) {
                         Spacer(Modifier.weight(1f))
@@ -203,7 +217,7 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                                 selected = route == t.route,
                                 onClick = { nav.navigateTab(t.route) },
                                 icon = { Icon(t.icon, null) },
-                                label = { Text(t.label) },
+                                label = { BarLabel(t.label) },
                             )
                         }
                         Spacer(Modifier.weight(1f))
@@ -211,6 +225,15 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                 }
             }
         }
+    }
+}
+
+/** A tab label on one line: it never wraps, and it grows with the system font only up to [BAR_LABEL_MAX_FONT_SCALE]. */
+@Composable
+private fun BarLabel(text: String) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density, barLabelFontScale(d.fontScale))) {
+        Text(text, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 

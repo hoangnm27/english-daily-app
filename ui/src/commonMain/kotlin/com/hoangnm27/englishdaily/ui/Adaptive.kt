@@ -38,6 +38,18 @@ fun homeColumns(c: WidthClass): Int = if (c == WidthClass.Expanded) 2 else 1
 fun tilesPerRow(contentWidth: Dp): Int = if (contentWidth >= 700.dp) 3 else 2
 
 /**
+ * Practice columns for a tab [tabWidth] wide: one column on a phone (under 600 dp) when the font is scaled past 1.5,
+ * so a tile title has room to wrap; otherwise [tilesPerRow] of the tile area.
+ */
+fun practiceColumns(tabWidth: Dp, fontScale: Float = 1f): Int =
+    if (tabWidth < 600.dp && fontScale > 1.5f) 1 else tilesPerRow(practiceContentWidth(tabWidth))
+
+/** Bar and rail labels grow with the system font only up to this scale, so a label stays on one line. */
+const val BAR_LABEL_MAX_FONT_SCALE = 1.3f
+
+fun barLabelFontScale(fontScale: Float): Float = minOf(fontScale, BAR_LABEL_MAX_FONT_SCALE)
+
+/**
  * IPA sound tiles per row for the width of the IPA list: 6 from 600 dp, otherwise 4, or 3 when the font is scaled past
  * 1.5 so a symbol and its example word still fit a tile.
  */
@@ -83,9 +95,14 @@ data class BarInset(val start: Dp = 0.dp, val bottom: Dp = 0.dp)
 /** Provided by AppNav from the width class alone, never from the current route, so it does not change mid-transition. */
 val LocalBarInset = compositionLocalOf { BarInset() }
 
-/** The inset for a [kind] of navigation. [bottomInset] is the system bars' bottom inset, [startInset] the safe-area start. */
-fun barInsetFor(kind: NavKind, bottomInset: Dp, startInset: Dp): BarInset =
-    if (kind == NavKind.Rail) BarInset(start = RailWidth + startInset) else BarInset(bottom = BarHeight + bottomInset)
+/**
+ * The inset for a [kind] of navigation. [bottomInset] is the system bars' bottom inset, [startInset] the safe-area start.
+ * [measuredBar] and [measuredRail] are the bar's height and the rail's width as laid out (they include those insets and
+ * grow with the font scale); until they are known the 80 dp constants stand in.
+ */
+fun barInsetFor(kind: NavKind, bottomInset: Dp, startInset: Dp, measuredBar: Dp? = null, measuredRail: Dp? = null): BarInset =
+    if (kind == NavKind.Rail) BarInset(start = measuredRail ?: (RailWidth + startInset))
+    else BarInset(bottom = measuredBar ?: (BarHeight + bottomInset))
 
 /** The bottom content padding of a tab list: 16 dp, plus the bar's space, or the bottom safe area when the rail shows. */
 fun tabBottomPadding(kind: NavKind, safeBottom: Dp, inset: BarInset): Dp =

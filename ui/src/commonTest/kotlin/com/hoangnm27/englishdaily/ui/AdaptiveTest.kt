@@ -79,4 +79,33 @@ class AdaptiveTest {
         val cutout = barInsetFor(NavKind.Rail, 0.dp, 48.dp)
         assertEquals(window - RailWidth - 48.dp, window - cutout.start)
     }
+
+    @Test fun measuredBarAndRailReplaceTheConstantsOnceKnown() {
+        // Font scale 2.0 makes the bar taller than 80 dp: the measured height is what tab roots reserve.
+        assertEquals(BarInset(bottom = 136.dp), barInsetFor(NavKind.Bar, 24.dp, 0.dp, measuredBar = 136.dp))
+        assertEquals(BarInset(bottom = 104.dp), barInsetFor(NavKind.Bar, 24.dp, 0.dp, measuredBar = null))
+        assertEquals(BarInset(start = 112.dp), barInsetFor(NavKind.Rail, 0.dp, 0.dp, measuredRail = 112.dp))
+        assertEquals(BarInset(start = 80.dp), barInsetFor(NavKind.Rail, 0.dp, 0.dp, measuredRail = null))
+        // A measured rail already includes its own start inset; a measured bar already includes the bottom inset.
+        assertEquals(BarInset(start = 112.dp), barInsetFor(NavKind.Rail, 0.dp, 48.dp, measuredRail = 112.dp))
+        assertEquals(16.dp + 136.dp, tabBottomPadding(NavKind.Bar, 24.dp, barInsetFor(NavKind.Bar, 24.dp, 0.dp, measuredBar = 136.dp)))
+    }
+
+    @Test fun practiceIsOneColumnOnAPhoneWithAVeryLargeFont() {
+        assertEquals(2, practiceColumns(411.dp, 1.0f))
+        assertEquals(2, practiceColumns(411.dp, 1.5f))
+        assertEquals(1, practiceColumns(411.dp, 1.51f))
+        assertEquals(1, practiceColumns(320.dp, 2.0f))
+        assertEquals(1, practiceColumns(599.9.dp, 2.0f))
+        // From 600 dp the font scale does not change the columns.
+        assertEquals(2, practiceColumns(600.dp, 2.0f))
+        assertEquals(3, practiceColumns(900.dp, 2.0f))
+        assertEquals(3, practiceColumns(900.dp))
+    }
+
+    @Test fun barLabelsGrowWithTheFontOnlyUpToOnePointThree() {
+        assertEquals(1.0f, barLabelFontScale(1.0f))
+        assertEquals(1.3f, barLabelFontScale(1.3f))
+        assertEquals(1.3f, barLabelFontScale(2.0f))
+    }
 }
