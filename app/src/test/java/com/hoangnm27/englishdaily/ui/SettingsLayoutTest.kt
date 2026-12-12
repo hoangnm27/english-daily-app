@@ -71,6 +71,13 @@ class SettingsLayoutTest {
         }
     }
 
+    /** The pron download keeps polling after the lab closes, so the Practice badge and the file stay right (3.16.0). */
+    @Test fun pronDownloadRunsInTheAppScope() {
+        val text = read("screens/PronLab.kt")
+        assertFalse("PronLab: download in a composable scope", Regex("""(?<!app\.)scope\.launch \{ app\.pron\.download\(\) \}""").containsMatchIn(text))
+        assertTrue("PronLab: download not in the app scope", "app.scope.launch { app.pron.download() }" in text)
+    }
+
     @Test fun textsPointToRowsThatExist() {
         val settings = settingsText
         val all = UiSources.files("ui").joinToString("\n") { it.readText() } + UiSources.read("core/Voice.kt")

@@ -2,6 +2,32 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.16.0] - 2026-12-12
+
+Lộ trình becomes a path tied to today's plan, and Luyện tập suggests what to practise.
+
+### Added
+- Lộ trình: a path of seven steps with a node and connector each, a state for every step (xong, đang học, chưa bắt đầu, bỏ qua từ B2, chưa có bài ở cấp này), a counter with a bar, and a one-line benefit under each name.
+- Lộ trình: a "Hôm nay" marker on the step of today's next plan task, matching Home, with a "Học bài hôm nay" button under it. "Xong bài hôm nay" shows when the plan is done.
+- Lộ trình: a level ring with its percentage, and from 80% a "Kiểm tra lên A2" button (placement test if you have none, else the weekly test). At C1 it reads "Cấp cao nhất".
+- Lộ trình: "Nguồn học" opens a sheet with every credit, each marked as a suggestion of the original video. Step 6 opens a sheet with Mini story and Role-play công việc.
+- Luyện tập: a daily suggestion card (ôn sổ lỗi, a slow-reaction kind, a low-match kind, or the kind you practised least recently) and up to three "Gần đây" chips.
+- Luyện tập: each tile icon sits in a circle tinted with its pillar colour.
+- Android: the AI tutor and Phòng phát âm tiles show their model state (Sẵn sàng, Đang tải, "Tải dở - mở để tải lại", or "Cần tải" with the size).
+
+### Changed
+- Lộ trình steps have new names (Âm IPA, Ngữ điệu, Ngữ pháp, Từ vựng, Nghe chép chính tả, Phản xạ nói, Giao tiếp quốc tế), and the bottom outlined button is gone.
+- Lộ trình waits for the level and the tests list, so the test button does not pop in.
+- The Phòng phát âm download keeps running and its status stays live after you leave the lab.
+- Tappable cards are read as buttons by screen readers.
+
+### Fixed
+- TalkBack gets one stop for each step and for the header, in a single sentence with no arrow read aloud.
+- The highest level wins over "level finished" in the header, and every book credit, step 6 included, is marked as a suggestion.
+- Luyện tập follows local midnight and holds the place of the suggestion and chips until they load.
+- The model badges no longer ask Gemini Nano every 2 seconds during a download; a "no" answer is kept for a minute.
+- Internal: a 14-day attempts query, an error-review day setting kept out of backups, and source and contrast tests for the new screens.
+
 ## [3.15.0] - 2026-12-12
 
 The app adapts to iPad, Android tablets and phones held sideways, and single-word speech recognition on Android is fixed.

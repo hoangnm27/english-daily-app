@@ -29,6 +29,13 @@ class DayBoundaryTest {
         assertEquals(20759L, epochDayOf(1793606400000, la)) // 2026-11-02 00:00 -08
     }
 
+    @Test fun millisToTheNextMidnight() {
+        assertEquals(1L, millisToNextDay(1797008399999, hcm))                 // 1 ms before 2026-12-12 00:00 +07
+        assertEquals(86_400_000L, millisToNextDay(1797008400000, hcm))        // the first millisecond of a day
+        assertEquals(3_600_000L + 1, millisToNextDay(1773039600000 - 3_600_001, la)) // across the day of the spring change
+        assertEquals(23 * 3_600_000L, millisToNextDay(1772956800000, la)) // 2026-03-08 00:00 -08: a 23-hour day
+    }
+
     @Test fun todayIsTheDayOfNowInTheZone() {
         assertEquals(20798L, today(hcm, 1797008399999))
         assertEquals(20799L, today(hcm, 1797008400000))

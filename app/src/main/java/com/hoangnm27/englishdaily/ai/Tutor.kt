@@ -7,6 +7,7 @@ import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +36,9 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
 
     val modelFile: File get() = File(context.getExternalFilesDir("models"), MODEL_FILE)
 
+    /** Where a download writes before it is renamed to [modelFile]. */
+    val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
+
     override suspend fun refresh() {
         if (_status.value is AiStatus.Ready || _status.value is AiStatus.Downloading || _status.value is AiStatus.Loading) return
         _status.value = AiStatus.Checking
@@ -46,9 +50,13 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
         if (modelFile.exists() && modelFile.length() > MIN_MODEL_BYTES) load() else _status.value = AiStatus.NeedDownload
     }
 
-    private suspend fun nanoAvailable(): Boolean = runCatching {
+    internal suspend fun nanoAvailable(): Boolean = try {
         Generation.getClient().checkStatus() == FeatureStatus.AVAILABLE
-    }.getOrElse { false }
+    } catch (e: CancellationException) {
+        throw e // a cancelled check is not "not available"
+    } catch (e: Throwable) {
+        false
+    }
 
     private suspend fun load() = withContext(Dispatchers.Default) {
         _status.value = AiStatus.Loading
@@ -80,7 +88,7 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
     suspend fun download() {
         val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         modelFile.parentFile?.mkdirs()
-        val tmp = File(modelFile.parentFile, "$MODEL_FILE.part")
+        val tmp = partFile
         tmp.delete()
         val req = DownloadManager.Request(Uri.parse(MODEL_URL))
             .setTitle("BiKid's English - AI tutor model")

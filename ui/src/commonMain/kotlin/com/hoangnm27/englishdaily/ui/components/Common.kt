@@ -2,6 +2,7 @@ package com.hoangnm27.englishdaily.ui.components
 
 import com.hoangnm27.englishdaily.ui.fmtDecimal
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -147,11 +148,18 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun InfoCard(modifier: Modifier = Modifier, color: Color? = null, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+fun InfoCard(
+    modifier: Modifier = Modifier,
+    color: Color? = null,
+    onClick: (() -> Unit)? = null,
+    border: BorderStroke? = null,
+    content: @Composable () -> Unit,
+) {
     Card(
-        modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
+        // A tappable card is one button for a screen reader.
+        modifier = modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onClick() } else Modifier),
         shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = color ?: MaterialTheme.colorScheme.surfaceContainerLow),
     ) { Column(Modifier.padding(16.dp)) { content() } }
 }
@@ -465,21 +473,55 @@ fun VideoChip(label: String, url: String) {
 fun latencyText(ms: Long) = if (ms <= 0) "gõ phím" else fmtDecimal(ms / 1000.0, 1) + "s"
 
 /**
+ * The level filter of a course list. [initialised] turns true once the learner's level is loaded; until then [value]
+ * is null, which also means "all levels", so a screen that must not draw "all levels" for a frame waits for it.
+ */
+data class LevelFilter(val initialised: Boolean, val value: String?)
+
+/** The filter as one state. Starts on the learner's level once the profile is loaded; a choice made first is kept. */
+@Composable
+fun rememberLevelFilterState(): MutableState<LevelFilter> {
+    val app = LocalApp.current
+    val state = remember { mutableStateOf(LevelFilter(false, null)) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val level = app.prefs.profile.first().level
+        if (!state.value.initialised) state.value = LevelFilter(true, level)
+    }
+    return state
+}
+
+/**
  * Level filter for course lists. Starts on the learner's current level once the profile is loaded;
  * null means all levels, so lower levels stay one tap away.
  */
 @Composable
-fun rememberLevelFilter(): androidx.compose.runtime.MutableState<String?> {
-    val app = LocalApp.current
-    val state = remember { mutableStateOf<String?>(null) }
-    var initialised by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        if (!initialised) {
-            state.value = app.prefs.profile.first().level
-            initialised = true
+fun rememberLevelFilter(): MutableState<String?> {
+    val full = rememberLevelFilterState()
+    return remember(full) {
+        object : MutableState<String?> {
+            override var value: String?
+                get() = full.value.value
+                set(v) { full.value = LevelFilter(true, v) }
+            override fun component1(): String? = value
+            override fun component2(): (String?) -> Unit = { value = it }
         }
     }
-    return state
+}
+
+/**
+ * Today as an epoch day, as state: it changes at local midnight, so anything keyed on it (a query window, a
+ * suggestion) moves on without the screen being rebuilt. Re-checked at least every minute, so a phone that slept
+ * through midnight or changed time zone catches up.
+ */
+@Composable
+fun rememberToday(): Long {
+    val day by androidx.compose.runtime.produceState(com.hoangnm27.englishdaily.data.today()) {
+        while (true) {
+            kotlinx.coroutines.delay(com.hoangnm27.englishdaily.data.millisToNextDay().coerceIn(1_000L, 60_000L))
+            value = com.hoangnm27.englishdaily.data.today()
+        }
+    }
+    return day
 }
 
 @OptIn(ExperimentalLayoutApi::class)

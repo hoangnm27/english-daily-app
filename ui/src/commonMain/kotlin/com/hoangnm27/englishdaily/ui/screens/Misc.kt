@@ -302,7 +302,13 @@ fun ErrorReviewScreen(back: () -> Unit, goNext: (String) -> Unit) {
     }
 
     if (idx >= q.size) {
-        LaunchedEffect(saver) { saver.run { app.progress.addXp(5) } }
+        LaunchedEffect(saver) {
+            saver.run {
+                app.progress.addXp(5)
+                // Practice stops suggesting the error review for the rest of today.
+                app.prefs.setErrorsReviewedDay(com.hoangnm27.englishdaily.data.today())
+            }
+        }
         LessonComplete(
             title = "Xong lượt ôn hôm nay", xp = 5, score = "$right/${q.size} đúng", taskId = null, saved = saver.done,
             goNext = goNext, onDone = back,
