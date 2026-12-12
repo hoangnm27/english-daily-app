@@ -117,11 +117,15 @@ interface Recorder {
     fun release()
 }
 
-/** Microphone permission for one button. [request] asks the system; [blocked] means only the settings page helps. */
+/**
+ * Microphone permission for one button. [request] asks the system; [blocked] means only the settings page helps;
+ * [denied] is true after a refused prompt (also when it can be asked again), so the screen can say why nothing happened.
+ */
 @Stable
 class MicPermission {
     var launch: () -> Unit = {}
     var blocked by mutableStateOf(false)
+    var denied by mutableStateOf(false)
     fun request() = launch()
 }
 

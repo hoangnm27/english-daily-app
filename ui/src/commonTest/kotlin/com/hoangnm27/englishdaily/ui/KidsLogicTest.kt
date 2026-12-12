@@ -32,6 +32,10 @@ import com.hoangnm27.englishdaily.ui.kids.kidTileHeight
 import com.hoangnm27.englishdaily.ui.kids.kidTimeLeft
 import com.hoangnm27.englishdaily.ui.kids.lastSevenDays
 import com.hoangnm27.englishdaily.ui.kids.listenOptionHeight
+import com.hoangnm27.englishdaily.ui.kids.hearLabel
+import com.hoangnm27.englishdaily.ui.kids.memoryGrid
+import com.hoangnm27.englishdaily.ui.components.compactHeight
+import com.hoangnm27.englishdaily.ui.components.micDeniedText
 import com.hoangnm27.englishdaily.ui.kids.weekChartSummary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -174,6 +178,44 @@ class KidsLogicTest {
         assertEquals(100.dp, listenOptionHeight(596.dp))
         assertEquals(88.dp, listenOptionHeight(500.dp))
         assertEquals(88.dp, listenOptionHeight(0.dp))
+    }
+
+    @Test fun theMemoryGridFitsTheHeightItIsGivenWithoutScrolling() {
+        // 8 cards, a phone in portrait (about 360 x 560 after the bar and the padding): 2 columns, 4 rows, all inside the height.
+        val portrait = memoryGrid(8, 328.dp, 560.dp, minColumns = 2)
+        assertEquals(2, portrait.columns)
+        assertTrue(portrait.cardHeight * 4 + 12.dp * 3 <= 560.dp, "4 rows of ${portrait.cardHeight} do not fit")
+        assertTrue(portrait.cardWidth * 2 + 12.dp <= 328.dp)
+        // A phone sideways (700 x 200): more columns and fewer rows, so the cards are not squashed to nothing.
+        val landscape = memoryGrid(8, 700.dp, 200.dp, minColumns = 2)
+        assertTrue(landscape.columns >= 4, "landscape kept ${landscape.columns} columns")
+        val rows = (8 + landscape.columns - 1) / landscape.columns
+        assertTrue(landscape.cardHeight * rows + 12.dp * (rows - 1) <= 200.dp)
+        assertTrue(landscape.cardHeight >= 80.dp, "the cards are tiny: ${landscape.cardHeight}")
+        // A tablet: the cards stop growing at 200 dp wide.
+        assertEquals(200.dp, memoryGrid(8, 1000.dp, 1200.dp).cardWidth)
+        // The card keeps its shape.
+        assertEquals(0.85f, portrait.cardWidth / portrait.cardHeight, 0.001f)
+    }
+
+    @Test fun aListenButtonNamesTheWordOnlyWhereItIsOnScreen() {
+        assertEquals("Nghe cat", hearLabel("cat", slow = false, isAnswer = false))
+        assertEquals("Nghe chậm cat", hearLabel("cat", slow = true, isAnswer = false))
+        assertEquals("Nghe từ", hearLabel("cat", slow = false, isAnswer = true))
+        assertEquals("Nghe chậm", hearLabel("cat", slow = true, isAnswer = true))
+    }
+
+    @Test fun aRefusedMicrophoneSaysWhatToDoAndAKidMessageIsForTheParent() {
+        assertTrue("ba mẹ" in micDeniedText(kid = true))
+        assertTrue("ba mẹ" !in micDeniedText(kid = false))
+        assertTrue("cài đặt" in micDeniedText(kid = true) && "cài đặt" in micDeniedText(kid = false))
+    }
+
+    @Test fun aShortScreenIsOneUnder480dp() {
+        assertTrue(compactHeight(360))
+        assertTrue(compactHeight(479))
+        assertTrue(!compactHeight(480))
+        assertTrue(!compactHeight(800))
     }
 
     @Test fun homeTilesGrowWithATallWindowAndKeepAFloorOnAShortOne() {

@@ -98,6 +98,8 @@ import com.hoangnm27.englishdaily.core.Scoring
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.core.ListenState
+import androidx.compose.ui.graphics.Color
 import com.hoangnm27.englishdaily.ui.components.MicButton
 import com.hoangnm27.englishdaily.ui.components.OptionButton
 import com.hoangnm27.englishdaily.ui.components.Pill
@@ -296,7 +298,12 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (
                     }
                 }
             }
-            Text("Đang luyện: \"$target\"", style = MaterialTheme.typography.bodyMedium)
+            val listenState by listener.state.collectAsState()
+            val listening = listenState == ListenState.LISTENING || listenState == ListenState.HEARING
+            Text(
+                if (listening) "Đang nghe bạn nói: \"$target\"" else "Đang luyện: \"$target\"",
+                style = MaterialTheme.typography.bodyMedium, color = if (listening) MaterialTheme.colorScheme.primary else Color.Unspecified,
+            )
             MicButton(
                 listener, allowTyping = false, expected = target, beforeStart = { app.tts.stop() },
                 onUnavailable = { s.examples.firstOrNull { it != target && it !in results.keys }?.let { target = it } },

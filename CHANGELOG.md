@@ -20,6 +20,10 @@ Fixes from a self-test of the app: a crafted backup can no longer break the star
 - Answer options are neutral before checking, with a radio circle; the colour only appears after "Kiểm tra". The info icon on banners is no longer red.
 - Font size 150%: the Hôm nay ring label stays inside the ring and row subtitles take two lines.
 - Wording: "Việt sang Anh", "Lên A2: 6%", "Thời gian chờ gợi ý", "Giai đoạn 2 - đọc tự nhiên", and no repeated prefixes in Hôm nay rows.
+- A phone held sideways: after an answer the result card is a compact row (text left, button right) and the lesson scrolls so the option you chose stays on screen.
+- Kids "Lật thẻ": all the cards fit the screen without scrolling; a short or wide screen uses more columns and fewer rows.
+- Screen readers: the listen buttons in the kids quizzes and games (listen and choose, "Nghe đúng từ", "Đố bé", spelling, bubbles) no longer say the answer word.
+- Microphone: when the permission is refused a short note says what to do (a note for the parent on kids profiles). The IPA lesson shows "Đang nghe bạn nói" and scrolls the mic into view while listening.
 - Small items: IPA symbols never break across lines, the two "Nghe" buttons in the IPA lesson say what they play, selected filter chips share one colour, and kids screens keep rows aligned with Trước/Tiếp at the bottom.
 
 ### Changed

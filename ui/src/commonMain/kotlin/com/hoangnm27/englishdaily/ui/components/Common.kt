@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -433,7 +435,10 @@ fun MicButton(
     val start = { beforeStart(); listener.start(onResult = onResult, onFail = onFail, expected = expected) }
     val mic = app.platform.rememberMicPermission(onGranted = start)
     val active = state == ListenState.LISTENING || state == ListenState.HEARING
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+    // When listening starts the mic and its status line scroll into view: on a long page the line sat under the bottom bar.
+    val inView = remember { BringIntoViewRequester() }
+    LaunchedEffect(active) { if (active) inView.bringIntoView() }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(inView)) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(104.dp)) {
             if (active) Box(
                 Modifier.size(104.dp).scale(scale).clip(CircleShape)
@@ -466,7 +471,11 @@ fun MicButton(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp).fillMaxWidth(),
         )
-        if (mic.blocked) MicBlockedNotice()
+        if (mic.blocked) MicBlockedNotice() else if (mic.denied) Text(
+            micDeniedText(app.profile.age.isKid),
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Bad,
+            modifier = Modifier.padding(top = 4.dp).fillMaxWidth(),
+        )
         if (onlineOnly) Text(
             app.platform.onlineOnlyText,
             style = MaterialTheme.typography.bodySmall,
@@ -582,11 +591,20 @@ private fun NoSpeechInput(enabled: Boolean, allowTyping: Boolean, onUnavailable:
     }
 }
 
+/** What a refused microphone prompt says. For a child it is addressed to the parent. */
+internal fun micDeniedText(kid: Boolean): String =
+    if (kid) "Bé cần micro để nói. Nhờ ba mẹ bấm micro rồi chọn Cho phép, hoặc bật micro trong cài đặt của máy nhé."
+    else "Chưa có quyền micro nên chưa nói được. Bấm micro lần nữa và chọn Cho phép, hoặc bật micro trong cài đặt của máy."
+
 /** The line shown when the microphone is blocked for the app, with a way to Android's settings page for it. */
 @Composable
 fun MicBlockedNotice() {
     val app = LocalApp.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        if (app.profile.age.isKid) Text(
+            "Bé cần micro để nói. Nhờ ba mẹ bật micro cho bé nhé.",
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Bad,
+        )
         Text(
             app.platform.micBlockedText,
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = Bad,

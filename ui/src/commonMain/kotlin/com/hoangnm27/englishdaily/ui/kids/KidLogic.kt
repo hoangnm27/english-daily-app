@@ -30,6 +30,29 @@ import kotlinx.datetime.toLocalDateTime
  */
 internal fun listenOptionHeight(maxHeight: Dp, fixed: Dp = 296.dp): Dp = ((maxHeight - fixed) / 3).coerceIn(88.dp, 120.dp)
 
+/** One card size of the memory game and how many cards sit in a row, so the whole grid fits the area it is given. */
+internal data class MemoryGrid(val columns: Int, val cardWidth: Dp, val cardHeight: Dp)
+
+/** Width / height of a memory card (a little taller than wide). */
+internal const val MEMORY_CARD_RATIO = 0.85f
+
+/**
+ * Lays [count] cards into [width] x [height] without scrolling: tries every column count from [minColumns] up and keeps
+ * the one with the biggest card, so a phone in portrait gets few wide columns and a landscape phone or a tablet gets
+ * more columns and fewer rows. A card keeps [MEMORY_CARD_RATIO] and is never bigger than [maxCard] wide.
+ */
+internal fun memoryGrid(count: Int, width: Dp, height: Dp, minColumns: Int = 2, gap: Dp = 12.dp, maxCard: Dp = 200.dp): MemoryGrid {
+    var best = MemoryGrid(minColumns, 0.dp, 0.dp)
+    for (cols in minColumns.coerceAtLeast(1)..count.coerceAtLeast(minColumns)) {
+        val rows = (count + cols - 1) / cols
+        val cellW = (width - gap * (cols - 1)) / cols
+        val cellH = (height - gap * (rows - 1)) / rows
+        val w = minOf(cellW, cellH * MEMORY_CARD_RATIO, maxCard).coerceAtLeast(0.dp)
+        if (w > best.cardWidth) best = MemoryGrid(cols, w, w / MEMORY_CARD_RATIO)
+    }
+    return best
+}
+
 /** What the kids home needs above its tiles: the avatar row, and the time bar row when the profile has a limit. */
 internal val KID_HOME_HEADER = 78.dp
 internal val KID_HOME_TIME_ROW = 40.dp

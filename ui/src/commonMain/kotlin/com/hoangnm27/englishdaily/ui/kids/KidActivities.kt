@@ -76,6 +76,8 @@ import com.hoangnm27.englishdaily.data.Emoji
 import com.hoangnm27.englishdaily.data.KidWord
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
+import com.hoangnm27.englishdaily.ui.components.micDeniedText
 import com.hoangnm27.englishdaily.ui.components.MicButton
 import com.hoangnm27.englishdaily.ui.components.rememberListener
 import com.hoangnm27.englishdaily.ui.theme.Good
@@ -93,11 +95,14 @@ private val young @Composable get() = LocalApp.current.profile.age == AgeGroup.K
 /** Shown in the sticker book while no sticker is earned yet. */
 internal const val STICKER_HINT = "Xong một hoạt động để nhận nhãn dán"
 
-/** Big round "listen" button. */
+/**
+ * Big round "listen" button. [isAnswer] is true where the spoken word is what the child has to find (a listening quiz or
+ * game): the spoken label then leaves the word out, or a screen reader would read the answer aloud.
+ */
 @Composable
-internal fun HearButton(text: String, slow: Boolean = false, size: Int = 64, turtle: Boolean = slow) {
+internal fun HearButton(text: String, slow: Boolean = false, size: Int = 64, turtle: Boolean = slow, isAnswer: Boolean = false) {
     val app = LocalApp.current
-    val label = if (slow) "Nghe chậm $text" else "Nghe $text"
+    val label = hearLabel(text, slow, isAnswer)
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(KidSky).kidClick(label) { app.tts.speak(text, slow = slow) }
             .semantics { contentDescription = label },
@@ -108,6 +113,12 @@ internal fun HearButton(text: String, slow: Boolean = false, size: Int = 64, tur
         if (turtle) Text(Emoji.of("1F422"), fontSize = (size * 0.45f).sp, modifier = Modifier.clearAndSetSemantics { })
         else Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = Color.White, modifier = Modifier.size((size * 0.5f).dp))
     }
+}
+
+/** The spoken label of a listen button: the word is named only where it is already on screen. */
+internal fun hearLabel(text: String, slow: Boolean, isAnswer: Boolean): String {
+    val base = if (slow) "Nghe chậm" else "Nghe"
+    return if (isAnswer) (if (slow) base else "$base từ") else "$base $text"
 }
 
 /** The normal and the slow listen buttons: the same size, side by side on one centred row. */
@@ -136,7 +147,8 @@ private fun SayIt(target: String, onPass: () -> Unit) {
         val hearing by rec.playing.collectAsState()
         StudyActivityWhile(hearing)
         var has by remember(target) { mutableStateOf(false) }
-        val perm = app.platform.rememberMicPermission { }
+        val perm = app.platform.rememberMicPermission { app.tts.stop(); rec.start() }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = {
                 if (!app.platform.hasMic()) { perm.request(); return@Button }
@@ -146,6 +158,11 @@ private fun SayIt(target: String, onPass: () -> Unit) {
                 Text(if (recording) " Xong" else " Bé nói")
             }
             if (has) OutlinedButton(colors = appOutlinedColors(), onClick = { rec.play() }) { Icon(Icons.Filled.PlayArrow, null); Text(" Nghe bé") }
+        }
+        if (perm.blocked) MicBlockedNotice() else if (perm.denied) Text(
+            micDeniedText(kid = true), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp),
+        )
         }
     } else {
         val listener = rememberListener()
@@ -259,7 +276,7 @@ fun KidListenGame(back: () -> Unit) {
             KidBar("Nghe và chọn", back)
             Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
-            HearButton(r.first.en, size = 88)
+            HearButton(r.first.en, size = 88, isAnswer = true)
             Text("Tranh nào là từ bé vừa nghe?", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
             r.second.forEach { opt ->
                 val state = when { picked == null -> null; opt == r.first -> true; opt == picked -> false; else -> null }
@@ -551,7 +568,7 @@ private fun BlendGame(onWin: () -> Unit) {
     LaunchedEffect(set) { delay(300); app.tts.speak(answer, slow = true) }
     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
-        HearButton(answer, slow = true, size = 88, turtle = false)
+        HearButton(answer, slow = true, size = 88, turtle = false, isAnswer = true)
         Text("Từ nào bé vừa nghe?", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
         options.forEach { o ->
             val st = when { picked == null -> null; o == answer -> true; o == picked -> false; else -> null }
@@ -611,7 +628,7 @@ fun KidSightScreen(back: () -> Unit) {
             LaunchedEffect(target) { delay(300); app.tts.speak(target) }
             Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
-                HearButton(target, size = 80)
+                HearButton(target, size = 80, isAnswer = true)
                 opts.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
                         row.forEach { o ->

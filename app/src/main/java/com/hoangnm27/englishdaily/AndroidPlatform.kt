@@ -59,14 +59,17 @@ class AndroidPlatform(private val app: EnglishDailyApp) : Platform {
         val granted by rememberUpdatedState(onGranted)
         val perm = remember { MicPermission() }
         val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-            if (ok) { perm.blocked = false; granted() }
-            else perm.blocked = context.findActivity()?.let {
-                !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
-            } ?: false
+            if (ok) { perm.blocked = false; perm.denied = false; granted() }
+            else {
+                perm.denied = true
+                perm.blocked = context.findActivity()?.let {
+                    !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
+                } ?: false
+            }
         }
         perm.launch = { launcher.launch(Manifest.permission.RECORD_AUDIO) }
         androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-            if (hasMic(context)) perm.blocked = false
+            if (hasMic(context)) { perm.blocked = false; perm.denied = false }
             onPauseOrDispose { }
         }
         return perm

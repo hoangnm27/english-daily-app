@@ -152,6 +152,9 @@ class LessonLoopTest {
         assertTrue("ACTION_APPLICATION_DETAILS_SETTINGS" in UiSources.read("AndroidPlatform.kt"))
         assertTrue("the blocked notice no longer opens app settings", "openAppSettings()" in common)
         assertFalse("the dead-end Toast is back", "Cần quyền micro để luyện nói\", Toast" in common)
+        // A refused prompt is remembered, so MicButton says why nothing happened (a note for the parent on a kids profile).
+        assertTrue("the Android platform does not record a refusal", "perm.denied = true" in UiSources.read("AndroidPlatform.kt"))
+        assertTrue("MicButton does not show a refusal", "micDeniedText(app.profile.age.isKid)" in common)
         // Every adult record button goes through the shared helper; no launcher that ignores the answer is left.
         listOf("screens/Pronunciation.kt", "screens/PronLab.kt").forEach { f ->
             val s = read(f)

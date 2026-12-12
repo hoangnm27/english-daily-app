@@ -44,6 +44,22 @@ class KidsSourceTest {
         assertTrue("the memory flip snaps under reduce motion", "snap()" in games && "rotationY = angle" in games)
     }
 
+    @Test fun listenButtonsOfTheQuizzesDoNotSpeakTheAnswer() {
+        val acts = code(kids.single { it.name == "KidActivities.kt" })
+        val games = code(kids.single { it.name == "KidGames.kt" })
+        // Where the spoken word is the answer (listen game, blend game, sight quiz, bubbles, spelling) the label leaves it out.
+        assertEquals(3, Regex("""HearButton\([^\n]*isAnswer = true""").findAll(acts).count())
+        assertEquals(2, Regex("""HearButton\([^\n]*isAnswer = true""").findAll(games).count())
+        assertTrue("the label is built in one place", "hearLabel(text, slow, isAnswer)" in acts)
+    }
+
+    @Test fun theMemoryGridFitsTheScreenInsteadOfScrolling() {
+        val games = code(kids.single { it.name == "KidGames.kt" })
+        val memory = games.substring(games.indexOf("fun KidMemoryGame("), games.indexOf("fun KidBubbleGame("))
+        assertTrue("memoryGrid sizes the cards", "memoryGrid(" in memory && "BoxWithConstraints" in memory)
+        assertTrue("the memory game is not a scrolling grid any more", "LazyVerticalGrid" !in memory)
+    }
+
     @Test fun theThreeAnswerGamesShakeOnAWrongPick() {
         val acts = code(kids.single { it.name == "KidActivities.kt" })
         assertEquals(3, Regex("""shakeOnWrong\(""").findAll(acts).count())
@@ -75,7 +91,7 @@ class KidsSourceTest {
 
     @Test fun memoryItemsAreKeyedByRoundAndTheShakeAlwaysComesBackToZero() {
         val games = code(kids.single { it.name == "KidGames.kt" })
-        assertTrue("memory cards are keyed by round and id", "key = { _, c -> \"\$round:\${c.id}\" }" in games)
+        assertTrue("memory cards are keyed by round and id", "key(\"\$round:\${c.id}\")" in games)
         val parts = code(kids.single { it.name == "KidParts.kt" })
         assertTrue("the shake snaps back in a finally block", Regex("""finally \{[^}]*snapTo\(0f\)""").containsMatchIn(parts.replace("\n", " ")))
     }
