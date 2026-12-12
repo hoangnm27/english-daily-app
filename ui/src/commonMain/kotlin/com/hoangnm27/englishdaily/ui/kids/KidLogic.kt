@@ -9,7 +9,15 @@ import com.hoangnm27.englishdaily.core.weekdayOf
 import com.hoangnm27.englishdaily.data.DayLog
 import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.ProfilesState
+import com.hoangnm27.englishdaily.data.nowMillis
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 // Pure rules of the kids screens, kept out of the composables so a plain test can pin them.
 
@@ -73,4 +81,30 @@ internal fun rememberKid(): LearnerProfile {
     val app = LocalApp.current
     val state by app.profiles.state.collectAsState()
     return kidFrom(state, app.profile.id) ?: app.profile
+}
+
+/** From 19:00 until 06:00 the dark kids scheme is on when the parent chose it. */
+fun isKidNight(hour: Int, on: Boolean): Boolean = on && (hour >= 19 || hour < 6)
+
+/** The hour of day (0..23) in the phone's time zone. */
+fun kidLocalHour(now: Long = nowMillis(), zone: TimeZone = TimeZone.currentSystemDefault()): Int =
+    Instant.fromEpochMilliseconds(now).toLocalDateTime(zone).hour
+
+/**
+ * [isKidNight] over time: emits now, then again after every [tick] and only when the answer changed, so the theme flips at
+ * 19:00 and at 06:00 without a restart. [hour] and [tick] are parameters so a test can run it with a fake clock.
+ */
+internal fun kidNightFlow(on: Boolean, hour: () -> Int, tick: suspend () -> Unit): Flow<Boolean> = flow {
+    while (true) {
+        emit(isKidNight(hour(), on))
+        tick()
+    }
+}.distinctUntilChanged()
+
+/** True while the kids night scheme should show: switched on by the parent and between 19:00 and 06:00. Checked every minute. */
+@Composable
+fun rememberKidNight(on: Boolean): Boolean {
+    val flow = androidx.compose.runtime.remember(on) { kidNightFlow(on, { kidLocalHour() }, { delay(60_000) }) }
+    val night by flow.collectAsState(initial = isKidNight(kidLocalHour(), on))
+    return night
 }

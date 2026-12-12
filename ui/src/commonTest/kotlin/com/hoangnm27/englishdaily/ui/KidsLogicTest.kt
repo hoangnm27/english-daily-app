@@ -20,12 +20,18 @@ import com.hoangnm27.englishdaily.data.AgeGroup
 import com.hoangnm27.englishdaily.data.DayLog
 import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.ui.kids.KidTimeLeft
+import com.hoangnm27.englishdaily.ui.kids.isKidNight
 import com.hoangnm27.englishdaily.ui.kids.kidFrom
+import com.hoangnm27.englishdaily.ui.kids.kidNightFlow
 import com.hoangnm27.englishdaily.ui.kids.kidTileHeight
 import com.hoangnm27.englishdaily.ui.kids.kidTimeLeft
 import com.hoangnm27.englishdaily.ui.kids.lastSevenDays
 import com.hoangnm27.englishdaily.ui.kids.listenOptionHeight
 import com.hoangnm27.englishdaily.ui.kids.weekChartSummary
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
@@ -142,5 +148,32 @@ class KidsLogicTest {
         store.update { s -> s.copy(profiles = s.profiles.map { if (it.id == kid.id) it.copy(dailyLimitMin = 45) else it }) }
         assertEquals(45, kidFrom(store.state.value, kid.id)?.dailyLimitMin)
         assertNull(kidFrom(store.state.value, 99))
+    }
+
+    @Test fun nightIsFromSevenPmToSixAmAndOnlyWhenSwitchedOn() {
+        assertEquals(false, isKidNight(18, true))
+        assertEquals(true, isKidNight(19, true))
+        assertEquals(true, isKidNight(23, true))
+        assertEquals(true, isKidNight(0, true))
+        assertEquals(true, isKidNight(5, true))
+        assertEquals(false, isKidNight(6, true))
+        assertEquals(false, isKidNight(12, true))
+        assertEquals(false, isKidNight(20, false))
+        assertEquals(false, isKidNight(3, false))
+    }
+
+    @Test fun theNightTickerFlipsAcrossSevenPmWithAFakeClock() = runTest {
+        var minute = 18 * 60 + 58
+        val seen = mutableListOf<Boolean>()
+        backgroundScope.launch { kidNightFlow(true, { minute / 60 }, { delay(60_000); minute++ }).collect { seen += it } }
+        advanceTimeBy(5 * 60_000L)
+        runCurrent()
+        // 18:58 and 18:59 are day, 19:00 turns night once; the minutes after it add nothing.
+        assertEquals(listOf(false, true), seen)
+        // Across 06:00 the other way.
+        minute = 5 * 60 + 58
+        advanceTimeBy(5 * 60_000L)
+        runCurrent()
+        assertEquals(listOf(false, true, false), seen)
     }
 }

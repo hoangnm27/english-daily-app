@@ -77,6 +77,10 @@ internal fun ParentArea(kid: LearnerProfile, usedMin: Int, bonusMin: Int, back: 
                     Switch(pr.highPitch, { on -> scope.launch { app.prefs.update { it.copy(highPitch = on) } } })
                 }
                 Text("Máy không có giọng trẻ em thật; giọng cao hơn là giọng người lớn được nâng tông.", style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    Text("Giao diện tối vào buổi tối (từ 19:00 đến 06:00)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Switch(pr.kidNight, { on -> scope.launch { app.prefs.update { it.copy(kidNight = on) } } })
+                }
             }
             Text("Chuyển sang hồ sơ", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
             state.profiles.filter { it.id != kid.id }.forEach { other ->

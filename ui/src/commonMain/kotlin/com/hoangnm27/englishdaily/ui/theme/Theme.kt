@@ -232,7 +232,7 @@ fun EnglishDailyTheme(darkMode: String = "system", content: @Composable () -> Un
     }
 }
 
-// Kids: the same retro family, warmer and brighter, always light, with bigger type and rounder shapes.
+// Kids: the same retro family, warmer and brighter, light by day (and dark in the evening if a parent chooses), with bigger type and rounder shapes.
 // High contrast text on cream keeps it easy to read for early readers.
 // Coral and teal carry white text and are also drawn as text on the cream background: both reach 4.5:1 for either use
 // (KidsContrastTest). The 3.20.0 values (0xFFD9543F, 0xFF23897C) gave white on coral 3.97:1 and on teal 4.25:1.
@@ -269,6 +269,36 @@ internal val KidsLight = lightColorScheme(
     error = BadFill,
 )
 
+/**
+ * The kids scheme for the evening (the parent's switch, 19:00 to 06:00): warm brown, not black, with every role the light scheme
+ * sets. KidsContrastTest keeps each text pair at 4.5:1 and the outline at 3:1.
+ */
+internal val KidsNight = darkColorScheme(
+    primary = Color(0xFFFF8A75),
+    onPrimary = Color(0xFF3A0A02),
+    primaryContainer = Color(0xFF5C2318),
+    onPrimaryContainer = Color(0xFFFFDCD3),
+    secondary = Color(0xFFF0B13A),
+    onSecondary = Color(0xFF3A2800),
+    secondaryContainer = Color(0xFF5A4310),
+    onSecondaryContainer = Color(0xFFFFE9B8),
+    tertiary = Color(0xFF5FCDBE),
+    onTertiary = Color(0xFF00201C),
+    tertiaryContainer = Color(0xFF17504A),
+    onTertiaryContainer = Color(0xFFC6EDE6),
+    background = Color(0xFF2A211B),
+    onBackground = Color(0xFFF4E9DC),
+    surface = Color(0xFF302620),
+    onSurface = Color(0xFFF4E9DC),
+    surfaceVariant = Color(0xFF4A3D32),
+    onSurfaceVariant = Color(0xFFCDBFB0),
+    surfaceContainerLow = Color(0xFF352A21),
+    surfaceContainer = Color(0xFF3D3027),
+    outline = Color(0xFF8A7A6A),
+    outlineVariant = Color(0xFF4A3D32),
+    error = Color(0xFFFF9A8B),
+)
+
 val KidsTypography = kidsTypography(FontFamily.Default)
 fun kidsTypography(Display: FontFamily) = Typography(
     headlineLarge = TextStyle(fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 34.sp),
@@ -285,7 +315,10 @@ private val KidsShapes = Shapes(
     large = RoundedCornerShape(28.dp),
 )
 
+/** The kids theme: light, or the [KidsNight] scheme when [night] is on (the feedback colours follow it). */
 @Composable
-fun KidsTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = KidsLight, typography = kidsTypography(displayFamily()), shapes = KidsShapes, content = content)
+fun KidsTheme(night: Boolean = false, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalExtColors provides if (night) DarkExt else LightExt) {
+        MaterialTheme(colorScheme = if (night) KidsNight else KidsLight, typography = kidsTypography(displayFamily()), shapes = KidsShapes, content = content)
+    }
 }

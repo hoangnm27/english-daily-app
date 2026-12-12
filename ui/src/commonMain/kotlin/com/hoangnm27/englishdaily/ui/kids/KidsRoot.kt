@@ -26,7 +26,7 @@ fun KidsRoot(services: AppServices, extraRoutes: ExtraRoutes = { _, _ -> }, pron
         if (p != null) services.tts.applyProfileVoice(p, kid = true)
     }
     CompositionLocalProvider(LocalApp provides services) {
-        KidsTheme {
+        KidsTheme(night = rememberKidNight(p?.kidNight == true)) {
             StudyActivityRoot {
                 StudyAudioActivity(services)
                 if (p != null) KidsApp(extraRoutes, pronLabReady)

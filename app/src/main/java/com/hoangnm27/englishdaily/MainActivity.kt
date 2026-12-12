@@ -29,6 +29,9 @@ import com.hoangnm27.englishdaily.ui.LocalStudyActivity
 import com.hoangnm27.englishdaily.ui.LocalStudyClock
 import com.hoangnm27.englishdaily.ui.androidKidsRoutes
 import com.hoangnm27.englishdaily.ui.kids.KidsRoot
+import com.hoangnm27.englishdaily.ui.kids.isKidNight
+import com.hoangnm27.englishdaily.ui.kids.kidLocalHour
+import com.hoangnm27.englishdaily.ui.kids.rememberKidNight
 import com.hoangnm27.englishdaily.pron.PhonemeEngine
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -71,9 +74,10 @@ class MainActivity : ComponentActivity() {
                 // The next activity's window is drawn before it reads any setting: give it the new profile's
                 // colour now. Read through app.container (the new profile), never through c (the old one).
                 val next = app.container
+                val nextPrefs = next.prefs.profile.first()
                 WindowTheme.apply(
                     this@MainActivity,
-                    WindowTheme.wantedMode(next.profile.age.isKid, if (next.profile.age.isKid) "light" else next.prefs.profile.first().darkMode),
+                    WindowTheme.wantedMode(next.profile.age.isKid, nextPrefs.darkMode, next.profile.age.isKid && isKidNight(kidLocalHour(), nextPrefs.kidNight)),
                 )
                 startActivity(Intent(this@MainActivity, MainActivity::class.java))
                 finish()
@@ -91,9 +95,11 @@ class MainActivity : ComponentActivity() {
             // Status and navigation bar icons follow the app's own theme, not only the system one:
             // with the system in dark mode and the app set to "Sáng", light icons on paper were invisible.
             val systemDark = isSystemInDarkTheme()
-            val appDark = if (c.profile.age.isKid) false else when (p?.darkMode) { "dark" -> true; "light" -> false; else -> systemDark }
+            // A kid is light, or dark in the evening when the parent chose it: the same rule the kids theme follows.
+            val kidNight = rememberKidNight(c.profile.age.isKid && p?.kidNight == true)
+            val appDark = if (c.profile.age.isKid) kidNight else when (p?.darkMode) { "dark" -> true; "light" -> false; else -> systemDark }
             if (p != null) {
-                val mode = WindowTheme.wantedMode(c.profile.age.isKid, p.darkMode)
+                val mode = WindowTheme.wantedMode(c.profile.age.isKid, p.darkMode, kidNight)
                 LaunchedEffect(mode) { WindowTheme.apply(this@MainActivity, mode) }
             }
             DisposableEffect(appDark) {
