@@ -36,9 +36,11 @@ class LockedModel<T : Any>(
 
     /** Caller holds the lock. Closes any model, creates a new one. Null when it failed (after [onFailed]). */
     suspend fun loadLocked(): T? {
-        onLoading()
+        // onLoading runs inside the try: a cancel that arrives before the block starts never reaches it, so Loading is
+        // never set without a final status (Ready or Failed) to follow.
         return withContext(Dispatchers.Default) {
             try {
+                onLoading()
                 model?.let(close)
                 model = null
                 val m = create()

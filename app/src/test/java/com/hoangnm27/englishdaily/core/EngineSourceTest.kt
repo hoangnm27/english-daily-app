@@ -9,11 +9,12 @@ import java.io.File
 class EngineSourceTest {
     private fun src(path: String) = File("src/main/java/com/hoangnm27/englishdaily/$path").readText()
 
-    @Test fun enginesDeclareNoSecondLockAndDeleteGoesThroughTheSlot() {
+    @Test fun enginesDeclareNoSecondLockAndDelegateTheStatusRulesToTheController() {
         for (f in listOf("ai/Tutor.kt", "pron/PhonemeEngine.kt")) {
             val t = src(f)
             assertTrue("$f has its own Mutex", "Mutex()" !in t)
-            assertTrue("$f deletes under the slot lock", "deleteModel() = slot.withLock" in t)
+            assertTrue("$f deletes through the controller", "suspend fun deleteModel() = ctl.deleteModel()" in t)
+            assertTrue("$f downloads through the controller", "suspend fun download() = ctl.download()" in t)
             assertTrue("$f can release", "suspend fun release() = slot.release()" in t)
         }
     }
@@ -24,11 +25,13 @@ class EngineSourceTest {
     }
 
     @Test fun nothingInsideTheLockCallsAPublicLockingMethod() {
-        // refreshLocked and the withLock bodies use only loadLocked / releaseLocked / forgetLocked.
-        val tutor = src("ai/Tutor.kt")
-        val body = tutor.substringAfter("private suspend fun refreshLocked()").substringBefore("/** Hashes a model file")
+        // refreshLocked and the deleteModel body use only loadLocked / releaseLocked / forgetLocked of the slot.
+        val ctl = src("core/ModelController.kt")
+        val body = ctl.substringAfter("suspend fun refreshLocked").substringBefore("/** Hashes a model file")
         assertTrue(!Regex("""(?<!\.)\b(refresh|reload|load|release|deleteModel)\(\)""").containsMatchIn(body))
         assertTrue("slot.loadLocked()" in body)
+        val del = ctl.substringAfter("suspend fun deleteModel()")
+        assertTrue("slot.releaseLocked()" in del && "slot.load()" !in del && "slot.release()" !in del)
     }
 
     @Test fun trimMemoryReleasesBothModelsInTheAppScope() {
@@ -61,5 +64,19 @@ class EngineSourceTest {
         val pause = main.substringAfter("override fun onPause()").substringBefore("BikidWidget.refresh")
         assertTrue("tts.stop()" in pause)
         assertTrue("audio.stop()" in pause)
+    }
+
+    @Test fun theDownloaderFindsAnOlderJobOnThePartFileAndCleansUpAFailedOne() {
+        val d = src("core/ModelDownloader.kt")
+        assertTrue("asks the manager for a job on the part file", "COLUMN_LOCAL_URI" in d && "jobForPart()" in d)
+        val failed = d.substringAfter("DownloadManager.STATUS_FAILED ->").substringBefore("else ->")
+        assertTrue("a failed job is removed from the manager", "dm.remove(id)" in failed)
+        val cancel = d.substringAfter("override suspend fun cancel()").substringBefore("override suspend fun run")
+        assertTrue("cancel removes the job and the part file", "dm.remove" in cancel && "part.delete()" in cancel)
+    }
+
+    @Test fun aNegativeDeclaredImportSizeIsUnknownNotARejection() {
+        val s = src("ui/screens/SettingsAndroid.kt")
+        assertTrue(".takeIf { it >= 0 }" in s)
     }
 }

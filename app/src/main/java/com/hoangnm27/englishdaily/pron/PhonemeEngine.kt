@@ -5,12 +5,14 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.util.Log
+import com.hoangnm27.englishdaily.core.Kind
 import com.hoangnm27.englishdaily.core.LockedModel
+import com.hoangnm27.englishdaily.core.ModelController
 import com.hoangnm27.englishdaily.core.ModelDownloader
 import com.hoangnm27.englishdaily.core.ModelFile
+import com.hoangnm27.englishdaily.core.StatusOps
 import com.hoangnm27.englishdaily.core.ModelVerifier
 import com.hoangnm27.englishdaily.data.DevicePrefs
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -112,38 +114,37 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
 
     fun isReady() = _status.value is PronStatus.Ready
 
-    suspend fun refresh() {
-        val s = _status.value
-        if (s is PronStatus.Ready || s is PronStatus.Downloading || s is PronStatus.Loading || s is PronStatus.Verifying) return
-        slot.withLock {
-            when {
-                ModelFile.isReady(modelFile) -> slot.loadLocked()
-                verifier.hasUnverifiedCandidate() -> if (verifyExisting()) slot.loadLocked()
-                else -> _status.value = PronStatus.NeedDownload
+    private val ctl = ModelController(
+        object : StatusOps<PronStatus> {
+            override fun current(): PronStatus = _status.value
+            override fun set(s: PronStatus) { _status.value = s }
+            override fun cas(expect: PronStatus, update: PronStatus) = _status.compareAndSet(expect, update)
+            override fun kind(s: PronStatus) = when (s) {
+                PronStatus.NeedDownload -> Kind.NeedDownload
+                is PronStatus.Downloading -> Kind.Downloading
+                PronStatus.Verifying -> Kind.Verifying
+                PronStatus.Loading -> Kind.Loading
+                PronStatus.Ready -> Kind.Ready
+                is PronStatus.Failed -> Kind.Failed
             }
-        }
-    }
+            override val checking get() = PronStatus.NeedDownload // this engine has no Checking state
+            override val needDownload get() = PronStatus.NeedDownload
+            override val verifying get() = PronStatus.Verifying
+            override fun downloading(percent: Int) = PronStatus.Downloading(percent)
+            override fun failed(message: String) = PronStatus.Failed(message)
+        },
+        verifier, slot, downloader,
+    )
 
-    /** Hashes a model file that has no marker yet (once; see [ModelVerifier]). False means it was wrong and is deleted. */
-    private suspend fun verifyExisting(): Boolean {
-        val prior = _status.value
-        _status.value = PronStatus.Verifying
-        // A screen that started this and left must not leave the status on Verifying, which blocks every later refresh.
-        val ok = try { verifier.ensureVerified() } catch (e: CancellationException) { _status.value = prior; throw e }
-        if (!ok) _status.value = PronStatus.NeedDownload
-        return ok
-    }
+    suspend fun refresh() = ctl.refresh()
 
     /**
-     * Start-up job for an install from before the marker existed: a correctly sized file without a marker is hashed and
-     * marked, or deleted when it does not match (the status then reads NeedDownload). Nothing is loaded here.
+     * Start-up job for an install from before the marker existed (see [ModelController.migrateLegacy]). Nothing is
+     * loaded here unless a screen asked for a refresh while the file was being checked.
      */
     suspend fun migrateLegacy() {
         try {
-            val s = _status.value
-            if (s is PronStatus.Ready || s is PronStatus.Downloading || s is PronStatus.Loading || s is PronStatus.Verifying) return
-            if (!verifier.hasUnverifiedCandidate()) return
-            if (verifyExisting()) _status.compareAndSet(PronStatus.Verifying, s)
+            ctl.migrateLegacy()
         } finally {
             legacyChecked = true
         }
@@ -163,27 +164,10 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
      * while a download or a check is running it returns at once; after a restart it follows the job that is still
      * running (see [ModelDownloader]).
      */
-    suspend fun download() {
-        val cur = _status.value
-        if (cur is PronStatus.Downloading || cur is PronStatus.Verifying) return
-        if (!_status.compareAndSet(cur, PronStatus.Downloading(0))) return
-        val result = downloader.run(
-            onProgress = { _status.value = PronStatus.Downloading(it) },
-            onVerifying = { _status.value = PronStatus.Verifying },
-        )
-        when (result) {
-            ModelDownloader.Result.Verified -> slot.load()
-            is ModelDownloader.Result.Failed -> _status.value = PronStatus.Failed(result.message)
-        }
-    }
+    suspend fun download() = ctl.download()
 
-    suspend fun deleteModel() = slot.withLock {
-        slot.releaseLocked()
-        slot.forgetLocked()
-        verifier.delete()
-        downloader.forget()
-        _status.value = PronStatus.NeedDownload
-    }
+    /** Deletes the model, and a download in progress; waits for a running scoring call or check first. */
+    suspend fun deleteModel() = ctl.deleteModel()
 
     /** Frame log-probabilities per phone class for a recording, or null when the model is not loaded. */
     suspend fun logProbs(pcm: ShortArray): Array<FloatArray>? = slot.use { loaded ->

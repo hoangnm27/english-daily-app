@@ -134,4 +134,16 @@ class LockedModelTest {
         assertTrue(shouldReleaseModels(ComponentCallbacks2.TRIM_MEMORY_MODERATE))
         assertTrue(shouldReleaseModels(ComponentCallbacks2.TRIM_MEMORY_COMPLETE))
     }
+
+    @Test fun aCancelBeforeTheLoadBlockStartsLeavesNoLoadingStatus() = runBlocking {
+        val h = Harness()
+        val job = launch(Dispatchers.Default) {
+            // Cancelled before loadLocked is entered: withContext throws before its block, so Loading is never set.
+            kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
+            try { h.model.load() } catch (e: CancellationException) { /* expected */ }
+        }
+        job.join()
+        assertFalse("Loading without a final status: ${h.events}", h.events.lastOrNull() == "loading")
+        assertEquals(0, h.created.size)
+    }
 }

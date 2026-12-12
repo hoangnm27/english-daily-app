@@ -25,4 +25,9 @@ class PinGateSourceTest {
         assertTrue("one shared pass value", "val pass = when" in dialog && "pin.toIntOrNull() == x + y" in dialog)
         assertTrue("no bare wrong = true branch for the sum", "else wrong = true" !in dialog)
     }
+
+    @Test fun anUnreadableStoreNeverLeavesTheConfirmButtonOff() {
+        assertTrue("the first read falls back to an open gate", "runCatching { device.gateState(nowMillis()) }.getOrDefault(GateState())" in dialog)
+        assertTrue("the read at the tap too", dialog.split("runCatching { device.gateState(").size >= 3)
+    }
 }

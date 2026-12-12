@@ -5,9 +5,11 @@ import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import com.hoangnm27.englishdaily.core.Kind
 import com.hoangnm27.englishdaily.core.LockedModel
+import com.hoangnm27.englishdaily.core.ModelController
 import com.hoangnm27.englishdaily.core.ModelDownloader
-import com.hoangnm27.englishdaily.core.ModelFile
+import com.hoangnm27.englishdaily.core.StatusOps
 import com.hoangnm27.englishdaily.core.ModelVerifier
 import com.hoangnm27.englishdaily.data.DevicePrefs
 import kotlinx.coroutines.CancellationException
@@ -69,48 +71,44 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
         "BiKid's English - AI tutor model", "Qwen2.5 1.5B Instruct (1.6 GB)", MODEL_BYTES,
     )
 
-    override suspend fun refresh() {
-        val s = _status.value
-        if (s is AiStatus.Ready || s is AiStatus.Downloading || s is AiStatus.Loading || s is AiStatus.Verifying) return
-        slot.withLock { refreshLocked() }
+    private val ctl = ModelController(
+        object : StatusOps<AiStatus> {
+            override fun current(): AiStatus = _status.value
+            override fun set(s: AiStatus) { _status.value = s }
+            override fun cas(expect: AiStatus, update: AiStatus) = _status.compareAndSet(expect, update)
+            override fun kind(s: AiStatus) = when (s) {
+                AiStatus.Checking -> Kind.Checking
+                AiStatus.NeedDownload -> Kind.NeedDownload
+                is AiStatus.Downloading -> Kind.Downloading
+                AiStatus.Verifying -> Kind.Verifying
+                AiStatus.Loading -> Kind.Loading
+                is AiStatus.Ready -> Kind.Ready
+                is AiStatus.Failed -> Kind.Failed
+            }
+            override val checking get() = AiStatus.Checking
+            override val needDownload get() = AiStatus.NeedDownload
+            override val verifying get() = AiStatus.Verifying
+            override fun downloading(percent: Int) = AiStatus.Downloading(percent)
+            override fun failed(message: String) = AiStatus.Failed(message)
+        },
+        verifier, slot, downloader,
+    )
+
+    /** Gemini Nano settles the status by itself when the system has it; true = done. */
+    private suspend fun nanoHandled(): Boolean {
+        if (!nanoAvailable()) return false
+        source = AiSource.GEMINI_NANO
+        _status.value = AiStatus.Ready(AiSource.GEMINI_NANO)
+        return true
     }
 
-    /** The body of [refresh] and [reload]; the caller holds the lock. */
-    private suspend fun refreshLocked() {
-        _status.value = AiStatus.Checking
-        if (nanoAvailable()) {
-            source = AiSource.GEMINI_NANO
-            _status.value = AiStatus.Ready(AiSource.GEMINI_NANO)
-            return
-        }
-        when {
-            ModelFile.isReady(modelFile) -> slot.loadLocked()
-            verifier.hasUnverifiedCandidate() -> if (verifyExisting()) slot.loadLocked()
-            else -> _status.value = AiStatus.NeedDownload
-        }
-    }
-
-    /** Hashes a model file that has no marker yet (once; see [ModelVerifier]). False means it was wrong and is deleted. */
-    private suspend fun verifyExisting(): Boolean {
-        val prior = _status.value
-        _status.value = AiStatus.Verifying
-        // A screen that started this and left must not leave the status on Verifying, which blocks every later refresh.
-        val ok = try { verifier.ensureVerified() } catch (e: CancellationException) { _status.value = prior; throw e }
-        if (!ok) _status.value = AiStatus.NeedDownload
-        return ok
-    }
+    override suspend fun refresh() = ctl.refresh(::nanoHandled)
 
     /**
-     * Start-up job for an install from before the marker existed: a correctly sized file without a marker is hashed
-     * and marked, or deleted when it does not match (the status then reads NeedDownload and the learner sees "Tải").
-     * Nothing is loaded here.
+     * Start-up job for an install from before the marker existed (see [ModelController.migrateLegacy]). Nothing is
+     * loaded here unless a screen asked for a refresh while the file was being checked.
      */
-    suspend fun migrateLegacy() {
-        val s = _status.value
-        if (s is AiStatus.Ready || s is AiStatus.Downloading || s is AiStatus.Loading || s is AiStatus.Verifying) return
-        if (!verifier.hasUnverifiedCandidate()) return
-        if (verifyExisting()) _status.compareAndSet(AiStatus.Verifying, s)
-    }
+    suspend fun migrateLegacy() = ctl.migrateLegacy()
 
     internal suspend fun nanoAvailable(): Boolean = try {
         Generation.getClient().checkStatus() == FeatureStatus.AVAILABLE
@@ -123,10 +121,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     /** Loads the model from its file (takes the lock). */
     suspend fun load() { slot.load() }
 
-    suspend fun reload() = slot.withLock {
-        _status.value = AiStatus.Checking
-        if (ModelFile.isReady(modelFile)) slot.loadLocked() else refreshLocked()
-    }
+    suspend fun reload() = ctl.reload(::nanoHandled)
 
     /**
      * Frees the model's memory; the next completion loads it again under the same lock and shows Loading meanwhile.
@@ -139,27 +134,10 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
      * called while a download or a check is running it returns at once; after a restart it follows the job that is
      * still running (see [ModelDownloader]).
      */
-    suspend fun download() {
-        val cur = _status.value
-        if (cur is AiStatus.Downloading || cur is AiStatus.Verifying) return
-        if (!_status.compareAndSet(cur, AiStatus.Downloading(0))) return
-        val result = downloader.run(
-            onProgress = { _status.value = AiStatus.Downloading(it) },
-            onVerifying = { _status.value = AiStatus.Verifying },
-        )
-        when (result) {
-            ModelDownloader.Result.Verified -> slot.load()
-            is ModelDownloader.Result.Failed -> _status.value = AiStatus.Failed(result.message)
-        }
-    }
+    suspend fun download() = ctl.download()
 
-    suspend fun deleteModel() = slot.withLock {
-        slot.releaseLocked()
-        slot.forgetLocked()
-        verifier.delete()
-        downloader.forget()
-        _status.value = AiStatus.NeedDownload
-    }
+    /** Deletes the model, and a download in progress; waits for a running completion or check first. */
+    suspend fun deleteModel() = ctl.deleteModel()
 
     fun isReady() = _status.value is AiStatus.Ready
 

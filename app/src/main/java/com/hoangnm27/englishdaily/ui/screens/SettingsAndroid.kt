@@ -311,7 +311,8 @@ fun androidSettingsExtras(): SettingsExtras {
                     val parsed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                         runCatching {
                             val declared = ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)?.use { c ->
-                                if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+                                // A negative size means the provider does not know it: unknown, checked while reading.
+                                if (c.moveToFirst() && !c.isNull(0)) c.getLong(0).takeIf { it >= 0 } else null
                             }
                             require(declared == null || com.hoangnm27.englishdaily.data.BackupFile.sizeAllowed(declared)) { com.hoangnm27.englishdaily.data.BackupFile.UNREADABLE }
                             val bytes = ctx.contentResolver.openInputStream(uri)!!.use {

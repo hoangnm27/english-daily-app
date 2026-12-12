@@ -318,7 +318,8 @@ fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onD
     var gate by remember { mutableStateOf<GateState?>(null) }
     var busy by remember { mutableStateOf(false) }
     var lockLeft by remember { mutableStateOf(0L) }
-    LaunchedEffect(Unit) { gate = device.gateState(nowMillis()) }
+    // A store that cannot be read must not leave the button off for good: fall back to an open gate.
+    LaunchedEffect(Unit) { gate = runCatching { device.gateState(nowMillis()) }.getOrDefault(GateState()) }
     LaunchedEffect(gate) {
         val g = gate ?: return@LaunchedEffect
         while (true) {
@@ -355,7 +356,7 @@ fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onD
                     busy = true
                     try {
                         // The stored state is read again at the tap, so two dialogs or a late clock change cannot skip a lock.
-                        val st = device.gateState(nowMillis())
+                        val st = runCatching { device.gateState(nowMillis()) }.getOrDefault(GateState())
                         gate = st
                         if (st.lockLeftSec(nowMillis()) > 0) return@launch
                         val pass = when {
@@ -365,7 +366,7 @@ fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onD
                         }
                         if (pass) {
                             // The dialog may leave the screen at once: finish the write first, it must not be cancelled.
-                            withContext(NonCancellable) { device.gateOk() }
+                            withContext(NonCancellable) { runCatching { device.gateOk() } }
                             if (forgot) {
                                 app.scope.launch { store.clearPin() }
                                 app.platform.toast("Đã tắt PIN. Vào Hồ sơ người học để đặt PIN mới.", long = true)
@@ -373,7 +374,7 @@ fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onD
                             onOk()
                         } else {
                             wrong = true
-                            gate = withContext(NonCancellable) { device.gateMiss(nowMillis()) }
+                            gate = withContext(NonCancellable) { runCatching { device.gateMiss(nowMillis()) }.getOrDefault(GateState()) }
                         }
                     } finally {
                         busy = false
