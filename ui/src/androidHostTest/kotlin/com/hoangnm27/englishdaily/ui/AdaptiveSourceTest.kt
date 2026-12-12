@@ -71,4 +71,21 @@ class AdaptiveSourceTest {
         assertTrue("default must be null", "LocalOpenSpeechSettings = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }" in common)
         assertTrue("AppNav provides it", "LocalOpenSpeechSettings provides" in code("AppNav.kt"))
     }
+
+    @Test fun allFourTransitionLambdasUseTheOneRuleAndNextLessonRecordsItsEntry() {
+        val nav = code("AppNav.kt")
+        listOf("enterTransition", "exitTransition", "popEnterTransition", "popExitTransition").forEach {
+            assertTrue("$it is not set on the NavHost", Regex("""\b$it = \{ (enterFor|exitFor)\(kindOf\(motion, pop = (true|false), reduce\)\) \}""").containsMatchIn(nav))
+        }
+        assertTrue("goNext does not record its entry", Regex("""val goNext[^\n]*motion\.nextLessonEntryId = nav\.currentBackStackEntry\?\.id""").containsMatchIn(nav))
+        assertTrue("the rule reads the reduce-motion flow", "platform.reduceMotion.collectAsState()" in nav)
+    }
+
+    @Test fun reduceMotionDefaultsToAFalseFlowAndIosObservesTheSystem() {
+        val services = code("platform/Services.kt")
+        assertTrue("default flow", "val reduceMotion: StateFlow<Boolean> get() = NoReduceMotion" in services)
+        val ios = File("src/iosMain/kotlin/com/hoangnm27/englishdaily/ios/IosPlatform.kt").readText()
+        assertTrue("iOS observes the notification", "UIAccessibilityReduceMotionStatusDidChangeNotification" in ios)
+        assertTrue("iOS reads the setting", "UIAccessibilityIsReduceMotionEnabled()" in ios)
+    }
 }

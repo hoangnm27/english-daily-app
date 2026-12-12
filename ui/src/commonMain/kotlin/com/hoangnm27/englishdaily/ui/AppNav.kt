@@ -1,5 +1,9 @@
 package com.hoangnm27.englishdaily.ui
 
+import androidx.navigation.NavBackStackEntry
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -130,6 +134,8 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
     val features = com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.features
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
+    val motion = remember { NavMotion() }
+    val reduce by com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.reduceMotion.collectAsState()
     val showBar = tabs.any { it.route == route }
     // One NavHost in a fixed place for every width, filling the window at all times: a rotation or a Split View resize
     // only adds or removes the bar and the rail, so the screen on top keeps its state (v3.15.0 plan, R1-1). The bar and
@@ -152,8 +158,13 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                 NavHost(
                     nav, startDestination = if (startOnboarding) "onboarding" else "home",
                     modifier = Modifier.fillMaxSize(),
+                    // One rule for all four, so the enter and the exit of a change agree (v3.18.0 plan).
+                    enterTransition = { enterFor(kindOf(motion, pop = false, reduce)) },
+                    exitTransition = { exitFor(kindOf(motion, pop = false, reduce)) },
+                    popEnterTransition = { enterFor(kindOf(motion, pop = true, reduce)) },
+                    popExitTransition = { exitFor(kindOf(motion, pop = true, reduce)) },
                 ) {
-                    graph(nav, settingsExtras, features)
+                    graph(nav, motion, settingsExtras, features)
                     extraRoutes({ r: String -> nav.navigate(r) }, { nav.popBackStack() })
                 }
                 // Out fast when a transition starts, in after it has mostly run, so the bar never sits over an
@@ -208,11 +219,18 @@ const val BAR_FADE_OUT_MS = 100
 const val BAR_FADE_IN_MS = 150
 const val BAR_FADE_IN_DELAY_MS = 150
 
-private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController, settingsExtras: SettingsExtras, features: Features) {
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.kindOf(motion: NavMotion, pop: Boolean, reduce: Boolean): TransitionKind =
+    transitionKind(
+        initialState.destination.route, targetState.destination.route, pop,
+        isNextLesson(initialState.id, targetState.id, motion.nextLessonEntryId), reduce,
+    )
+
+private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController, motion: NavMotion, settingsExtras: SettingsExtras, features: Features) {
     val back: () -> Unit = { nav.popBackStack() }
     val go: (String) -> Unit = { nav.navigate(routeFor(it, features)) }
     // From a lesson's completion screen to the next lesson of the plan: Home stays under it, so Back returns Home.
-    val goNext: (String) -> Unit = { nav.navigate(routeFor(it, features)) { popUpTo("home") } }
+    // The entry it creates is remembered, so the change into it (and back out of it) is a fade, not a slide.
+    val goNext: (String) -> Unit = { nav.navigate(routeFor(it, features)) { popUpTo("home") }; motion.nextLessonEntryId = nav.currentBackStackEntry?.id }
 
     composable("onboarding") {
         OnboardingScreen(onDone = { nav.navigate("test/placement") { popUpTo("onboarding") { inclusive = true } } })
