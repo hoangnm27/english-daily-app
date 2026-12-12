@@ -2,6 +2,8 @@ package com.hoangnm27.englishdaily.ui.screens
 
 
 import com.hoangnm27.englishdaily.ui.components.SpokenFeedback
+import com.hoangnm27.englishdaily.ui.components.HostState
+import com.hoangnm27.englishdaily.ui.components.StateHost
 import androidx.compose.runtime.key
 import com.hoangnm27.englishdaily.ui.PlatformBackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.Button
@@ -197,54 +200,56 @@ fun CheckScreen(back: () -> Unit, goNext: (String) -> Unit) {
             }
         },
     ) {
-        when (val it = cur) {
-            null -> {}
-            is CheckItem.Vocab -> {
-                Text("Từ vựng: nghĩa của từ này là gì?", style = MaterialTheme.typography.labelLarge)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(it.word, style = MaterialTheme.typography.headlineMedium)
-                    SpeakButton { app.tts.speak(it.word) }
+        StateHost(if (list == null) HostState.Loading else HostState.Ready) {
+            when (val it = cur) {
+                null -> {}
+                is CheckItem.Vocab -> {
+                    Text("Từ vựng: nghĩa của từ này là gì?", style = MaterialTheme.typography.labelLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(it.word, style = MaterialTheme.typography.headlineMedium)
+                        SpeakButton { app.tts.speak(it.word) }
+                    }
+                    it.options.forEach { o ->
+                        OptionButton(
+                            o, enabled = vPick == null, selected = vPick == null && o == vSel,
+                            state = when { vPick == null -> null; o == it.answer -> true; o == vPick -> false; else -> null },
+                        ) { vSel = o }
+                    }
                 }
-                it.options.forEach { o ->
-                    OptionButton(
-                        o, enabled = vPick == null, selected = vPick == null && o == vSel,
-                        state = when { vPick == null -> null; o == it.answer -> true; o == vPick -> false; else -> null },
-                    ) { vSel = o }
+                is CheckItem.Grammar -> ExerciseBody(gState!!)
+                is CheckItem.Listen -> {
+                    LaunchedEffect(idx) { app.tts.speak(it.sentence) }
+                    Text("Nghe và chép lại câu", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Nghe") { app.tts.speak(it.sentence) }
+                        SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Chậm") { app.tts.speak(it.sentence, slow = true) }
+                    }
+                    OutlinedTextField(
+                        lTyped, { lTyped = it }, modifier = Modifier.fillMaxWidth(), enabled = lRes == null, minLines = 2,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                    )
                 }
-            }
-            is CheckItem.Grammar -> ExerciseBody(gState!!)
-            is CheckItem.Listen -> {
-                LaunchedEffect(idx) { app.tts.speak(it.sentence) }
-                Text("Nghe và chép lại câu", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Nghe") { app.tts.speak(it.sentence) }
-                    SpeakButton(Icons.AutoMirrored.Filled.VolumeUp, "Chậm") { app.tts.speak(it.sentence, slow = true) }
+                is CheckItem.Speak -> {
+                    LaunchedEffect(idx) { app.tts.speak(it.question) }
+                    Text("Nói: trả lời ngay", style = MaterialTheme.typography.labelLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(it.question, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        SpeakButton { app.tts.speak(it.question) }
+                    }
+                    if (said == null) MicButton(listener, beforeStart = { app.tts.stop() }) { r ->
+                        said = r.text to r.latencyMs
+                        scope.launch { app.progress.logSpeech("check", it.question, r.text, 0, r.latencyMs) }
+                    }
                 }
-                OutlinedTextField(
-                    lTyped, { lTyped = it }, modifier = Modifier.fillMaxWidth(), enabled = lRes == null, minLines = 2,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-                )
-            }
-            is CheckItem.Speak -> {
-                LaunchedEffect(idx) { app.tts.speak(it.question) }
-                Text("Nói: trả lời ngay", style = MaterialTheme.typography.labelLarge)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(it.question, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    SpeakButton { app.tts.speak(it.question) }
-                }
-                if (said == null) MicButton(listener, beforeStart = { app.tts.stop() }) { r ->
-                    said = r.text to r.latencyMs
-                    scope.launch { app.progress.logSpeech("check", it.question, r.text, 0, r.latencyMs) }
-                }
-            }
-            is CheckItem.Pron -> {
-                Text("Phát âm: đọc to câu này", style = MaterialTheme.typography.labelLarge)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(it.sentence, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                    SpeakButton { app.tts.speak(it.sentence) }
-                }
-                if (pm == null) MicButton(listener, allowTyping = false, expected = it.sentence, beforeStart = { app.tts.stop() }) { r ->
-                    pm = Scoring.bestMatch(it.sentence, r.alternatives).second
+                is CheckItem.Pron -> {
+                    Text("Phát âm: đọc to câu này", style = MaterialTheme.typography.labelLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(it.sentence, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        SpeakButton { app.tts.speak(it.sentence) }
+                    }
+                    if (pm == null) MicButton(listener, allowTyping = false, expected = it.sentence, beforeStart = { app.tts.stop() }) { r ->
+                        pm = Scoring.bestMatch(it.sentence, r.alternatives).second
+                    }
                 }
             }
         }
@@ -271,7 +276,10 @@ fun ErrorReviewScreen(back: () -> Unit, goNext: (String) -> Unit) {
     LaunchedEffect(Unit) { queue = app.progress.errorsToReview(5) }
     val q = queue
 
-    if (q == null) { Screen("Ôn lỗi cũ", back) { }; return }
+    if (q == null) {
+        Screen("Ôn lỗi cũ", back) { pad -> Column(Modifier.padding(pad).padding(16.dp)) { StateHost(HostState.Loading) { } } }
+        return
+    }
     if (showBook || q.isEmpty()) {
         val fromReview = showBook && q.isNotEmpty()
         val close = { showBook = false }
@@ -282,8 +290,11 @@ fun ErrorReviewScreen(back: () -> Unit, goNext: (String) -> Unit) {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (q.isEmpty()) item { InfoCard { Text("Hôm nay không có lỗi cần ôn.", style = MaterialTheme.typography.titleMedium) } }
-                if (all.isEmpty()) item { Text("Chưa có lỗi nào. Lỗi khi làm bài và luyện nói sẽ tự vào đây.") }
+                if (all.isEmpty()) item {
+                    StateHost(HostState.Empty(Icons.Filled.CheckCircle, "Hôm nay không có lỗi cần ôn. Lỗi khi làm bài và luyện nói sẽ tự vào đây.")) { }
+                } else if (q.isEmpty()) item {
+                    StateHost(HostState.Empty(Icons.Filled.CheckCircle, "Hôm nay không có lỗi cần ôn.")) { }
+                }
                 items(all, key = { it.id }) { e ->
                     InfoCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
