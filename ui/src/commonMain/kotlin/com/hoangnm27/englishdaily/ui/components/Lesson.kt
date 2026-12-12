@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import com.hoangnm27.englishdaily.ui.screenHeightDp
+import com.hoangnm27.englishdaily.ui.centeredColumn
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -155,7 +156,7 @@ fun LessonScaffold(
         bottomBar = bottomBar,
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(pad).centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
@@ -169,7 +170,7 @@ fun LessonActions(content: @Composable RowScope.() -> Unit) {
         Column {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 content = content,
@@ -222,7 +223,7 @@ fun FeedbackPanel(
     val maxDetail = (screenHeightDp() * 0.40f).dp
     AnimatedVisibility(shown, enter = slideInVertically { it } + fadeIn()) {
         Surface(color = bg, contentColor = fg, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 16.dp)) {
+            Column(Modifier.centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 16.dp)) {
                 Column(
                     Modifier.fillMaxWidth().heightIn(max = maxDetail).verticalScroll(rememberScrollState())
                         .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -336,7 +337,7 @@ fun LessonComplete(
     Scaffold(
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.surface) {
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val (loaded, task) = next
                     if (loaded && task != null) {
                         Button(onClick = { goNext(task.route) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
@@ -358,7 +359,7 @@ fun LessonComplete(
         },
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 32.dp),
+            Modifier.fillMaxSize().padding(pad).centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
