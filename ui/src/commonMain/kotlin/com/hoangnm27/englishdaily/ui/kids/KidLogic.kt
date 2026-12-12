@@ -63,6 +63,24 @@ internal fun kidTimeLeft(limitMin: Int, bonusMin: Int, usedMin: Int): KidTimeLef
     return KidTimeLeft(left, left.toFloat() / total)
 }
 
+/**
+ * The kids lock, latched: once the time is up it stays up until the caller resets [prev] (a grant, a new limit or a new day
+ * changes its key). Holding the clock saves the live seconds through an asynchronous write, so the used minutes can dip for
+ * a moment; without the latch that dip would show the home grid again.
+ */
+internal fun kidLocked(prev: Boolean, usedMin: Int, limitMin: Int, bonusMin: Int): Boolean =
+    limitMin > 0 && (prev || usedMin >= limitMin + bonusMin)
+
+/** Minutes of extra time a parent's grant adds. */
+internal const val KID_GRANT_MIN = 15
+
+/**
+ * The bonus to store for today after a grant: the bonus already given today, or the overshoot past the limit when the
+ * child went over, plus [KID_GRANT_MIN]. So a grant always gives that many minutes from now, never fewer.
+ */
+internal fun kidGrantedBonus(currentBonusToday: Int, usedMin: Int, limitMin: Int): Int =
+    maxOf(currentBonusToday, usedMin - limitMin) + KID_GRANT_MIN
+
 /** The emoji at the start of the home time bar: a sun by day, a crescent moon while the night scheme shows. */
 internal fun kidTimeIcon(night: Boolean): String = if (night) "1F319" else "1F31E"
 

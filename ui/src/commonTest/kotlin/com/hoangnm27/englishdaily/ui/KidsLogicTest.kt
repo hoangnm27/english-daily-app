@@ -4,7 +4,9 @@ import com.hoangnm27.englishdaily.ui.kids.kidTimeIcon
 import com.hoangnm27.englishdaily.core.VoiceOption
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.ui.kids.confettiDots
+import com.hoangnm27.englishdaily.ui.kids.kidGrantedBonus
 import com.hoangnm27.englishdaily.ui.kids.kidLiveSeconds
+import com.hoangnm27.englishdaily.ui.kids.kidLocked
 import com.hoangnm27.englishdaily.ui.kids.kidUsedMinutes
 import com.hoangnm27.englishdaily.ui.kids.storyImagePath
 import com.hoangnm27.englishdaily.ui.platform.Speaker
@@ -63,6 +65,36 @@ class KidsLogicTest {
         val bonus = 15
         assertEquals(false, kidUsedMinutes(34 * 60, 59) >= limit + bonus)
         assertEquals(true, kidUsedMinutes(34 * 60, 60) >= limit + bonus)
+    }
+
+    @Test fun grantGivesFifteenMinutesFromNowWithAndWithoutOvershoot() {
+        // limit 10, nothing granted, exactly at the limit: bonus 15, so 15 minutes left
+        assertEquals(15, kidGrantedBonus(0, 10, 10))
+        // 3 minutes over the limit (the lock screen showed a while): bonus 18 -> used 13, left 15
+        assertEquals(18, kidGrantedBonus(0, 13, 10))
+        // a second grant after the first ran out: bonus 15, used 25 -> 30, left 15
+        assertEquals(30, kidGrantedBonus(15, 25, 10))
+        // a stale low used count never lowers an existing bonus
+        assertEquals(30, kidGrantedBonus(15, 0, 10))
+    }
+
+    @Test fun lockLatchSurvivesTheFlushThenLagSequence() {
+        val limit = 10
+        // before the limit
+        var locked = kidLocked(false, 9, limit, 0)
+        assertEquals(false, locked)
+        // the limit is reached
+        locked = kidLocked(locked, 10, limit, 0)
+        assertEquals(true, locked)
+        // the hold flushes the live seconds: used dips for a moment before the database write lands
+        locked = kidLocked(locked, 9, limit, 0)
+        assertEquals(true, locked, "the dip must not show the home grid")
+        // a grant changes the key, so the latch starts again from false and the new bonus applies
+        assertEquals(false, kidLocked(false, 10, limit, 15))
+        // a limit of 0 is no limit at all
+        assertEquals(false, kidLocked(false, 500, 0, 0))
+        // an exact boundary with a bonus
+        assertEquals(true, kidLocked(false, 25, limit, 15))
     }
 
     private class FakeSpeaker : Speaker {

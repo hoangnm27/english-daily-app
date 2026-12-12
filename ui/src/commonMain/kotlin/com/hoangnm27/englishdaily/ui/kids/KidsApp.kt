@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -149,7 +150,14 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     val usedMin = kidUsedMinutes(log?.seconds ?: 0, kidLiveSeconds(clock?.resumedAt ?: 0L, now))
     val p = prefsState
     val bonus = if (p != null && p.bonusDay == day) p.bonusMinutes else 0
-    val timeUp = kid.dailyLimitMin > 0 && usedMin >= kid.dailyLimitMin + bonus
+    // Latched: the lock only clears when a grant, a new limit or a new day changes the key (see kidLocked).
+    var latched by remember(day, kid.dailyLimitMin, bonus) { mutableStateOf(false) }
+    val timeUp = kidLocked(latched, usedMin, kid.dailyLimitMin, bonus)
+    LaunchedEffect(timeUp) { if (timeUp) latched = true }
+    // While the lock screen shows, the study clock is held, so the minutes spent locked do not eat a grant.
+    LaunchedEffect(timeUp, clock) { clock?.hold(app.platform.uptimeMillis(), timeUp) }
+    DisposableEffect(clock) { onDispose { clock?.hold(app.platform.uptimeMillis(), false) } }
+    val usedNow by rememberUpdatedState(usedMin)
 
     androidx.compose.runtime.CompositionLocalProvider(LocalReward provides { s -> reward = s }) {
         // The reward is a sibling of the padded content, so its scrim covers the system bars too. While it shows, a screen
@@ -160,7 +168,16 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
                     .then(if (reward != null) Modifier.clearAndSetSemantics { } else Modifier),
             ) {
                 if (timeUp) {
-                    TimeUpScreen(onUnlock = { scope.launch { app.prefs.update { it.copy(bonusDay = today(), bonusMinutes = bonus + 15) } } })
+                    TimeUpScreen(onUnlock = {
+                        val used = usedNow
+                        scope.launch {
+                            val cur = app.prefs.current()
+                            val day0 = today()
+                            val given = if (cur.bonusDay == day0) cur.bonusMinutes else 0
+                            app.prefs.update { it.copy(bonusDay = day0, bonusMinutes = kidGrantedBonus(given, used, kid.dailyLimitMin)) }
+                            app.platform.toast("Thêm $KID_GRANT_MIN phút")
+                        }
+                    })
                 } else NavHost(nav, startDestination = "k/home") {
                     val back: () -> Unit = { nav.popBackStack() }
                     val go: (String) -> Unit = { nav.navigate(it) }
