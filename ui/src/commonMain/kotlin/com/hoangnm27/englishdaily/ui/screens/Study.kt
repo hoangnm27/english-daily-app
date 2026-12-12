@@ -10,7 +10,10 @@ import com.hoangnm27.englishdaily.ui.components.MainAction
 import com.hoangnm27.englishdaily.ui.components.SecondaryAction
 import com.hoangnm27.englishdaily.ui.components.FeedbackPanel
 import com.hoangnm27.englishdaily.ui.components.LessonComplete
-import com.hoangnm27.englishdaily.ui.components.LessonEmpty
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import com.hoangnm27.englishdaily.ui.components.HostState
+import com.hoangnm27.englishdaily.ui.components.StateHost
 import com.hoangnm27.englishdaily.ui.components.rememberOnceSaver
 import com.hoangnm27.englishdaily.ui.components.stepLabel
 import com.hoangnm27.englishdaily.ui.components.nextTask
@@ -514,43 +517,49 @@ fun VocabSessionScreen(back: () -> Unit, goNext: (String) -> Unit) {
             }
         },
     ) {
-        if (list == null) return@LessonScaffold
-        if (cur == null) { LessonEmpty("Hôm nay chưa có từ cần học hay cần ôn. Quay lại ngày mai nhé."); return@LessonScaffold }
-        LaunchedEffect(idx) { reveal = isNew || graded[idx] != null; spoken = null; heard = ""; app.tts.speak(cur.word.word) }
-        Pill(if (isNew) "Từ mới - ${cur.topic.title}" else "Ôn lại - ${Srs.stageLabel(cur.card!!.stage)}", if (isNew) pillarColor(Pillar.VOCAB) else Good)
-        InfoCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(cur.word.word, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                    Text(cur.word.ipa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                SpeakButton { app.tts.speak(cur.word.word) }
-            }
-            if (reveal) {
-                Spacer(Modifier.height(8.dp))
-                Text("(${cur.word.pos}) ${cur.word.vi}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(6.dp))
+        val hostState = when {
+            list == null -> HostState.Loading
+            cur == null -> HostState.Empty(Icons.Filled.CheckCircle, "Hôm nay chưa có từ cần học hay cần ôn. Quay lại ngày mai nhé.")
+            else -> HostState.Ready
+        }
+        StateHost(hostState) {
+            if (cur == null) return@StateHost
+            LaunchedEffect(idx) { reveal = isNew || graded[idx] != null; spoken = null; heard = ""; app.tts.speak(cur.word.word) }
+            Pill(if (isNew) "Từ mới - ${cur.topic.title}" else "Ôn lại - ${Srs.stageLabel(cur.card!!.stage)}", if (isNew) pillarColor(Pillar.VOCAB) else Good)
+            InfoCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        TappableSentence(cur.word.example)
-                        Text(cur.word.exampleVi, style = MaterialTheme.typography.bodyMedium)
+                        Text(cur.word.word, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                        Text(cur.word.ipa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    SpeakButton { app.tts.speak(cur.word.example) }
+                    SpeakButton { app.tts.speak(cur.word.word) }
                 }
-            } else Text(
-                if (isNew) "Đoán nghĩa trước, rồi bấm Hiện nghĩa." else "Nhớ nghĩa từ này không? Nghĩ ra rồi bấm Hiện nghĩa.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-        Text("Nói thử từ này:", style = MaterialTheme.typography.bodyMedium)
-        MicButton(listener, allowTyping = false, expected = cur.word.word, beforeStart = { app.tts.stop() }) { r ->
-            heard = r.text
-            spoken = Scoring.bestMatch(cur.word.word, r.alternatives).second.score
-        }
-        spoken?.let { sc ->
-            Text("${Scoring.verdict(sc)} ($sc)", color = scoreColor(sc), fontWeight = FontWeight.SemiBold)
-            Text("App nghe được: \"$heard\"", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (reveal) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("(${cur.word.pos}) ${cur.word.vi}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            TappableSentence(cur.word.example)
+                            Text(cur.word.exampleVi, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        SpeakButton { app.tts.speak(cur.word.example) }
+                    }
+                } else Text(
+                    if (isNew) "Đoán nghĩa trước, rồi bấm Hiện nghĩa." else "Nhớ nghĩa từ này không? Nghĩ ra rồi bấm Hiện nghĩa.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            Text("Nói thử từ này:", style = MaterialTheme.typography.bodyMedium)
+            MicButton(listener, allowTyping = false, expected = cur.word.word, beforeStart = { app.tts.stop() }) { r ->
+                heard = r.text
+                spoken = Scoring.bestMatch(cur.word.word, r.alternatives).second.score
+            }
+            spoken?.let { sc ->
+                Text("${Scoring.verdict(sc)} ($sc)", color = scoreColor(sc), fontWeight = FontWeight.SemiBold)
+                Text("App nghe được: \"$heard\"", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

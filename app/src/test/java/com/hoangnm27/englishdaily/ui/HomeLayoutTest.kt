@@ -19,7 +19,7 @@ class HomeLayoutTest {
 
     @Test fun homeWaitsForEverySourceBeforeDrawing() {
         assertTrue(home.contains("homeUi("))
-        listOf("profile", "plan", "tests", "days", "levelProg", "errors").forEach { v ->
+        listOf("profile", "plan", "tests", "days", "stats", "levelProg", "errors").forEach { v ->
             assertTrue("$v starts as null", Regex("val $v by .*collectAsState\\(initial = null\\)").containsMatchIn(home))
         }
         assertFalse("today's minutes come from recentDays", home.contains("todayLog"))

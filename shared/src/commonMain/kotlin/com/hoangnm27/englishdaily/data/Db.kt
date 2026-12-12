@@ -88,6 +88,9 @@ data class LevelTest(
     val speaking: Int,
 )
 
+/** The two columns the reaction-speed card reads from a speech attempt. */
+data class LatencyRow(val at: Long, val latencyMs: Long)
+
 @Dao
 interface AppDao {
     // cards
@@ -113,6 +116,8 @@ interface AppDao {
     @Query("SELECT * FROM DayLog WHERE day = :day") fun dayFlow(day: Long): Flow<DayLog?>
     @Query("SELECT * FROM DayLog ORDER BY day DESC LIMIT :n") fun recentDays(n: Int): Flow<List<DayLog>>
     @Query("SELECT * FROM DayLog ORDER BY day DESC") suspend fun allDaysDesc(): List<DayLog>
+    @Query("SELECT COALESCE(SUM(xp), 0) FROM DayLog") fun totalXp(): Flow<Int>
+    @Query("SELECT COUNT(*) FROM DayLog WHERE xp > 0") fun daysLearned(): Flow<Int>
 
     // errors
     @Insert suspend fun insertError(e: ErrorNote)
@@ -125,6 +130,9 @@ interface AppDao {
     @Insert suspend fun insertAttempt(a: SpeechAttempt)
     @Query("SELECT * FROM SpeechAttempt ORDER BY at DESC LIMIT :n") fun recentAttempts(n: Int): Flow<List<SpeechAttempt>>
     @Query("SELECT * FROM SpeechAttempt WHERE at >= :since ORDER BY at DESC") fun attemptsSince(since: Long): Flow<List<SpeechAttempt>>
+    /** (at, latencyMs) of answers with a real latency, at or after [since], of the given [kinds], oldest first. */
+    @Query("SELECT at, latencyMs FROM SpeechAttempt WHERE latencyMs > 0 AND at >= :since AND kind IN (:kinds) ORDER BY at")
+    fun latencySince(since: Long, kinds: List<String>): Flow<List<LatencyRow>>
 
     // level tests
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertTest(t: LevelTest)

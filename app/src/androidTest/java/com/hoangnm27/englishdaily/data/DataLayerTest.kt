@@ -54,6 +54,47 @@ class DataLayerTest {
         assertEquals(listOf("shadow", "vien", "quick"), progress().attemptsSince(0).first().map { it.kind })
     }
 
+    @Test fun latencySinceReadsRealLatenciesOfTheGivenKindsOldestFirst() = runBlocking {
+        val dao = db.dao()
+        dao.insertAttempt(SpeechAttempt(at = 1_000, kind = "quick", target = "a", heard = "a", score = 1, latencyMs = 1500))
+        dao.insertAttempt(SpeechAttempt(at = 3_000, kind = "vien", target = "b", heard = "b", score = 1, latencyMs = 2500))
+        dao.insertAttempt(SpeechAttempt(at = 2_000, kind = "test", target = "c", heard = "c", score = 1, latencyMs = 3500))
+        dao.insertAttempt(SpeechAttempt(at = 4_000, kind = "shadow", target = "d", heard = "d", score = 1, latencyMs = 4500))
+        dao.insertAttempt(SpeechAttempt(at = 5_000, kind = "quick", target = "e", heard = "e", score = 1, latencyMs = 0))
+        val kinds = ProgressRepository.LATENCY_KINDS
+        assertEquals(listOf(1_000L to 1500L, 2_000L to 3500L, 3_000L to 2500L), dao.latencySince(0, kinds).first().map { it.at to it.latencyMs })
+        assertEquals(listOf(2_000L, 3_000L), dao.latencySince(2_000, kinds).first().map { it.at })
+        assertEquals(listOf(3_000L), dao.latencySince(0, listOf("vien")).first().map { it.at })
+        assertEquals(listOf(1_000L, 2_000L, 3_000L), progress().latencySince(0).first().map { it.at })
+    }
+
+    @Test fun totalXpAndDaysLearnedCoverAllHistory() = runBlocking {
+        val dao = db.dao()
+        assertEquals(0, dao.totalXp().first())
+        assertEquals(0, dao.daysLearned().first())
+        // A day with study time but no XP is not a learned day.
+        dao.insertDays(listOf(DayLog(1, xp = 10), DayLog(2, xp = 0, seconds = 300), DayLog(3, xp = 25)))
+        assertEquals(35, dao.totalXp().first())
+        assertEquals(2, dao.daysLearned().first())
+    }
+
+    @Test fun oneStatsFlowGivesTheSameStreakToEveryReader() = runBlocking {
+        // Home, Tiến bộ, LessonComplete and the widget all read ProgressRepository.stats; a 70-day streak is 70 on each.
+        val dao = db.dao()
+        dao.insertDays((0 until 70).map { DayLog(today() - it, xp = 10, tasks = "pron") })
+        val s = progress().stats.first()
+        assertEquals(70, s.streak)
+        assertEquals("70", s.streakText)
+        assertEquals(700, s.totalXp)
+        assertEquals(70, s.daysLearned)
+        // Past the 400 days the streak is counted over, it reads "400+"; the totals still cover everything.
+        dao.insertDays((70 until 450).map { DayLog(today() - it, xp = 10, tasks = "pron") })
+        val long = progress().stats.first()
+        assertEquals("400+", long.streakText)
+        assertEquals(4500, long.totalXp)
+        assertEquals(450, long.daysLearned)
+    }
+
     @Test fun errorsReviewedDayLivesOutsideTheProfileAndTheBackup() = runBlocking {
         assertEquals(0L, prefs.errorsReviewedDay.first())
         prefs.setErrorsReviewedDay(20_799)

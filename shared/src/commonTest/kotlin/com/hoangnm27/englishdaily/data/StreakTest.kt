@@ -38,6 +38,17 @@ class StreakTest {
         assertEquals(0, s.streak)
     }
 
+    @Test fun aStreakOfTheWholeWindowReadsFourHundredPlus() {
+        val full = (0 until 400).map { DayLog(t - it, xp = 10) }
+        val s = ProgressRepository.statsOf(full, t)
+        assertEquals(400, s.streak)
+        assertTrue(s.streakCapped)
+        assertEquals("400+", s.streakText)
+        val shorter = ProgressRepository.statsOf(full.take(399), t)
+        assertFalse(shorter.streakCapped)
+        assertEquals("399", shorter.streakText)
+    }
+
     @Test fun tenXpOfFreePracticeCounts() {
         assertEquals(1, ProgressRepository.statsOf(listOf(DayLog(t, xp = 10)), t).streak)
     }
