@@ -1,0 +1,188 @@
+package com.hoangnm27.englishdaily.ui
+
+import com.hoangnm27.englishdaily.ui.platform.Features
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.InsertChart
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.hoangnm27.englishdaily.ui.screens.CheckScreen
+import com.hoangnm27.englishdaily.ui.screens.EmailListScreen
+import com.hoangnm27.englishdaily.ui.screens.EmailScreen
+import com.hoangnm27.englishdaily.ui.screens.ErrorReviewScreen
+import com.hoangnm27.englishdaily.ui.screens.GlobalLessonScreen
+import com.hoangnm27.englishdaily.ui.screens.ViEnScreen
+import com.hoangnm27.englishdaily.ui.screens.AccentsScreen
+import com.hoangnm27.englishdaily.ui.screens.PersonaListScreen
+import com.hoangnm27.englishdaily.ui.screens.PersonaScreen
+import com.hoangnm27.englishdaily.ui.screens.GlobalListScreen
+import com.hoangnm27.englishdaily.ui.screens.GrammarListScreen
+import com.hoangnm27.englishdaily.ui.screens.GrammarLessonScreen
+import com.hoangnm27.englishdaily.ui.screens.HomeScreen
+import com.hoangnm27.englishdaily.ui.screens.IpaListScreen
+import com.hoangnm27.englishdaily.ui.screens.IpaSoundScreen
+import com.hoangnm27.englishdaily.ui.screens.LearnScreen
+import com.hoangnm27.englishdaily.ui.screens.ListeningListScreen
+import com.hoangnm27.englishdaily.ui.screens.DictationScreen
+import com.hoangnm27.englishdaily.ui.screens.OnboardingScreen
+import com.hoangnm27.englishdaily.ui.screens.LevelTestScreen
+import com.hoangnm27.englishdaily.ui.screens.PracticeScreen
+import com.hoangnm27.englishdaily.ui.screens.ProgressScreen
+import com.hoangnm27.englishdaily.ui.screens.QuickScreen
+import com.hoangnm27.englishdaily.ui.screens.RoleplayListScreen
+import com.hoangnm27.englishdaily.ui.screens.RoleplayScreen
+import com.hoangnm27.englishdaily.ui.screens.SettingsScreen
+import com.hoangnm27.englishdaily.ui.screens.ShadowListScreen
+import com.hoangnm27.englishdaily.ui.screens.ShadowScreen
+import com.hoangnm27.englishdaily.ui.screens.SourcesScreen
+import com.hoangnm27.englishdaily.ui.screens.StoryListScreen
+import com.hoangnm27.englishdaily.ui.screens.StoryScreen
+import com.hoangnm27.englishdaily.ui.screens.SettingsExtras
+import androidx.savedstate.read
+import com.hoangnm27.englishdaily.ui.screens.VocabSessionScreen
+import com.hoangnm27.englishdaily.ui.screens.VocabTopicScreen
+import com.hoangnm27.englishdaily.ui.screens.VocabTopicsScreen
+
+private data class Tab(val route: String, val label: String, val icon: ImageVector)
+
+private val tabs = listOf(
+    Tab("home", "Hôm nay", Icons.Filled.Home),
+    Tab("learn", "Lộ trình", Icons.AutoMirrored.Filled.MenuBook),
+    Tab("practice", "Luyện tập", Icons.Filled.RecordVoiceOver),
+    Tab("progress", "Tiến bộ", Icons.Filled.InsertChart),
+)
+
+/** The four bottom-bar destinations. Screens move between them only through [LocalTabNavigator]. */
+val tabRoutes = setOf("home", "learn", "practice", "progress")
+
+/**
+ * Opens a tab the way the bottom bar does: one entry per tab, each keeping its own state.
+ * Anchored on "home", which is on the stack in every session once onboarding is over. The graph's
+ * start destination is not: when the app starts on "onboarding", that entry is popped, and a popUpTo
+ * on it popped nothing, so tabs piled up and Back walked back through them.
+ */
+fun NavHostController.navigateTab(route: String) {
+    navigate(route) {
+        popUpTo("home") { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/** Switches to one of [tabRoutes] from inside a screen. */
+val LocalTabNavigator = staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/**
+ * Routes only one platform has, added by the platform: on Android the AI tutor ("tutor?persona=...") and Phòng phát
+ * âm ("pronlab"). [go] opens a route, [back] pops one.
+ */
+typealias ExtraRoutes = androidx.navigation.NavGraphBuilder.(go: (String) -> Unit, back: () -> Unit) -> Unit
+
+/**
+ * A route the platform can open. A plan task or link may name the AI tutor or Phòng phát âm, which only Android has;
+ * elsewhere they open the nearest shared drill (Hỏi nhanh, IPA 44 âm) instead of a missing destination.
+ */
+fun routeFor(route: String, f: Features): String = when {
+    (route == "tutor" || route.startsWith("tutor?")) && !f.tutor -> "quick"
+    route == "pronlab" && !f.pronLab -> "ipa"
+    else -> route
+}
+
+@Composable
+fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsExtras.None, extraRoutes: ExtraRoutes = { _, _ -> }) {
+    val nav = rememberNavController()
+    val features = com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.features
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    val showBar = tabs.any { it.route == route }
+    Scaffold(
+        bottomBar = {
+            if (showBar) NavigationBar {
+                tabs.forEach { t ->
+                    NavigationBarItem(
+                        selected = route == t.route,
+                        onClick = { nav.navigateTab(t.route) },
+                        // The label already names the tab; a description too made TalkBack read it twice.
+                        icon = { Icon(t.icon, null) },
+                        label = { Text(t.label) },
+                    )
+                }
+            }
+        },
+    ) { pad ->
+        CompositionLocalProvider(LocalTabNavigator provides { r: String -> nav.navigateTab(r) }) {
+            NavHost(nav, startDestination = if (startOnboarding) "onboarding" else "home", modifier = Modifier.padding(bottom = if (showBar) pad.calculateBottomPadding() else androidx.compose.ui.unit.Dp(0f))) {
+                graph(nav, settingsExtras, features)
+                extraRoutes({ r: String -> nav.navigate(r) }, { nav.popBackStack() })
+            }
+        }
+    }
+}
+
+private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController, settingsExtras: SettingsExtras, features: Features) {
+    val back: () -> Unit = { nav.popBackStack() }
+    val go: (String) -> Unit = { nav.navigate(routeFor(it, features)) }
+    // From a lesson's completion screen to the next lesson of the plan: Home stays under it, so Back returns Home.
+    val goNext: (String) -> Unit = { nav.navigate(routeFor(it, features)) { popUpTo("home") } }
+
+    composable("onboarding") {
+        OnboardingScreen(onDone = { nav.navigate("test/placement") { popUpTo("onboarding") { inclusive = true } } })
+    }
+    composable("test/{kind}") { e ->
+        val kind = e.arguments?.read { getStringOrNull("kind") } ?: "placement"
+        LevelTestScreen(kind = kind, onDone = {
+            nav.navigate("home") { popUpTo(nav.graph.id) { inclusive = true } }
+        })
+    }
+    composable("home") { HomeScreen(go) }
+    composable("learn") { LearnScreen(go) }
+    composable("practice") { PracticeScreen(go) }
+    composable("progress") { ProgressScreen(go) }
+    composable("settings") { SettingsScreen(back, go, settingsExtras) }
+    composable("sources") { SourcesScreen(back) }
+
+    composable("ipa") { IpaListScreen(back, go) }
+    composable("ipa/{id}") { e -> IpaSoundScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go, goNext) }
+    composable("grammar") { GrammarListScreen(back, go) }
+    composable("grammar/{id}") { e -> GrammarLessonScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    composable("vocab") { VocabTopicsScreen(back, go) }
+    composable("vocab/session") { VocabSessionScreen(back, goNext) }
+    composable("vocab/topic/{id}") { e -> VocabTopicScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
+    composable("listen") { ListeningListScreen(back, go) }
+    composable("listen/{id}") { e -> DictationScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    composable("shadow") { ShadowListScreen(back, go) }
+    composable("shadow/{id}") { e -> ShadowScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    composable("roleplay") { RoleplayListScreen(back, go) }
+    composable("roleplay/{id}") { e -> RoleplayScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    composable("story") { StoryListScreen(back, go) }
+    composable("story/{id}") { e -> StoryScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    composable("quick") { QuickScreen(back, goNext) }
+    composable("email") { EmailListScreen(back, go) }
+    composable("email/{id}") { e -> EmailScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
+    composable("global") { GlobalListScreen(back, go) }
+    composable("vien") { ViEnScreen(back, goNext) }
+    composable("accents") { AccentsScreen(back) }
+    composable("global/{id}") { e -> GlobalLessonScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go) }
+    composable("personas") { PersonaListScreen(back, go) }
+    composable("persona/{id}") { e -> PersonaScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go) }
+    composable("check") { CheckScreen(back, goNext) }
+    composable("errors") { ErrorReviewScreen(back, goNext) }
+    composable("profiles") { com.hoangnm27.englishdaily.ui.screens.ProfilesScreen(back) }
+}

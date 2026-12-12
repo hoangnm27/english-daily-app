@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "english-daily"
-include(":app", ":shared")
+include(":app", ":shared", ":ui")

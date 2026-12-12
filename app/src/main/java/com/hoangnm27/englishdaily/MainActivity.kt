@@ -1,5 +1,8 @@
 package com.hoangnm27.englishdaily
 
+import com.hoangnm27.englishdaily.ui.App
+import com.hoangnm27.englishdaily.ui.androidRoutes
+import com.hoangnm27.englishdaily.ui.screens.androidSettingsExtras
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -72,16 +75,18 @@ class MainActivity : ComponentActivity() {
                 finish()
             }
         }
+        val settingsExtras = androidSettingsExtras()
         setContent {
             val profile by c.prefs.profile.collectAsState(initial = null)
             val p = profile
-            LaunchedEffect(p?.accent, p?.speechRate, p?.aiBackend, p?.voice, p?.highPitch) {
+            LaunchedEffect(p?.aiBackend) { if (p != null) c.tutor.backend = p.aiBackend }
+            // Adults: App() applies the voice settings. Kids keep their own, with the optional higher pitch.
+            if (c.profile.age.isKid) LaunchedEffect(p?.accent, p?.speechRate, p?.voice, p?.highPitch) {
                 if (p != null) {
                     c.tts.accent = p.accent
                     c.tts.rate = p.speechRate
                     c.tts.voiceName = p.voice
-                    c.tts.pitch = if (c.profile.age.isKid && p.highPitch) 1.25f else 1f
-                    c.tutor.backend = p.aiBackend
+                    c.tts.pitch = if (p.highPitch) 1.25f else 1f
                 }
             }
             LaunchedEffect(p?.reminderOn, p?.reminderHour, p?.reminderMinute) {
@@ -106,11 +111,7 @@ class MainActivity : ComponentActivity() {
                 if (c.profile.age.isKid) {
                     KidsTheme { if (p != null) KidsApp() }
                 } else {
-                    EnglishDailyTheme(darkMode = p?.darkMode ?: "system") {
-                        // decided once, when the profile is first read: later profile edits must not reset navigation
-                        val startOnboarding = remember(p != null) { p?.onboarded == false }
-                        if (p != null) AppNav(startOnboarding = startOnboarding)
-                    }
+                    App(c, settingsExtras, androidRoutes)
                 }
             }
         }
@@ -118,6 +119,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        (application as EnglishDailyApp).currentActivity = this
         resumedAt = SystemClock.elapsedRealtime()
         resumedContainer = (application as EnglishDailyApp).container
         Session.resumedAt = resumedAt
@@ -140,6 +142,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        (application as EnglishDailyApp).let { if (it.currentActivity === this) it.currentActivity = null }
         ticker?.cancel()
         ticker = null
         val app = application as EnglishDailyApp

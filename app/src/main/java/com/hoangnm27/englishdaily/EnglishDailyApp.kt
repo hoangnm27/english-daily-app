@@ -17,32 +17,38 @@ import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.pron.PhonemeEngine
 import java.io.File
+import com.hoangnm27.englishdaily.ui.platform.AiPort
+import com.hoangnm27.englishdaily.ui.platform.AppServices
 
 /** Services shared by every profile: voices, models, course content, the profile list. */
-class Shared(app: Application) {
+class Shared(app: EnglishDailyApp) {
     val content = ContentRepository { path -> app.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() } }
     val tts = Tts(app)
     val audio = AudioPlayer(app)
     val tutor = Tutor(app)
     val pron = PhonemeEngine(app)
     val profiles = ProfileStore(File(app.filesDir, "profiles.json").toOkioPath())
+    val platform = AndroidPlatform(app)
 }
 
 /**
  * Hand-made dependency container for the active profile: its own database and settings, plus the
  * shared services. Switching profile builds a new container (see [EnglishDailyApp.switchProfile]).
  */
-class AppContainer(app: Application, shared: Shared, val profile: LearnerProfile) {
-    val db = createAppDb(app, profile.dbName)
-    val content = shared.content
-    val prefs = Prefs(PrefsStores.get(app, profile.prefsName))
-    val progress = ProgressRepository(db.dao(), content, prefs)
-    val backup = BackupRepository(db, prefs)
-    val tts = shared.tts
-    val audio = shared.audio
+class AppContainer(app: EnglishDailyApp, shared: Shared, override val profile: LearnerProfile) : AppServices {
+    override val db = createAppDb(app, profile.dbName)
+    override val content = shared.content
+    override val prefs = Prefs(PrefsStores.get(app, profile.prefsName))
+    override val progress = ProgressRepository(db.dao(), content, prefs)
+    override val backup = BackupRepository(db, prefs)
+    override val tts = shared.tts
+    override val audio = shared.audio
     val tutor = shared.tutor
+    override val ai: AiPort get() = tutor
     val pron = shared.pron
-    val profiles = shared.profiles
+    override val profiles = shared.profiles
+    override val platform = shared.platform
+    override val scope = app.appScope
 }
 
 class EnglishDailyApp : Application() {
@@ -50,6 +56,9 @@ class EnglishDailyApp : Application() {
         private set
     lateinit var container: AppContainer
         private set
+
+    /** The resumed activity, for intents that should open on top of it (set by MainActivity). */
+    @Volatile var currentActivity: android.app.Activity? = null
 
     /** Work that must outlive an activity, such as saving study time while the activity finishes. */
     val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)

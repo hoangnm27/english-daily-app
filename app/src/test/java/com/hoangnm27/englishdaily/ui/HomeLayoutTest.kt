@@ -10,8 +10,7 @@ import java.io.File
 
 /** Source-structure checks for the 3.12.0 Home and tab navigation (see docs/plans/v3.12.0-tabs.md). */
 class HomeLayoutTest {
-    private val ui = File("src/main/java/com/hoangnm27/englishdaily/ui")
-    private val home = File(ui, "screens/HomeTab.kt").readText()
+    private val home = UiSources.read("ui/screens/HomeTab.kt")
 
     @Test fun homeHasOneHeroAndNoBannerCard() {
         assertEquals(1, Regex("containerColor = TitanRed").findAll(home).count())
@@ -28,20 +27,20 @@ class HomeLayoutTest {
 
     @Test fun screensOpenTabsOnlyThroughTheTabNavigator() {
         val call = Regex("""\bgo\("(home|learn|practice|progress)"\)""")
-        ui.walkTopDown().filter { it.extension == "kt" }.forEach { f ->
+        UiSources.files("ui").forEach { f ->
             assertFalse("${f.name} opens a tab with go()", call.containsMatchIn(f.readText()))
         }
-        val nav = File(ui, "AppNav.kt").readText()
+        val nav = UiSources.read("ui/AppNav.kt")
         assertTrue(nav.contains("popUpTo(\"home\") { saveState = true }"))
         assertFalse("the popped start destination is not an anchor", nav.contains("findStartDestination"))
     }
 
     @Test fun tabIconsAreNotReadTwice() {
-        assertTrue(File(ui, "AppNav.kt").readText().contains("icon = { Icon(t.icon, null) }"))
+        assertTrue(UiSources.read("ui/AppNav.kt").contains("icon = { Icon(t.icon, null) }"))
     }
 
     @Test fun profileSwitchReadsTheNewProfilesTheme() {
-        val main = File("src/main/java/com/hoangnm27/englishdaily/MainActivity.kt").readText()
+        val main = UiSources.read("MainActivity.kt")
         val body = main.substringAfter("val switchProfile").substringBefore("setContent {")
         assertTrue(body.indexOf("app.switchProfile(id)") < body.indexOf("WindowTheme.apply"))
         assertTrue(body.indexOf("WindowTheme.apply") < body.indexOf("startActivity("))
@@ -51,7 +50,7 @@ class HomeLayoutTest {
 
     @Test fun kidTargetsAreConfirmedOnBothSwitchers() {
         assertTrue(home.contains("if (p.age.isKid) confirmKid = p"))
-        assertTrue(File(ui, "screens/Profiles.kt").readText().contains("if (p.age.isKid) confirmKid = p"))
+        assertTrue(UiSources.read("ui/screens/Profiles.kt").contains("if (p.age.isKid) confirmKid = p"))
     }
 
     @Test fun windowModeFollowsTheProfile() {

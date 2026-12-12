@@ -17,8 +17,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // versionCode = major * 10000 + minor * 100 + patch, so it always grows with versionName.
-        versionCode = 31300
-        versionName = "3.13.0"
+        versionCode = 31400
+        versionName = "3.14.0"
         ndk { abiFilters += listOf("arm64-v8a") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -84,6 +84,7 @@ android {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":ui"))
     val composeBom = platform("androidx.compose:compose-bom:2026.05.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

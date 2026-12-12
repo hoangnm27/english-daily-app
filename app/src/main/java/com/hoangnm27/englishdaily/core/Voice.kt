@@ -20,20 +20,23 @@ import java.io.File
 import java.util.Locale
 import com.hoangnm27.englishdaily.BuildConfig
 import java.util.UUID
+import com.hoangnm27.englishdaily.ui.platform.Recorder
+import com.hoangnm27.englishdaily.ui.platform.Speaker
+import com.hoangnm27.englishdaily.ui.platform.SpeechListener
 
 /** Text to speech with US / UK voices. */
-class Tts(context: Context) {
+class Tts(context: Context) : Speaker {
     private var ready = false
     private val pending = mutableListOf<() -> Unit>()
     private val callbacks = mutableMapOf<String, () -> Unit>()
     private val _speaking = MutableStateFlow(false)
-    val speaking: StateFlow<Boolean> = _speaking.asStateFlow()
-    var accent: String = "UK"
-    var rate: Float = 0.9f
+    override val speaking: StateFlow<Boolean> = _speaking.asStateFlow()
+    override var accent: String = "UK"
+    override var rate: Float = 0.9f
     /** Voice picked in Settings (a TextToSpeech voice name); used when it belongs to the current accent. */
-    var voiceName: String = ""
+    override var voiceName: String = ""
     /** 1 = normal. Kids' profiles read a little higher. */
-    var pitch: Float = 1f
+    override var pitch: Float = 1f
 
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status ->
         ready = status == TextToSpeech.SUCCESS
@@ -62,7 +65,7 @@ class Tts(context: Context) {
      * Speaks [text]. [voiceTag] (e.g. "en-IN") picks a voice of that country for one speaker, such as a
      * persona; without it the learner's accent setting decides.
      */
-    fun speak(text: String, slow: Boolean = false, voiceTag: String? = null, speaker: Int? = null, onDone: (() -> Unit)? = null) {
+    override fun speak(text: String, slow: Boolean, voiceTag: String?, speaker: Int?, onDone: (() -> Unit)?) {
         val action = {
             var pitchFactor = 1f
             if (voiceTag != null) useVoice(voiceTag)
@@ -187,13 +190,12 @@ class Tts(context: Context) {
     }
 
     /** One offline voice of a country, with a label for the voice picker. */
-    data class VoiceOption(val name: String, val label: String)
 
     /**
      * Offline voices for [country] ("GB" or "US"), labelled male or female where the engine's voice name
      * tells (Google and Samsung voices do), otherwise numbered. Sorted so labelled voices come first.
      */
-    fun voicesFor(country: String): List<VoiceOption> {
+    override fun voicesFor(country: String): List<VoiceOption> {
         // "en-GB-language" style names are aliases of the default voice, already offered as "Mặc định".
         val vs = installedVoices().filter { it.locale.country == country && !it.name.endsWith("-language") }
             .map { it to VoiceGender.of(it.name) }
@@ -206,7 +208,7 @@ class Tts(context: Context) {
     }
 
     /** Speaks a sample with voice [name], for the picker. */
-    fun preview(name: String, text: String) {
+    override fun preview(name: String, text: String) {
         val action = {
             installedVoices().firstOrNull { it.name == name }?.let { tts.voice = it }
             tts.setSpeechRate(rate)
@@ -218,14 +220,14 @@ class Tts(context: Context) {
     }
 
     /** Country of the voice used for the last sentence in "many countries" mode, for display. */
-    var lastVoiceCountry: String = ""
+    override var lastVoiceCountry: String = ""
         private set
 
-    fun englishVoiceCountries(): List<String> = runCatching { tts.voices }.getOrNull().orEmpty()
+    override fun englishVoiceCountries(): List<String> = runCatching { tts.voices }.getOrNull().orEmpty()
         .filter { it.locale.language == "en" && !it.isNetworkConnectionRequired }
         .map { it.locale.displayCountry }.distinct().sorted()
 
-    fun stop() {
+    override fun stop() {
         tts.stop()
         _speaking.value = false
     }
@@ -256,34 +258,31 @@ enum class VoiceGender {
     }
 }
 
-data class SpeechResult(val text: String, val alternatives: List<String>, val latencyMs: Long)
-
-enum class ListenState { IDLE, LISTENING, HEARING, ERROR }
 
 /**
  * Speech recognizer. Uses the on-device recognizer when the phone has one (no network needed),
  * else the default one. latencyMs = time from start() to the first sound of the learner's voice,
  * which is the "phan xa" (reaction) time shown in the app.
  */
-class Listener(private val context: Context) {
+class Listener(private val context: Context) : SpeechListener {
     private var recognizer: SpeechRecognizer? = null
     private var usingOnDevice = false
     private var startedAt = 0L
     private var speechAt = 0L
     private val _state = MutableStateFlow(ListenState.IDLE)
-    val state: StateFlow<ListenState> = _state.asStateFlow()
+    override val state: StateFlow<ListenState> = _state.asStateFlow()
     private val _partial = MutableStateFlow("")
-    val partial: StateFlow<String> = _partial.asStateFlow()
+    override val partial: StateFlow<String> = _partial.asStateFlow()
     private val _level = MutableStateFlow(0f)
-    val level: StateFlow<Float> = _level.asStateFlow()
-    var lastError: String = ""
+    override val level: StateFlow<Float> = _level.asStateFlow()
+    override var lastError: String = ""
         private set
     private var lastPartial = ""
     /** True when the phone's offline recognizer has no English pack (error 13), so speech goes to an online recognizer. */
     private val _onlineOnly = MutableStateFlow(false)
-    val onlineOnly: StateFlow<Boolean> = _onlineOnly.asStateFlow()
+    override val onlineOnly: StateFlow<Boolean> = _onlineOnly.asStateFlow()
 
-    fun available(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
+    override fun available(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 
     /** Recognizers tried in order until one works; the one that works is remembered. */
     private enum class Mode { ON_DEVICE, GOOGLE_APP, DEFAULT }
@@ -339,7 +338,7 @@ class Listener(private val context: Context) {
      * if any: on Android 13+ it is passed to the recognizer as a hint so rare phrases ("scope creep") are
      * not turned into common words. Leave it null when the answer is free or must not be suggested.
      */
-    fun start(onResult: (SpeechResult) -> Unit, onFail: (String) -> Unit = {}, expected: String? = null) {
+    override fun start(onResult: (SpeechResult) -> Unit, onFail: (String) -> Unit, expected: String?) {
         lastError = ""
         startedAt = SystemClock.elapsedRealtime()
         attempt(modes(), 0, onResult, onFail, expected, retried = false)
@@ -430,15 +429,15 @@ class Listener(private val context: Context) {
         } else onResult(SpeechResult(list.first(), list, latency))
     }
 
-    fun stop() { recognizer?.stopListening() }
+    override fun stop() { recognizer?.stopListening() }
 
-    fun cancel() {
+    override fun cancel() {
         recognizer?.cancel()
         _state.value = ListenState.IDLE
         _level.value = 0f
     }
 
-    fun destroy() {
+    override fun destroy() {
         cache.values.forEach { runCatching { it.destroy() } }
         cache.clear()
         recognizer = null
@@ -465,17 +464,17 @@ class Listener(private val context: Context) {
 }
 
 /** Records the learner's own voice so it can be played back and compared with the model ("thu am so voi bang"). */
-class VoiceRecorder(private val context: Context) {
+class VoiceRecorder(private val context: Context) : Recorder {
     private var recorder: MediaRecorder? = null
     private var player: MediaPlayer? = null
     private val _recording = MutableStateFlow(false)
-    val recording: StateFlow<Boolean> = _recording.asStateFlow()
+    override val recording: StateFlow<Boolean> = _recording.asStateFlow()
     private val _playing = MutableStateFlow(false)
-    val playing: StateFlow<Boolean> = _playing.asStateFlow()
+    override val playing: StateFlow<Boolean> = _playing.asStateFlow()
     val file: File get() = File(context.cacheDir, "my_voice.m4a")
-    fun hasRecording() = file.exists() && file.length() > 0
+    override fun hasRecording() = file.exists() && file.length() > 0
 
-    fun start() {
+    override fun start() {
         stopPlay()
         runCatching { file.delete() }
         val r = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(context) else @Suppress("DEPRECATION") MediaRecorder()
@@ -491,14 +490,14 @@ class VoiceRecorder(private val context: Context) {
         _recording.value = true
     }
 
-    fun stop() {
+    override fun stop() {
         runCatching { recorder?.stop() }
         recorder?.release()
         recorder = null
         _recording.value = false
     }
 
-    fun play() {
+    override fun play() {
         if (!hasRecording()) return
         stopPlay()
         player = MediaPlayer().apply {
@@ -510,12 +509,12 @@ class VoiceRecorder(private val context: Context) {
         _playing.value = true
     }
 
-    fun stopPlay() {
+    override fun stopPlay() {
         runCatching { player?.stop() }
         player?.release()
         player = null
         _playing.value = false
     }
 
-    fun release() { stop(); stopPlay() }
+    override fun release() { stop(); stopPlay() }
 }

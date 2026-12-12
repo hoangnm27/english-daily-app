@@ -12,8 +12,7 @@ import java.io.File
 
 /** Guards the lesson loop of docs/plans/v3.8.0-lesson-loop.md and v3.9.0-lesson-loop-2.md. */
 class LessonLoopTest {
-    private val src = File("src/main/java/com/hoangnm27/englishdaily/ui")
-    private fun read(path: String) = File(src, path).readText()
+    private fun read(path: String) = UiSources.read("ui/$path")
 
     @Test fun stepLabelCountsFromOne() {
         assertEquals("1 / 8", stepLabel(0, 8))
@@ -150,7 +149,8 @@ class LessonLoopTest {
     @Test fun micDenialHasAWayOut() {
         val common = read("components/Common.kt")
         assertTrue("Mở cài đặt" in common)
-        assertTrue("ACTION_APPLICATION_DETAILS_SETTINGS" in common)
+        assertTrue("ACTION_APPLICATION_DETAILS_SETTINGS" in UiSources.read("AndroidPlatform.kt"))
+        assertTrue("the blocked notice no longer opens app settings", "openAppSettings()" in common)
         assertFalse("the dead-end Toast is back", "Cần quyền micro để luyện nói\", Toast" in common)
         // Every adult record button goes through the shared helper; no launcher that ignores the answer is left.
         listOf("screens/Pronunciation.kt", "screens/PronLab.kt").forEach { f ->
