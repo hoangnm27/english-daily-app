@@ -5,6 +5,8 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -138,6 +141,7 @@ fun KidMemoryGame(back: () -> Unit) {
     var moves by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     val done = found.size == pairs
+    val reduce by app.platform.reduceMotion.collectAsState()
 
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar("Lật thẻ", back)
@@ -152,10 +156,15 @@ fun KidMemoryGame(back: () -> Unit) {
             itemsIndexed(cards, key = { _, c -> c.id }) { _, c ->
                 val faceUp = c.id in open || c.word.emoji in found
                 val matched = c.word.emoji in found
+                // The card turns about its vertical axis in 300 ms; the face that shows switches when it is edge-on (90 degrees).
+                // With reduce motion it snaps.
+                val angle by animateFloatAsState(if (faceUp) 180f else 0f, if (reduce) snap() else tween(300), label = "flip")
+                val front = angle > 90f
                 Box(
-                    Modifier.aspectRatio(0.85f).clip(RoundedCornerShape(20.dp))
-                        .background(if (matched) Good.copy(alpha = 0.25f) else if (faceUp) KidSun.copy(alpha = 0.25f) else KidGrape.copy(alpha = 0.55f))
-                        .border(2.dp, if (faceUp) KidSun else KidGrape, RoundedCornerShape(20.dp))
+                    Modifier.aspectRatio(0.85f).graphicsLayer { rotationY = angle; cameraDistance = 12f * density }
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(if (!front) KidGrape else if (matched) Good.copy(alpha = 0.25f) else KidSun.copy(alpha = 0.25f))
+                        .border(2.dp, if (front) KidSun else KidGrape, RoundedCornerShape(20.dp))
                         .kidClick("Lật thẻ", enabled = !faceUp && !busy) {
                             open += c.id
                             app.tts.speak(c.word.en)
@@ -176,10 +185,11 @@ fun KidMemoryGame(back: () -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) {
+                    // The front is drawn turned back by 180 degrees, so the picture and the word are not mirrored.
                     when {
-                        !faceUp -> Text("?", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        c.showWord -> Text(c.word.en, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(6.dp))
-                        else -> Text(Emoji.of(c.word.emoji), fontSize = 56.sp)
+                        !front -> Text("?", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        c.showWord -> Text(c.word.en, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.graphicsLayer { rotationY = 180f }.padding(6.dp))
+                        else -> Text(Emoji.of(c.word.emoji), fontSize = 56.sp, modifier = Modifier.graphicsLayer { rotationY = 180f })
                     }
                 }
             }

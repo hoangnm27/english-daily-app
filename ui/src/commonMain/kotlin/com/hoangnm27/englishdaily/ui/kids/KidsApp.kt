@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -144,7 +144,13 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     val timeUp = kid.dailyLimitMin > 0 && usedMin >= kid.dailyLimitMin + bonus
 
     androidx.compose.runtime.CompositionLocalProvider(LocalReward provides { s -> reward = s }) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
+      // The reward is a sibling of the padded content, so its scrim covers the system bars too. While it shows, a screen
+      // reader stays inside it: the content under it is cleared from the semantics tree.
+      Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()
+                .then(if (reward != null) Modifier.clearAndSetSemantics { } else Modifier),
+        ) {
             if (timeUp) {
                 TimeUpScreen(onUnlock = { scope.launch { app.prefs.update { it.copy(bonusDay = today(), bonusMinutes = bonus + 15) } } })
             } else NavHost(nav, startDestination = "k/home") {
@@ -170,14 +176,8 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
                 composable("k/parent") { ParentArea(usedMin, bonus, back) }
             }
         }
-    }
-    reward?.let { s ->
-        AlertDialog(
-            onDismissRequest = { reward = null },
-            title = { Text("Bé được nhãn dán mới!", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
-            text = { Text(Emoji.of(s), fontSize = 96.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { Button(onClick = { reward = null }) { Text("Tuyệt!") } },
-        )
+        reward?.let { s -> RewardOverlay(s) { reward = null } }
+      }
     }
 }
 

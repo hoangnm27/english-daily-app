@@ -2,6 +2,7 @@ package com.hoangnm27.englishdaily.ui
 
 import com.hoangnm27.englishdaily.core.VoiceOption
 import com.hoangnm27.englishdaily.data.Profile
+import com.hoangnm27.englishdaily.ui.kids.confettiDots
 import com.hoangnm27.englishdaily.ui.kids.kidLiveSeconds
 import com.hoangnm27.englishdaily.ui.kids.kidUsedMinutes
 import com.hoangnm27.englishdaily.ui.kids.storyImagePath
@@ -10,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 class KidsLogicTest {
     @Test fun storyPicturePathPadsThePageToTwoDigits() {
@@ -67,5 +70,13 @@ class KidsLogicTest {
         val tts = FakeSpeaker()
         tts.applyProfileVoice(Profile(highPitch = true), kid = false)
         assertEquals(1.0f, tts.pitch)
+    }
+
+    @Test fun theConfettiOfAStickerIsTheSameEveryTime() {
+        val a = confettiDots("1F436")
+        assertEquals(24, a.size)
+        assertEquals(a, confettiDots("1F436"))
+        assertNotEquals(a, confettiDots("1F431"))
+        assertTrue(a.all { it.x in 0f..1f && it.y0 <= 0f && it.color in 0..5 })
     }
 }

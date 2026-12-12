@@ -237,7 +237,7 @@ fun KidListenGame(back: () -> Unit) {
         r.second.forEach { opt ->
             val state = when { picked == null -> null; opt == r.first -> true; opt == picked -> false; else -> null }
             Box(
-                Modifier.padding(horizontal = 24.dp, vertical = 8.dp).fillMaxWidth().height(120.dp).clip(RoundedCornerShape(28.dp))
+                Modifier.shakeOnWrong(state == false, haptic = !young).padding(horizontal = 24.dp, vertical = 8.dp).fillMaxWidth().height(120.dp).clip(RoundedCornerShape(28.dp))
                     .background(when (state) { true -> Good.copy(alpha = 0.3f); false -> KidCoral.copy(alpha = 0.25f); null -> KidSun.copy(alpha = 0.16f) })
                     .semantics { if (state != null) stateDescription = if (state) "đúng" else "chưa đúng" }
                     .kidClick("Chọn tranh", enabled = picked == null) {
@@ -501,7 +501,7 @@ private fun BlendGame(onWin: () -> Unit) {
         options.forEach { o ->
             val st = when { picked == null -> null; o == answer -> true; o == picked -> false; else -> null }
             Box(
-                Modifier.padding(6.dp).fillMaxWidth().height(80.dp).clip(RoundedCornerShape(24.dp))
+                Modifier.shakeOnWrong(st == false, haptic = !young).padding(6.dp).fillMaxWidth().height(80.dp).clip(RoundedCornerShape(24.dp))
                     .background(when (st) { true -> Good.copy(alpha = 0.3f); false -> KidCoral.copy(alpha = 0.25f); null -> KidSun.copy(alpha = 0.16f) })
                     .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
                     .semantics { if (st != null) stateDescription = if (st) "đúng" else "chưa đúng" }
@@ -562,7 +562,7 @@ fun KidSightScreen(back: () -> Unit) {
                         row.forEach { o ->
                             val st = when { picked == null -> null; o == target -> true; o == picked -> false; else -> null }
                             Box(
-                                Modifier.size(140.dp, 80.dp).clip(RoundedCornerShape(22.dp))
+                                Modifier.shakeOnWrong(st == false, haptic = !young).size(140.dp, 80.dp).clip(RoundedCornerShape(22.dp))
                                     .background(when (st) { true -> Good.copy(alpha = 0.3f); false -> KidCoral.copy(alpha = 0.25f); null -> KidSun.copy(alpha = 0.16f) })
                                     .semantics { if (st != null) stateDescription = if (st) "đúng" else "chưa đúng" }
                                     .kidClick("Chọn từ $o", enabled = picked == null) {

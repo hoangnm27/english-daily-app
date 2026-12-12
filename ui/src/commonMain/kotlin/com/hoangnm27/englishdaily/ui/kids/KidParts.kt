@@ -1,5 +1,8 @@
 package com.hoangnm27.englishdaily.ui.kids
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,12 +24,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hoangnm27.englishdaily.data.AgeGroup
@@ -108,3 +119,25 @@ internal fun KidDoneCard(count: Int, noun: String, stickers: Int, onAgain: () ->
         OutlinedButton(colors = appOutlinedColors(), onClick = onList, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Về danh sách", fontSize = 20.sp) }
     }
 }
+
+/**
+ * A wrong pick: three swings of 8 dp sideways over 300 ms and a short "reject" tick. [wrong] is true while the box shows the
+ * wrong state, so the shake runs when it turns true. No sound (the only sound API in common code plays licensed assets).
+ * [haptic] false is for ages 3-5, who get no negative cue. With reduce motion nothing moves and nothing ticks: the tint stays.
+ */
+@Composable
+internal fun Modifier.shakeOnWrong(wrong: Boolean, haptic: Boolean = true): Modifier {
+    val reduce by LocalApp.current.platform.reduceMotion.collectAsState()
+    val feedback = LocalHapticFeedback.current
+    val swing = remember { Animatable(0f) }
+    LaunchedEffect(wrong) {
+        if (!wrong || reduce) return@LaunchedEffect
+        if (haptic) feedback.performHapticFeedback(HapticFeedbackType.Reject)
+        for (to in SHAKE_STEPS) swing.animateTo(to, tween(SHAKE_STEP_MS, easing = LinearEasing))
+    }
+    return offset { IntOffset(swing.value.dp.roundToPx(), 0) }
+}
+
+/** Right, left, right, left, right, rest: six steps of 50 ms, three swings of 8 dp. */
+internal val SHAKE_STEPS = listOf(8f, -8f, 8f, -8f, 8f, 0f)
+internal const val SHAKE_STEP_MS = 50

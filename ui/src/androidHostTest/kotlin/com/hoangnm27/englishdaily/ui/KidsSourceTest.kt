@@ -28,4 +28,24 @@ class KidsSourceTest {
             assertEquals("$n uses KidNavButtons for words, story and phrases", 3, Regex("""KidNavButtons\(""").findAll(code(kids.single { it.name == n })).count())
         }
     }
+
+    @Test fun theRewardIsAnOverlayNotADialogAndFollowsReduceMotion() {
+        val app = code(kids.single { it.name == "KidsApp.kt" })
+        assertTrue("the reward is not an AlertDialog", "AlertDialog" !in app)
+        assertTrue("the overlay is drawn by KidsApp", "RewardOverlay(" in app)
+        assertTrue("content under the overlay is cleared from the semantics tree", "clearAndSetSemantics" in app)
+        val reward = code(kids.single { it.name == "KidReward.kt" })
+        assertTrue("Back closes the overlay", "PlatformBackHandler(enabled = true, onBack = onDismiss)" in reward)
+        assertTrue("reduce motion is read", "platform.reduceMotion" in reward)
+        assertTrue("one confirming haptic", "HapticFeedbackType.Confirm" in reward)
+        val parts = code(kids.single { it.name == "KidParts.kt" })
+        assertTrue("the shake follows reduce motion", "platform.reduceMotion" in parts && "HapticFeedbackType.Reject" in parts)
+        val games = code(kids.single { it.name == "KidGames.kt" })
+        assertTrue("the memory flip snaps under reduce motion", "snap()" in games && "rotationY = angle" in games)
+    }
+
+    @Test fun theThreeAnswerGamesShakeOnAWrongPick() {
+        val acts = code(kids.single { it.name == "KidActivities.kt" })
+        assertEquals(3, Regex("""shakeOnWrong\(""").findAll(acts).count())
+    }
 }
