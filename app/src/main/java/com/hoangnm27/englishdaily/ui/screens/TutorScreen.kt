@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -78,6 +79,9 @@ import com.hoangnm27.englishdaily.data.QuickQ
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.MicButton
+import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
+import com.hoangnm27.englishdaily.ui.components.MicIconButton
+import com.hoangnm27.englishdaily.core.ListenState
 import com.hoangnm27.englishdaily.ui.components.Pill
 import com.hoangnm27.englishdaily.ui.components.Screen
 import com.hoangnm27.englishdaily.ui.components.SpeakButton
@@ -105,19 +109,25 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
     val msgs = remember { mutableStateListOf<ChatMsg>() }
     var input by remember { mutableStateOf("") }
     var thinking by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var micBlocked by remember { mutableStateOf(false) }
     val listener = rememberListener()
+    val listenState by listener.state.collectAsState()
+    val partial by listener.partial.collectAsState()
     val listState = rememberLazyListState()
     LaunchedEffect(Unit) { app.tutor.refresh() }
     LaunchedEffect(msgs.size) { if (msgs.isNotEmpty()) listState.animateScrollToItem(msgs.size - 1) }
 
-    fun send(text: String, latencyMs: Long) {
-        if (text.isBlank() || thinking) return
-        msgs += ChatMsg(true, text.trim())
-        input = ""
+    // Asks the AI for the answer to the last learner message. A failure keeps the message and shows a friendly line with a
+    // retry; the exception itself goes to the log only (v3.20.0, item 9).
+    fun reply() {
         thinking = true
+        failed = false
         scope.launch {
-            if (latencyMs > 0) app.progress.logSpeech("tutor", topic, text, 100, latencyMs)
-            val reply = runCatching { app.tutor.chat(topic, profile.level, msgs.toList(), persona?.systemPrompt, com.hoangnm27.englishdaily.data.Tracks.jobsEnglish(profile.tracks)) }.getOrElse { ChatMsg(false, "Lỗi AI: ${it.message}") }
+            val r = runCatching { app.tutor.chat(topic, profile.level, msgs.toList(), persona?.systemPrompt, com.hoangnm27.englishdaily.data.Tracks.jobsEnglish(profile.tracks)) }
+            r.exceptionOrNull()?.let { android.util.Log.w("BIKID", "tutor chat failed", it) }
+            val reply = r.getOrNull()
+            if (reply == null) { failed = true; thinking = false; return@launch }
             // attach the correction to the learner's message
             val better = reply.better
             if (better != null && msgs.isNotEmpty()) {
@@ -130,6 +140,14 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
             app.tts.speak(reply.text, voiceTag = persona?.voice)
             app.progress.addXp(2, if (msgs.count { it.fromUser } >= 5) "speak" else null)
         }
+    }
+
+    fun send(text: String, latencyMs: Long) {
+        if (text.isBlank() || thinking) return
+        msgs += ChatMsg(true, text.trim())
+        input = ""
+        if (latencyMs > 0) scope.launch { app.progress.logSpeech("tutor", topic, text, 100, latencyMs) }
+        reply()
     }
 
     Screen(persona?.let { "Chat với ${it.nameEn}" } ?: "AI tutor", back) { pad ->
@@ -169,13 +187,27 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
                     }
                 }
                 items(msgs) { m -> Bubble(m, persona?.voice) }
-                if (thinking) item { Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.height(20.dp)); Text("  AI đang trả lời...") } }
+                if (thinking) item { Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(20.dp)); Text("  AI đang trả lời...") } }
+                if (failed) item {
+                    InfoCard {
+                        Text(aiErrorText(AiErrorKind.Failed), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { reply() }) { Text("Thử lại") }
+                    }
+                }
             }
+            // The big mic is for the very first message; after that the composer is one row: field, mic, send.
+            val firstMessage = msgs.isEmpty() && input.isEmpty()
             Column(Modifier.padding(12.dp)) {
-                MicButton(listener, allowTyping = false, enabled = !thinking, beforeStart = { app.tts.stop() }) { res -> send(res.text, res.latencyMs) }
+                if (firstMessage) MicButton(listener, allowTyping = false, enabled = !thinking, beforeStart = { app.tts.stop() }) { res -> send(res.text, res.latencyMs) }
+                else if (listenState == ListenState.LISTENING || listenState == ListenState.HEARING) Text(
+                    partial.ifBlank { "Đang nghe... nói đi" }, style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp),
+                )
+                if (micBlocked && !firstMessage) MicBlockedNotice()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(input, studyInput { input = it }, Modifier.weight(1f), placeholder = { Text("Hoặc gõ tiếng Anh...") }, singleLine = true)
-                    IconButton(onClick = { send(input, 0) }, enabled = !thinking) { Icon(Icons.AutoMirrored.Filled.Send, "Gửi") }
+                    if (!firstMessage) MicIconButton(listener, enabled = !thinking, beforeStart = { app.tts.stop() }, onBlocked = { micBlocked = it }) { res -> send(res.text, res.latencyMs) }
+                    IconButton(onClick = { send(input, 0) }, enabled = !thinking && input.isNotBlank(), modifier = Modifier.size(48.dp)) { Icon(Icons.AutoMirrored.Filled.Send, "Gửi") }
                 }
             }
         }
