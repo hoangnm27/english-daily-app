@@ -14,16 +14,28 @@ What it contains (the seed is fixed, so two runs give the same file):
       days, with XP in every calendar level (0, 1-19, 20-59, 60+) and a daily check score on 15 of them
     - speech attempts over 30 days across quick, vien, roleplay, story, check, tutor and test (all with a latency)
       plus shadow and ipa (no latency use): this week faster than last week, a few at 00:30 and 06:59 local
-    - card states in every stage with due cards, 7 errors, 2 level tests, some finished lessons
+    - card states in every stage with due cards, on real "topicId:word" keys from the bundled vocab.json, 7 errors, 2 level tests, some finished lessons
 """
 import argparse
 import json
+import os
 import random
 from datetime import date, datetime, timedelta, timezone
 
 ZONE = timezone(timedelta(hours=7))
 EPOCH = date(1970, 1, 1)
 APP = "BiKid's English"
+VOCAB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "assets", "content", "vocab.json")
+
+
+def real_words(n):
+    """The first n (topicId, word) pairs of the bundled vocabulary: the app finds a card by "topicId:word"."""
+    with open(VOCAB, encoding="utf-8") as f:
+        topics = json.load(f)["topics"]
+    pairs = [(t["id"], w["word"]) for t in topics for w in t["words"][:6]]
+    if len(pairs) < n:
+        raise SystemExit("vocab.json has fewer than %d words" % n)
+    return pairs[:n]
 
 
 def epoch_day(d):
@@ -97,6 +109,7 @@ def build(today):
     # ---- cards: every stage, some due today or before ----
     mastered_due = 2 ** 62 - 1  # Long.MAX_VALUE / 2 rounded down: what Srs writes for a mastered card
     cards = []
+    words = real_words(30)
     for i in range(30):
         stage = [1, 1, 1, 2, 2, 3, 4, 5, 6, 6][i % 10]
         if stage == 6:
@@ -106,7 +119,7 @@ def build(today):
         else:
             due = t + rnd.randint(1, 20)
         cards.append({
-            "key": "topic%02d:word%02d" % (i // 6, i), "topicId": "topic%02d" % (i // 6), "stage": stage,
+            "key": "%s:%s" % words[i], "topicId": words[i][0], "stage": stage,
             "dueDay": due, "lapses": 1 if i % 4 == 0 else 0,
             "lastReviewed": millis(date.fromordinal(EPOCH.toordinal() + t - 1), 10, 0),
         })
