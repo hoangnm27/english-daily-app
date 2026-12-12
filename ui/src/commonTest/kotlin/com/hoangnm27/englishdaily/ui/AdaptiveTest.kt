@@ -52,4 +52,31 @@ class AdaptiveTest {
         assertEquals(0.dp, sideGutter(720.dp, ReadingMax))
         assertEquals(100.dp, sideGutter(920.dp, ReadingMax))
     }
+
+    @Test fun barInsetIsAConstantPerNavigationKind() {
+        // Phone: the bar's 80 dp plus the navigation-bar inset at the bottom, nothing at the start.
+        assertEquals(BarInset(start = 0.dp, bottom = 80.dp), barInsetFor(NavKind.Bar, 0.dp, 0.dp))
+        assertEquals(BarInset(start = 0.dp, bottom = 104.dp), barInsetFor(NavKind.Bar, 24.dp, 48.dp))
+        // Tablet: the rail's 80 dp plus its own safe-area start inset (a cutout in landscape), nothing at the bottom.
+        assertEquals(BarInset(start = 80.dp, bottom = 0.dp), barInsetFor(NavKind.Rail, 24.dp, 0.dp))
+        assertEquals(BarInset(start = 128.dp, bottom = 0.dp), barInsetFor(NavKind.Rail, 0.dp, 48.dp))
+    }
+
+    @Test fun tabListsReserveTheBarAtTheBottomOrTheSafeAreaUnderTheRail() {
+        val bar = barInsetFor(NavKind.Bar, 24.dp, 0.dp)
+        val rail = barInsetFor(NavKind.Rail, 24.dp, 0.dp)
+        assertEquals(16.dp + 104.dp, tabBottomPadding(NavKind.Bar, safeBottom = 24.dp, inset = bar))
+        assertEquals(16.dp + 24.dp, tabBottomPadding(NavKind.Rail, safeBottom = 24.dp, inset = rail))
+        assertEquals(16.dp, tabBottomPadding(NavKind.Rail, safeBottom = 0.dp, inset = rail))
+    }
+
+    @Test fun railWidthComesOffTheTabRootNotTheWindow() {
+        // maxWidth a tab root sees in rail mode = window - start inset (the rail) - 0 end inset: the same as when the
+        // rail was a Row sibling of the NavHost.
+        val window = 1180.dp
+        val rail = barInsetFor(NavKind.Rail, 0.dp, 0.dp)
+        assertEquals(window - RailWidth, window - rail.start)
+        val cutout = barInsetFor(NavKind.Rail, 0.dp, 48.dp)
+        assertEquals(window - RailWidth - 48.dp, window - cutout.start)
+    }
 }

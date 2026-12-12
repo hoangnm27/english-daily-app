@@ -17,25 +17,26 @@ class AdaptiveSourceTest {
         it.trimStart().let { t -> t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") }
     }.joinToString("\n")
 
-    @Test fun oneScaffoldAndOneNavHostInAFixedPlace() {
+    @Test fun oneNavHostFillsTheWindowAndTheBarsAreDrawnOverIt() {
         val nav = code("AppNav.kt")
         assertEquals("NavHost( calls", 1, Regex("""\bNavHost\(""").findAll(nav).count())
-        assertEquals("Scaffold( calls", 1, Regex("""\bScaffold\(""").findAll(nav).count())
-        val row = nav.indexOf("Row(Modifier.fillMaxSize())")
+        assertFalse("a Scaffold would reserve space for the bar again", Regex("""\bScaffold\(""").containsMatchIn(nav))
+        assertFalse("the rail is no longer a Row sibling of the NavHost", "Row(Modifier.fillMaxSize())" in nav)
+        val box = nav.indexOf("BoxWithConstraints(Modifier.fillMaxSize())")
         val host = nav.indexOf("NavHost(")
-        assertTrue("NavHost is not inside the Row", row in 0 until host)
-        // The NavHost must be inside the Row's own block, not after it closed.
-        var depth = 0
-        var i = nav.indexOf('{', row)
-        val end: Int
-        while (true) {
-            when (nav[i]) { '{' -> depth++; '}' -> if (--depth == 0) { end = i; break } }
-            i++
-        }
-        assertTrue("NavHost is after the Row closed", host < end)
+        assertTrue("NavHost is not inside the Box", box in 0 until host)
+        // The NavHost call ends where its graph builder starts; it takes no padding and no weight.
+        val call = nav.substring(host, nav.indexOf("graph(nav", host))
+        assertTrue("NavHost does not fill the window", "Modifier.fillMaxSize()" in call)
+        assertFalse("NavHost is padded", ".padding(" in call)
+        assertFalse("NavHost shares its width", ".weight(" in call)
         assertFalse("a composable lambda holds the NavHost", Regex("""@Composable\s*\{""").containsMatchIn(nav))
         assertTrue("NavigationRail(" in nav)
         assertTrue("NavigationBar {" in nav || "NavigationBar(" in nav)
+        assertTrue("bar aligned bottom", "Modifier.align(Alignment.BottomCenter)" in nav)
+        assertTrue("rail aligned start", "Modifier.align(Alignment.CenterStart)" in nav)
+        assertEquals("the bar and the rail fade", 2, Regex("""AnimatedVisibility\(""").findAll(nav).count())
+        assertTrue("LocalBarInset is provided from the width class", "LocalBarInset provides barInsetFor(navKind(cls)" in nav)
     }
 
     @Test fun tabsUseTheSafeAreaNotTheStatusBar() {
@@ -47,6 +48,9 @@ class AdaptiveSourceTest {
         }
         assertTrue("HomeSkeleton", Regex("""fun HomeSkeleton\(\)[\s\S]*?tabInsets\(\)""").containsMatchIn(code("screens/HomeTab.kt")))
         assertTrue("tabInsets is not safeDrawing", "safeDrawing" in code("Adaptive.kt"))
+        val adaptive = code("Adaptive.kt")
+        assertTrue("the rail's space is the tab roots' start inset", Regex("""fun Modifier\.tabInsets\(\)[\s\S]*?padding\(start = LocalBarInset\.current\.start\)""").containsMatchIn(adaptive))
+        assertTrue("the bar's space is in tabPadding", "tabBottomPadding(kind, safeBottom, LocalBarInset.current)" in adaptive)
     }
 
     @Test fun readingFramesUseReadingMax() {

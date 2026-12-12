@@ -1,21 +1,27 @@
 package com.hoangnm27.englishdaily.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.hoangnm27.englishdaily.ui.platform.Features
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.InsertChart
@@ -24,7 +30,6 @@ import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -126,19 +131,40 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val showBar = tabs.any { it.route == route }
-    // One Scaffold and one NavHost in a fixed place for every width: a rotation or a Split View resize only adds
-    // or removes the bar and the rail, so the screen on top keeps its state (v3.15.0 plan, R1-1).
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        val cls = widthClass(maxWidth)
-        val rail = navKind(cls) == NavKind.Rail
-        CompositionLocalProvider(
-            LocalWidthClass provides cls,
-            LocalTabNavigator provides { r: String -> nav.navigateTab(r) },
-            com.hoangnm27.englishdaily.ui.components.LocalOpenSpeechSettings provides { nav.navigate("settings") },
-        ) {
-            Scaffold(
-                bottomBar = {
-                    if (!rail && showBar) NavigationBar {
+    // One NavHost in a fixed place for every width, filling the window at all times: a rotation or a Split View resize
+    // only adds or removes the bar and the rail, so the screen on top keeps its state (v3.15.0 plan, R1-1). The bar and
+    // the rail are drawn over it and fade in and out, so no screen changes size when they come or go (v3.18.0 plan).
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val cls = widthClass(maxWidth)
+            val rail = navKind(cls) == NavKind.Rail
+            val layoutDirection = LocalLayoutDirection.current
+            val bottomInset = WindowInsets.systemBars.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
+            val startInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start).asPaddingValues()
+            val startInset = if (layoutDirection == LayoutDirection.Ltr) startInsets.calculateLeftPadding(layoutDirection)
+            else startInsets.calculateRightPadding(layoutDirection)
+            CompositionLocalProvider(
+                LocalWidthClass provides cls,
+                LocalBarInset provides barInsetFor(navKind(cls), bottomInset, startInset),
+                LocalTabNavigator provides { r: String -> nav.navigateTab(r) },
+                com.hoangnm27.englishdaily.ui.components.LocalOpenSpeechSettings provides { nav.navigate("settings") },
+            ) {
+                NavHost(
+                    nav, startDestination = if (startOnboarding) "onboarding" else "home",
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    graph(nav, settingsExtras, features)
+                    extraRoutes({ r: String -> nav.navigate(r) }, { nav.popBackStack() })
+                }
+                // Out fast when a transition starts, in after it has mostly run, so the bar never sits over an
+                // incoming lesson's docked action bar.
+                AnimatedVisibility(
+                    visible = !rail && showBar,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    enter = fadeIn(tween(BAR_FADE_IN_MS, delayMillis = BAR_FADE_IN_DELAY_MS)),
+                    exit = fadeOut(tween(BAR_FADE_OUT_MS)),
+                ) {
+                    NavigationBar {
                         tabs.forEach { t ->
                             NavigationBarItem(
                                 selected = route == t.route,
@@ -149,10 +175,17 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                             )
                         }
                     }
-                },
-            ) { pad ->
-                Row(Modifier.fillMaxSize()) {
-                    if (rail && showBar) NavigationRail(windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)) {
+                }
+                AnimatedVisibility(
+                    visible = rail && showBar,
+                    modifier = Modifier.align(Alignment.CenterStart),
+                    enter = fadeIn(tween(BAR_FADE_IN_MS, delayMillis = BAR_FADE_IN_DELAY_MS)),
+                    exit = fadeOut(tween(BAR_FADE_OUT_MS)),
+                ) {
+                    NavigationRail(
+                        modifier = Modifier.fillMaxHeight(),
+                        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical),
+                    ) {
                         Spacer(Modifier.weight(1f))
                         tabs.forEach { t ->
                             NavigationRailItem(
@@ -164,20 +197,16 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                         }
                         Spacer(Modifier.weight(1f))
                     }
-                    NavHost(
-                        nav, startDestination = if (startOnboarding) "onboarding" else "home",
-                        modifier = Modifier.weight(1f)
-                            .padding(bottom = if (!rail && showBar) pad.calculateBottomPadding() else 0.dp)
-                            .then(if (rail && showBar) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)) else Modifier),
-                    ) {
-                        graph(nav, settingsExtras, features)
-                        extraRoutes({ r: String -> nav.navigate(r) }, { nav.popBackStack() })
-                    }
                 }
             }
         }
     }
 }
+
+/** The bar and the rail fade out in 100 ms when a transition starts and in over 150 ms after a 150 ms delay. */
+const val BAR_FADE_OUT_MS = 100
+const val BAR_FADE_IN_MS = 150
+const val BAR_FADE_IN_DELAY_MS = 150
 
 private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController, settingsExtras: SettingsExtras, features: Features) {
     val back: () -> Unit = { nav.popBackStack() }

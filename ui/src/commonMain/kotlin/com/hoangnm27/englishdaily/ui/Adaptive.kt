@@ -3,6 +3,7 @@ package com.hoangnm27.englishdaily.ui
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -60,26 +61,55 @@ val LocalWidthClass = compositionLocalOf { WidthClass.Compact }
 fun Modifier.centeredColumn(max: Dp = ReadingMax): Modifier =
     this.fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = max).fillMaxWidth()
 
+/** Material 3's navigation bar height and navigation rail width: the space the bar or the rail covers at rest. */
+val BarHeight = 80.dp
+val RailWidth = 80.dp
+
 /**
- * The safe area a tab root pads itself: top and end. The start side belongs to the rail when it shows, and the
- * bottom is either the bar (Scaffold padding) or added to the list's content padding by [tabPadding].
+ * What the bottom bar or the rail covers of a tab root, as constants at rest. The bar and the rail are drawn over the
+ * NavHost (v3.18.0 plan), so a tab root reserves their space itself and a screen never changes size when they fade.
+ * [start] is the rail (its width plus its own safe-area start inset); [bottom] is the bar (its height plus the
+ * navigation-bar inset). One of them is 0.
+ */
+data class BarInset(val start: Dp = 0.dp, val bottom: Dp = 0.dp)
+
+/** Provided by AppNav from the width class alone, never from the current route, so it does not change mid-transition. */
+val LocalBarInset = compositionLocalOf { BarInset() }
+
+/** The inset for a [kind] of navigation. [bottomInset] is the system bars' bottom inset, [startInset] the safe-area start. */
+fun barInsetFor(kind: NavKind, bottomInset: Dp, startInset: Dp): BarInset =
+    if (kind == NavKind.Rail) BarInset(start = RailWidth + startInset) else BarInset(bottom = BarHeight + bottomInset)
+
+/** The bottom content padding of a tab list: 16 dp, plus the bar's space, or the bottom safe area when the rail shows. */
+fun tabBottomPadding(kind: NavKind, safeBottom: Dp, inset: BarInset): Dp =
+    16.dp + if (kind == NavKind.Rail) safeBottom else inset.bottom
+
+/**
+ * The safe area a tab root pads itself: top and end, plus the rail's space at the start. Applied to the tab's
+ * BoxWithConstraints, so the maxWidth its gutters and tile counts see is the window minus the rail, as before the
+ * rail was drawn over the NavHost.
  */
 @androidx.compose.runtime.Composable
-fun Modifier.tabInsets(): Modifier = this.windowInsetsPadding(
-    androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
-        androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.End,
-    ),
-)
+fun Modifier.tabInsets(): Modifier = this
+    .windowInsetsPadding(
+        androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
+            androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.End,
+        ),
+    )
+    .padding(start = LocalBarInset.current.start)
 
 /**
  * Content padding of a tab list [width] wide: 16 dp, plus the gutter that keeps the content at most [max] wide,
- * plus the bottom safe area when the rail shows (no bar below the list then). On a phone in portrait: 16 dp.
+ * plus the space the bottom bar covers (or the bottom safe area when the rail shows). On a phone in portrait: 16 dp
+ * plus the bar.
  */
 @androidx.compose.runtime.Composable
 fun tabPadding(width: Dp, max: Dp): androidx.compose.foundation.layout.PaddingValues {
-    val rail = navKind(LocalWidthClass.current) == NavKind.Rail
-    val bottom = if (rail) androidx.compose.foundation.layout.WindowInsets.safeDrawing
-        .only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding() else 0.dp
+    val kind = navKind(LocalWidthClass.current)
+    val safeBottom = androidx.compose.foundation.layout.WindowInsets.safeDrawing
+        .only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
     val g = 16.dp + sideGutter(width - 32.dp, max)
-    return androidx.compose.foundation.layout.PaddingValues(start = g, end = g, top = 16.dp, bottom = 16.dp + bottom)
+    return androidx.compose.foundation.layout.PaddingValues(
+        start = g, end = g, top = 16.dp, bottom = tabBottomPadding(kind, safeBottom, LocalBarInset.current),
+    )
 }
