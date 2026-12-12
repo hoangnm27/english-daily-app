@@ -41,7 +41,7 @@ class SrsGradeTest {
     private fun card(stage: Int) = CardState("k", "t", stage = stage, dueDay = today())
 
     @Test fun easyAndForgotMatchTheTwoOutcomeReview() {
-        listOf(1, 3, 5, Srs.MASTERED).forEach { st ->
+        listOf(1, 3, 5).forEach { st ->
             val easy = Srs.review(card(st), Grade.Easy)
             val yes = Srs.review(card(st), true)
             assertEquals(yes.stage, easy.stage, "easy stage at $st")
@@ -69,11 +69,14 @@ class SrsGradeTest {
         assertEquals(0, five.lapses)
     }
 
-    @Test fun hardNeverComesBackSoonerThanTomorrowAndNeverGoesOutOfRange() {
+    @Test fun hardNeverComesBackSoonerThanTomorrow() {
         assertEquals(today() + 1, Srs.review(card(0), Grade.Hard).dueDay)
-        // A mastered card graded hard keeps its stage and is due in half the last interval.
-        val m = Srs.review(card(Srs.MASTERED), Grade.Hard)
-        assertEquals(Srs.MASTERED, m.stage)
-        assertEquals(today() + 15, m.dueDay)
+    }
+
+    @Test fun aMasteredCardIsLeftAloneByEveryGrade() {
+        val m = CardState("k", "t", stage = Srs.MASTERED, dueDay = Long.MAX_VALUE / 2, lapses = 2, lastReviewed = 7)
+        Grade.entries.forEach { g -> assertEquals(m, Srs.review(m, g), "grade $g") }
+        assertEquals(m, Srs.review(m, true))
+        assertEquals(m, Srs.review(m, false))
     }
 }

@@ -56,6 +56,7 @@ import com.hoangnm27.englishdaily.data.nowMillis
 import com.hoangnm27.englishdaily.ui.PlatformBackHandler
 import com.hoangnm27.englishdaily.ui.components.rememberExitGuard
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -121,9 +122,13 @@ fun LevelTestScreen(kind: String, onBack: () -> Unit, onDone: () -> Unit) {
             if (tp.finished) {
                 val computed = remember(tp.results) { resultOf(kind, questions, tp.correctIds(), tp.speakScores()) }
                 // Idempotent: after a restore only a test with no saved row since startedAt is written, and the 30 XP with it.
+                // The write runs on the app's scope, so leaving the screen during "Đang lưu" cannot cancel it and lose the XP and the level.
                 LaunchedEffect(Unit) {
                     if (tp.phase == TestPhase.Answering) tp = tp.withPhase(TestPhase.Saving)
-                    if (shouldPersist(app.progress.tests.first(), kind, tp.startedAt)) persist(app, kind, computed)
+                    val write = app.scope.async {
+                        if (shouldPersist(app.progress.tests.first(), kind, tp.startedAt)) persist(app, kind, computed)
+                    }
+                    write.await()
                     tp = tp.withPhase(TestPhase.Saved)
                 }
                 if (tp.phase == TestPhase.Saved) ResultView(computed, kind, onDone)

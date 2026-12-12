@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import com.hoangnm27.englishdaily.ui.components.LocalSnackbar
@@ -235,7 +237,7 @@ private fun AddProfileDialog(store: ProfileStore, onDismiss: () -> Unit, onCreat
                     AgeGroup.entries.filter { kids || !it.isKid }.forEach { g -> FilterChip(age == g, { age = g }, label = { Text(g.labelVi) }) }
                 }
                 Text("Hình đại diện")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     avatars.forEach { a -> Avatar(a, 48, selected = a == avatar, description = "Hình đại diện: ${Emoji.of(a)}") { avatar = a } }
                 }
             }
@@ -277,7 +279,7 @@ private fun PinField(value: String, label: String, onChange: (String) -> Unit) {
         visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         trailingIcon = {
-            IconButton(onClick = { shown = !shown }) {
+            IconButton(onClick = { shown = !shown }, modifier = Modifier.semantics { stateDescription = if (shown) "đang hiện" else "đang ẩn" }) {
                 Icon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, if (shown) "Ẩn PIN" else "Hiện PIN")
             }
         },

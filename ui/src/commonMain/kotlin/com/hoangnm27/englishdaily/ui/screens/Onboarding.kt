@@ -89,7 +89,11 @@ fun OnboardingScreen(onDone: () -> Unit) {
     val slide = pager.currentPage
     PlatformBackHandler(enabled = page > 0) { page-- }
 
+    // A second tap on "Làm bài kiểm tra" while the first is saving would run the save, and the navigation, twice.
+    var finishing by remember { mutableStateOf(false) }
     fun finish() {
+        if (finishing) return
+        finishing = true
         scope.launch {
             // Where turning the reminder on needs a prompt, it stays off until the learner says yes on the card (item 3).
             val needsPrompt = app.platform.notificationsNeedPrompt
@@ -205,7 +209,7 @@ private fun Dot(on: Boolean, sizeDp: Int) {
     Box(Modifier.size(sizeDp.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
 }
 
-/** The docked bar: Back (or Skip) on the left, the four step dots in the middle, the one filled button on the right. */
+/** The docked bar: Back (or Skip) on the left, the step dots in the middle (not on the intro), the one filled button on the right. */
 @Composable
 private fun OnboardingBar(page: Int, total: Int, left: Pair<String, () -> Unit>?, primary: String, onPrimary: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface) {
@@ -215,7 +219,8 @@ private fun OnboardingBar(page: Int, total: Int, left: Pair<String, () -> Unit>?
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (left != null) TextButton(onClick = left.second) { Text(left.first) }
                 }
-                Row(
+                // On the intro the slide dots above the pager are the only dots; the step dots start with the first step.
+                if (page > 0) Row(
                     Modifier.padding(horizontal = 8.dp).semantics(mergeDescendants = true) { contentDescription = stepSemantics(page, total) },
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

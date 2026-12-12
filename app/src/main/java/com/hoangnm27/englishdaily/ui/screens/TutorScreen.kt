@@ -108,6 +108,7 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
     var topic by remember { mutableStateOf(persona?.let { "Work chat with ${it.nameEn}" } ?: tutorTopics[0]) }
     val msgs = remember { mutableStateListOf<ChatMsg>() }
     var input by remember { mutableStateOf("") }
+    var micLatencyMs by remember { mutableStateOf(0L) } // of the last spoken words put into the field, logged when they are sent
     var thinking by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var micBlocked by remember { mutableStateOf(false) }
@@ -146,8 +147,16 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
         if (text.isBlank() || thinking) return
         msgs += ChatMsg(true, text.trim())
         input = ""
+        micLatencyMs = 0
         if (latencyMs > 0) scope.launch { app.progress.logSpeech("tutor", topic, text, 100, latencyMs) }
         reply()
+    }
+
+    // Spoken words go into the field, after what is typed there, and are sent with the send button: typed text is never lost.
+    fun addSpoken(text: String, latencyMs: Long) {
+        if (text.isBlank()) return
+        input = if (input.isBlank()) text.trim() else input.trimEnd() + " " + text.trim()
+        micLatencyMs = latencyMs
     }
 
     Screen(persona?.let { "Chat với ${it.nameEn}" } ?: "AI tutor", back) { pad ->
@@ -196,9 +205,9 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
                 }
             }
             // The big mic is for the very first message; after that the composer is one row: field, mic, send.
-            val firstMessage = msgs.isEmpty() && input.isEmpty()
+            val firstMessage = msgs.isEmpty()
             Column(Modifier.padding(12.dp)) {
-                if (firstMessage) MicButton(listener, allowTyping = false, enabled = !thinking, beforeStart = { app.tts.stop() }) { res -> send(res.text, res.latencyMs) }
+                if (firstMessage) MicButton(listener, allowTyping = false, enabled = !thinking, beforeStart = { app.tts.stop() }) { res -> addSpoken(res.text, res.latencyMs) }
                 else if (listenState == ListenState.LISTENING || listenState == ListenState.HEARING) Text(
                     partial.ifBlank { "Đang nghe... nói đi" }, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp),
@@ -206,8 +215,8 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
                 if (micBlocked && !firstMessage) MicBlockedNotice()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(input, studyInput { input = it }, Modifier.weight(1f), placeholder = { Text("Hoặc gõ tiếng Anh...") }, singleLine = true)
-                    if (!firstMessage) MicIconButton(listener, enabled = !thinking, beforeStart = { app.tts.stop() }, onBlocked = { micBlocked = it }) { res -> send(res.text, res.latencyMs) }
-                    IconButton(onClick = { send(input, 0) }, enabled = !thinking && input.isNotBlank(), modifier = Modifier.size(48.dp)) { Icon(Icons.AutoMirrored.Filled.Send, "Gửi") }
+                    if (!firstMessage) MicIconButton(listener, enabled = !thinking, beforeStart = { app.tts.stop() }, onBlocked = { micBlocked = it }) { res -> addSpoken(res.text, res.latencyMs) }
+                    IconButton(onClick = { send(input, micLatencyMs) }, enabled = !thinking && input.isNotBlank(), modifier = Modifier.size(48.dp)) { Icon(Icons.AutoMirrored.Filled.Send, "Gửi") }
                 }
             }
         }

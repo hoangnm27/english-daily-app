@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 fun ReminderCard(modifier: Modifier = Modifier) {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
-    val asked by app.prefs.notifyAsked.collectAsState(initial = true)
+    val asked by app.device.notifyAsked.collectAsState(initial = true)
     val profile by app.prefs.profile.collectAsState(initial = null)
     var status by remember { mutableStateOf<NotifStatus?>(null) }
     LaunchedEffect(Unit) { status = app.platform.notificationStatus() }
@@ -42,7 +42,7 @@ fun ReminderCard(modifier: Modifier = Modifier) {
     val ask = app.platform.rememberNotificationPermission { granted ->
         scope.launch {
             if (granted) app.prefs.update { it.copy(reminderOn = true) }
-            app.prefs.markNotifyAsked()
+            app.device.markNotifyAsked()
             if (!granted) snackbar("Chưa bật được thông báo. Bạn có thể bật nhắc học trong Cài đặt.")
         }
     }
@@ -52,7 +52,7 @@ fun ReminderCard(modifier: Modifier = Modifier) {
         Text("Nhắc học lúc ${reminderTime(p)}? App chỉ nhắc một lần mỗi ngày.", style = MaterialTheme.typography.bodyLarge)
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(
-                onClick = { scope.launch { app.prefs.markNotifyAsked() } }, colors = appOutlinedColors(),
+                onClick = { scope.launch { app.device.markNotifyAsked() } }, colors = appOutlinedColors(),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) { Text("Để sau") }
             Button(onClick = ask, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Bật nhắc") }

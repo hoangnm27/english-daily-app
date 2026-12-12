@@ -62,6 +62,7 @@ class KidsAwardStickerTest {
                 override val db: AppDb get() = error("unused")
                 override val content = content
                 override val prefs = prefs
+                override val device: com.hoangnm27.englishdaily.data.DevicePrefs get() = error("unused")
                 override val progress = progress
                 override val backup: BackupRepository get() = error("unused")
                 override val profiles: ProfileStore get() = error("unused")

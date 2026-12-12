@@ -48,9 +48,9 @@ object Srs {
     /**
      * How a card moves after a review. [Grade.Easy] moves it up a step and [Grade.Forgot] back one, exactly as before.
      * [Grade.Hard] keeps the stage and brings the next review forward to half the interval of its stage (at least a day),
-     * with no lapse: the learner knew it, but not comfortably.
+     * with no lapse: the learner knew it, but not comfortably. A mastered card is returned unchanged for every grade.
      */
-    fun review(c: CardState, grade: Grade): CardState = when (grade) {
+    fun review(c: CardState, grade: Grade): CardState = if (c.stage >= MASTERED) c else when (grade) {
         Grade.Easy -> {
             val next = c.stage + 1
             if (next >= MASTERED) c.copy(stage = MASTERED, dueDay = Long.MAX_VALUE / 2, lastReviewed = nowMillis())

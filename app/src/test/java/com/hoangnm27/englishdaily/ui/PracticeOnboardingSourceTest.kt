@@ -78,4 +78,44 @@ class PracticeOnboardingSourceTest {
         assertTrue("no bold runs found in 100 lessons: $runs", runs > 100)
         assertEquals("stop-list words alone in bold", emptyList<String>(), bad)
     }
+
+    @Test fun theDeviceFileIsLeftOutOfBothBackupsAndTheMainSettingsAreNot() {
+        val device = "datastore/device.preferences_pb"
+        val legacy = File("src/main/res/xml/backup_rules.xml").readText()
+        assertTrue("backup_rules.xml does not exclude the device file", Regex("""<exclude\s+domain="file"\s+path="$device"\s*/>""").containsMatchIn(legacy))
+        val rules = File("src/main/res/xml/data_extraction_rules.xml").readText()
+        listOf("cloud-backup", "device-transfer").forEach { section ->
+            val body = Regex("""<$section>(.*?)</$section>""", RegexOption.DOT_MATCHES_ALL).find(rules)?.groupValues?.get(1)
+            assertTrue("no $section section", body != null)
+            assertTrue("$section does not exclude the device file", Regex("""path="$device"""").containsMatchIn(body!!))
+        }
+        listOf(legacy, rules).forEach { assertFalse("the main datastore must stay in the backup", Regex("""path="datastore/(?!device)""").containsMatchIn(it)) }
+    }
+
+    @Test fun theReminderCardReadsTheDeviceFileNotTheProfile() {
+        val card = code("ui/components/ReminderCard.kt")
+        assertTrue("app.device.notifyAsked" in card && "app.device.markNotifyAsked" in card)
+        assertFalse("app.prefs.notifyAsked" in card || "app.prefs.markNotifyAsked" in card)
+    }
+
+    @Test fun theLessonSavesOfEmailAndTheTestRunOnTheAppScope() {
+        assertTrue("Email pays without a saved flag", Regex("""var paid by rememberSaveable""").containsMatchIn(code("ui/screens/Email.kt")))
+        assertTrue(Regex("""var thinking by remember \{""").containsMatchIn(code("ui/screens/Email.kt")))
+        assertTrue("the test result is saved on the app scope", "app.scope.async" in code("ui/screens/LevelTest.kt"))
+    }
+
+    @Test fun followUpFixesStayInPlace() {
+        val onboarding = code("ui/screens/Onboarding.kt")
+        assertTrue("step dots show on the intro", "if (page > 0) Row(" in onboarding)
+        assertTrue("finish has no double-tap guard", "if (finishing) return" in onboarding)
+        val vien = code("ui/screens/ViEn.kt")
+        assertTrue("undo is not limited to the phrase after the hidden one", "idx == hiddenAt + 1" in vien)
+        assertTrue("the last hide leaves the earlier snackbar up", Regex("""hiddenLast = true[^\n]*\n\s*snackbar\.dismiss\(\)""").containsMatchIn(vien))
+        val tutor = code("ui/screens/TutorScreen.kt")
+        assertTrue("firstMessage depends on typed text", "val firstMessage = msgs.isEmpty()\n" in tutor.replace("\r", ""))
+        assertFalse("a mic result is sent at once", Regex("""res -> send\(""").containsMatchIn(tutor))
+        val profiles = code("ui/screens/Profiles.kt")
+        assertTrue("the avatar row is not a selectable group", "FlowRow(Modifier.selectableGroup()" in profiles)
+        assertTrue(profiles.contains("stateDescription = if (shown) \"đang hiện\" else \"đang ẩn\""))
+    }
 }

@@ -61,8 +61,6 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
         val errorsReviewedDay = longPreferencesKey("errors_reviewed_day")
         /** UI state, not part of [Profile] and so not in backups: the "Cách học" cards the learner has already seen. */
         val howToSeen = stringSetPreferencesKey("how_to_seen")
-        /** UI state, not part of [Profile] and so not in backups: the one-time reminder card was answered (accepted or put off). */
-        val notifyAsked = booleanPreferencesKey("notify_asked")
     }
 
     val profile: Flow<Profile> = dataStore.data.map { it.toProfile() }
@@ -81,13 +79,6 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
 
     suspend fun markHowToSeen(key: String) {
         dataStore.edit { it[K.howToSeen] = (it[K.howToSeen] ?: emptySet()) + key }
-    }
-
-    /** True once the learner answered the reminder card on the completion screen. Kept outside [Profile], so backups skip it. */
-    val notifyAsked: Flow<Boolean> = dataStore.data.map { it[K.notifyAsked] ?: false }
-
-    suspend fun markNotifyAsked() {
-        dataStore.edit { it[K.notifyAsked] = true }
     }
 
     private fun Preferences.toProfile() = Profile(

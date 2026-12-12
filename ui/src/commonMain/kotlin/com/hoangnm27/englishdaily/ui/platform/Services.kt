@@ -28,6 +28,8 @@ interface AppServices {
     val db: AppDb
     val content: ContentRepository
     val prefs: Prefs
+    /** State of this phone rather than of the learner (its file is left out of Android backup). */
+    val device: com.hoangnm27.englishdaily.data.DevicePrefs
     val progress: ProgressRepository
     val backup: BackupRepository
     val profiles: ProfileStore

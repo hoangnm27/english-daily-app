@@ -26,6 +26,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import com.hoangnm27.englishdaily.ui.components.LocalSnackbar
 import com.hoangnm27.englishdaily.ui.components.rememberOnceSaver
 import androidx.compose.foundation.layout.padding
@@ -147,10 +148,12 @@ fun EmailScreen(id: String, back: () -> Unit) {
     var draft by rememberSaveable { mutableStateOf("") }
     var feedback by rememberSaveable { mutableStateOf<String?>(null) }
     var feedbackFailed by rememberSaveable { mutableStateOf(false) }
-    var thinking by rememberSaveable { mutableStateOf(false) }
+    // Not saved: a request is not running after a restore, so a saved true would leave the button stuck.
+    var thinking by remember { mutableStateOf(false) }
     var checked by rememberSaveable { mutableStateOf(false) }
     var confirmed by rememberSaveable { mutableStateOf(false) }
-    // The save is created outside the branches, so checking again or tapping the confirm button never pays twice.
+    // Saved, so a restore after process death does not pay the lesson a second time; it is set before the write starts.
+    var paid by rememberSaveable { mutableStateOf(false) }
     val saver = rememberOnceSaver(e.id)
     LaunchedEffect(Unit) { app.ai?.refresh() }
     val full = "Subject: ${e.subject}\n\n" + e.body.joinToString("\n\n")
@@ -158,7 +161,12 @@ fun EmailScreen(id: String, back: () -> Unit) {
     val outcome = if (checked) emailOutcome(checks.count { it.first }, confirmed) else null
     // Finishing is no longer the first tap on "Kiểm tra email": a score is saved when 4 of 5 checks pass, or when the learner
     // says the email is written (v3.20.0, item 14).
-    LaunchedEffect(outcome) { if (outcome != null) saver.run { app.progress.completeLesson(e.id, "email", outcome, 8) } }
+    LaunchedEffect(outcome) {
+        if (outcome != null && !paid) {
+            paid = true
+            saver.run { app.progress.completeLesson(e.id, "email", outcome, 8) }
+        }
+    }
 
     fun askAi() {
         scope.launch {

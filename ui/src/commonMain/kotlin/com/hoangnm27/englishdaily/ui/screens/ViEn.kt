@@ -191,11 +191,19 @@ fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
             earlier?.let(::write) // hiding another phrase commits the earlier one: only the newest can be undone
             hiddenAt = idx
             answers.remove(idx); result = null; audioNote = ""; app.audio.stop()
-            if (idx + 1 >= n) hiddenLast = true // not on to the completion screen, which pays XP, before an undo is possible
-            else {
+            if (idx + 1 >= n) {
+                hiddenLast = true // not on to the completion screen, which pays XP, before an undo is possible
+                snackbar.dismiss() // the earlier phrase's message is stale now: its hide was written just above
+            } else {
                 snackbar(
                     "Đã ẩn câu", "Hoàn tác",
-                    onAction = { if (pending.pending == item) { pending = pending.undo(); idx = hiddenAt; show(idx) } },
+                    // Undo only while the learner is still on the phrase after the hidden one; from anywhere else the tap is ignored
+                    // and the hide is written.
+                    onAction = {
+                        if (pending.pending == item) {
+                            if (idx == hiddenAt + 1) { pending = pending.undo(); idx = hiddenAt; show(idx) } else commit()
+                        }
+                    },
                     onClosed = { if (pending.pending == item) commit() },
                 )
                 idx++; show(idx)
