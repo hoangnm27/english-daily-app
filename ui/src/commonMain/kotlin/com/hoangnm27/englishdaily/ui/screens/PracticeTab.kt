@@ -4,6 +4,31 @@ import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.platform.Features
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material3.AssistChip
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.hoangnm27.englishdaily.data.Pillar
+import com.hoangnm27.englishdaily.data.dayStartMillis
+import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ui.theme.Good
+import com.hoangnm27.englishdaily.ui.theme.Warn
+import com.hoangnm27.englishdaily.ui.theme.pillarColor
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.filled.GraphicEq
@@ -50,7 +75,43 @@ import com.hoangnm27.englishdaily.ui.components.SectionTitle
 
 @Composable
 fun PracticeScreen(go: (String) -> Unit) {
-    val sections = practiceSections(LocalApp.current.platform.features)
+    val app = LocalApp.current
+    val features = app.platform.features
+    val sections = practiceSections(features)
+    val today = today()
+    // The window moves at midnight: the query is rebuilt when the day changes.
+    val since = remember(today) { dayStartMillis(today - (RECENT_DAYS - 1)) }
+    // Null until loaded: the card and the chips appear once, with their final content.
+    val attempts by remember(since) { app.progress.attemptsSince(since) }.collectAsState(initial = null)
+    val errors by app.progress.errors.collectAsState(initial = null)
+    val reviewedDay by app.prefs.errorsReviewedDay.collectAsState(initial = null)
+    val profile by app.prefs.profile.collectAsState(initial = null)
+    val att = attempts
+    val err = errors
+    val rev = reviewedDay
+    val prof = profile
+    val c = app.content
+    val suggestion = remember(att, err, rev, prof?.level, prof?.hesitationSec, prof?.tracks, today, features) {
+        if (att == null || err == null || rev == null || prof == null) null
+        else practiceSuggestion(
+            att, err, rev, prof.hesitationSec * 1000L, prof.level,
+            levelContentKinds(prof.level, prof.tracks, c.shadowing, c.speaking.roleplays, c.speaking.stories), features, today,
+        )
+    }
+    val recent = remember(att, features) { if (att == null) emptyList() else recentKinds(att, features) }
+
+    // Model badges (Android): read again each time the tab is resumed, so a download that finished meanwhile shows.
+    val badges = remember { mutableStateMapOf<String, String>() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, features) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            sections.flatMap { it.second }.map { it.route }.filter { it == "tutor" || it == "pronlab" }.forEach { r ->
+                val b = app.platform.practiceBadge(r)
+                if (b != null) badges[r] = b else badges.remove(r)
+            }
+        }
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize().tabInsets()) {
         // Tiles per row from the width the tiles actually get (the rail is already outside this box).
         val per = tilesPerRow(practiceContentWidth(maxWidth))
@@ -63,15 +124,71 @@ fun PracticeScreen(go: (String) -> Unit) {
                 Text("Luyện tập", style = MaterialTheme.typography.headlineMedium)
                 Text("Chọn một kỹ năng - trả lời ngay, không chuẩn bị.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            suggestion?.let { s -> item(key = "suggestion") { SuggestionCard(s, go) } }
+            if (recent.isNotEmpty()) item(key = "recent") { RecentChips(recent, go) }
             sections.forEach { (title, tiles) ->
                 item(key = title) { SectionTitle(title) }
+                val pillar = sectionPillar(title)
                 items(tiles.chunked(per), key = { row -> "$per-${row.first().route}" }) { row ->
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { t -> PracticeTile(t, go, Modifier.weight(1f).fillMaxHeight()) }
+                        row.forEach { t -> PracticeTile(t, pillar, badges[t.route], go, Modifier.weight(1f).fillMaxHeight()) }
                         // A short last row keeps the same tile width as the full rows.
                         repeat(per - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The pillar a section belongs to, for the tint of its icons. */
+private fun sectionPillar(title: String): Pillar = when (title) {
+    "Phát âm" -> Pillar.PRONUNCIATION
+    "Nghe" -> Pillar.LISTENING
+    else -> Pillar.SPEAKING // Nói phản xạ, Công việc và quốc tế
+}
+
+/** The pillar and icon of a tile by route, for the suggestion card and the chips. */
+private fun tileOf(route: String): Pair<Pillar?, ImageVector> {
+    allPracticeSections.forEach { (title, tiles) -> tiles.firstOrNull { it.route == route }?.let { return sectionPillar(title) to it.icon } }
+    return null to Icons.Filled.Replay
+}
+
+/** An icon in a 40 dp circle of the pillar colour at 16% alpha (the tint passes 3:1, see ThemeContrastTest). */
+@Composable
+private fun TintedIcon(icon: ImageVector, pillar: Pillar?) {
+    val color = pillarColor(pillar)
+    Box(Modifier.size(40.dp).clip(CircleShape).background(color.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(24.dp))
+    }
+}
+
+/** Today's one suggestion: a card with one action. */
+@Composable
+private fun SuggestionCard(s: PracticeSuggestion, go: (String) -> Unit) {
+    val (pillar, icon) = tileOf(s.route)
+    InfoCard(color = MaterialTheme.colorScheme.surfaceContainerHigh, onClick = { go(s.route) }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TintedIcon(icon, pillar)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Gợi ý hôm nay", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(s.title, style = MaterialTheme.typography.titleMedium)
+                Text(s.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Filled.ChevronRight, null)
+        }
+    }
+}
+
+/** The kinds practised lately, newest first, one tap away. */
+@Composable
+private fun RecentChips(routes: List<String>, go: (String) -> Unit) {
+    Column {
+        Text("Gần đây", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 4.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            routes.forEach { r ->
+                AssistChip(onClick = { go(r) }, label = { Text(practiceTitle(r)) }, leadingIcon = { Icon(tileOf(r).second, null, modifier = Modifier.size(18.dp)) })
             }
         }
     }
@@ -111,10 +228,19 @@ val allPracticeSections: List<Pair<String, List<PracticeItem>>> = listOf(
 )
 
 @Composable
-private fun PracticeTile(t: PracticeItem, go: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun PracticeTile(t: PracticeItem, pillar: Pillar, badge: String?, go: (String) -> Unit, modifier: Modifier = Modifier) {
     InfoCard(modifier = modifier, onClick = { go(t.route) }) {
-        Icon(t.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+        TintedIcon(t.icon, pillar)
         Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
-        Text(t.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // The badge takes the subtitle's second line.
+        Text(t.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (badge != null) 1 else 2, overflow = TextOverflow.Ellipsis)
+        if (badge != null) Text(badge, style = MaterialTheme.typography.labelMedium, color = badgeColor(badge), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+}
+
+@Composable
+private fun badgeColor(badge: String) = when {
+    badge.startsWith("Sẵn sàng") -> Good
+    badge.startsWith("Cần tải") || badge.startsWith("Tải dở") -> Warn
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
