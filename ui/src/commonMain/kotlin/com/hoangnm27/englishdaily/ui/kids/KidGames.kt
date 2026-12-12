@@ -109,11 +109,11 @@ fun KidGamesScreen(back: () -> Unit, go: (String) -> Unit) {
                         .kidClick("Mở trò ${g.title}") { go(g.route) }
                         .semantics { contentDescription = "${g.title}. ${g.sub}" }.padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     Text(Emoji.of(g.icon), fontSize = 52.sp)
                     Text(g.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-                    Text(g.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    Text(g.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, minLines = 2)
                 }
             }
         }

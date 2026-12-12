@@ -255,7 +255,7 @@ fun androidSettingsExtras(): SettingsExtras {
                             PronStatus.Ready -> "Mô hình đã sẵn sàng (357 MB, chạy offline)."
                             is PronStatus.Downloading -> "Đang tải..."
                             PronStatus.Verifying -> "Đang kiểm tra file..."
-                            else -> "Chưa tải. Mở Luyện tập -> Phòng phát âm để tải (357 MB)."
+                            else -> "Chưa tải. Vào Luyện tập, chọn Phòng phát âm để tải (357 MB)."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                     )

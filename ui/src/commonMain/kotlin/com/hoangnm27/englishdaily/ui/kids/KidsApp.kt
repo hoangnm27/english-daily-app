@@ -270,12 +270,12 @@ private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabRe
                         .kidClick("Mở ${t.title}") { go(t.route) }
                         .semantics { contentDescription = "${t.title}. ${t.sub}" }.padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     Text(Emoji.of(t.icon), fontSize = 56.sp)
                     Spacer(Modifier.height(6.dp))
                     Text(t.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-                    Text(t.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(t.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, minLines = 2, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
