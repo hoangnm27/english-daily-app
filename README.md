@@ -99,7 +99,7 @@ adb push qwen.task /sdcard/Android/data/com.hoangnm27.englishdaily/files/models/
 
 Two Gradle modules:
 
-- `shared/` - Kotlin Multiplatform core with no Android code, built for Android and iOS: content models and loading, CEFR levels, answer scoring, the tutor's reply parsing, the phrase of the day, and the pronunciation maths (CMUdict lexicon, goodness of pronunciation, pitch). Its tests are in `shared/src/commonTest`.
+- `shared/` - Kotlin Multiplatform core, built for Android and iOS: content models and loading, CEFR levels, answer scoring, the tutor's reply parsing, the phrase of the day, the pronunciation maths (CMUdict lexicon, goodness of pronunciation, pitch), and since 3.11.0 the data layer: the Room database, settings (DataStore), progress, streak and daily plan, profiles with the parent PIN, and backups (ADR 0010). Its tests are in `shared/src/commonTest`; database tests that need Android run on the emulator from `app/src/androidTest`.
 - `app/` - the Android app.
 
 Inside `app/`:

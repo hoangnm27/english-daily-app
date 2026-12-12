@@ -28,7 +28,12 @@ jobs:
       - name: Android SDK packages
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - name: Lint, unit tests, debug build
-        run: ./gradlew lintDebug testDebugUnitTest assembleDebug --stacktrace
+        run: ./gradlew lintDebug testDebugUnitTest assembleDebug compileDebugAndroidTestKotlin --stacktrace
+      - name: APK carries no bundled SQLite (Android uses the framework SQLite)
+        run: |
+          if unzip -l app/build/outputs/apk/debug/*.apk | grep -q libsqliteJni.so; then
+            echo "libsqliteJni.so found in the debug APK: sqlite-bundled must stay in iosMain"; exit 1
+          fi
       - name: Shared core - host tests, and iOS compile (catches code iOS cannot build)
         run: ./gradlew :shared:testAndroidHostTest :shared:compileKotlinIosArm64 :shared:compileTestKotlinIosArm64 --stacktrace
       - name: Content check (JSON parses, ASCII punctuation)

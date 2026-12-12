@@ -200,7 +200,7 @@ fun SettingsScreen(back: () -> Unit, go: (String) -> Unit) {
             val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) } }
             }
-            val schema = app.db.openHelper.readableDatabase.version
+            val schema = com.hoangnm27.englishdaily.data.AppDb.VERSION
             text.mapCatching { com.hoangnm27.englishdaily.data.BackupFile.parse(it, schema).getOrThrow() }
                 .onSuccess { pendingImport = it }
                 .onFailure { say(it.message ?: "Không đọc được file.") }

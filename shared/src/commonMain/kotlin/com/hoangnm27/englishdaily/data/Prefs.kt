@@ -1,29 +1,15 @@
 package com.hoangnm27.englishdaily.data
 
-import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-
-/**
- * One DataStore per file for the whole process (DataStore forbids two instances on one file).
- * "profile" is the file the single-profile app used, so profile 1 keeps its settings.
- */
-private object Stores {
-    private val map = HashMap<String, DataStore<Preferences>>()
-    @Synchronized
-    fun get(context: Context, name: String): DataStore<Preferences> = map.getOrPut(name) {
-        PreferenceDataStoreFactory.create { context.applicationContext.preferencesDataStoreFile(name) }
-    }
-}
 
 @kotlinx.serialization.Serializable
 data class Profile(
@@ -48,8 +34,8 @@ data class Profile(
     val tracks: Set<String>? = null,
 )
 
-class Prefs(context: Context, storeName: String = "profile") {
-    private val dataStore = Stores.get(context, storeName)
+/** A profile's settings. [dataStore] comes from the platform (one instance per file per process). */
+class Prefs(private val dataStore: DataStore<Preferences>) {
 
     private object K {
         val onboarded = booleanPreferencesKey("onboarded")
@@ -65,7 +51,7 @@ class Prefs(context: Context, storeName: String = "profile") {
         val hes = intPreferencesKey("hesitation_sec")
         val dark = stringPreferencesKey("dark_mode")
         val stickers = stringPreferencesKey("stickers")
-        val bonusDay = androidx.datastore.preferences.core.longPreferencesKey("bonus_day")
+        val bonusDay = longPreferencesKey("bonus_day")
         val bonusMin = intPreferencesKey("bonus_min")
         val voice = stringPreferencesKey("voice")
         val highPitch = booleanPreferencesKey("high_pitch")

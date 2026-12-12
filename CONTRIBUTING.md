@@ -24,10 +24,20 @@ python tools/check_content.py
 
 ## Changing the database
 
-- Never enable destructive migration. Raise the version in `AppDb`, add an `AutoMigration` or a `Migration`, and commit the new schema file in `app/schemas`.
-- Extend `MigrationTest` and run it on an **emulator**:
+- Never enable destructive migration. Raise the version in `AppDb`, add an `AutoMigration` or a `Migration`, and commit the new schema file in `shared/schemas`.
+- Extend `MigrationTest` (and `DataLayerTest` for DAO or restore changes) and run them on an **emulator**:
   `./gradlew connectedDebugAndroidTest`
 - Do not run instrumented tests on a phone whose app data matters: Gradle uninstalls the app under test afterwards. The debug build uses the `.debug` application id, so it never replaces the real app, but stay on an emulator anyway.
+
+## Shared data layer (Kotlin Multiplatform)
+
+- Progress, settings, profiles, the parent PIN and backups live in `shared/src/commonMain/.../data` and are used by
+  the Android app now and the iOS app later. `commonMain` cannot call Android or Java APIs.
+- `shared/src/androidMain` and `shared/src/iosMain` hold the platform pieces only (database builder, DataStore
+  file, file system, random bytes, PBKDF2). Android lint does not analyse `shared` (measured with AGP 8.13.2), so
+  any Android API added to `shared/src/androidMain` must be checked by hand for API level 26 in review.
+- `sqlite-bundled` stays in `iosMain`: Android uses the framework SQLite, and CI fails if the APK carries
+  `libsqliteJni.so`.
 
 ## Testing on a phone
 

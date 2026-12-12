@@ -17,15 +17,14 @@ android {
         minSdk = 26
         targetSdk = 36
         // versionCode = major * 10000 + minor * 100 + patch, so it always grows with versionName.
-        versionCode = 31000
-        versionName = "3.10.0"
+        versionCode = 31100
+        versionName = "3.11.0"
         ndk { abiFilters += listOf("arm64-v8a") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Room writes each database version's schema here; migration tests read them back.
-    ksp { arg("room.schemaLocation", "$projectDir/schemas") }
-    sourceSets { getByName("androidTest").assets.srcDir("$projectDir/schemas") }
+    sourceSets { getByName("androidTest").assets.srcDir("$rootDir/shared/schemas") }
 
     lint {
         abortOnError = true
@@ -103,7 +102,6 @@ dependencies {
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.8.5")
-    ksp("androidx.room:room-compiler:2.8.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // On-device AI: Gemini Nano when the device supports it, else a local open model via MediaPipe
     implementation("com.google.mlkit:genai-prompt:1.0.0")
