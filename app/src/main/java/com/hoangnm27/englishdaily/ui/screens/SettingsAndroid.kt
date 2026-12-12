@@ -146,7 +146,8 @@ fun androidSettingsExtras(): SettingsExtras {
             val app = LocalApp.current
             RowDivider()
             val pack = launchers.pack
-            val st = pack?.state?.collectAsState()?.value ?: com.hoangnm27.englishdaily.core.PackState.Unsupported
+            // Null only for the first frame, before the screen-level overlay has made the SpeechPack.
+            val st = pack?.state?.collectAsState()?.value ?: com.hoangnm27.englishdaily.core.PackState.Checking
             SettingsRow(
                 Icons.Filled.Download, "Gói nhận giọng offline (en-US)",
                 com.hoangnm27.englishdaily.core.packText(st),
@@ -156,7 +157,7 @@ fun androidSettingsExtras(): SettingsExtras {
                     pack != null && st == com.hoangnm27.englishdaily.core.PackState.Available -> pack.download()
                     pack != null && st == com.hoangnm27.englishdaily.core.PackState.Failed -> pack.download()
                     pack != null && st == com.hoangnm27.englishdaily.core.PackState.Unknown -> pack.check()
-                    st == com.hoangnm27.englishdaily.core.PackState.Unsupported -> app.platform.toast(
+                    pack != null && st == com.hoangnm27.englishdaily.core.PackState.Unsupported -> app.platform.toast(
                         "Máy này không có bộ nhận giọng offline của Android (cần Android 13 trở lên). App vẫn nhận giọng qua mạng.",
                         long = true,
                     )

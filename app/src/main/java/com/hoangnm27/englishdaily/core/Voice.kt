@@ -284,6 +284,7 @@ class Listener(private val context: Context) : SpeechListener {
     private val _missHint = MutableStateFlow(false)
     override val missHint: StateFlow<Boolean> = _missHint.asStateFlow()
     private var expectedNow: String? = null
+    override fun clearMissHint() { _missHint.value = false }
 
     override fun available(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 

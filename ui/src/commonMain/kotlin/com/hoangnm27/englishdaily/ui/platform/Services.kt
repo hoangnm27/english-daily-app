@@ -88,6 +88,8 @@ interface SpeechListener {
      * fixes. Cleared on the next start. Platforms that cannot download a pack keep the default.
      */
     val missHint: StateFlow<Boolean> get() = NoMissHint
+    /** Clears [missHint] when the drill moves to another word. */
+    fun clearMissHint() {}
     val lastError: String
     fun available(): Boolean
     fun start(onResult: (SpeechResult) -> Unit, onFail: (String) -> Unit = {}, expected: String? = null)
