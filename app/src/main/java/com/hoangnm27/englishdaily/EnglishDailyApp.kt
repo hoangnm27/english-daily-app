@@ -6,11 +6,13 @@ import com.hoangnm27.englishdaily.ai.Tutor
 import com.hoangnm27.englishdaily.core.AudioPlayer
 import com.hoangnm27.englishdaily.core.CrashLog
 import com.hoangnm27.englishdaily.core.Tts
-import com.hoangnm27.englishdaily.data.AppDb
+import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.data.BackupRepository
 import com.hoangnm27.englishdaily.data.ContentRepository
 import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.Prefs
+import com.hoangnm27.englishdaily.data.PrefsStores
+import okio.Path.Companion.toOkioPath
 import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.pron.PhonemeEngine
@@ -23,7 +25,7 @@ class Shared(app: Application) {
     val audio = AudioPlayer(app)
     val tutor = Tutor(app)
     val pron = PhonemeEngine(app)
-    val profiles = ProfileStore(File(app.filesDir, "profiles.json"))
+    val profiles = ProfileStore(File(app.filesDir, "profiles.json").toOkioPath())
 }
 
 /**
@@ -31,9 +33,9 @@ class Shared(app: Application) {
  * shared services. Switching profile builds a new container (see [EnglishDailyApp.switchProfile]).
  */
 class AppContainer(app: Application, shared: Shared, val profile: LearnerProfile) {
-    val db = AppDb.create(app, profile.dbName)
+    val db = createAppDb(app, profile.dbName)
     val content = shared.content
-    val prefs = Prefs(app, profile.prefsName)
+    val prefs = Prefs(PrefsStores.get(app, profile.prefsName))
     val progress = ProgressRepository(db.dao(), content, prefs)
     val backup = BackupRepository(db, prefs)
     val tts = shared.tts

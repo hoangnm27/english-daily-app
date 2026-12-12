@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.data
 
-import androidx.room.withTransaction
+import androidx.room.immediateTransaction
+import androidx.room.useWriterConnection
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -41,7 +42,7 @@ data class BackupFile(
             b
         }.recoverCatching { e ->
             if (e is IllegalArgumentException && e.message?.startsWith("File") == true) throw e
-            throw IllegalArgumentException("Không đọc được file sao lưu (${e.javaClass.simpleName}).")
+            throw IllegalArgumentException("Không đọc được file sao lưu (${e::class.simpleName}).")
         }
     }
 }
@@ -52,8 +53,8 @@ class BackupRepository(private val db: AppDb, private val prefs: Prefs) {
     suspend fun export(versionName: String): String {
         val b = BackupFile(
             versionName = versionName,
-            schema = db.openHelper.readableDatabase.version,
-            exportedAt = System.currentTimeMillis(),
+            schema = AppDb.VERSION,
+            exportedAt = nowMillis(),
             profile = prefs.current(),
             cards = dao.allCardsNow(),
             lessons = dao.lessonsNow(),
@@ -68,12 +69,12 @@ class BackupRepository(private val db: AppDb, private val prefs: Prefs) {
 
     /** Replaces all progress with the file's content, in one transaction: either everything or nothing changes. */
     suspend fun restore(b: BackupFile) {
-        db.withTransaction {
+        db.useWriterConnection { it.immediateTransaction {
             dao.clearCards(); dao.clearLessons(); dao.clearDays(); dao.clearErrors()
             dao.clearAttempts(); dao.clearTests(); dao.clearHidden()
             dao.insertCards(b.cards); dao.insertLessons(b.lessons); dao.insertDays(b.days); dao.insertErrors(b.errors)
             dao.insertAttempts(b.speech); dao.insertTests(b.tests); dao.insertHidden(b.hidden)
-        }
+        } }
         prefs.update { b.profile.copy(onboarded = true) }
     }
 }

@@ -7,10 +7,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.io.File
-import java.security.SecureRandom
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
+import okio.FileSystem
+import okio.Path
 
 /** Who a profile is for. Kids get their own home screen, content and daily time limit. */
 enum class AgeGroup(val labelVi: String, val defaultLimitMin: Int) {
@@ -34,7 +32,7 @@ data class LearnerProfile(
     val avatar: String = "1F98A",
     /** Minutes a kid may use the app per day before a parent has to unlock it; 0 = no limit. */
     val dailyLimitMin: Int = age.defaultLimitMin,
-    val createdAt: Long = System.currentTimeMillis(),
+    val createdAt: Long = nowMillis(),
 ) {
     /**
      * Where this profile's progress lives. Profile 1 keeps the file names of the single-profile app, so
@@ -64,14 +62,14 @@ data class ProfilesState(
  * The list of profiles, the active one and the parent PIN, kept in one small JSON file next to the
  * databases. Written atomically (temp file, then rename) so a crash cannot leave it half written.
  */
-class ProfileStore(private val file: File) {
+class ProfileStore(private val file: Path, private val fs: FileSystem = systemFileSystem) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val lock = Mutex()
     private val _state = MutableStateFlow(load())
     val state: StateFlow<ProfilesState> = _state.asStateFlow()
 
     private fun load(): ProfilesState {
-        val text = runCatching { file.readText() }.getOrNull()
+        val text = runCatching { fs.read(file) { readUtf8() } }.getOrNull()
         val parsed = text?.let { runCatching { json.decodeFromString(ProfilesState.serializer(), it) }.getOrNull() }
         if (parsed != null && parsed.profiles.isNotEmpty()) return parsed
         // First start after the update (or a fresh install): the existing learner becomes profile 1.
@@ -79,10 +77,16 @@ class ProfileStore(private val file: File) {
     }
 
     private fun save(s: ProfilesState) {
-        file.parentFile?.mkdirs()
-        val tmp = File(file.parentFile, file.name + ".tmp")
-        tmp.writeText(json.encodeToString(ProfilesState.serializer(), s))
-        if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+        file.parent?.let { fs.createDirectories(it) }
+        val tmp = file.parent!!.resolve(file.name + ".tmp")
+        fs.write(tmp) { writeUtf8(json.encodeToString(ProfilesState.serializer(), s)) }
+        try {
+            fs.atomicMove(tmp, file)
+        } catch (e: okio.IOException) {
+            // Same fallback as before the move: replace the file, then rename.
+            fs.delete(file)
+            fs.atomicMove(tmp, file)
+        }
         _state.value = s
     }
 
@@ -128,23 +132,27 @@ class ProfileStore(private val file: File) {
 
 /** PIN hashing: PBKDF2-HMAC-SHA256 with a random salt, so the file never holds the PIN itself. */
 object Pin {
-    private val rnd = SecureRandom()
     private const val ROUNDS = 20_000
 
     fun isValid(pin: String) = pin.length in 4..8 && pin.all { it.isDigit() }
 
-    fun newSalt(): String = ByteArray(16).also { rnd.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    fun newSalt(): String = secureRandomBytes(16).toHex()
 
-    fun hash(secret: String, salt: String): String {
-        val spec = PBEKeySpec(secret.toCharArray(), salt.toByteArray(), ROUNDS, 256)
-        val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-        return key.joinToString("") { "%02x".format(it) }
-    }
+    fun hash(secret: String, salt: String): String =
+        pbkdf2HmacSha256(secret.encodeToByteArray(), salt.encodeToByteArray(), ROUNDS, 32).toHex()
+
+    private fun ByteArray.toHex() = joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
 
     /** Ten letters and digits in two groups, without look-alikes (0/O, 1/I/L). Example: K7MQ4-XR9TB. */
     fun newRecoveryCode(): String {
         val abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
-        val s = (1..10).map { abc[rnd.nextInt(abc.length)] }.joinToString("")
+        // Rejection sampling keeps every letter equally likely.
+        val s = buildString {
+            while (length < 10) for (b in secureRandomBytes(16)) {
+                val v = b.toInt() and 0xff
+                if (v < 256 - 256 % abc.length && length < 10) append(abc[v % abc.length])
+            }
+        }
         return s.take(5) + "-" + s.drop(5)
     }
 
@@ -154,5 +162,12 @@ object Pin {
 /** Emoji written as hex code points ("1F98A", or "1F469-200D-1F3EB" for sequences) turned into text. */
 object Emoji {
     fun of(cp: String): String = cp.split('-', ' ').filter { it.isNotBlank() }
-        .joinToString("") { String(Character.toChars(it.toInt(16))) }
+        .joinToString("") { codePoint(it.toInt(16)) }
+
+    private fun codePoint(cp: Int): String {
+        require(cp in 0..0x10FFFF && cp !in 0xD800..0xDFFF) { "Not a Unicode scalar value: $cp" }
+        if (cp < 0x10000) return cp.toChar().toString()
+        val v = cp - 0x10000
+        return charArrayOf((0xD800 + (v shr 10)).toChar(), (0xDC00 + (v and 0x3FF)).toChar()).concatToString()
+    }
 }

@@ -6,9 +6,16 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.time.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
-fun today(): Long = LocalDate.now().toEpochDay()
+/** The epoch day, in [zone], of a moment given in epoch milliseconds. */
+fun epochDayOf(millis: Long, zone: TimeZone = TimeZone.currentSystemDefault()): Long =
+    Instant.fromEpochMilliseconds(millis).toLocalDateTime(zone).date.toEpochDays()
+
+/** Today as an epoch day, in the phone's time zone. */
+fun today(zone: TimeZone = TimeZone.currentSystemDefault(), now: Long = nowMillis()): Long = epochDayOf(now, zone)
 
 /**
  * Spaced repetition exactly as the roadmap video describes it:
@@ -24,10 +31,10 @@ object Srs {
 
     fun review(c: CardState, remembered: Boolean): CardState = if (remembered) {
         val next = c.stage + 1
-        if (next >= MASTERED) c.copy(stage = MASTERED, dueDay = Long.MAX_VALUE / 2, lastReviewed = System.currentTimeMillis())
-        else c.copy(stage = next, dueDay = today() + intervals[next - 1], lastReviewed = System.currentTimeMillis())
+        if (next >= MASTERED) c.copy(stage = MASTERED, dueDay = Long.MAX_VALUE / 2, lastReviewed = nowMillis())
+        else c.copy(stage = next, dueDay = today() + intervals[next - 1], lastReviewed = nowMillis())
     } else {
-        c.copy(stage = maxOf(1, c.stage - 1), dueDay = today() + 1, lapses = c.lapses + 1, lastReviewed = System.currentTimeMillis())
+        c.copy(stage = maxOf(1, c.stage - 1), dueDay = today() + 1, lapses = c.lapses + 1, lastReviewed = nowMillis())
     }
 
     fun stageLabel(stage: Int): String = when (stage) {
@@ -116,7 +123,7 @@ class ProgressRepository(
                 bestScore = maxOf(score, old?.bestScore ?: 0),
                 lastScore = score,
                 count = (old?.count ?: 0) + 1,
-                completedAt = System.currentTimeMillis(),
+                completedAt = nowMillis(),
             )
         )
         addXp(xp, taskId)
@@ -200,10 +207,7 @@ class ProgressRepository(
         val todayTasks = log?.tasks?.split(",")?.toSet() ?: emptySet()
         val list = mutableListOf<PlanTask>()
         // A lesson finished today stays on today's plan (ticked) instead of rolling over to the next one.
-        val zone = java.time.ZoneId.systemDefault()
-        val todayIds = done.filter {
-            java.time.Instant.ofEpochMilli(it.completedAt).atZone(zone).toLocalDate().toEpochDay() == today()
-        }.map { it.id }.toSet()
+        val todayIds = done.filter { epochDayOf(it.completedAt) == today() }.map { it.id }.toSet()
         // Next unfinished item; once the task is ticked today, keep showing the item finished today.
         // Level-aware: start at the learner's level, move up when it runs out, fall back to lower levels last.
         val cur = Cefr.rank(profile.level)

@@ -2,6 +2,15 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.11.0] - 2026-12-12
+
+Internal: progress, settings, profiles and backups now live in the shared code that the iOS app will use. Nothing changes for the learner.
+
+### Changed
+- The database, settings, progress, streak and daily plan, profiles with the parent PIN, and backup code moved to the Kotlin Multiplatform module. The database file, its schema, the settings files, `profiles.json`, PIN hashes and the backup format are unchanged, so an update keeps everything.
+- Dates use kotlinx-datetime; the day that counts for streaks and the daily plan is still the phone's calendar day.
+- New tests on the emulator prove that a backup import that fails half way changes nothing.
+
 ## [3.10.0] - 2026-12-12
 
 Readable small text and a clearer word-order exercise.

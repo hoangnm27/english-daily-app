@@ -150,7 +150,7 @@ fun ProfilesScreen(back: () -> Unit) {
         adding = false
         scope.launch {
             // A child's profile skips the placement test and the adult reminder; an adult's starts at onboarding.
-            Prefs(ctx, p.prefsName).update {
+            Prefs(com.hoangnm27.englishdaily.data.PrefsStores.get(ctx, p.prefsName)).update {
                 it.copy(
                     onboarded = p.age.isKid, name = p.name, level = "A1", accent = "UK",
                     reminderOn = !p.age.isKid, goalMinutes = if (p.age.isKid) p.dailyLimitMin else 30,

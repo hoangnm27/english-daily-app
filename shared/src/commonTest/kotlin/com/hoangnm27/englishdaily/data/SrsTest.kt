@@ -1,7 +1,7 @@
 package com.hoangnm27.englishdaily.data
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.Test
 
 class SrsTest {
     private fun card(stage: Int) = CardState("k", "t", stage = stage, dueDay = today())
