@@ -203,6 +203,8 @@ class ProgressRepository(
     suspend fun errorsToReview(n: Int) = dao.errorsToReview(n)
     suspend fun markErrorReviewed(e: ErrorNote) = dao.upsertError(e.copy(reviews = e.reviews + 1))
     suspend fun deleteError(id: Long) = dao.deleteError(id)
+    /** Puts a deleted note back as it was (same id, counters and date): the undo of a delete. */
+    suspend fun restoreError(e: ErrorNote) = dao.upsertError(e)
 
     suspend fun logSpeech(kind: String, target: String, heard: String, score: Int, latencyMs: Long) =
         dao.insertAttempt(SpeechAttempt(kind = kind, target = target, heard = heard, score = score, latencyMs = latencyMs))

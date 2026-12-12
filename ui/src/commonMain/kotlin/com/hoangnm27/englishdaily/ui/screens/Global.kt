@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LevelChips
+import com.hoangnm27.englishdaily.ui.components.LevelFilter
+import com.hoangnm27.englishdaily.ui.components.rememberLevelFilterState
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.Pill
 import com.hoangnm27.englishdaily.ui.components.Screen
@@ -44,12 +46,16 @@ import com.hoangnm27.englishdaily.ui.theme.RetroTeal
 @Composable
 fun GlobalListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
-    // These strategies help at every level, so the list starts on all levels.
-    var lvl by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    // The list starts on the learner's level when that level has lessons, otherwise on all levels (Global has no A1 lesson, so
+    // a plain level default would open empty at A1). A level chosen by the learner is always one with lessons.
+    val counts = app.content.global.groupingBy { it.level }.eachCount()
+    val filter = rememberLevelFilterState()
+    val ready = filter.value.initialised
+    val lvl = filter.value.value?.let { defaultLevel(it, counts) }
     val howTo = rememberHowTo("global")
     val done by app.progress.lessons.collectAsState(initial = null)
     val best = done?.associate { it.id to it.bestScore }
-    val shown = app.content.global.filter { lvl == null || it.level == lvl }
+    val shown = if (!ready) emptyList() else app.content.global.filter { lvl == null || it.level == lvl }
     val links = app.content.sources.filter { it.pillar == "GLOBAL" }
     Screen("Giao tiếp quốc tế", back) { pad ->
         LazyColumn(
@@ -67,7 +73,7 @@ fun GlobalListScreen(back: () -> Unit, go: (String) -> Unit) {
                     )
                 }
             }
-            item { LevelChips(lvl, { lvl = it }, app.content.global.groupingBy { it.level }.eachCount()) }
+            item { LevelChips(lvl, { filter.value = LevelFilter(true, it) }, counts) }
             // Global's own rule: a lesson is done when its role-play (practiceId) has a LessonDone row.
             best?.let { b -> item { ListProgressHeader(doneCount(shown.map { it.practiceId }, b), shown.size) } }
             items(shown, key = { it.id }) { g ->

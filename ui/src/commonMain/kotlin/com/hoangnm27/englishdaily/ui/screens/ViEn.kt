@@ -2,6 +2,8 @@ package com.hoangnm27.englishdaily.ui.screens
 
 import com.hoangnm27.englishdaily.ui.components.LessonScaffold
 import com.hoangnm27.englishdaily.ui.components.LessonActions
+import com.hoangnm27.englishdaily.ui.components.LocalSnackbar
+import com.hoangnm27.englishdaily.ui.components.MainAction
 import com.hoangnm27.englishdaily.ui.components.SecondaryAction
 import com.hoangnm27.englishdaily.ui.components.LessonComplete
 import com.hoangnm27.englishdaily.ui.components.SpokenFeedback
@@ -73,7 +75,15 @@ fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
     val profile by app.prefs.profile.collectAsState(initial = Profile())
     val listener = rememberListener()
     val hidden by app.db.dao().hiddenKeys("phrase").collectAsState(initial = emptyList())
-    val bank = app.content.phrasebank.phrases.filter { "phrase:${it.enId}" !in hidden }
+    val snackbar = LocalSnackbar.current
+    // A hide the learner can still undo: written only when its snackbar closes, "Tiếp" is pressed or the screen is left.
+    var pending by remember { mutableStateOf(PendingHide<HiddenItem>()) }
+    var hiddenAt by remember { mutableIntStateOf(-1) }       // the index of the phrase hidden last
+    var hiddenLast by remember { mutableStateOf(false) }     // that phrase was the last of the round: stay on it, inline undo
+    fun write(item: HiddenItem) { app.scope.launch { app.db.dao().hide(item) } }
+    fun commit() { val (next, item) = pending.commit(); pending = next; item?.let(::write) }
+    DisposableEffect(Unit) { onDispose { commit() } }
+    val bank = app.content.phrasebank.phrases.filter { "phrase:${it.enId}" !in hidden && "phrase:${it.enId}" != pending.pending?.key }
     // Mostly sentences at the learner's level (the bank tops out at B1), a few easier ones for warm-up.
     fun round(level: String): List<Phrase> {
         val r = minOf(Cefr.rank(level), Cefr.rank("B1"))
@@ -101,6 +111,8 @@ fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
     if (queue.isNotEmpty() && idx >= queue.size) {
         val avg = if (scores.isEmpty()) 0 else scores.average().toInt()
         LaunchedEffect(saver) { app.audio.stop(); saver.run { app.progress.addXp(10) } }
+        // On the completion screen the last hide is final: close its snackbar, which writes it.
+        LaunchedEffect(Unit) { snackbar.dismiss(); commit() }
         LessonComplete(
             title = "Xong ${answers.size} câu", xp = 10, score = "$avg%", taskId = null, saved = saver.done,
             goNext = goNext, onDone = back,
@@ -116,10 +128,11 @@ fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
     LessonScaffold(
         title = "Phản xạ Việt -> Anh", progress = if (n == 0) null else idx.toFloat() / n,
         progressLabel = if (n == 0) null else stepLabel(idx, n),
-        dirty = answers.isNotEmpty() || result != null, onExit = back,
+        dirty = answers.isNotEmpty() || result != null || hiddenLast, onExit = back,
         bottomBar = {
             val r = result
-            if (p != null && r != null) key(idx) {
+            if (hiddenLast) LessonActions { MainAction("Tiếp") { commit(); hiddenLast = false; idx++ } }
+            else if (p != null && r != null) key(idx) {
                 SpokenFeedback(
                     title = "Ý chính ${r.second.score}%", score = r.second.score, heard = r.first,
                     actionText = "Tiếp", onAction = { audioNote = ""; app.audio.stop(); idx++; show(idx) },
@@ -147,6 +160,14 @@ fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
         },
     ) {
         if (p == null) return@LessonScaffold
+        if (hiddenLast) {
+            InfoCard {
+                Text(p.vi, fontSize = 24.sp, modifier = Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Đã ẩn câu", style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = { pending = pending.undo(); hiddenLast = false; show(idx) }) { Text("Hoàn tác") }
+            }
+            return@LessonScaffold
+        }
         Text("Nói câu này bằng tiếng Anh - ngay, không cần hoàn hảo", style = MaterialTheme.typography.labelLarge)
         InfoCard {
             Pill(p.level, RetroTeal)
@@ -162,10 +183,23 @@ fun ViEnScreen(back: () -> Unit, goNext: (String) -> Unit) {
                 if (m.score < 60) app.progress.logError("vien", heard, p.en, p.vi)
             }
         }
-        // Tatoeba translations are written by volunteers; let the learner drop a bad pair for good.
+        // Tatoeba translations are written by volunteers; let the learner drop a bad pair for good (and take it back).
         if (result != null) TextButton(onClick = {
-            scope.launch { app.db.dao().hide(HiddenItem("phrase:${p.enId}", "phrase", note = p.vi)) }
-            answers.remove(idx); result = null; audioNote = ""; app.audio.stop(); idx++; show(idx)
+            val item = HiddenItem("phrase:${p.enId}", "phrase", note = p.vi)
+            val (next, earlier) = pending.hide(item)
+            pending = next
+            earlier?.let(::write) // hiding another phrase commits the earlier one: only the newest can be undone
+            hiddenAt = idx
+            answers.remove(idx); result = null; audioNote = ""; app.audio.stop()
+            if (idx + 1 >= n) hiddenLast = true // not on to the completion screen, which pays XP, before an undo is possible
+            else {
+                snackbar(
+                    "Đã ẩn câu", "Hoàn tác",
+                    onAction = { if (pending.pending == item) { pending = pending.undo(); idx = hiddenAt; show(idx) } },
+                    onClosed = { if (pending.pending == item) commit() },
+                )
+                idx++; show(idx)
+            }
         }) { Text("Câu tiếng Việt dịch sai? Ẩn câu này") }
         Text(
             "Câu từ Tatoeba (tatoeba.org), CC BY 2.0 FR - #${p.enId} ${p.enAuthor} / #${p.viId} ${p.viAuthor}" +

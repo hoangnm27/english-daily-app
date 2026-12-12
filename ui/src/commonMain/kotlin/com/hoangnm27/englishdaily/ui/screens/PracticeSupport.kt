@@ -38,13 +38,13 @@ fun defaultLevel(level: String, counts: Map<String, Int>): String? = level.takeI
  * The hide of Vi-En phrases that can still be undone. Only the newest hide is pending: hiding another phrase commits the
  * earlier one at that moment, and undo drops the pending one without a write.
  */
-data class PendingHide(val pending: String? = null) {
-    /** Hides [id]; returns the new state and the phrase that must be written to the database now (the earlier pending one). */
-    fun hide(id: String): Pair<PendingHide, String?> = PendingHide(id) to pending
+data class PendingHide<T : Any>(val pending: T? = null) {
+    /** Hides [item]; returns the new state and the item that must be written to the database now (the earlier pending one). */
+    fun hide(item: T): Pair<PendingHide<T>, T?> = PendingHide(item) to pending
     /** Undo: nothing is written, the phrase is back. */
-    fun undo(): PendingHide = PendingHide(null)
+    fun undo(): PendingHide<T> = PendingHide(null)
     /** The snackbar closed, or the learner pressed "Tiếp": returns the phrase to write now, if any. */
-    fun commit(): Pair<PendingHide, String?> = PendingHide(null) to pending
+    fun commit(): Pair<PendingHide<T>, T?> = PendingHide<T>(null) to pending
 }
 
 /** The flag of a persona by its id, as Unicode code points (regional indicator pairs): Anh, Pakistan, An Do, Uc, Nigeria, My. */
