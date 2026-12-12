@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window drawn before Compose: graphite, so a dark-theme start has no light flash.
+         Which of values / values-night applies follows WindowTheme (API 31+) or the system. -->
+    <style name="Theme.EnglishDaily" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#FF1F1E1C</item>
+    </style>
+</resources>

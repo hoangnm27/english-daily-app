@@ -26,6 +26,8 @@ import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.kids.KidsApp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import com.hoangnm27.englishdaily.ui.theme.WindowTheme
 import kotlinx.coroutines.launch
 
 /** When the app came to the foreground (elapsed realtime), 0 while in the background; kids' time limit reads it. */
@@ -59,6 +61,13 @@ class MainActivity : ComponentActivity() {
                 if (resumedAt > 0) c.progress.addSeconds(((now - resumedAt) / 1000).toInt().coerceAtMost(3 * 3600))
                 resumedAt = now
                 app.switchProfile(id)
+                // The next activity's window is drawn before it reads any setting: give it the new profile's
+                // colour now. Read through app.container (the new profile), never through c (the old one).
+                val next = app.container
+                WindowTheme.apply(
+                    this@MainActivity,
+                    WindowTheme.wantedMode(next.profile.age.isKid, if (next.profile.age.isKid) "light" else next.prefs.profile.first().darkMode),
+                )
                 startActivity(Intent(this@MainActivity, MainActivity::class.java))
                 finish()
             }
@@ -83,6 +92,10 @@ class MainActivity : ComponentActivity() {
             // with the system in dark mode and the app set to "Sáng", light icons on paper were invisible.
             val systemDark = isSystemInDarkTheme()
             val appDark = if (c.profile.age.isKid) false else when (p?.darkMode) { "dark" -> true; "light" -> false; else -> systemDark }
+            if (p != null) {
+                val mode = WindowTheme.wantedMode(c.profile.age.isKid, p.darkMode)
+                LaunchedEffect(mode) { WindowTheme.apply(this@MainActivity, mode) }
+            }
             DisposableEffect(appDark) {
                 val transparent = android.graphics.Color.TRANSPARENT
                 val style = if (appDark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)

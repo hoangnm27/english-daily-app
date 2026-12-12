@@ -13,10 +13,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavHostController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -66,6 +67,26 @@ private val tabs = listOf(
     Tab("progress", "Tiến bộ", Icons.Filled.InsertChart),
 )
 
+/** The four bottom-bar destinations. Screens move between them only through [LocalTabNavigator]. */
+internal val tabRoutes = setOf("home", "learn", "practice", "progress")
+
+/**
+ * Opens a tab the way the bottom bar does: one entry per tab, each keeping its own state.
+ * Anchored on "home", which is on the stack in every session once onboarding is over. The graph's
+ * start destination is not: when the app starts on "onboarding", that entry is popped, and a popUpTo
+ * on it popped nothing, so tabs piled up and Back walked back through them.
+ */
+internal fun NavHostController.navigateTab(route: String) {
+    navigate(route) {
+        popUpTo("home") { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/** Switches to one of [tabRoutes] from inside a screen. */
+val LocalTabNavigator = staticCompositionLocalOf<(String) -> Unit> { {} }
+
 @Composable
 fun AppNav(startOnboarding: Boolean) {
     val nav = rememberNavController()
@@ -78,22 +99,19 @@ fun AppNav(startOnboarding: Boolean) {
                 tabs.forEach { t ->
                     NavigationBarItem(
                         selected = route == t.route,
-                        onClick = {
-                            nav.navigate(t.route) {
-                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(t.icon, t.label) },
+                        onClick = { nav.navigateTab(t.route) },
+                        // The label already names the tab; a description too made TalkBack read it twice.
+                        icon = { Icon(t.icon, null) },
                         label = { Text(t.label) },
                     )
                 }
             }
         },
     ) { pad ->
-        NavHost(nav, startDestination = if (startOnboarding) "onboarding" else "home", modifier = Modifier.padding(bottom = if (showBar) pad.calculateBottomPadding() else androidx.compose.ui.unit.Dp(0f))) {
-            graph(nav)
+        CompositionLocalProvider(LocalTabNavigator provides { r: String -> nav.navigateTab(r) }) {
+            NavHost(nav, startDestination = if (startOnboarding) "onboarding" else "home", modifier = Modifier.padding(bottom = if (showBar) pad.calculateBottomPadding() else androidx.compose.ui.unit.Dp(0f))) {
+                graph(nav)
+            }
         }
     }
 }

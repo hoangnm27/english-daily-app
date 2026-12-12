@@ -90,6 +90,7 @@ fun ProfilesScreen(back: () -> Unit) {
     var deleting by remember { mutableStateOf<LearnerProfile?>(null) }
     var pinMode by remember { mutableStateOf<String?>(null) } // set | change | clear
     var recovery by remember { mutableStateOf<String?>(null) }
+    var confirmKid by remember { mutableStateOf<LearnerProfile?>(null) }
 
     Screen("Hồ sơ người học", back) { pad ->
         Column(
@@ -102,7 +103,7 @@ fun ProfilesScreen(back: () -> Unit) {
             )
             state.profiles.forEach { p ->
                 val active = p.id == state.activeId
-                InfoCard(onClick = if (active) null else ({ switch(p.id) })) {
+                InfoCard(onClick = if (active) null else ({ if (p.age.isKid) confirmKid = p else switch(p.id) })) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Avatar(p.avatar)
                         Spacer(Modifier.width(12.dp))
@@ -126,6 +127,7 @@ fun ProfilesScreen(back: () -> Unit) {
                     }
                 }
             }
+            confirmKid?.let { k -> KidSwitchConfirm(k, state.hasPin, onDismiss = { confirmKid = null }) { confirmKid = null; switch(k.id) } }
             Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) { Text("Thêm hồ sơ") }
             Text("Bấm vào một hồ sơ để chuyển sang hồ sơ đó.", style = MaterialTheme.typography.bodySmall)
 
@@ -335,5 +337,20 @@ private fun RecoveryCodeDialog(code: String, onDone: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDone) { Text("Tôi đã ghi lại") } },
+    )
+}
+
+/**
+ * Asked before switching to a kid profile, from Home or from this screen: going back to an adult profile needs
+ * the parent PIN, or a sum when no PIN is set, so a slip onto a kid profile is not free to undo.
+ */
+@Composable
+fun KidSwitchConfirm(target: LearnerProfile, hasPin: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Chuyển sang hồ sơ của ${target.displayName()}?") },
+        text = { Text(if (hasPin) "Quay lại hồ sơ người lớn cần mã PIN." else "Quay lại hồ sơ người lớn cần giải một phép tính.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Chuyển") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Huỷ") } },
     )
 }
