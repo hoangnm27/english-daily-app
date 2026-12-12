@@ -87,7 +87,15 @@ data class PlanTask(
     val route: String,
     val minutes: Int,
     val done: Boolean,
+    /** A scored lesson that is done but whose best score is under [WEAK_SCORE]: it stays done, the row asks for a review. */
+    val weak: Boolean = false,
 )
+
+/** A scored lesson whose best score is under this is done but needs another go ("Cần ôn"). */
+const val WEAK_SCORE = 50
+
+/** True when [best] (the best score of a finished lesson, null when there is none) is under [WEAK_SCORE]. */
+fun isWeakScore(best: Int?): Boolean = best != null && best < WEAK_SCORE
 
 data class Stats(
     val streak: Int,
@@ -255,6 +263,9 @@ class ProgressRepository(
 
     fun plan(): Flow<List<PlanTask>> = combine(lessons, todayLog, dueCount, prefs.profile) { done, log, due, profile ->
         val ids = done.map { it.id }.toSet()
+        val bestOf = done.associate { it.id to it.bestScore }
+        // A scored task that is done today is weak when the lesson finished with a best score under WEAK_SCORE.
+        fun weak(taskDone: Boolean, lessonId: String?) = taskDone && lessonId != null && isWeakScore(bestOf[lessonId])
         val todayTasks = log?.tasks?.split(",")?.toSet() ?: emptySet()
         val list = mutableListOf<PlanTask>()
         // A lesson finished today stays on today's plan (ticked) instead of rolling over to the next one.
@@ -282,11 +293,12 @@ class ProgressRepository(
             list += PlanTask(
                 "pron", Pillar.PRONUNCIATION, "Ngữ điệu: ${s.theme}",
                 "Shadowing - nghe 1 câu, dừng, nhại lại y chang", "shadow/${s.id}", 5, "pron" in todayTasks,
+                weak("pron" in todayTasks, s.id),
             )
         }
         // 2. Grammar
         pick(content.grammar, "grammar", { it.id }) { it.level }?.let { g ->
-            list += PlanTask("grammar", Pillar.GRAMMAR, "Ngữ pháp: ${g.title}", g.titleVi, "grammar/${g.id}", 6, "grammar" in todayTasks)
+            list += PlanTask("grammar", Pillar.GRAMMAR, "Ngữ pháp: ${g.title}", g.titleVi, "grammar/${g.id}", 6, "grammar" in todayTasks, weak("grammar" in todayTasks, g.id))
         }
         // 3. Vocabulary: review due + new words
         list += PlanTask(
@@ -296,7 +308,7 @@ class ProgressRepository(
         )
         // 4. Listening
         pick(Tracks.filter(content.listening, tracks) { it.tracks }, "listen", { it.id }) { it.level }?.let { u ->
-            list += PlanTask("listen", Pillar.LISTENING, "Nghe chép chính tả: ${u.title}", u.titleVi, "listen/${u.id}", 6, "listen" in todayTasks)
+            list += PlanTask("listen", Pillar.LISTENING, "Nghe chép chính tả: ${u.title}", u.titleVi, "listen/${u.id}", 6, "listen" in todayTasks, weak("listen" in todayTasks, u.id))
         }
         // 5. Speaking: roleplay and mini story alternate day by day
         val rp = pick(Tracks.filter(content.speaking.roleplays, tracks) { it.tracks }, "speak", { it.id }) { it.level }
@@ -310,7 +322,7 @@ class ProgressRepository(
         val (route, title) = speak ?: ("tutor" to "Nói chuyện với AI tutor")
         list += PlanTask("speak", Pillar.SPEAKING, "Nói: $title",
             if (route.startsWith("story")) "Mini story - trả lời thật nhanh" else "Role-play phản xạ bằng giọng nói",
-            route, 6, "speak" in todayTasks)
+            route, 6, "speak" in todayTasks, weak("speak" in todayTasks, route.substringAfter('/', "").ifEmpty { null }))
         // 6. Daily check
         list += PlanTask("check", null, "Kiểm tra hôm nay", "5 câu - đo trình độ và tốc độ phản xạ", "check", 3, log?.checkScore != null)
         list

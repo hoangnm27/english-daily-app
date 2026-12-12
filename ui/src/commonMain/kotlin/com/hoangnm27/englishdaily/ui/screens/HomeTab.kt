@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -91,6 +92,7 @@ import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.components.DelayedSkeleton
 import com.hoangnm27.englishdaily.ui.components.Pill
+import com.hoangnm27.englishdaily.ui.components.WEAK_LABEL
 import com.hoangnm27.englishdaily.ui.components.RetroStripes
 import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.theme.TitanRed
@@ -307,9 +309,9 @@ private fun PlanCard(ui: HomeUi, go: (String) -> Unit) {
             ui.tasks.forEach { t ->
                 divider()
                 TaskRow(
-                    if (t.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                    if (t.done && t.weak) Icons.Filled.Refresh else if (t.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
                     pillarColor(t.pillar), t.title, "${t.pillar?.vi ?: "Kiểm tra"} - ${t.subtitle}",
-                    if (t.done) "Đã xong" else "${t.minutes} phút", done = t.done,
+                    if (t.done && t.weak) WEAK_LABEL else if (t.done) "Đã xong" else "${t.minutes} phút", done = t.done, weak = t.weak,
                 ) { go(t.route) }
             }
             divider()
@@ -324,24 +326,24 @@ private fun PlanCard(ui: HomeUi, go: (String) -> Unit) {
 
 /** One plan row: pillar bar, state icon, title, subtitle, minutes or "Đã xong". [done] null = no state. */
 @Composable
-private fun TaskRow(icon: ImageVector, color: Color, title: String, sub: String, trailing: String, done: Boolean?, onClick: () -> Unit) {
+private fun TaskRow(icon: ImageVector, color: Color, title: String, sub: String, trailing: String, done: Boolean?, weak: Boolean = false, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { if (done != null) stateDescription = if (done) "đã xong" else "chưa làm" }
+            .semantics(mergeDescendants = true) { if (done != null) stateDescription = if (done && weak) "cần ôn" else if (done) "đã xong" else "chưa làm" }
             .padding(end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(4.dp).height(40.dp).clip(RoundedCornerShape(topEnd = 2.dp, bottomEnd = 2.dp)).background(color))
         Spacer(Modifier.width(12.dp))
-        Icon(icon, null, tint = if (done == true) Good else color, modifier = Modifier.size(24.dp))
+        Icon(icon, null, tint = if (done == true && weak) Warn else if (done == true) Good else color, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
-        Text(trailing, style = MaterialTheme.typography.bodySmall, color = if (done == true) Good else MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(trailing, style = MaterialTheme.typography.bodySmall, color = if (done == true && weak) Warn else if (done == true) Good else MaterialTheme.colorScheme.onSurfaceVariant)
         Icon(Icons.Filled.ChevronRight, null)
     }
 }

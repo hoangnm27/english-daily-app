@@ -38,6 +38,22 @@ class ListStateTest {
         }
     }
 
+    @Test fun aScoredLessonUnderFiftyIsDoneButWeak() {
+        val b = mapOf("a" to 12, "b" to 49, "c" to 50, "d" to 100, "e" to 3)
+        listOf("a" to true, "b" to true, "c" to false, "d" to false).forEach { (id, weak) ->
+            val s = rowState(ListKind.Grammar, id, b)
+            assertEquals(true, s.done, id)
+            assertEquals(weak, s.weak, id)
+        }
+        assertEquals("Present simple, cần ôn, 12 phần trăm", rowDescription("Present simple", rowState(ListKind.Grammar, "a", b)))
+        assertEquals("Present simple, đã xong, 50 phần trăm", rowDescription("Present simple", rowState(ListKind.Grammar, "c", b)))
+        // an unscored kind carries no score, so it is never weak even when the stored best is low
+        val email = rowState(ListKind.Email, "e", b)
+        assertEquals(true, email.done)
+        assertEquals(false, email.weak)
+        assertEquals(false, rowState(ListKind.Grammar, "none", b).weak)
+    }
+
     @Test fun emailAndGlobalAreDoneButNeverBadged() {
         assertEquals(RowState(true, null), rowState(ListKind.Email, "e1", best))
         assertEquals(RowState(false, null), rowState(ListKind.Email, "e2", best))
