@@ -110,7 +110,7 @@ import kotlinx.coroutines.launch
 fun aiSummary(st: AiStatus): String = when (st) {
     is AiStatus.Ready -> "sẵn sàng"
     is AiStatus.Downloading -> "đang tải ${st.percent}%"
-    AiStatus.Loading, AiStatus.Checking -> "đang kiểm tra"
+    AiStatus.Loading, AiStatus.Checking, AiStatus.Verifying -> "đang kiểm tra"
     is AiStatus.Failed -> "lỗi"
     AiStatus.NeedDownload -> "chưa tải"
 }

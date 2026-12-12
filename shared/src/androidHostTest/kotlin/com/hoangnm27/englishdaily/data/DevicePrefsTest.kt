@@ -10,6 +10,7 @@ import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toOkioPath
 import java.nio.file.Files
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -58,5 +59,16 @@ class DevicePrefsTest {
         assertFalse("notifyAsked" in json)
         profile.update { Profile(name = "restored", onboarded = true) }
         assertTrue(device.notifyAsked.first())
+    }
+
+    @Test fun aDownloadIdIsKeptPerModelUntilCleared() = withDevice { device, _ ->
+        assertEquals(null, device.downloadId("tutor"))
+        device.setDownloadId("tutor", 41L)
+        device.setDownloadId("pron", 7L)
+        assertEquals(41L, device.downloadId("tutor"))
+        assertEquals(7L, device.downloadId("pron"))
+        device.setDownloadId("tutor", null)
+        assertEquals(null, device.downloadId("tutor"))
+        assertEquals(7L, device.downloadId("pron"))
     }
 }

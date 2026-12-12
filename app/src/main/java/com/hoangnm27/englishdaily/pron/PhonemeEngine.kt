@@ -3,13 +3,13 @@ package com.hoangnm27.englishdaily.pron
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
-import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
-import androidx.core.net.toUri
 import android.util.Log
+import com.hoangnm27.englishdaily.core.ModelDownloader
+import com.hoangnm27.englishdaily.core.ModelFile
+import com.hoangnm27.englishdaily.core.ModelVerifier
+import com.hoangnm27.englishdaily.data.DevicePrefs
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +22,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.FloatBuffer
-import java.security.MessageDigest
 
 sealed interface PronStatus {
     data object NeedDownload : PronStatus
@@ -53,7 +52,7 @@ data class SentenceResult(val words: List<WordResult>, val score: Int, val secon
  * read by learners), exported to ONNX int8 (Apache-2.0, 357 MB). It is downloaded once into the app's
  * own storage and checked by SHA-256 before use.
  */
-class PhonemeEngine(private val context: Context) {
+class PhonemeEngine(private val context: Context, device: DevicePrefs) {
     private val _status = MutableStateFlow<PronStatus>(PronStatus.NeedDownload)
     val status: StateFlow<PronStatus> = _status.asStateFlow()
     private var env: OrtEnvironment? = null
@@ -64,6 +63,21 @@ class PhonemeEngine(private val context: Context) {
 
     /** Where a download writes before the check and the rename to [modelFile]. */
     val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
+
+    private val verifier = ModelVerifier(modelFile, MODEL_BYTES, MODEL_SHA256)
+    private val downloader = ModelDownloader(
+        context, device, "pron", verifier, partFile, MODEL_URL,
+        "BiKid's English - pronunciation model", "Phoneme scoring model (357 MB)", MODEL_BYTES,
+    )
+
+    /** True once the start-up check of an install from before the marker existed has finished (see [migrateLegacy]). */
+    @Volatile var legacyChecked = false
+
+    /**
+     * Whether the kids tile for Phòng phát âm may show. The marker decides; until the start-up check has finished, a
+     * correctly sized file without a marker also counts (today's rule), so the tile never vanishes after the update.
+     */
+    fun labReady(): Boolean = ModelFile.isReady(modelFile) || (!legacyChecked && modelFile.length() == MODEL_BYTES)
 
     val classes: Gop.Classes by lazy {
         val text = context.assets.open("pron/phoneme-vocab.json").bufferedReader().use { it.readText() }
@@ -77,7 +91,34 @@ class PhonemeEngine(private val context: Context) {
     suspend fun refresh() {
         val s = _status.value
         if (s is PronStatus.Ready || s is PronStatus.Downloading || s is PronStatus.Loading || s is PronStatus.Verifying) return
-        if (modelFile.exists() && modelFile.length() == MODEL_BYTES) load() else _status.value = PronStatus.NeedDownload
+        when {
+            ModelFile.isReady(modelFile) -> load()
+            verifier.hasUnverifiedCandidate() -> if (verifyExisting()) load()
+            else -> _status.value = PronStatus.NeedDownload
+        }
+    }
+
+    /** Hashes a model file that has no marker yet (once; see [ModelVerifier]). False means it was wrong and is deleted. */
+    private suspend fun verifyExisting(): Boolean {
+        _status.value = PronStatus.Verifying
+        val ok = verifier.ensureVerified()
+        if (!ok) _status.value = PronStatus.NeedDownload
+        return ok
+    }
+
+    /**
+     * Start-up job for an install from before the marker existed: a correctly sized file without a marker is hashed and
+     * marked, or deleted when it does not match (the status then reads NeedDownload). Nothing is loaded here.
+     */
+    suspend fun migrateLegacy() {
+        try {
+            val s = _status.value
+            if (s is PronStatus.Ready || s is PronStatus.Downloading || s is PronStatus.Loading || s is PronStatus.Verifying) return
+            if (!verifier.hasUnverifiedCandidate()) return
+            if (verifyExisting()) _status.compareAndSet(PronStatus.Verifying, s)
+        } finally {
+            legacyChecked = true
+        }
     }
 
     private suspend fun load() = withContext(Dispatchers.Default) {
@@ -98,49 +139,29 @@ class PhonemeEngine(private val context: Context) {
         }
     }
 
-    /** One-time download through the system DownloadManager, then a SHA-256 check, then load. */
+    /**
+     * One-time download through the system DownloadManager, then a SHA-256 check, then load. One job per model: called
+     * while a download or a check is running it returns at once; after a restart it follows the job that is still
+     * running (see [ModelDownloader]).
+     */
     suspend fun download() {
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        modelFile.parentFile?.mkdirs()
-        val tmp = partFile
-        tmp.delete()
-        val req = DownloadManager.Request(MODEL_URL.toUri())
-            .setTitle("BiKid's English - pronunciation model")
-            .setDescription("Phoneme scoring model (357 MB)")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            .setDestinationUri(Uri.fromFile(tmp))
-            .setAllowedOverMetered(true)
-        val id = dm.enqueue(req)
-        _status.value = PronStatus.Downloading(0)
-        while (true) {
-            delay(1000)
-            val c = dm.query(DownloadManager.Query().setFilterById(id)) ?: break
-            c.use {
-                if (!it.moveToFirst()) { _status.value = PronStatus.Failed("Tải model bị huỷ"); return }
-                val st = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                val done = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                when (st) {
-                    DownloadManager.STATUS_SUCCESSFUL -> {
-                        _status.value = PronStatus.Verifying
-                        if (withContext(Dispatchers.IO) { sha256(tmp) } != MODEL_SHA256) {
-                            tmp.delete()
-                            _status.value = PronStatus.Failed("File tải về bị hỏng, hãy tải lại")
-                            return
-                        }
-                        tmp.renameTo(modelFile)
-                        load()
-                        return
-                    }
-                    DownloadManager.STATUS_FAILED -> { _status.value = PronStatus.Failed("Tải model thất bại, kiểm tra mạng rồi thử lại"); return }
-                    else -> _status.value = PronStatus.Downloading(((done * 100) / MODEL_BYTES).toInt().coerceIn(0, 99))
-                }
-            }
+        val cur = _status.value
+        if (cur is PronStatus.Downloading || cur is PronStatus.Verifying) return
+        if (!_status.compareAndSet(cur, PronStatus.Downloading(0))) return
+        val result = downloader.run(
+            onProgress = { _status.value = PronStatus.Downloading(it) },
+            onVerifying = { _status.value = PronStatus.Verifying },
+        )
+        when (result) {
+            ModelDownloader.Result.Verified -> load()
+            is ModelDownloader.Result.Failed -> _status.value = PronStatus.Failed(result.message)
         }
     }
 
     suspend fun deleteModel() = lock.withLock {
         session?.close(); session = null
-        modelFile.delete()
+        verifier.delete()
+        downloader.forget()
         _status.value = PronStatus.NeedDownload
     }
 
@@ -208,17 +229,11 @@ class PhonemeEngine(private val context: Context) {
 
     companion object {
         const val MODEL_FILE = "phoneme-en-v1.int8.onnx"
-        const val MODEL_URL = "https://huggingface.co/asingingbird/buddy-pronunciation-onnx/resolve/main/en/v1/model.int8.onnx"
+        /** Pinned to one commit of the Hugging Face repo, so the file cannot change under the hash below. */
+        const val MODEL_URL = "https://huggingface.co/asingingbird/buddy-pronunciation-onnx/resolve/bbc37113ff91fdda6b2b1a79f44fbb78bdc4c588/en/v1/model.int8.onnx"
         const val MODEL_BYTES = 357_382_272L
         const val MODEL_SHA256 = "616794bd723a99e00ed9d1ce5360e7fad9bf66a539ff2d843d4a58c0e5125e70"
 
-        fun sha256(f: File): String {
-            val md = MessageDigest.getInstance("SHA-256")
-            f.inputStream().use { inp ->
-                val buf = ByteArray(1 shl 20)
-                while (true) { val n = inp.read(buf); if (n < 0) break; md.update(buf, 0, n) }
-            }
-            return md.digest().joinToString("") { "%02x".format(it) }
-        }
+        fun sha256(f: File): String = ModelFile.sha256(f)
     }
 }

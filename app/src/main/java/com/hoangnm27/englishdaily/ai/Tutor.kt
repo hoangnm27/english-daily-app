@@ -1,15 +1,16 @@
 package com.hoangnm27.englishdaily.ai
 
-import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import com.hoangnm27.englishdaily.core.ModelDownloader
+import com.hoangnm27.englishdaily.core.ModelFile
+import com.hoangnm27.englishdaily.core.ModelVerifier
+import com.hoangnm27.englishdaily.data.DevicePrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,7 +27,7 @@ import java.io.File
  *    It is downloaded once (about 1.6 GB) into the app's own storage.
  * Nothing leaves the phone once the model is on it.
  */
-class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platform.AiPort {
+class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.englishdaily.ui.platform.AiPort {
     private val _status = MutableStateFlow<AiStatus>(AiStatus.Checking)
     override val status: StateFlow<AiStatus> = _status.asStateFlow()
     private var llm: LlmInference? = null
@@ -39,15 +40,46 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
     /** Where a download writes before it is renamed to [modelFile]. */
     val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
 
+    private val verifier = ModelVerifier(modelFile, MODEL_BYTES, MODEL_SHA256)
+    private val downloader = ModelDownloader(
+        context, device, "tutor", verifier, partFile, MODEL_URL,
+        "BiKid's English - AI tutor model", "Qwen2.5 1.5B Instruct (1.6 GB)", MODEL_BYTES,
+    )
+
     override suspend fun refresh() {
-        if (_status.value is AiStatus.Ready || _status.value is AiStatus.Downloading || _status.value is AiStatus.Loading) return
+        val s = _status.value
+        if (s is AiStatus.Ready || s is AiStatus.Downloading || s is AiStatus.Loading || s is AiStatus.Verifying) return
         _status.value = AiStatus.Checking
         if (nanoAvailable()) {
             source = AiSource.GEMINI_NANO
             _status.value = AiStatus.Ready(AiSource.GEMINI_NANO)
             return
         }
-        if (modelFile.exists() && modelFile.length() > MIN_MODEL_BYTES) load() else _status.value = AiStatus.NeedDownload
+        when {
+            ModelFile.isReady(modelFile) -> load()
+            verifier.hasUnverifiedCandidate() -> if (verifyExisting()) load()
+            else -> _status.value = AiStatus.NeedDownload
+        }
+    }
+
+    /** Hashes a model file that has no marker yet (once; see [ModelVerifier]). False means it was wrong and is deleted. */
+    private suspend fun verifyExisting(): Boolean {
+        _status.value = AiStatus.Verifying
+        val ok = verifier.ensureVerified()
+        if (!ok) _status.value = AiStatus.NeedDownload
+        return ok
+    }
+
+    /**
+     * Start-up job for an install from before the marker existed: a correctly sized file without a marker is hashed
+     * and marked, or deleted when it does not match (the status then reads NeedDownload and the learner sees "Tải").
+     * Nothing is loaded here.
+     */
+    suspend fun migrateLegacy() {
+        val s = _status.value
+        if (s is AiStatus.Ready || s is AiStatus.Downloading || s is AiStatus.Loading || s is AiStatus.Verifying) return
+        if (!verifier.hasUnverifiedCandidate()) return
+        if (verifyExisting()) _status.compareAndSet(AiStatus.Verifying, s)
     }
 
     internal suspend fun nanoAvailable(): Boolean = try {
@@ -81,47 +113,32 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
 
     suspend fun reload() {
         _status.value = AiStatus.Checking
-        if (modelFile.exists()) load() else refresh()
+        if (ModelFile.isReady(modelFile)) load() else refresh()
     }
 
-    /** Starts the one-time model download with the system DownloadManager and follows its progress. */
+    /**
+     * Starts the one-time model download with the system DownloadManager and follows its progress. One job per model:
+     * called while a download or a check is running it returns at once; after a restart it follows the job that is
+     * still running (see [ModelDownloader]).
+     */
     suspend fun download() {
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        modelFile.parentFile?.mkdirs()
-        val tmp = partFile
-        tmp.delete()
-        val req = DownloadManager.Request(Uri.parse(MODEL_URL))
-            .setTitle("BiKid's English - AI tutor model")
-            .setDescription("Qwen2.5 1.5B Instruct (1.6 GB)")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            .setDestinationUri(Uri.fromFile(tmp))
-            .setAllowedOverMetered(true)
-        val id = dm.enqueue(req)
-        _status.value = AiStatus.Downloading(0)
-        while (true) {
-            delay(1000)
-            val c = dm.query(DownloadManager.Query().setFilterById(id)) ?: break
-            c.use {
-                if (!it.moveToFirst()) { _status.value = AiStatus.Failed("Tải model bị huỷ"); return }
-                val st = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                val done = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                val total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)).takeIf { t -> t > 0 } ?: MODEL_BYTES
-                when (st) {
-                    DownloadManager.STATUS_SUCCESSFUL -> {
-                        tmp.renameTo(modelFile)
-                        load()
-                        return
-                    }
-                    DownloadManager.STATUS_FAILED -> { _status.value = AiStatus.Failed("Tải model thất bại, kiểm tra mạng rồi thử lại"); return }
-                    else -> _status.value = AiStatus.Downloading(((done * 100) / total).toInt())
-                }
-            }
+        val cur = _status.value
+        if (cur is AiStatus.Downloading || cur is AiStatus.Verifying) return
+        if (!_status.compareAndSet(cur, AiStatus.Downloading(0))) return
+        val result = downloader.run(
+            onProgress = { _status.value = AiStatus.Downloading(it) },
+            onVerifying = { _status.value = AiStatus.Verifying },
+        )
+        when (result) {
+            ModelDownloader.Result.Verified -> load()
+            is ModelDownloader.Result.Failed -> _status.value = AiStatus.Failed(result.message)
         }
     }
 
     suspend fun deleteModel() {
         llm?.close(); llm = null
-        modelFile.delete()
+        verifier.delete()
+        downloader.forget()
         _status.value = AiStatus.NeedDownload
     }
 
@@ -256,8 +273,10 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
 
     companion object {
         const val MODEL_FILE = "qwen2.5-1.5b-instruct-q8.task"
-        const val MODEL_URL = "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
+        /** Pinned to one commit of the Hugging Face repo, so the file cannot change under the hash below. */
+        const val MODEL_URL = "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
         const val MODEL_BYTES = 1_597_913_616L
+        const val MODEL_SHA256 = "8d867a7c93a6acf2892f08e0174e2f6f351ad256b7e3cfb6d6cd9c89794b42e0"
         const val MIN_MODEL_BYTES = 1_500_000_000L
 
         fun englishOnly(text: String): String = TutorText.englishOnly(text)

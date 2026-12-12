@@ -65,6 +65,7 @@ class ModelBadgeTest {
 
     @Test fun statusesMapToPhases() {
         assertEquals(ModelPhase.Downloading, phaseOf(AiStatus.Downloading(3)))
+        assertEquals(ModelPhase.Verifying, phaseOf(AiStatus.Verifying))
         assertEquals(ModelPhase.Loading, phaseOf(AiStatus.Loading))
         assertEquals(ModelPhase.Checking, phaseOf(AiStatus.Checking))
         assertEquals(ModelPhase.Ready, phaseOf(AiStatus.Ready(AiSource.GEMINI_NANO)))

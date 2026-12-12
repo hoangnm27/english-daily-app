@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -37,6 +38,17 @@ class DevicePrefs(private val dataStore: DataStore<Preferences>) {
             it[K.migrated] = true
             if (alreadyOnboarded) it[K.notifyAsked] = true
         }
+    }
+
+    /**
+     * The DownloadManager job id of the model download in progress for [model] ("tutor", "pron"), or null when none.
+     * It lives here (device only) so that a restarted app follows the job that is already running instead of
+     * starting a second one; a job id means nothing on another phone.
+     */
+    suspend fun downloadId(model: String): Long? = dataStore.data.first()[longPreferencesKey("dl_$model")]
+
+    suspend fun setDownloadId(model: String, id: Long?) {
+        dataStore.edit { if (id == null) it.remove(longPreferencesKey("dl_$model")) else it[longPreferencesKey("dl_$model")] = id }
     }
 
     /** True when [migrate] has run on this phone. */

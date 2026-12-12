@@ -121,6 +121,7 @@ internal fun pronSummary(st: PronStatus): String = when (st) {
     PronStatus.Ready -> "sẵn sàng"
     is PronStatus.Downloading -> "đang tải ${st.percent}%"
     is PronStatus.Failed -> "lỗi"
+    PronStatus.Verifying -> "đang kiểm tra"
     else -> "chưa tải"
 }
 
@@ -253,6 +254,7 @@ fun androidSettingsExtras(): SettingsExtras {
                         when (pron) {
                             PronStatus.Ready -> "Mô hình đã sẵn sàng (357 MB, chạy offline)."
                             is PronStatus.Downloading -> "Đang tải..."
+                            PronStatus.Verifying -> "Đang kiểm tra file..."
                             else -> "Chưa tải. Mở Luyện tập -> Phòng phát âm để tải (357 MB)."
                         },
                         style = MaterialTheme.typography.bodyMedium,

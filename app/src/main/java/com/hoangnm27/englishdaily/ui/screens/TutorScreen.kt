@@ -246,6 +246,7 @@ fun AiStatusCard(st: AiStatus, onDownload: () -> Unit, onRetry: () -> Unit) {
         when (st) {
             AiStatus.Checking -> Text("Đang kiểm tra AI trên máy...")
             AiStatus.Loading -> { Text("Đang nạp model vào bộ nhớ (vài giây)..."); LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp)) }
+            AiStatus.Verifying -> { Text("Đang kiểm tra file model..."); LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp)) }
             AiStatus.NeedDownload -> {
                 Text(
                     "Máy này chưa mở Gemini Nano cho app ngoài, nên app dùng model mở Qwen2.5 1.5B chạy hoàn toàn trên máy. " +
