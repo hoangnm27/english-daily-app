@@ -562,7 +562,8 @@ Result (2026-12-12, iPhone 11, iOS 27.2.1, sideloaded with Impactor and a free A
 - The left-edge back swipe from Settings returns to Home (checked by hand).
 - No crash in the syslog for the whole session (one process from launch to the end).
 - Seen, not changed: Home showed "239 trên 30 phút" today. The app had stayed open in front on the test phone since
-  the morning check, and the study clock counts time in front as Android does (capped at 3 hours per stretch).
+  the morning check, and the study clock counts time in front as Android does. The 3-hour cap applies to one
+  unsaved stretch only; the minute ticker saves every minute, so a long stay in front keeps counting.
   Whether to stop counting after a long idle stretch is a product question for both platforms, not an iOS defect.
 
 ## Tests
