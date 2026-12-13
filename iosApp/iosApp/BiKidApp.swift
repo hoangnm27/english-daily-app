@@ -2,7 +2,15 @@ import SwiftUI
 import BikidUi
 
 struct ComposeView: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController { IosRootKt.MainViewController(bridges: IosBridges()) }
+    func makeUIViewController(context: Context) -> UIViewController {
+        let bridges = IosBridges()
+        bridges.tutor = FoundationModelsBridge()
+        #if AI_CHECK
+        // The Kotlin tutor reports "tutor kind=... ms=... err=..." lines here; they land in Documents/ai-check.log.
+        bridges.log = { line in AiLog.say(line) }
+        #endif
+        return IosRootKt.MainViewController(bridges: bridges)
+    }
     func updateUIViewController(_ vc: UIViewController, context: Context) {}
 }
 
