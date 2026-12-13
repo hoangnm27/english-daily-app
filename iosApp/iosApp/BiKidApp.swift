@@ -2,7 +2,7 @@ import SwiftUI
 import BikidUi
 
 struct ComposeView: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController { IosRootKt.MainViewController() }
+    func makeUIViewController(context: Context) -> UIViewController { IosRootKt.MainViewController(bridges: IosBridges()) }
     func updateUIViewController(_ vc: UIViewController, context: Context) {}
 }
 

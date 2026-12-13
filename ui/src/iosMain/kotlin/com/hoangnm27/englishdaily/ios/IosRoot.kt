@@ -35,6 +35,7 @@ import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ios.bridge.IosBridges
 import com.hoangnm27.englishdaily.ui.App
 import com.hoangnm27.englishdaily.ui.LocalStudyActivity
 import com.hoangnm27.englishdaily.ui.LocalStudyClock
@@ -90,7 +91,7 @@ class IosContainer(root: IosRootState, override val profile: LearnerProfile) : A
 }
 
 /** Services shared by every profile, the active container, profile switching, study time and messages. */
-class IosRootState {
+class IosRootState(val bridges: IosBridges = IosBridges()) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val device = com.hoangnm27.englishdaily.data.DevicePrefs(PrefsStores.get(IosStorage.dir, com.hoangnm27.englishdaily.data.DevicePrefs.FILE))
     val content = ContentRepository { IosStorage.bundleText(it) }
@@ -232,8 +233,8 @@ fun IosRoot(root: IosRootState) {
 
 /** Entry point called from Swift. */
 @OptIn(ExperimentalForeignApi::class)
-fun MainViewController(): UIViewController {
-    val root = IosRootState()
+fun MainViewController(bridges: IosBridges): UIViewController {
+    val root = IosRootState(bridges)
     CrashHook.install(root.platform.versionName)
     // Compose Multiplatform 1.11 turns the left-edge back swipe on by default; it pops the navigation back stack
     // and reaches PlatformBackHandler, as Android's back gesture does.
