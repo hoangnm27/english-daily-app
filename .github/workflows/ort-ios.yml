@@ -3,14 +3,19 @@ name: ORT iOS
 # Builds ONNX Runtime from the official source as a static xcframework (iphoneos arm64 + iphonesimulator arm64,
 # CPU execution provider only) and publishes it as a release asset on a prerelease tag. No third-party binary.
 on:
+  # A push to a feat/ios-* branch that touches tools/ort or this file builds both variants (revision 1); workflow_dispatch
+  # picks one. (GitHub only lists a workflow_dispatch workflow that exists on the default branch, so the push trigger is
+  # also how this workflow starts from a feature branch.)
+  push:
+    branches: ['feat/ios-**']
+    paths: ['tools/ort/**', '.github/workflows/ort-ios.yml']
   workflow_dispatch:
     inputs:
       variant:
         description: 'full = every operator, reduced = only the operators of the pron model'
-        required: true
-        default: full
+        required: false
         type: choice
-        options: [full, reduced]
+        options: ['', full, reduced]
       revision:
         description: 'Release suffix: asset goes to tag deps-ort-1.32.0-r<revision>'
         required: true
@@ -23,11 +28,16 @@ jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(inputs.variant && format('["{0}"]', inputs.variant) || '["full","reduced"]') }}
     env:
       ORT_TAG: v1.32.0
-      TAG: deps-ort-1.32.0-r${{ inputs.revision }}
-      VARIANT: ${{ inputs.variant }}
-      ASSET: onnxruntime-1.32.0-${{ inputs.variant }}-xcframework.zip
+      REV: ${{ inputs.revision || '1' }}
+      TAG: deps-ort-1.32.0-r${{ inputs.revision || '1' }}
+      VARIANT: ${{ matrix.variant }}
+      ASSET: onnxruntime-1.32.0-${{ matrix.variant }}-xcframework.zip
       MODEL_URL: https://huggingface.co/asingingbird/buddy-pronunciation-onnx/resolve/bbc37113ff91fdda6b2b1a79f44fbb78bdc4c588/en/v1/model.int8.onnx
       MODEL_SHA: 616794bd723a99e00ed9d1ce5360e7fad9bf66a539ff2d843d4a58c0e5125e70
       GH_TOKEN: ${{ github.token }}
@@ -89,7 +99,7 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: ort-${{ inputs.variant }}-r${{ inputs.revision }}
+          name: ort-${{ matrix.variant }}-r${{ env.REV }}
           path: |
             ${{ env.ASSET }}
             ${{ env.ASSET }}.sha256
@@ -98,7 +108,7 @@ jobs:
       - name: Publish release asset
         run: |
           if ! gh release view "$TAG" > /dev/null 2>&1; then
-            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "ORT 1.32.0 iOS (dependency build r${{ inputs.revision }})" \
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "ORT 1.32.0 iOS (dependency build r$REV)" \
               --notes "Static onnxruntime.xcframework built from microsoft/onnxruntime $ORT_TAG by .github/workflows/ort-ios.yml. Not an app release." || sleep 5
           fi
           gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber
