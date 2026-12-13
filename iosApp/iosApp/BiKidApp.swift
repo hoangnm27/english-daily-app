@@ -21,7 +21,7 @@ struct BiKidApp: App {
                 Button { showAiCheck = true } label: {
                     Text("AI").font(.system(size: 11, weight: .bold)).foregroundColor(.white)
                         .frame(width: 34, height: 20)
-                        .background(Color.black.opacity(0.4))
+                        .background(Color.black.opacity(0.7))
                         .clipShape(RoundedRectangle(cornerRadius: 5))
                 }
                 .padding(.leading, 6)
@@ -29,7 +29,8 @@ struct BiKidApp: App {
                 .sheet(isPresented: $showAiCheck) { AiCheckView() }
                 #endif
             }
-            .ignoresSafeArea()
+            // No ignoresSafeArea here: the Compose view fills the screen on its own, and the AI chip stays inside the
+            // safe area (on an iPhone the bottom corner is rounded and the chip would be clipped there).
         }
     }
 }
