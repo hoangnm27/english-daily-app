@@ -1,0 +1,144 @@
+{
+  "note": "Unseen tutor eval set G1 for the v3.23.0 plan (Phase G). Run by hand on the iPad through the real screens (topic chat for the chat bars, a role-play answer for the feedback bars). None of these sentences is in eval-v3.json or in any prompt (checked by TutorG1SetTest). 8 sentences with one known error each across the five error types (past tense twice, subject-verb agreement, article twice, preposition, word order, plural noun) and 2 correct sentences (negative controls: better must equal the learner sentence). expectedLine and expectedHints are what WordDiff must show for the corrected sentence (checked by the same test); an empty hints list means no hint may be shown.",
+  "items": [
+    {
+      "id": "past-tense-ed",
+      "type": "past tense",
+      "question": "What did you do last night?",
+      "learner": "Last night I watch a film with my sister.",
+      "expected": "Last night I watched a film with my sister.",
+      "expectedLine": "Sửa: watch -> watched",
+      "expectedHints": [
+        "Thêm -ed: thường là động từ ở thì quá khứ đơn."
+      ],
+      "correct": false
+    },
+    {
+      "id": "subject-verb",
+      "type": "subject-verb agreement",
+      "question": "Does he drink coffee?",
+      "learner": "He don't drink coffee in the morning.",
+      "expected": "He doesn't drink coffee in the morning.",
+      "expectedLine": "Sửa: don't -> doesn't",
+      "expectedHints": [],
+      "correct": false
+    },
+    {
+      "id": "article-missing",
+      "type": "article (missing)",
+      "question": "What do you want to buy?",
+      "learner": "I want to buy new phone this week.",
+      "expected": "I want to buy a new phone this week.",
+      "expectedLine": "Sửa: thêm a",
+      "expectedHints": [
+        "Thiếu mạo từ (a, an, the) trước danh từ."
+      ],
+      "correct": false
+    },
+    {
+      "id": "article-extra",
+      "type": "article (extra)",
+      "question": "What do you drink after lunch?",
+      "learner": "I usually drink the tea after lunch.",
+      "expected": "I usually drink tea after lunch.",
+      "expectedLine": "Sửa: bỏ the",
+      "expectedHints": [
+        "Thừa mạo từ ở đây."
+      ],
+      "correct": false
+    },
+    {
+      "id": "preposition",
+      "type": "preposition",
+      "question": "When does the meeting start?",
+      "learner": "The meeting starts in Monday morning.",
+      "expected": "The meeting starts on Monday morning.",
+      "expectedLine": "Sửa: in -> on",
+      "expectedHints": [
+        "Giới từ thường đi theo cụm cố định: học cả cụm, đừng dịch từng từ."
+      ],
+      "correct": false
+    },
+    {
+      "id": "word-order",
+      "type": "word order",
+      "question": "When do you check the logs?",
+      "learner": "Always I check the logs before lunch.",
+      "expected": "I always check the logs before lunch.",
+      "expectedLine": "Sửa: đổi thứ tự từ -> I always check the logs before lunch",
+      "expectedHints": [
+        "Trật tự từ: thường là chủ ngữ + động từ + tân ngữ, rồi mới đến trạng từ."
+      ],
+      "correct": false
+    },
+    {
+      "id": "plural",
+      "type": "plural noun",
+      "question": "What did you find in the report?",
+      "learner": "I found two bug in the report.",
+      "expected": "I found two bugs in the report.",
+      "expectedLine": "Sửa: bug -> bugs",
+      "expectedHints": [
+        "Thêm hoặc bỏ -s/-es: động từ sau he/she/it, hoặc danh từ số nhiều."
+      ],
+      "correct": false
+    },
+    {
+      "id": "past-tense-irregular",
+      "type": "past tense (irregular)",
+      "question": "What did your brother do?",
+      "learner": "Two days ago my brother buy a new bike.",
+      "expected": "Two days ago my brother bought a new bike.",
+      "expectedLine": "Sửa: buy -> bought",
+      "expectedHints": [],
+      "correct": false
+    },
+    {
+      "id": "ok-1",
+      "type": "correct (negative control)",
+      "question": "How often do you have a team meeting?",
+      "learner": "We have a team meeting every Friday.",
+      "expected": "We have a team meeting every Friday.",
+      "expectedLine": null,
+      "expectedHints": [],
+      "correct": true
+    },
+    {
+      "id": "ok-2",
+      "type": "correct (negative control)",
+      "question": "What does your manager ask for?",
+      "learner": "Can you send me the test report, please?",
+      "expected": "Can you send me the test report, please?",
+      "expectedLine": null,
+      "expectedHints": [],
+      "correct": true
+    }
+  ],
+  "persona": {
+    "who": "You are Ms Green, a product owner at a software company. You talk to a QA tester in a short stand-up chat.",
+    "learner": "The tester check the invoice page this morning.",
+    "expected": "The tester checked the invoice page this morning.",
+    "expectedLine": "Sửa: check -> checked",
+    "expectedHints": [
+      "Thêm -ed: thường là động từ ở thì quá khứ đơn."
+    ]
+  },
+  "emails": [
+    {
+      "id": "email-complete",
+      "situation": "Ask a colleague to review your test plan",
+      "hasAsk": true,
+      "hasDeadline": true,
+      "text": "Hi Mark, I write the test plan for the new invoice page. Could you review it before Thursday noon? I will fix your comments on Friday. Thanks, Linh",
+      "expectMissingNamesGap": false
+    },
+    {
+      "id": "email-missing-ask-and-deadline",
+      "situation": "Ask a colleague to review your test plan",
+      "hasAsk": false,
+      "hasDeadline": false,
+      "text": "Hi Mark, I write the test plan for the new invoice page. It has twelve test cases and two risks. Thanks, Linh",
+      "expectMissingNamesGap": true
+    }
+  ]
+}
