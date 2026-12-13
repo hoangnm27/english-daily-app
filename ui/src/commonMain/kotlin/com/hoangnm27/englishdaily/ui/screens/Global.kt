@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.theme.levelColor
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.components.HowToCard
 import com.hoangnm27.englishdaily.ui.components.ListKind
@@ -82,7 +83,7 @@ fun GlobalListScreen(back: () -> Unit, go: (String) -> Unit) {
                     details = listOf(g.titleVi, g.level),
                     trailing = { Text("Đã luyện", color = RetroTeal, fontWeight = FontWeight.Bold) },
                 ) {
-                    Pill(g.level, RetroTeal)
+                    Pill(g.level, levelColor(g.level))
                     Text(g.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
                     Text(g.titleVi, style = MaterialTheme.typography.bodySmall)
                 }

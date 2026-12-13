@@ -3,7 +3,9 @@ package com.hoangnm27.englishdaily.ui.kids
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,7 +62,8 @@ fun Modifier.kidClick(
 ): Modifier = (if (shape != null) clip(shape) else this).clickable(enabled = enabled, role = role, onClickLabel = label, onClick = onClick)
 
 /**
- * "Trước" and "Tiếp" under a card. [i] is the item shown and [last] the index of the final one (a done card counts as
+ * "Trước" and "Tiếp" in a bottom bar: put it under the scrolling content of a paged screen, never inside it, so the buttons
+ * stay at the same place on every page. [i] is the item shown and [last] the index of the final one (a done card counts as
  * an item), so Trước is off at 0 and Tiếp is off at [last]. [middle] sits between the two (the story's listen button).
  * Ages 3-5 cannot read yet, so they get 72 dp arrow buttons; 6-8 get the arrow and the word; 9-12 get the words.
  */
@@ -69,9 +72,11 @@ internal fun KidNavButtons(i: Int, last: Int, onPrev: () -> Unit, onNext: () -> 
     val age = LocalApp.current.profile.age
     val canPrev = i > 0
     val canNext = i < last
+    Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(
-        horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(12.dp),
     ) {
         when (age) {
             AgeGroup.KID_3_5 -> {
@@ -102,6 +107,7 @@ internal fun KidNavButtons(i: Int, last: Int, onPrev: () -> Unit, onNext: () -> 
                 Button(enabled = canNext, onClick = onNext) { Text("Tiếp", fontSize = 18.sp) }
             }
         }
+    }
     }
 }
 

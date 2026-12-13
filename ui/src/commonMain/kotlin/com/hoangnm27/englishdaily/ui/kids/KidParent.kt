@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.core.weekdayShortVi
 import com.hoangnm27.englishdaily.data.Emoji
 import com.hoangnm27.englishdaily.data.LearnerProfile
+import com.hoangnm27.englishdaily.ui.centeredColumn
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
@@ -57,7 +58,9 @@ internal fun ParentArea(kid: LearnerProfile, usedMin: Int, bonusMin: Int, back: 
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
         KidBar("Khu phụ huynh", back)
-        Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // The scroll spans the whole width; the content keeps the reading width, centred, as on the adult screens.
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Column(Modifier.centeredColumn().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("${kid.displayName()} - ${kid.age.labelVi}", style = MaterialTheme.typography.titleLarge)
             Text(
                 if (kid.dailyLimitMin > 0) "Hôm nay: $usedMin / ${kid.dailyLimitMin + bonusMin} phút" else "Hôm nay: $usedMin phút (không giới hạn)",
@@ -88,6 +91,7 @@ internal fun ParentArea(kid: LearnerProfile, usedMin: Int, bonusMin: Int, back: 
             }
             // The active profile cannot be deleted, so adding and removing profiles stays with the adults.
             Text("Thêm hoặc xoá hồ sơ: trong hồ sơ người lớn", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+        }
         }
     }
 }

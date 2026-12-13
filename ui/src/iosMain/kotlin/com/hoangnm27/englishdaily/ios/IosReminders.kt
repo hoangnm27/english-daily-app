@@ -156,7 +156,10 @@ class IosReminderScheduler(scope: CoroutineScope) {
         scope.launch {
             for (u in kick) {
                 val i = inputs ?: continue
-                runCatching { run(i) }.onFailure { println("BIKID reminder failed: $it") }
+                runCatching { run(i) }.onFailure {
+                    println("BIKID reminder failed: $it")
+                    runCatching { CrashHook.record("reminder", it) }
+                }
             }
         }
     }

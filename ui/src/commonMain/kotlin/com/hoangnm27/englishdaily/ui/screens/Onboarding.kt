@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,6 +56,7 @@ import com.hoangnm27.englishdaily.data.Pillar
 import com.hoangnm27.englishdaily.ui.PlatformBackHandler
 import com.hoangnm27.englishdaily.ui.centeredColumn
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.components.TOUCH_TARGET
 import com.hoangnm27.englishdaily.ui.components.TrackPicker
 import com.hoangnm27.englishdaily.ui.platform.Features
 import com.hoangnm27.englishdaily.ui.theme.pillarColor
@@ -124,18 +126,18 @@ fun OnboardingScreen(onDone: () -> Unit) {
                             Text("Làm quen chút nhé", style = MaterialTheme.typography.headlineMedium)
                             OutlinedTextField(name, { name = it }, label = { Text("Tên của bạn") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                             Text("Mỗi ngày học bao nhiêu phút?", fontWeight = FontWeight.SemiBold)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(15, 30, 45, 60).forEach { m -> FilterChip(goal == m, { goal = m }, label = { Text("$m phút") }) }
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(15, 30, 45, 60).forEach { m -> FilterChip(goal == m, { goal = m }, label = { Text("$m phút") }, colors = appFilterChipColors(), modifier = Modifier.heightIn(min = TOUCH_TARGET)) }
                             }
                             Text("Muốn học giọng nào?", fontWeight = FontWeight.SemiBold)
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(accent == "UK", { accent = "UK" }, label = { Text("Anh (English with Lucy)") })
-                                FilterChip(accent == "US", { accent = "US" }, label = { Text("Mỹ (Rachel's English)") })
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(accent == "UK", { accent = "UK" }, label = { Text("Anh (English with Lucy)") }, colors = appFilterChipColors(), modifier = Modifier.heightIn(min = TOUCH_TARGET))
+                                FilterChip(accent == "US", { accent = "US" }, label = { Text("Mỹ (Rachel's English)") }, colors = appFilterChipColors(), modifier = Modifier.heightIn(min = TOUCH_TARGET))
                             }
                             if (asksReminderHour(features)) {
                                 Text("Nhắc học lúc mấy giờ?", fontWeight = FontWeight.SemiBold)
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    listOf(7, 12, 20, 22).forEach { h -> FilterChip(hour == h, { hour = h }, label = { Text("${h.toString().padStart(2, '0')}:00") }) }
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(7, 12, 20, 22).forEach { h -> FilterChip(hour == h, { hour = h }, label = { Text("${h.toString().padStart(2, '0')}:00") }, colors = appFilterChipColors(), modifier = Modifier.heightIn(min = TOUCH_TARGET)) }
                                 }
                             }
                         }

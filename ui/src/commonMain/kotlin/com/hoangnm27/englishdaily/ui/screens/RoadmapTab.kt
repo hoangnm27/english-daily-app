@@ -129,7 +129,7 @@ private fun RoadmapContent(ui: RoadmapUi, level: String?, tests: List<LevelTest>
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
                         Text("Lộ trình A1 - C1", style = MaterialTheme.typography.headlineMedium)
-                        Text("Phát âm -> Ngữ pháp -> Từ vựng -> Nghe -> Nói", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Phát âm, ngữ pháp, từ vựng, nghe, nói", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { credits = true }) { Icon(Icons.Filled.Info, "Nguồn học") }
                 }
@@ -155,7 +155,7 @@ private fun RoadmapContent(ui: RoadmapUi, level: String?, tests: List<LevelTest>
 private fun RoadmapHeader(ui: RoadmapUi, tests: List<LevelTest>, go: (String) -> Unit) {
     val next = ui.nextLevel
     InfoCard {
-        // One stop for a screen reader: the ring, the text and the notes are read as one sentence ("->" is not read aloud).
+        // One stop for a screen reader: the ring, the text and the notes are read as one sentence (no arrows in the text).
         Row(Modifier.clearAndSetSemantics { contentDescription = headerDescription(ui) }, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
@@ -167,7 +167,7 @@ private fun RoadmapHeader(ui: RoadmapUi, tests: List<LevelTest>, go: (String) ->
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (next != null) "${ui.learnerLevel} -> $next: ${ui.percent}%" else "${ui.learnerLevel}: ${ui.percent}%",
+                    roadmapHeaderTitle(ui.learnerLevel, next, ui.percent),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 when (headerNote(ui)) {

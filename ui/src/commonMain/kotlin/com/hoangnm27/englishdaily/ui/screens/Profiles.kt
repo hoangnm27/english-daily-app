@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -61,9 +62,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hoangnm27.englishdaily.data.AgeGroup
 import com.hoangnm27.englishdaily.data.Emoji
+import com.hoangnm27.englishdaily.data.GateState
 import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.Pin
 import com.hoangnm27.englishdaily.data.Prefs
+import com.hoangnm27.englishdaily.data.nowMillis
 import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
@@ -71,8 +74,10 @@ import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.components.Pill
 import com.hoangnm27.englishdaily.ui.components.Screen
 import com.hoangnm27.englishdaily.ui.components.SectionTitle
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 /** Name to show: profile 1 started without a name in the profile list, so fall back to a neutral word. */
@@ -108,6 +113,7 @@ fun LimitChips(profile: LearnerProfile, modifier: Modifier = Modifier) {
                 selected = profile.dailyLimitMin == m,
                 onClick = { scope.launch { app.profiles.update { s -> s.copy(profiles = s.profiles.map { if (it.id == profile.id) it.copy(dailyLimitMin = m) else it }) } } },
                 label = { Text(if (m == 0) "Không giới hạn" else "$m phút") },
+                colors = appFilterChipColors(),
             )
         }
     }
@@ -236,11 +242,11 @@ private fun AddProfileDialog(store: ProfileStore, onDismiss: () -> Unit, onCreat
         onDismissRequest = onDismiss,
         title = { Text("Hồ sơ mới") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(name, { name = it.take(20) }, label = { Text("Tên") }, singleLine = true)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(name, { name = it.take(20) }, label = { Text("Tên") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("Dành cho")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AgeGroup.entries.filter { kids || !it.isKid }.forEach { g -> FilterChip(age == g, { age = g }, label = { Text(g.labelVi) }) }
+                    AgeGroup.entries.filter { kids || !it.isKid }.forEach { g -> FilterChip(age == g, { age = g }, label = { Text(g.labelVi) }, colors = appFilterChipColors()) }
                 }
                 Text("Hình đại diện")
                 FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -289,32 +295,20 @@ private fun PinField(value: String, label: String, onChange: (String) -> Unit) {
                 Icon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, if (shown) "Ẩn PIN" else "Hiện PIN")
             }
         },
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 
 /**
- * Wrong PINs in a row, kept for the whole process so closing and reopening the dialog does not reset it.
- * After five misses each further miss locks the dialog for 30 s, doubling up to 15 minutes, which makes
- * guessing a 4-digit PIN impractical for a child.
- */
-private object PinThrottle {
-    var fails = 0
-    var lockedUntil = 0L
-    fun lockLeftSec(now: Long = com.hoangnm27.englishdaily.data.nowMillis()) = ((lockedUntil - now + 999) / 1000).coerceAtLeast(0)
-    fun miss(now: Long = com.hoangnm27.englishdaily.data.nowMillis()) {
-        fails++
-        if (fails >= 5) lockedUntil = now + (30_000L shl (fails - 5).coerceAtMost(5)).coerceAtMost(900_000L)
-    }
-    fun ok() { fails = 0; lockedUntil = 0 }
-}
-
-/**
  * Checks the parent PIN before [onOk]. Without a PIN set, a simple sum stands in as a parent gate, so a
- * young child does not wander into the adult side by tapping.
+ * young child does not wander into the adult side by tapping. Every kind of wrong answer counts toward one throttle
+ * that lives in the device prefs ([com.hoangnm27.englishdaily.data.GateState]): after five misses each further miss
+ * shuts the dialog for 30 s, doubling up to 15 minutes, and that holds after the app is closed and opened again.
  */
 @Composable
 fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onDismiss: () -> Unit, onOk: () -> Unit) {
     val app = LocalApp.current
+    val device = app.device
     val scope = rememberCoroutineScope()
     val state by store.state.collectAsState()
     val hasPin = state.hasPin
@@ -323,23 +317,34 @@ fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onD
     var forgot by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf("") }
     val (x, y) = remember { (6..9).random() to (3..9).random() }
-    var lockLeft by remember { mutableStateOf(PinThrottle.lockLeftSec()) }
-    LaunchedEffect(lockLeft) { if (lockLeft > 0) { delay(1000); lockLeft = PinThrottle.lockLeftSec() } }
-    fun miss() { PinThrottle.miss(); wrong = true; lockLeft = PinThrottle.lockLeftSec() }
+    // null until the stored state is read: the confirm button stays off, so a reopened dialog cannot skip a lock.
+    var gate by remember { mutableStateOf<GateState?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var lockLeft by remember { mutableStateOf(0L) }
+    // A store that cannot be read must not leave the button off for good: fall back to an open gate.
+    LaunchedEffect(Unit) { gate = runCatching { device.gateState(nowMillis()) }.getOrDefault(GateState()) }
+    LaunchedEffect(gate) {
+        val g = gate ?: return@LaunchedEffect
+        while (true) {
+            lockLeft = g.lockLeftSec(nowMillis())
+            if (lockLeft <= 0) break
+            delay(1000)
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (forgot) "Quên PIN" else if (hasPin) title else "Dành cho người lớn") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
                     forgot -> {
                         Text("Nhập mã khôi phục bạn đã ghi lại khi đặt PIN. PIN sẽ được tắt để đặt PIN mới.")
-                        OutlinedTextField(code, { code = it.take(12) }, label = { Text("Mã khôi phục") }, singleLine = true)
+                        OutlinedTextField(code, { code = it.take(12) }, label = { Text("Mã khôi phục") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     }
                     hasPin -> PinField(pin, "PIN") { pin = it; wrong = false }
                     else -> {
                         Text("$x + $y = ?", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(3); wrong = false }, label = { Text("Đáp án") }, singleLine = true,
+                        OutlinedTextField(pin, { v -> pin = v.filter { it.isDigit() }.take(3); wrong = false }, label = { Text("Đáp án") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                     }
                 }
@@ -349,16 +354,34 @@ fun PinDialog(store: ProfileStore, title: String = "Nhập PIN phụ huynh", onD
             }
         },
         confirmButton = {
-            TextButton(enabled = lockLeft == 0L, onClick = {
-                when {
-                    forgot -> if (store.checkRecovery(code)) {
-                        PinThrottle.ok()
-                        scope.launch { store.clearPin() }
-                        app.platform.toast("Đã tắt PIN. Vào Hồ sơ người học để đặt PIN mới.", long = true)
-                        onOk()
-                    } else miss()
-                    hasPin -> if (store.checkPin(pin)) { PinThrottle.ok(); onOk() } else miss()
-                    else -> if (pin.toIntOrNull() == x + y) onOk() else wrong = true
+            TextButton(enabled = gate != null && lockLeft == 0L && !busy, onClick = {
+                scope.launch {
+                    busy = true
+                    try {
+                        // The stored state is read again at the tap, so two dialogs or a late clock change cannot skip a lock.
+                        val st = runCatching { device.gateState(nowMillis()) }.getOrDefault(GateState())
+                        gate = st
+                        if (st.lockLeftSec(nowMillis()) > 0) return@launch
+                        val pass = when {
+                            forgot -> store.checkRecovery(code)
+                            hasPin -> store.checkPin(pin)
+                            else -> pin.toIntOrNull() == x + y
+                        }
+                        if (pass) {
+                            // The dialog may leave the screen at once: finish the write first, it must not be cancelled.
+                            withContext(NonCancellable) { runCatching { device.gateOk() } }
+                            if (forgot) {
+                                app.scope.launch { store.clearPin() }
+                                app.platform.toast("Đã tắt PIN. Vào Hồ sơ người học để đặt PIN mới.", long = true)
+                            }
+                            onOk()
+                        } else {
+                            wrong = true
+                            gate = withContext(NonCancellable) { runCatching { device.gateMiss(nowMillis()) }.getOrDefault(GateState()) }
+                        }
+                    } finally {
+                        busy = false
+                    }
                 }
             }) { Text("Xác nhận") }
         },

@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -151,18 +152,19 @@ fun LevelTestScreen(kind: String, onBack: () -> Unit, onDone: () -> Unit) {
                     }
                 }
                 Text(q.prompt, style = MaterialTheme.typography.titleLarge)
-                q.options.forEach { o ->
+                Column(Modifier.selectableGroup()) { q.options.forEach { o ->
                     OptionButton(
                         o,
                         state = when { chosen == null -> null; o == q.answer -> true; o == chosen -> false; else -> null },
                         enabled = chosen == null,
+                        selected = o == chosen,
                     ) {
                         chosen = o
                         val right = o == q.answer
                         // A right pick moves on after 700 ms; a wrong one holds 1.5 s so the learner can read the answer.
                         pending = scope.launch { delay(if (right) 700 else 1500); tp = tp.answer(right); chosen = null; pending = null }
                     }
-                }
+                } }
                 if (chosen != null && chosen != q.answer) Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     shape = MaterialTheme.shapes.medium,

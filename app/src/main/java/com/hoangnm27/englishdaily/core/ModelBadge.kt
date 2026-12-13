@@ -38,6 +38,7 @@ fun badgeFor(
 /** The tutor's status as a phase. A failure or a missing model is Idle: the files decide. */
 fun phaseOf(s: AiStatus): ModelPhase = when (s) {
     is AiStatus.Downloading -> ModelPhase.Downloading
+    is AiStatus.Verifying -> ModelPhase.Verifying
     is AiStatus.Loading -> ModelPhase.Loading
     is AiStatus.Checking -> ModelPhase.Checking
     is AiStatus.Ready -> ModelPhase.Ready

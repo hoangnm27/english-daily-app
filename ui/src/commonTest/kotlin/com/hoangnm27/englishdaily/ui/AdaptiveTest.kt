@@ -43,7 +43,7 @@ class AdaptiveTest {
         assertEquals(700.dp, practiceContentWidth(732.dp))
         assertEquals(3, tilesPerRow(practiceContentWidth(732.dp)))
         assertEquals(2, tilesPerRow(practiceContentWidth(731.9.dp)))
-        assertEquals(1040.dp, practiceContentWidth(1366.dp))
+        assertEquals(720.dp, practiceContentWidth(1366.dp))
         assertEquals(0.dp, practiceContentWidth(10.dp))
     }
 

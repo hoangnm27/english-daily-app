@@ -3,6 +3,8 @@ package com.hoangnm27.englishdaily.data
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -10,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toOkioPath
 import java.nio.file.Files
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -58,5 +61,54 @@ class DevicePrefsTest {
         assertFalse("notifyAsked" in json)
         profile.update { Profile(name = "restored", onboarded = true) }
         assertTrue(device.notifyAsked.first())
+    }
+
+    @Test fun aDownloadIdIsKeptPerModelUntilCleared() = withDevice { device, _ ->
+        assertEquals(null, device.downloadId("tutor"))
+        device.setDownloadId("tutor", 41L)
+        device.setDownloadId("pron", 7L)
+        assertEquals(41L, device.downloadId("tutor"))
+        assertEquals(7L, device.downloadId("pron"))
+        device.setDownloadId("tutor", null)
+        assertEquals(null, device.downloadId("tutor"))
+        assertEquals(7L, device.downloadId("pron"))
+    }
+
+    @Test fun theGateThrottleSurvivesAReopenedStore() {
+        val dir = Files.createTempDirectory("gate").toFile()
+        try {
+            val now = 5_000_000L
+            fun open(scope: CoroutineScope) = DevicePrefs(PreferenceDataStoreFactory.createWithPath(scope = scope) { dir.resolve("device.preferences_pb").toOkioPath() })
+            val first = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            runBlocking {
+                val d = open(first)
+                repeat(5) { d.gateMiss(now) }
+                assertEquals(30, d.gateState(now).lockLeftSec(now))
+            }
+            // The file is released only when the first scope has finished; a plain cancel() races the second open.
+            runBlocking { first.coroutineContext[Job]!!.cancelAndJoin() }
+            // A new process: a new DataStore over the same file still sees the lock.
+            val second = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            runBlocking {
+                val d = open(second)
+                assertEquals(GateState(5, now + 30_000), d.gateState(now))
+                // Later, the lock has run out; the count stays.
+                assertEquals(GateState(5, 0), d.gateState(now + 31_000))
+                d.gateOk()
+                assertEquals(GateState(), d.gateState(now))
+            }
+            runBlocking { second.coroutineContext[Job]!!.cancelAndJoin() }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun aStoredLockHoursAheadIsCutToFifteenMinutes() = withDevice { device, _ ->
+        val now = 1_000L
+        repeat(5) { device.gateMiss(now) }
+        assertEquals(30, device.gateState(now).lockLeftSec(now))
+        // The clock set back three hours makes the same stored lock look hours away: it is cut to 15 minutes.
+        val earlier = now - 3 * 60 * 60 * 1000L
+        assertEquals(900, device.gateState(earlier).lockLeftSec(earlier))
     }
 }

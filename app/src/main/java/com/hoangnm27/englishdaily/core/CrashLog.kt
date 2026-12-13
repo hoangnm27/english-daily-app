@@ -41,6 +41,11 @@ object CrashLog {
         f.writeText(if (text.length > MAX_BYTES) text.takeLast(MAX_BYTES) else text)
     }
 
+    /** Records an error that was caught and survived (nothing crashed), so it still shows in the log Settings can copy. */
+    fun caught(context: Context, versionName: String, what: String, error: Throwable) {
+        runCatching { append(context, versionName, what, error) }
+    }
+
     fun read(context: Context): String = file(context).takeIf { it.exists() }?.readText().orEmpty()
 
     fun clear(context: Context) { file(context).delete() }
