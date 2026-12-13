@@ -91,6 +91,8 @@ import com.hoangnm27.englishdaily.pron.Pitch
 import com.hoangnm27.englishdaily.pron.PronStatus
 import com.hoangnm27.englishdaily.pron.SentenceResult
 import com.hoangnm27.englishdaily.pron.Wav
+import com.hoangnm27.englishdaily.pron.read
+import com.hoangnm27.englishdaily.pron.write
 import com.hoangnm27.englishdaily.pron.WordResult
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp

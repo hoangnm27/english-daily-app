@@ -9,6 +9,7 @@ import com.hoangnm27.englishdaily.core.JavaFileModelFiles
 import com.hoangnm27.englishdaily.core.Kind
 import com.hoangnm27.englishdaily.core.LockedModel
 import com.hoangnm27.englishdaily.core.ModelController
+import com.hoangnm27.englishdaily.core.ModelPins
 import com.hoangnm27.englishdaily.core.ModelDownloader
 import com.hoangnm27.englishdaily.core.StatusOps
 import com.hoangnm27.englishdaily.core.sha256Of
@@ -25,28 +26,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.FloatBuffer
-
-sealed interface PronStatus {
-    data object NeedDownload : PronStatus
-    data class Downloading(val percent: Int) : PronStatus
-    data object Verifying : PronStatus
-    data object Loading : PronStatus
-    data object Ready : PronStatus
-    data class Failed(val message: String) : PronStatus
-}
-
-/** One word of a scored sentence. phones is empty when the word is not in the dictionary. */
-data class WordResult(val word: String, val phones: List<Gop.PhoneScore>, val verdicts: List<PhoneVerdict>, val known: Boolean)
-
-data class SentenceResult(val words: List<WordResult>, val score: Int, val seconds: Float) {
-    val tooShort get() = seconds < 0.4f
-    /** Bad phones first, then weak ones, each phone kind once. */
-    val problems: List<Pair<Gop.PhoneScore, PhoneVerdict>>
-        get() = words.flatMap { w -> w.phones.zip(w.verdicts) }
-            .filter { it.second == PhoneVerdict.BAD || it.second == PhoneVerdict.WEAK }
-            .sortedWith(compareBy({ it.second != PhoneVerdict.BAD }, { it.first.gop }))
-            .distinctBy { it.first.phone }
-}
 
 /**
  * Phoneme-level pronunciation scoring, fully on the phone.
@@ -175,8 +154,8 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
         withContext(Dispatchers.Default) {
             val s = loaded?.session ?: return@withContext null // never loaded, or a failed reload: the status says which
             val e = loaded.env
-            val x = PcmRecorder.normalize(pcm)
-            if (x.size < PcmRecorder.RATE / 5) return@withContext Array(0) { FloatArray(0) }
+            val x = PcmAudio.normalize(pcm)
+            if (x.size < PcmAudio.RATE / 5) return@withContext Array(0) { FloatArray(0) }
             OnnxTensor.createTensor(e, FloatBuffer.wrap(x), longArrayOf(1, x.size.toLong())).use { input ->
                 s.run(mapOf("input_values" to input)).use { res ->
                     @Suppress("UNCHECKED_CAST")
@@ -190,33 +169,12 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
     /** Scores how [pcm] (16 kHz, already trimmed) pronounces [text], phone by phone. */
     suspend fun analyze(pcm: ShortArray, text: String): SentenceResult? {
         val lp = logProbs(pcm) ?: return null
-        return withContext(Dispatchers.Default) { score(lp, text, pcm.size / PcmRecorder.RATE.toFloat()) }
+        return withContext(Dispatchers.Default) { score(lp, text, pcm.size / PcmAudio.RATE.toFloat()) }
     }
 
-    fun score(lp: Array<FloatArray>, text: String, seconds: Float): SentenceResult {
-        val words = Lexicon.words(text)
-        val known = words.map { w -> w to lexicon.lookup(w) }
-        if (lp.isEmpty() || known.none { it.second.isNotEmpty() }) {
-            return SentenceResult(words.map { WordResult(it, emptyList(), emptyList(), lexicon.contains(it)) }, 0, seconds)
-        }
-        // Pick, word by word, the dictionary pronunciation that best fits the audio ("the" as DH AH or DH IY).
-        val chosen = known.map { it.second.firstOrNull().orEmpty() }.toMutableList()
-        known.forEachIndexed { i, (_, variants) ->
-            if (variants.size > 1) {
-                chosen[i] = variants.maxBy { v ->
-                    val seq = chosen.toMutableList().also { it[i] = v }.flatten().mapNotNull { classes.index[it] }.toIntArray()
-                    Gop.pathScore(lp, seq, classes.blank)
-                }
-            }
-        }
-        val scored = Gop.score(lp, classes, words.zip(chosen))
-        val verdicts = Judge.verdicts(scored)
-        val byWord = words.indices.map { wi ->
-            val idx = scored.indices.filter { scored[it].wordIndex == wi }
-            WordResult(words[wi], idx.map { scored[it] }, idx.map { verdicts[it] }, chosen[wi].isNotEmpty())
-        }
-        return SentenceResult(byWord, Judge.wordScore(byWord.filter { it.known }.map { it.verdicts }), seconds)
-    }
+    private val scorer by lazy { PhonemeScorer(classes, lexicon) }
+
+    fun score(lp: Array<FloatArray>, text: String, seconds: Float): SentenceResult = scorer.score(lp, text, seconds)
 
     /**
      * Minimal pair: did the learner say [target] or [other] ("think" or "sink")? Compares the best
@@ -225,19 +183,15 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
      */
     suspend fun comparePair(pcm: ShortArray, target: String, other: String): Float? {
         val lp = logProbs(pcm) ?: return null
-        if (lp.isEmpty()) return null
-        fun ids(w: String) = lexicon.lookup(w).firstOrNull().orEmpty().mapNotNull { classes.index[it] }.toIntArray()
-        val a = Gop.pathScore(lp, ids(target), classes.blank)
-        val b = Gop.pathScore(lp, ids(other), classes.blank)
-        return (a - b) / lp.size
+        return scorer.pairMargin(lp, target, other)
     }
 
     companion object {
-        const val MODEL_FILE = "phoneme-en-v1.int8.onnx"
+        const val MODEL_FILE = ModelPins.PronOnnx.FILE
         /** Pinned to one commit of the Hugging Face repo, so the file cannot change under the hash below. */
-        const val MODEL_URL = "https://huggingface.co/asingingbird/buddy-pronunciation-onnx/resolve/bbc37113ff91fdda6b2b1a79f44fbb78bdc4c588/en/v1/model.int8.onnx"
-        const val MODEL_BYTES = 357_382_272L
-        const val MODEL_SHA256 = "616794bd723a99e00ed9d1ce5360e7fad9bf66a539ff2d843d4a58c0e5125e70"
+        const val MODEL_URL = ModelPins.PronOnnx.URL
+        const val MODEL_BYTES = ModelPins.PronOnnx.BYTES
+        const val MODEL_SHA256 = ModelPins.PronOnnx.SHA256
 
         fun sha256(f: File): String = sha256Of(JavaFileModelFiles, f.absolutePath)
     }

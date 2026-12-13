@@ -9,6 +9,7 @@ import com.hoangnm27.englishdaily.core.JavaFileModelFiles
 import com.hoangnm27.englishdaily.core.Kind
 import com.hoangnm27.englishdaily.core.LockedModel
 import com.hoangnm27.englishdaily.core.ModelController
+import com.hoangnm27.englishdaily.core.ModelPins
 import com.hoangnm27.englishdaily.core.ModelDownloader
 import com.hoangnm27.englishdaily.core.StatusOps
 import com.hoangnm27.englishdaily.core.ModelVerifier
@@ -270,11 +271,11 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     }
 
     companion object {
-        const val MODEL_FILE = "qwen2.5-1.5b-instruct-q8.task"
+        const val MODEL_FILE = ModelPins.TutorTask.FILE
         /** Pinned to one commit of the Hugging Face repo, so the file cannot change under the hash below. */
-        const val MODEL_URL = "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
-        const val MODEL_BYTES = 1_597_913_616L
-        const val MODEL_SHA256 = "8d867a7c93a6acf2892f08e0174e2f6f351ad256b7e3cfb6d6cd9c89794b42e0"
+        const val MODEL_URL = ModelPins.TutorTask.URL
+        const val MODEL_BYTES = ModelPins.TutorTask.BYTES
+        const val MODEL_SHA256 = ModelPins.TutorTask.SHA256
         const val MIN_MODEL_BYTES = 1_500_000_000L
 
         fun englishOnly(text: String): String = TutorText.englishOnly(text)
