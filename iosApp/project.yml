@@ -22,6 +22,10 @@ targets:
       # Phoneme list of the pronunciation model, used by the AI check screen (Phase 0).
       - path: ../app/src/main/assets/pron/phoneme-vocab.json
         buildPhase: resources
+      # Phòng phát âm: the pronunciation dictionary and the phoneme list, read as "pron/..." like the Android assets.
+      - path: ../app/src/main/assets/pron
+        type: folder
+        buildPhase: resources
     # Optional iosApp/ort.xcconfig (written by CI when tools/ort/ORT_PIN exists) adds the ONNX Runtime link settings.
     configFiles:
       Debug: Config.xcconfig
@@ -73,6 +77,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.hoangnm27.bikid.tests
         GENERATE_INFOPLIST_FILE: YES
         "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        # ONNX Runtime's static library uses SQLite (the app links it for Room as well).
+        OTHER_LDFLAGS: "$(inherited) -lsqlite3"
 schemes:
   BiKidTests:
     build:

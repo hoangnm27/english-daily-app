@@ -84,7 +84,7 @@ class IosContainer(root: IosRootState, override val profile: LearnerProfile) : A
     override val tts = root.tts
     override val audio = root.audio
     override val ai: AiPort? = root.tutor
-    override val pron: PronPort? = null
+    override val pron: PronPort? = root.pron
     override val platform: Platform = root.platform
     override val scope: CoroutineScope = root.scope
 
@@ -98,6 +98,8 @@ class IosRootState(val bridges: IosBridges = IosBridges()) {
     val device = com.hoangnm27.englishdaily.data.DevicePrefs(PrefsStores.get(IosStorage.dir, com.hoangnm27.englishdaily.data.DevicePrefs.FILE))
     val content = ContentRepository { IosStorage.bundleText(it) }
     val profiles = ProfileStore((IosStorage.dir + "/profiles.json").toPath())
+    /** The pronunciation engine: one for every profile, as on Android; null in a build without ONNX Runtime. */
+    val pron: PronPort? = IosPron.create(bridges, scope)
     val tts = IosTts()
     val audio = IosAudio()
     // The system model decides at start whether the tutor exists at all (a device that can never run it has none);
@@ -223,7 +225,10 @@ fun IosRoot(root: IosRootState) {
     Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalProfileSwitcher provides switcher, LocalStudyClock provides root.clock, LocalStudyActivity provides root.activity) {
             // A new composition per profile: a fresh back stack, as the new activity gives on Android.
-            key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c, settingsExtras, iosRoutes) }
+            key(c.profile.id) {
+                if (c.profile.age.isKid) KidsRoot(c, iosPronKidsRoutes, pronLabReady = { c.pron?.labReady() == true })
+                else App(c, settingsExtras, iosAllRoutes)
+            }
         }
         AnimatedVisibility(
             message != null, enter = fadeIn(), exit = fadeOut(),

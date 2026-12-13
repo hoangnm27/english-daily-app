@@ -2,14 +2,8 @@ package com.hoangnm27.englishdaily.ui.screens
 
 import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import com.hoangnm27.englishdaily.ui.studyInput
-import com.hoangnm27.englishdaily.AppContainer
-import com.hoangnm27.englishdaily.AndroidPlatform
 import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
 import androidx.compose.runtime.rememberUpdatedState
-import android.Manifest
-import android.media.MediaPlayer
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.heightIn
@@ -80,20 +74,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hoangnm27.englishdaily.pron.Arpabet
-import com.hoangnm27.englishdaily.pron.PcmRecorder
 import com.hoangnm27.englishdaily.pron.PhoneVerdict
+import com.hoangnm27.englishdaily.pron.PcmAudio
 import com.hoangnm27.englishdaily.pron.Pitch
 import com.hoangnm27.englishdaily.pron.PronStatus
 import com.hoangnm27.englishdaily.pron.SentenceResult
 import com.hoangnm27.englishdaily.pron.Wav
-import com.hoangnm27.englishdaily.pron.read
-import com.hoangnm27.englishdaily.pron.write
 import com.hoangnm27.englishdaily.pron.WordResult
+import com.hoangnm27.englishdaily.core.ioDispatcher
+import com.hoangnm27.englishdaily.ui.platform.PronPort
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.Pill
@@ -108,7 +101,6 @@ import com.hoangnm27.englishdaily.ui.theme.Warn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
 /** Practice sentences grouped by the sounds Vietnamese speakers find hardest. */
@@ -163,10 +155,13 @@ private val PAIRS = listOf(
 
 @Composable
 fun PronLabScreen(back: () -> Unit) {
-    val app = (LocalApp.current as AppContainer)
+    val app = LocalApp.current
+    val pron = app.pron ?: return
     val scope = rememberCoroutineScope()
-    val status by app.pron.status.collectAsState()
-    LaunchedEffect(Unit) { app.pron.refresh() }
+    val status by pron.status.collectAsState()
+    LaunchedEffect(Unit) { pron.refresh() }
+    // iOS frees the session as the lab closes (reloading it costs about 280 ms); Android keeps it until the system trims memory.
+    DisposableEffect(Unit) { onDispose { if (pron.releaseOnClose) app.scope.launch { pron.release() } } }
     var mode by remember { mutableIntStateOf(0) }
     // Hoisted so the sentence lab can scroll to its results when scoring finishes.
     val scroll = rememberScrollState()
@@ -178,7 +173,7 @@ fun PronLabScreen(back: () -> Unit) {
         ) {
             if (status !is PronStatus.Ready) {
                 // The download outlives this screen; a composable scope would cancel its progress loop on leaving.
-                ModelCard(status, onDownload = { app.scope.launch { app.pron.download() } }, onRetry = { scope.launch { app.pron.refresh() } })
+                ModelCard(status, onDownload = { app.scope.launch { pron.download() } }, onRetry = { scope.launch { pron.refresh() } })
                 return@Column
             }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -186,7 +181,7 @@ fun PronLabScreen(back: () -> Unit) {
                     SegmentedButton(selected = mode == i, onClick = { mode = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
                 }
             }
-            if (mode == 0) SentenceLab(scroll) else PairLab()
+            if (mode == 0) SentenceLab(scroll, pron) else PairLab(pron)
             Text(
                 "Chấm bằng mô hình nhận diện âm vị chạy ngay trên máy, không gửi giọng nói đi đâu. Máy vẫn có thể chấm nhầm, " +
                     "nhất là khi ồn: hãy coi đây là gợi ý để luyện, không phải điểm thi.",
@@ -234,10 +229,9 @@ private fun BusyBar() {
 /** Records 16 kHz audio with a level meter; [onDone] gets the trimmed samples. */
 @Composable
 private fun RecordButton(label: String, enabled: Boolean = true, onDone: (ShortArray) -> Unit) {
-    val app = (LocalApp.current as AppContainer)
-    val ctx = LocalContext.current
+    val app = LocalApp.current
     val scope = rememberCoroutineScope()
-    val recorder = remember { PcmRecorder() }
+    val recorder = remember { app.platform.pcmCapture() }
     DisposableEffect(Unit) { onDispose { recorder.stop() } }
     val level by recorder.level.collectAsState()
     var recording by remember { mutableStateOf(false) }
@@ -248,7 +242,7 @@ private fun RecordButton(label: String, enabled: Boolean = true, onDone: (ShortA
         scope.launch {
             val pcm = recorder.record()
             recording = false
-            if (pcm != null) onDone(PcmRecorder.trim(pcm))
+            if (pcm != null) onDone(PcmAudio.trim(pcm))
         }
         Unit
     }
@@ -258,7 +252,7 @@ private fun RecordButton(label: String, enabled: Boolean = true, onDone: (ShortA
         Button(
             enabled = enabled,
             onClick = {
-                if (!AndroidPlatform.hasMic(ctx)) { mic.request(); return@Button }
+                if (!app.platform.hasMic()) { mic.request(); return@Button }
                 if (recording) { recorder.stop(); return@Button }
                 start()
             },
@@ -290,9 +284,8 @@ private fun WordResult.worst(): PhoneVerdict = when {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SentenceLab(scroll: ScrollState) {
-    val app = (LocalApp.current as AppContainer)
-    val ctx = LocalContext.current
+private fun SentenceLab(scroll: ScrollState, pron: PronPort) {
+    val app = LocalApp.current
     val scope = rememberCoroutineScope()
     var set by remember { mutableIntStateOf(0) }
     var idx by remember { mutableIntStateOf(0) }
@@ -305,13 +298,12 @@ private fun SentenceLab(scroll: ScrollState) {
     var quiet by remember(text) { mutableStateOf(false) }
     var selected by remember(text) { mutableStateOf<Int?>(null) }
     var melody by remember(text) { mutableStateOf<Pair<FloatArray, FloatArray>?>(null) }
-    val mine = remember { File(ctx.cacheDir, "pronlab_mine.wav") }
-    val ref = remember { File(ctx.cacheDir, "pronlab_ref.wav") }
-    var player by remember { mutableStateOf<MediaPlayer?>(null) }
-    DisposableEffect(Unit) { onDispose { player?.release() } }
+    val mine = remember { app.platform.cacheDir() + "/pronlab_mine.wav" }
+    val ref = remember { app.platform.cacheDir() + "/pronlab_ref.wav" }
+    var playedMine by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { if (playedMine) app.audio.stop() } }
     fun playMine() {
-        player?.release()
-        player = runCatching { MediaPlayer().apply { setDataSource(mine.absolutePath); prepare(); start() } }.getOrNull()
+        playedMine = app.audio.playFile(mine)
     }
 
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -321,7 +313,7 @@ private fun SentenceLab(scroll: ScrollState) {
     }
     InfoCard {
         Text(text, style = MaterialTheme.typography.titleLarge)
-        val lex = app.pron.lexicon
+        val lex = pron.lexicon
         val ipa = com.hoangnm27.englishdaily.pron.Lexicon.words(text).joinToString(" ") { w ->
             lex.lookupStressed(w).firstOrNull()?.let { Arpabet.display(it, uk) } ?: "?"
         }
@@ -338,25 +330,27 @@ private fun SentenceLab(scroll: ScrollState) {
     )
     if (busy) BusyBar()
     RecordButton("Thu âm và chấm", enabled = !busy) { pcm ->
-        quiet = PcmRecorder.tooQuiet(pcm)
+        quiet = PcmAudio.tooQuiet(pcm)
         if (quiet) { result = null; return@RecordButton }
         busy = true
         scope.launch {
-            withContext(Dispatchers.IO) { Wav.write(mine, pcm, PcmRecorder.RATE) }
-            val r = app.pron.analyze(pcm, text)
+            withContext(ioDispatcher) { app.platform.writeFile(mine, Wav.encode(pcm, PcmAudio.RATE)) }
+            val r = pron.analyze(pcm, text)
             result = r
             selected = r?.words?.indexOfFirst { it.worst() == PhoneVerdict.BAD }?.takeIf { it >= 0 }
             if (r != null && !r.tooShort) app.progress.logSpeech("pronlab", text, "", r.score, 0)
             // Melody: the learner's pitch against the same sentence synthesized by the TTS voice.
-            val myShape = withContext(Dispatchers.Default) {
-                Pitch.shape(Pitch.smooth(Pitch.contour(FloatArray(pcm.size) { pcm[it] / 32768f }, PcmRecorder.RATE)))
-            }
-            app.tts.synthesizeToFile(text, ref) { ok ->
-                scope.launch {
-                    val refShape = if (ok) withContext(Dispatchers.Default) {
-                        Wav.read(ref)?.let { a -> Pitch.shape(Pitch.smooth(Pitch.contour(a.samples, a.sampleRate))) }
-                    } else null
-                    melody = if (myShape != null && refShape != null) refShape to myShape else null
+            if (app.platform.features.pronMelody) {
+                val myShape = withContext(Dispatchers.Default) {
+                    Pitch.shape(Pitch.smooth(Pitch.contour(FloatArray(pcm.size) { pcm[it] / 32768f }, PcmAudio.RATE)))
+                }
+                app.tts.synthesizeToFile(text, ref) { ok ->
+                    scope.launch {
+                        val refShape = if (ok) withContext(Dispatchers.Default) {
+                            app.platform.readFile(ref)?.let { Wav.parse(it) }?.let { a -> Pitch.shape(Pitch.smooth(Pitch.contour(a.samples, a.sampleRate))) }
+                        } else null
+                        melody = if (myShape != null && refShape != null) refShape to myShape else null
+                    }
                 }
             }
             busy = false
@@ -364,17 +358,17 @@ private fun SentenceLab(scroll: ScrollState) {
     }
     if (quiet) InfoCard { Text("Âm thanh quá nhỏ nên chưa chấm. Cầm máy gần miệng hơn (khoảng 20 cm), nói to và rõ rồi thử lại.", color = Warn) }
     // Debug builds only: score a 16 kHz WAV pushed to files/debug/test.wav, to check the model on real voices.
-    if (com.hoangnm27.englishdaily.BuildConfig.DEBUG) {
-        val test = File(ctx.getExternalFilesDir("debug"), "test.wav")
-        if (test.exists()) TextButton(onClick = {
+    if (app.platform.isDebug) {
+        val test = app.platform.debugFile("test.wav")
+        if (test != null) TextButton(onClick = {
             scope.launch {
                 busy = true
-                val a = withContext(Dispatchers.IO) { Wav.read(test) }
-                if (a != null && a.sampleRate == PcmRecorder.RATE) {
+                val a = withContext(ioDispatcher) { app.platform.readFile(test)?.let { Wav.parse(it) } }
+                if (a != null && a.sampleRate == PcmAudio.RATE) {
                     val pcm = ShortArray(a.samples.size) { (a.samples[it] * 32767).toInt().toShort() }
-                    val t0 = android.os.SystemClock.elapsedRealtime()
-                    result = app.pron.analyze(pcm, text)
-                    android.util.Log.i("PronLab", "debug file ${pcm.size / 16000f}s scored ${result?.score} in ${android.os.SystemClock.elapsedRealtime() - t0} ms; bad=" +
+                    val t0 = app.platform.uptimeMillis()
+                    result = pron.analyze(pcm, text)
+                    println("PronLab debug file ${pcm.size / 16000f}s scored ${result?.score} in ${app.platform.uptimeMillis() - t0} ms; bad=" +
                         result?.words?.flatMap { w -> w.phones.zip(w.verdicts).filter { it.second == PhoneVerdict.BAD }.map { "${w.word}:${it.first.phone}" } })
                 }
                 busy = false
@@ -543,15 +537,15 @@ private fun MelodyCard(text: String, refShape: FloatArray, myShape: FloatArray) 
 }
 
 @Composable
-private fun PairLab() {
-    val app = (LocalApp.current as AppContainer)
+private fun PairLab(pron: PronPort) {
+    val app = LocalApp.current
     val scope = rememberCoroutineScope()
     var i by remember { mutableIntStateOf(0) }
     val (target, other) = PAIRS[i % PAIRS.size]
     var margin by remember(i) { mutableStateOf<Float?>(null) }
     var busy by remember { mutableStateOf(false) }
     var quiet by remember(i) { mutableStateOf(false) }
-    val lex = app.pron.lexicon
+    val lex = pron.lexicon
     val profile by app.prefs.profile.collectAsState(initial = com.hoangnm27.englishdaily.data.Profile())
     fun ipa(w: String) = lex.lookupStressed(w).firstOrNull()?.let { Arpabet.display(it, profile.accent != "US") } ?: ""
 
@@ -573,11 +567,11 @@ private fun PairLab() {
     }
     if (busy) BusyBar()
     RecordButton("Nói \"$target\"", enabled = !busy) { pcm ->
-        quiet = PcmRecorder.tooQuiet(pcm)
+        quiet = PcmAudio.tooQuiet(pcm)
         if (quiet) { margin = null; return@RecordButton }
         busy = true
         scope.launch {
-            margin = app.pron.comparePair(pcm, target, other)
+            margin = pron.comparePair(pcm, target, other)
             margin?.let { m -> app.progress.logSpeech("pronpair", target, if (m < 0) other else target, if (m >= 0.1f) 100 else if (m >= 0f) 60 else 0, 0) }
             busy = false
         }

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import com.hoangnm27.englishdaily.ui.platform.PcmCapture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,17 +18,17 @@ import kotlin.math.sqrt
  * Raw 16 kHz mono microphone capture, the input the phoneme model expects. The caller checks the
  * RECORD_AUDIO permission first.
  */
-class PcmRecorder {
+class PcmRecorder : PcmCapture {
     private val _level = MutableStateFlow(0f)
     /** Input loudness 0..1 for the on-screen meter. */
-    val level: StateFlow<Float> = _level.asStateFlow()
+    override val level: StateFlow<Float> = _level.asStateFlow()
     @Volatile private var stopRequested = false
 
-    fun stop() { stopRequested = true }
+    override fun stop() { stopRequested = true }
 
     /** Records until [stop] or [maxSeconds]; returns the samples, or null if the microphone could not open. */
     @SuppressLint("MissingPermission")
-    suspend fun record(maxSeconds: Int = 12): ShortArray? = withContext(Dispatchers.IO) {
+    override suspend fun record(maxSeconds: Int): ShortArray? = withContext(Dispatchers.IO) {
         stopRequested = false
         val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (min <= 0) return@withContext null

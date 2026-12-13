@@ -90,6 +90,8 @@ class Tts(context: Context) : Speaker {
      * Writes [text] spoken in the UK or US voice (never the random one) to a WAV file, then calls [onDone]
      * with true on success. Used as the reference melody for intonation practice.
      */
+    override fun synthesizeToFile(text: String, path: String, onDone: (Boolean) -> Unit) = synthesizeToFile(text, File(path), onDone)
+
     fun synthesizeToFile(text: String, file: File, onDone: (Boolean) -> Unit) {
         val action = {
             tts.language = if (accent == "US") Locale.US else Locale.UK
