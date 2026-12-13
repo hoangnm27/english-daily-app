@@ -1,25 +1,16 @@
 name: ORT iOS
 
 # Builds ONNX Runtime from the official source as a static xcframework (iphoneos arm64 + iphonesimulator arm64,
-# CPU execution provider only) and publishes it as a release asset on a prerelease tag. No third-party binary.
+# CPU execution provider only, every operator) and publishes it as a release asset on a prerelease tag. No third-party
+# binary. The release revision comes from tools/ort/ORT_REV; the source commit is checked against tools/ort/ORT_COMMIT.
 on:
-  # A push to a feat/ios-* branch that touches tools/ort or this file builds both variants (revision 1); workflow_dispatch
-  # picks one. (GitHub only lists a workflow_dispatch workflow that exists on the default branch, so the push trigger is
-  # also how this workflow starts from a feature branch.)
+  # A push to a feat/ios-* branch that changes the build settings or this file builds the framework. (GitHub only lists a
+  # workflow_dispatch workflow that exists on the default branch, so the push trigger is also how this workflow starts
+  # from a feature branch.) The pin files are edited by hand and do not start a build.
   push:
     branches: ['feat/ios-**']
-    paths: ['tools/ort/**', '!tools/ort/ORT_PIN']
+    paths: ['tools/ort/ios_settings.json', '.github/workflows/ort-ios.yml']
   workflow_dispatch:
-    inputs:
-      variant:
-        description: 'full = every operator, reduced = only the operators of the pron model'
-        required: false
-        type: choice
-        options: ['', full, reduced]
-      revision:
-        description: 'Release suffix: asset goes to tag deps-ort-1.32.0-r<revision>'
-        required: true
-        default: '1'
 
 permissions:
   contents: write
@@ -27,28 +18,35 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: ${{ fromJSON(inputs.variant && format('["{0}"]', inputs.variant) || '["full","reduced"]') }}
+    # Measured: the build takes 29 minutes.
+    timeout-minutes: 150
     env:
-      ORT_TAG: v1.32.0
-      REV: ${{ inputs.revision || '1' }}
-      TAG: deps-ort-1.32.0-r${{ inputs.revision || '1' }}
-      VARIANT: ${{ matrix.variant }}
-      ASSET: onnxruntime-1.32.0-${{ matrix.variant }}-xcframework.zip
-      MODEL_URL: https://huggingface.co/asingingbird/buddy-pronunciation-onnx/resolve/bbc37113ff91fdda6b2b1a79f44fbb78bdc4c588/en/v1/model.int8.onnx
-      MODEL_SHA: 616794bd723a99e00ed9d1ce5360e7fad9bf66a539ff2d843d4a58c0e5125e70
+      ASSET: onnxruntime-1.32.0-full-xcframework.zip
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Release revision and source pin
+        run: |
+          . tools/ort/ORT_REV
+          . tools/ort/ORT_COMMIT
+          echo "REV=$rev" >> "$GITHUB_ENV"
+          echo "TAG=deps-ort-1.32.0-r$rev" >> "$GITHUB_ENV"
+          echo "ORT_TAG=$tag" >> "$GITHUB_ENV"
+          echo "ORT_COMMIT=$commit" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           repository: microsoft/onnxruntime
-          ref: v1.32.0
+          ref: ${{ env.ORT_TAG }}
           path: ort-src
           fetch-depth: 1
+      - name: Check the source commit
+        run: |
+          GOT=$(git -C ort-src rev-parse HEAD)
+          echo "ORT commit: $GOT (pinned $ORT_COMMIT)"
+          if [ "$GOT" != "$ORT_COMMIT" ]; then
+            echo "::error::$ORT_TAG is at $GOT, not the pinned $ORT_COMMIT (tools/ort/ORT_COMMIT)"
+            exit 1
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -61,24 +59,13 @@ jobs:
           python3 --version
           python3 -m pip install --upgrade pip
           python3 -m pip install numpy packaging wheel flatbuffers
-          echo "ORT commit: $(git -C ort-src rev-parse HEAD)"
           echo "T_START=$(date +%s)" >> "$GITHUB_ENV"
-      - name: Operator config for the reduced variant
-        if: env.VARIANT == 'reduced'
-        run: |
-          python3 -m pip install onnx onnxruntime==1.32.0
-          curl -fL --retry 3 -o model.int8.onnx "$MODEL_URL"
-          echo "$MODEL_SHA  model.int8.onnx" | shasum -a 256 -c -
-          (cd ort-src && python3 tools/python/create_reduced_build_config.py -f ONNX ../model.int8.onnx ../required_operators.config)
-          cat required_operators.config
       - name: Build xcframework
         run: |
           set -o pipefail
-          ARGS=""
-          if [ "$VARIANT" = reduced ]; then ARGS="--include_ops_by_config $PWD/required_operators.config"; fi
           T0=$(date +%s)
           python3 ort-src/tools/ci_build/github/apple/build_apple_framework.py \
-            --build_dir "$PWD/ort-build" $ARGS "$PWD/tools/ort/ios_settings.json" 2>&1 | tee ort-build.log | tail -n 40
+            --build_dir "$PWD/ort-build" "$PWD/tools/ort/ios_settings.json" 2>&1 | tee ort-build.log | tail -n 40
           echo "BUILD_SECONDS=$(( $(date +%s) - T0 ))" >> "$GITHUB_ENV"
       - name: Package
         run: |
@@ -87,7 +74,7 @@ jobs:
           (cd "$OUT" && zip -qry "$GITHUB_WORKSPACE/$ASSET" onnxruntime.xcframework Headers LICENSE)
           shasum -a 256 "$ASSET" | tee "$ASSET.sha256"
           {
-            echo "## ORT $ORT_TAG $VARIANT"
+            echo "## ORT $ORT_TAG full, revision r$REV"
             echo "- ORT commit: $(git -C ort-src rev-parse HEAD)"
             echo "- build wall time: $BUILD_SECONDS s ($(( BUILD_SECONDS / 60 )) min); job so far: $(( $(date +%s) - T_START )) s"
             echo "- zip: $(stat -f%z "$ASSET") bytes"
@@ -99,12 +86,11 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: ort-${{ matrix.variant }}-r${{ env.REV }}
+          name: ort-full-r${{ env.REV }}
           path: |
             ${{ env.ASSET }}
             ${{ env.ASSET }}.sha256
             ort-build.log
-            required_operators.config
       - name: Publish release asset
         run: |
           if ! gh release view "$TAG" > /dev/null 2>&1; then
@@ -113,7 +99,7 @@ jobs:
           fi
           # Never replace a published asset: the app pins its sha256 (tools/ort/ORT_PIN). A new build needs a new revision.
           if gh release view "$TAG" --json assets -q '.assets[].name' | grep -qx "$ASSET"; then
-            echo "::error::$ASSET already exists on $TAG. Run again with a new revision instead of overwriting the pinned binary."
+            echo "::error::$ASSET already exists on $TAG. Bump tools/ort/ORT_REV instead of overwriting the pinned binary."
             exit 1
           fi
           gh release upload "$TAG" "$ASSET" "$ASSET.sha256"
