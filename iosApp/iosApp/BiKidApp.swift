@@ -15,8 +15,8 @@ struct ComposeView: UIViewControllerRepresentable {
         bridges.fault = FaultArgument.current()
         #endif
         #if AI_CHECK
-        // The Kotlin tutor reports "tutor kind=... ms=... err=..." lines here; they land in Documents/ai-check.log.
-        bridges.log = { line in AiLog.say(line) }
+        // The Kotlin tutor reports "tutor kind=... ms=... err=..." lines here (with avail=<MB> thermal=<state> added, so memory is measured per call); they land in Documents/ai-check.log.
+        bridges.log = { line in AiLog.say(AiLog.withMemory(line)) }
         #endif
         return IosRootKt.MainViewController(bridges: bridges)
     }
