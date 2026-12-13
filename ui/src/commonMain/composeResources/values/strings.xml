@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The wording of the shared lesson frame (Lesson.kt) and the shared controls (Common.kt). Screens keep their own literals. -->
+<resources>
+    <string name="exit_title">Thoát bài?</string>
+    <string name="exit_stay">Ở lại</string>
+    <string name="exit_leave">Thoát</string>
+    <string name="exit_close">Thoát bài</string>
+    <string name="say_again">Nói lại</string>
+    <string name="you_said">Bạn nói: %1$s</string>
+    <string name="not_heard">(không nghe ra)</string>
+    <string name="retry">Làm lại</string>
+    <string name="next_lesson">Bài tiếp theo: %1$s</string>
+    <string name="done">Xong</string>
+    <string name="done_all_today">Xong - hết bài hôm nay</string>
+    <string name="streak_hint">Hoàn thành 1 bài trong kế hoạch hoặc đạt 10 XP để tính ngày hôm nay vào chuỗi.</string>
+    <string name="tile_xp">XP</string>
+    <string name="tile_result">kết quả</string>
+    <string name="tile_streak">chuỗi ngày</string>
+    <string name="back">Quay lại</string>
+    <string name="previous_step">&lt; Câu trước</string>
+    <string name="listen">Nghe</string>
+    <string name="speak">Nói</string>
+    <string name="stop_speaking">Dừng nói</string>
+    <string name="mic_listening">Đang nghe... nói đi</string>
+    <string name="mic_idle">Bấm micro rồi nói tiếng Anh</string>
+    <string name="type_instead">Không nói được? Gõ thay</string>
+    <string name="type_placeholder">Gõ câu trả lời tiếng Anh</string>
+    <string name="send">Gửi</string>
+    <string name="all_levels">Tất cả</string>
+</resources>

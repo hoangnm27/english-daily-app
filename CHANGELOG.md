@@ -2,6 +2,33 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.21.0] - 2026-12-13
+
+Kids mode gets a polish: readable colours, a sticker reward with confetti, flipping memory cards, a bigger parent area with limits and a 7-day chart, and an optional night scheme.
+
+### Added
+- Kids: a reward overlay for stickers. The sticker springs in over the whole screen, confetti falls, the voice says "Well done" once and the phone ticks. Back or "Tuyệt!" closes it.
+- Kids: memory cards turn over, and the face-down card is plain grape with a white question mark. The listen, blend and sight games shake a wrong answer (with a short tick from age 6). With Reduce motion on, only the colour changes.
+- Kids: the parent area shows the limit chips (the same ones as on the adult profile screen), today against the limit, and a bar chart of the last seven days. A new limit reaches the lock-out screen and the home time bar at once.
+- Kids: an optional dark scheme from 19:00 to 06:00, switched on by a parent in the parent area ("Giao diện tối vào buổi tối"). It is off by default and off in older backups, flips by itself without a restart, and on Android the system bars follow it. The time bar shows a moon at night.
+- Kids: "Xong" card at the end of words and phrases instead of wrapping round to the first card.
+- Kids: arrow buttons for pre-readers. Words, story and phrases share one Trước/Tiếp control: big arrows for ages 3-5, arrow plus word for 6-8, words for 9-12.
+- Cards come in Outlined, Tonal and Elevated styles.
+
+### Changed
+- Kids home: the tiles take their height from the window (taller on a tall screen) and the time line is a bar with the minutes left. From 600 dp wide the grid uses more columns.
+- Kids: the listen game scrolls and shares the remaining height between its three answer boxes.
+- The coral and teal of the kids screens reach 4.5:1 with white text and as text on the kids backgrounds. Dialogs and switches in the light kids scheme are warm cream instead of lavender.
+- The lesson progress bar is thicker with a rounded track, and about 25 strings of the lesson frame and shared controls moved into string resources.
+
+### Fixed
+- Kids: every tappable box has a role and a spoken action for screen readers.
+- Kids: memory cards start face down again after "Chơi lại", and the shake always settles back.
+- Kids: the parent area opens only through the home screen's gate; a restored back stack returns to the kids home. The gate's answer field is labelled "Đáp án".
+- Kids: today's bar in the parent chart shows the same minutes as the "Hôm nay" line.
+- The kids' parent area, the lock-out screen and the profile switcher showed the adult as "Bạn" after onboarding or a rename in Settings. Names in the profile list now follow the settings, and blank names are repaired once at start.
+- Internal: the iOS CI job limit is 120 minutes.
+
 ## [3.20.0] - 2026-12-13
 
 A friendlier first run, safer profile and PIN controls, and a round of fixes across the practice screens.

@@ -37,4 +37,14 @@ class BackupFileTest {
         val text = BackupFile.json.encodeToString(BackupFile.serializer(), sample).replaceFirst("{", """{"futureField":1,""")
         assertEquals(sample.lessons, BackupFile.parse(text, 2).getOrThrow().lessons)
     }
+
+    @Test fun kidNightSurvivesTheRoundTripAndAnOldBackupRestoresItOff() {
+        val on = sample.copy(profile = sample.profile.copy(kidNight = true))
+        val text = BackupFile.json.encodeToString(BackupFile.serializer(), on)
+        assertTrue(BackupFile.parse(text, 2).getOrThrow().profile.kidNight)
+        // A backup written before 3.21.0 has no such key.
+        val old = BackupFile.json.encodeToString(BackupFile.serializer(), sample).replace(""","kidNight":false""", "")
+        assertTrue(!old.contains("kidNight"))
+        assertEquals(false, BackupFile.parse(old, 2).getOrThrow().profile.kidNight)
+    }
 }

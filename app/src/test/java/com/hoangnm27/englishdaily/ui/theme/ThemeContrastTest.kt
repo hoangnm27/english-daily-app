@@ -94,6 +94,17 @@ class ThemeContrastTest {
     @Test fun darkVerdictMarksReadOnCards() = checkMarks("dark", DarkScheme, DarkExt)
 
     /**
+     * 3.21.0: a tappable InfoCard draws its edge in `outline`, so the control meets 3:1 against the page behind it and against
+     * the card it encloses (WCAG 1.4.11). The quiet `outlineVariant` is kept for cards that are not tappable.
+     */
+    @Test fun tappableCardEdgeIsAControlBoundary() {
+        listOf("light" to LightScheme, "dark" to DarkScheme).forEach { (name, s) ->
+            assertTrue("$name outline on background: ${contrast(s.outline, s.background)}", contrast(s.outline, s.background) >= 3.0)
+            assertTrue("$name outline on the card: ${contrast(s.outline, s.surfaceContainerLow)}", contrast(s.outline, s.surfaceContainerLow) >= 3.0)
+        }
+    }
+
+    /**
      * The greyed nodes and the connector are outlineVariant on the background. They are recorded, not required: the
      * greyed state is also carried by text ("Chưa có bài ở cấp này", "Bỏ qua từ B2"), so a low ratio is not a failure.
      */

@@ -1,0 +1,121 @@
+package com.hoangnm27.englishdaily.ui.kids
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.hoangnm27.englishdaily.core.weekdayOf
+import com.hoangnm27.englishdaily.data.DayLog
+import com.hoangnm27.englishdaily.data.LearnerProfile
+import com.hoangnm27.englishdaily.data.ProfilesState
+import com.hoangnm27.englishdaily.data.nowMillis
+import com.hoangnm27.englishdaily.ui.components.LocalApp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+
+// Pure rules of the kids screens, kept out of the composables so a plain test can pin them.
+
+/**
+ * Height of one answer box in the listen game. [fixed] is what the rest of the screen needs (bar 68, score about 32, gap 8,
+ * hear button 88, prompt 52, padding 48 = 296 dp); what is left is shared by the three boxes, clamped to 88..120 dp. On a short
+ * phone the boxes reach the screen and the column scrolls for the rest.
+ */
+internal fun listenOptionHeight(maxHeight: Dp, fixed: Dp = 296.dp): Dp = ((maxHeight - fixed) / 3).coerceIn(88.dp, 120.dp)
+
+/** What the kids home needs above its tiles: the avatar row, and the time bar row when the profile has a limit. */
+internal val KID_HOME_HEADER = 78.dp
+internal val KID_HOME_TIME_ROW = 40.dp
+private val KID_HOME_PADDING = 32.dp
+private val KID_HOME_GAP = 14.dp
+
+/**
+ * Height of one home tile so that [rows] rows of tiles use the height of the window below a [header]: at least 140 dp (a short
+ * phone scrolls instead of squashing), at most 1.5 times [square], the old square tile, so a tall phone gets taller tiles and
+ * the lower third is no longer empty.
+ */
+internal fun kidTileHeight(maxHeight: Dp, rows: Int, header: Dp, square: Dp): Dp {
+    val floor = 140.dp
+    val ceiling = maxOf(floor, square * 1.5f)
+    val share = (maxHeight - header - KID_HOME_PADDING - KID_HOME_GAP * (rows - 1).coerceAtLeast(0)) / rows.coerceAtLeast(1)
+    return share.coerceIn(floor, ceiling)
+}
+
+/**
+ * Columns of the home grid: two on a phone; from 600 dp wide as many as fit at 180 dp or more (an iPad in landscape would
+ * otherwise get flat strips two tiles wide).
+ */
+internal fun kidColumns(maxWidth: Dp): Int =
+    if (maxWidth < 600.dp) 2 else ((maxWidth - KID_HOME_PADDING + KID_HOME_GAP) / (180.dp + KID_HOME_GAP)).toInt().coerceAtLeast(2)
+
+/** The time left today and its share of the day's allowance (limit plus any bonus), or null when the profile has no limit. */
+internal data class KidTimeLeft(val minutes: Int, val fraction: Float)
+
+internal fun kidTimeLeft(limitMin: Int, bonusMin: Int, usedMin: Int): KidTimeLeft? {
+    if (limitMin <= 0) return null
+    val total = limitMin + bonusMin
+    val left = (total - usedMin).coerceIn(0, total)
+    return KidTimeLeft(left, left.toFloat() / total)
+}
+
+/** The emoji at the start of the home time bar: a sun by day, a crescent moon while the night scheme shows. */
+internal fun kidTimeIcon(night: Boolean): String = if (night) "1F319" else "1F31E"
+
+/** One bar of the parent chart: a day, its weekday (0 = Monday) and the minutes studied. */
+internal data class DayBar(val day: Long, val weekday: Int, val minutes: Int, val isToday: Boolean)
+
+/** The seven days up to and including [today], oldest first. A day with no log is 0 minutes; [todayMinutes] replaces today's logged minutes when given. */
+internal fun lastSevenDays(days: List<DayLog>, today: Long, todayMinutes: Int? = null): List<DayBar> {
+    val byDay = days.associateBy { it.day }
+    return (6 downTo 0).map { back ->
+        val d = today - back
+        // Today's bar can take the live minutes (saved plus the stretch not yet saved), the same number the screen says.
+        DayBar(d, weekdayOf(d), if (back == 0 && todayMinutes != null) todayMinutes else (byDay[d]?.seconds ?: 0) / 60, back == 0)
+    }
+}
+
+/** The text a screen reader gets for the chart: "Phút học 7 ngày: T2 12, T3 0, ...". */
+internal fun weekChartSummary(bars: List<DayBar>, names: List<String>): String =
+    "Phút học 7 ngày: " + bars.joinToString(", ") { "${names[it.weekday]} ${it.minutes}" }
+
+/** The learner of [id] as the profile list holds it now, so a limit changed in the parent area applies at once; null when it is gone. */
+internal fun kidFrom(state: ProfilesState, id: Int): LearnerProfile? = state.profiles.firstOrNull { it.id == id }
+
+/** The active kid, read live from the profile store (the constructor's snapshot would never see a new limit). */
+@Composable
+internal fun rememberKid(): LearnerProfile {
+    val app = LocalApp.current
+    val state by app.profiles.state.collectAsState()
+    return kidFrom(state, app.profile.id) ?: app.profile
+}
+
+/** From 19:00 until 06:00 the dark kids scheme is on when the parent chose it. */
+fun isKidNight(hour: Int, on: Boolean): Boolean = on && (hour >= 19 || hour < 6)
+
+/** The hour of day (0..23) in the phone's time zone. */
+fun kidLocalHour(now: Long = nowMillis(), zone: TimeZone = TimeZone.currentSystemDefault()): Int =
+    Instant.fromEpochMilliseconds(now).toLocalDateTime(zone).hour
+
+/**
+ * [isKidNight] over time: emits now, then again after every [tick] and only when the answer changed, so the theme flips at
+ * 19:00 and at 06:00 without a restart. [hour] and [tick] are parameters so a test can run it with a fake clock.
+ */
+internal fun kidNightFlow(on: Boolean, hour: () -> Int, tick: suspend () -> Unit): Flow<Boolean> = flow {
+    while (true) {
+        emit(isKidNight(hour(), on))
+        tick()
+    }
+}.distinctUntilChanged()
+
+/** True while the kids night scheme should show: switched on by the parent and between 19:00 and 06:00. Checked every minute. */
+@Composable
+fun rememberKidNight(on: Boolean): Boolean {
+    val flow = androidx.compose.runtime.remember(on) { kidNightFlow(on, { kidLocalHour() }, { delay(60_000) }) }
+    val night by flow.collectAsState(initial = isKidNight(kidLocalHour(), on))
+    return night
+}

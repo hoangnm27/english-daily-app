@@ -31,6 +31,7 @@ data class Profile(
     val bonusMinutes: Int = 0,          // kids: extra minutes granted that day
     val voice: String = "",             // TTS voice name chosen in Settings; empty = the engine's default for the accent
     val highPitch: Boolean = true,      // kids: read a little higher, which children find friendlier
+    val kidNight: Boolean = false,      // kids: the dark scheme from 19:00 to 06:00 (a backup from before 3.21.0 restores it as off)
     /** Learning tracks (ADR 0009). null = never chosen (profiles made before 3.4.0): no filter. Empty = daily life only. */
     val tracks: Set<String>? = null,
 )
@@ -56,6 +57,7 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
         val bonusMin = intPreferencesKey("bonus_min")
         val voice = stringPreferencesKey("voice")
         val highPitch = booleanPreferencesKey("high_pitch")
+        val kidNight = booleanPreferencesKey("kid_night")
         val tracks = stringPreferencesKey("tracks")
         /** UI state, not part of [Profile] and so not in backups: the epoch day the error review was last finished. */
         val errorsReviewedDay = longPreferencesKey("errors_reviewed_day")
@@ -99,6 +101,7 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
         bonusMinutes = this[K.bonusMin] ?: 0,
         voice = this[K.voice] ?: "",
         highPitch = this[K.highPitch] ?: true,
+        kidNight = this[K.kidNight] ?: false,
         tracks = Tracks.parse(this[K.tracks]),
     )
 
@@ -122,6 +125,7 @@ class Prefs(private val dataStore: DataStore<Preferences>) {
             p[K.bonusMin] = n.bonusMinutes
             p[K.voice] = n.voice
             p[K.highPitch] = n.highPitch
+            p[K.kidNight] = n.kidNight
             // The key stays absent until the learner chooses, so "never chosen" is not turned into "none".
             n.tracks?.let { p[K.tracks] = Tracks.format(it) }
         }

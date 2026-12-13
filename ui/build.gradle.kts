@@ -37,6 +37,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+            implementation("com.squareup.okio:okio-fakefilesystem:3.17.0")
         }
         getByName("androidHostTest").dependencies { implementation(kotlin("test-junit")) }
         // The compose UI test of the Tiến bộ tab runs on the iOS simulator only (:ui:iosSimulatorArm64Test in CI);

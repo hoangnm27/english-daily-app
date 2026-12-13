@@ -55,6 +55,9 @@ class HomeLayoutTest {
 
     @Test fun windowModeFollowsTheProfile() {
         assertEquals(UiModeManager.MODE_NIGHT_NO, WindowTheme.wantedMode(isKid = true, darkMode = "dark"))
+        assertEquals(UiModeManager.MODE_NIGHT_NO, WindowTheme.wantedMode(isKid = true, darkMode = "dark", kidNight = false))
+        assertEquals(UiModeManager.MODE_NIGHT_YES, WindowTheme.wantedMode(isKid = true, darkMode = "light", kidNight = true))
+        assertEquals(UiModeManager.MODE_NIGHT_AUTO, WindowTheme.wantedMode(isKid = false, darkMode = "system", kidNight = true))
         assertEquals(UiModeManager.MODE_NIGHT_YES, WindowTheme.wantedMode(isKid = false, darkMode = "dark"))
         assertEquals(UiModeManager.MODE_NIGHT_NO, WindowTheme.wantedMode(isKid = false, darkMode = "light"))
         assertEquals(UiModeManager.MODE_NIGHT_AUTO, WindowTheme.wantedMode(isKid = false, darkMode = "system"))
