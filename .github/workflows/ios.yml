@@ -6,6 +6,8 @@ on:
     # The ONNX Runtime build and the plan do not change the app.
     paths-ignore: ['tools/ort/ios_settings.json', 'docs/**', '.github/workflows/ort-ios.yml']
   pull_request:
+    # A PR that changes none of these cannot change the app: no 70-100 minute macOS run for docs or other workflows.
+    paths: ['ui/**', 'shared/**', 'app/**', 'iosApp/**', 'gradle/**', 'gradle.properties', '*.kts', 'tools/ort/ORT_PIN', '.github/workflows/ios.yml']
   workflow_dispatch:
     inputs:
       quick:
@@ -52,6 +54,24 @@ jobs:
           V=$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
           echo "VERSION=$V" >> "$GITHUB_ENV"
           echo "iOS app version $V, build ${{ github.run_number }}"
+      - name: Build kind (AI check screen)
+        # The hidden AI check screen (the "AI" chip, plan v3.23.0 F2) is in pushes and manual runs of feat/ios-** only.
+        # Every other ref - main, any tag (v*), release/** (also as the head of a pull request), any other branch - is
+        # a "release" build and must not have it. The kind is the one place that decides; the guards below check it.
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/heads/feat/ios-*) KIND=aicheck ;;
+            *) KIND=release ;;
+          esac
+          echo "BUILD_KIND=$KIND" >> "$GITHUB_ENV"
+          echo "build kind: $KIND (ref $REF, head ${{ github.head_ref }})"
+          if [ "$KIND" = aicheck ]; then
+            echo 'BIKID_DEBUG_SCREEN_FLAG = AI_CHECK' > iosApp/aicheck.xcconfig
+          else
+            rm -f iosApp/aicheck.xcconfig
+          fi
       - name: Shared UI tests (iOS simulator)
         if: env.QUICK != 'true'
         # :shared tests carry the moved model-manager tests, Sha256 and WordDiff, which must also pass on iOS.
@@ -83,6 +103,23 @@ jobs:
           cat ort.xcconfig
       - name: Generate Xcode project
         run: cd iosApp && xcodegen generate
+      - name: AI check guard (sources)
+        # A release build fails if the flag is in project.yml, in any xcconfig or in the generated project; an
+        # aicheck build fails if the flag did not reach the generated project (the chip would silently go).
+        run: |
+          set -e
+          if [ "$BUILD_KIND" = release ]; then
+            if grep -nw AI_CHECK iosApp/project.yml iosApp/*.xcconfig iosApp/BiKid.xcodeproj/project.pbxproj; then
+              echo "::error::AI_CHECK is set in a build of $GITHUB_REF; only feat/ios-** builds may carry the AI check screen"
+              exit 1
+            fi
+            if [ -e iosApp/aicheck.xcconfig ]; then echo "::error::aicheck.xcconfig exists in a release build"; exit 1; fi
+            echo "no AI_CHECK in project.yml, xcconfigs or the generated project"
+          else
+            grep -qw AI_CHECK iosApp/aicheck.xcconfig
+            grep -q 'BIKID_DEBUG_SCREEN_FLAG' iosApp/project.yml
+            echo "aicheck build: the AI chip stays (iosApp/aicheck.xcconfig)"
+          fi
       - name: Build the Swift ORT bridge test
         # Compiles OrtPhonemeBridge.swift and its test against the real ORT headers on every run, so a Swift error shows
         # in a quick run too; running it needs the model (next steps, full runs only).
@@ -155,6 +192,8 @@ jobs:
           xcrun simctl io "$UDID" screenshot screen-onboarding.png
           tail -30 launch.log
           grep -E "BIKID ready content=13 home=0" launch.log
+          ORT=absent; if [ -f tools/ort/ORT_PIN ]; then ORT=present; fi
+          grep -E "BIKID ai fm=(available|unavailable:[^ ]+) ort=$ORT" launch.log
       - name: Smoke test in iPad simulator
         if: env.QUICK != 'true'
         run: |
@@ -180,6 +219,43 @@ jobs:
           xcrun simctl io "$UDID" screenshot screen-ipad-onboarding.png
           tail -30 launch-ipad.log
           grep -E "BIKID ready content=13 home=0" launch-ipad.log
+          ORT=absent; if [ -f tools/ort/ORT_PIN ]; then ORT=present; fi
+          grep -E "BIKID ai fm=(available|unavailable:[^ ]+) ort=$ORT" launch-ipad.log
+      - name: Smoke test on an older simulator (FoundationModels is weak-linked)
+        if: env.QUICK != 'true'
+        # The app must start on an iOS below 26, where FoundationModels.framework does not exist. Runs only when the
+        # runner has such a runtime; otherwise it says so (unverified). It cannot hide the steps after it.
+        continue-on-error: true
+        run: |
+          xcrun simctl shutdown all || true
+          xcrun simctl list runtimes
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']
+          best = None
+          for k, v in d.items():
+              m = re.search(r'iOS-(\d+)-(\d+)', k)
+              if not m or int(m.group(1)) >= 26:
+                  continue
+              phones = [x['udid'] for x in v if x['name'].startswith('iPhone')]
+              if phones and (best is None or (int(m.group(1)), int(m.group(2))) > best[0]):
+                  best = ((int(m.group(1)), int(m.group(2))), phones[-1])
+          print(best[1] if best else '')
+          ")
+          if [ -z "$UDID" ]; then
+            echo "::notice::older-simulator smoke is unverified: this runner has no iOS runtime below 26"
+            exit 0
+          fi
+          echo "older simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/dd/Build/Products -path '*iphonesimulator*' -name 'BiKid.app' | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          (xcrun simctl launch --console-pty "$UDID" com.hoangnm27.bikid > launch-old.log 2>&1 &)
+          for i in $(seq 1 45); do grep -q "BIKID ready" launch-old.log && break; sleep 2; done
+          tail -20 launch-old.log
+          grep -E "BIKID ready content=13 home=0" launch-old.log
+          grep -E "BIKID ai fm=unavailable:" launch-old.log
       - name: Device build and unsigned IPA
         run: |
           set -o pipefail
@@ -196,6 +272,24 @@ jobs:
           (cd out && zip -qry "BiKids-English-$VERSION-unsigned.ipa" Payload)
           du -sh "$APP" out/*.ipa
           find build/dd -name '*.dSYM' -maxdepth 6 -exec cp -R {} out/ \; || true
+      - name: AI check guard (binary)
+        # The built apps, not the sources: a release build must not contain the AI check marker string, an aicheck build
+        # must. The whole bundle is searched, because a Debug simulator build keeps the code in BiKid.debug.dylib.
+        run: |
+          set -e
+          MARK='AICHECK ---- build with the AI check screen'
+          APPS=$(find build/dd/Build/Products -name 'BiKid.app' -type d)
+          test -n "$APPS"
+          for APP in $APPS; do
+            if grep -raqF "$MARK" "$APP"; then FOUND=yes; else FOUND=no; fi
+            echo "$APP: marker $FOUND (build kind $BUILD_KIND)"
+            if [ "$BUILD_KIND" = release ] && [ "$FOUND" = yes ]; then
+              echo "::error::$APP carries the AI check screen in a build of $GITHUB_REF"; exit 1
+            fi
+            if [ "$BUILD_KIND" = aicheck ] && [ "$FOUND" = no ]; then
+              echo "::error::$APP lost the AI check screen in a feat/ios-** build"; exit 1
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -207,6 +301,7 @@ jobs:
             screen-ipad-onboarding.png
             launch.log
             launch-ipad.log
+            launch-old.log
             build-sim.log
             build-test.log
             test-bridge.log

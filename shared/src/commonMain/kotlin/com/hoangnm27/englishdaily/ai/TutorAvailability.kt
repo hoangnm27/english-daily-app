@@ -17,6 +17,19 @@ fun parseAvailability(raw: String): TutorAvailability? = when (raw) {
 }
 
 /**
+ * The `BIKID ai ...` line the app prints at start, which the CI smoke reads: `fm` is "available" or "unavailable:<raw
+ * availability string of the bridge>" ("unavailable:nobridge" without one), `ort` is whether the pronunciation bridge is linked.
+ */
+fun aiSmokeLine(rawAvailability: String?, ortPresent: Boolean): String {
+    val fm = when (rawAvailability) {
+        null -> "unavailable:nobridge"
+        "available" -> "available"
+        else -> "unavailable:$rawAvailability"
+    }
+    return "BIKID ai fm=$fm ort=${if (ortPresent) "present" else "absent"}"
+}
+
+/**
  * The static `Features.tutor` rule, decided once at start: a device that can never run the model (not eligible, or no
  * English and Vietnamese) hides the entry; a transient reason (not enabled, not ready, other) keeps it and the screen
  * shows the reason with a retry.

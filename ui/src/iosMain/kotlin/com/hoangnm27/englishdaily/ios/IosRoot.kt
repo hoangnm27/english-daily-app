@@ -35,6 +35,7 @@ import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ai.aiSmokeLine
 import com.hoangnm27.englishdaily.ai.tutorFeatureOn
 import com.hoangnm27.englishdaily.ios.bridge.IosBridges
 import com.hoangnm27.englishdaily.ui.App
@@ -198,6 +199,8 @@ fun IosRoot(root: IosRootState) {
         val n = root.warmUp()
         // home=1: the learner has finished onboarding, so the app opens on Home; 0: it opens on onboarding.
         val onboarded = runCatching { c.prefs.profile.first().onboarded }.getOrDefault(false)
+        // Before the ready line, so a smoke test that waits for "BIKID ready" always finds it (plan v3.23.0, F2).
+        println(aiSmokeLine(root.bridges.tutor?.availability(), root.bridges.phoneme != null))
         println("BIKID ready content=$n home=${if (onboarded) 1 else 0}")
     }
     DisposableEffect(Unit) { IosReminders.install(); root.startClock(); onDispose { } }

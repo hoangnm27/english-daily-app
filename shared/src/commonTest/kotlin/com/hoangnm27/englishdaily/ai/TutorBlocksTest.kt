@@ -179,4 +179,11 @@ class TutorBlocksTest {
         assertTrue(tutorFeatureOn(TutorAvailability.ModelNotReady))
         assertTrue(tutorFeatureOn(TutorAvailability.Other))
     }
+
+    @Test fun theSmokeLineNamesTheAvailabilityAndTheOrtBridge() {
+        assertEquals("BIKID ai fm=available ort=present", aiSmokeLine("available", true))
+        assertEquals("BIKID ai fm=unavailable:deviceNotEligible ort=absent", aiSmokeLine("deviceNotEligible", false))
+        assertEquals("BIKID ai fm=unavailable:other:x ort=present", aiSmokeLine("other:x", true))
+        assertEquals("BIKID ai fm=unavailable:nobridge ort=absent", aiSmokeLine(null, false))
+    }
 }

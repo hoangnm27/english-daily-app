@@ -15,9 +15,14 @@ enum AiLog {
     static var docs: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
     static var logURL: URL { docs.appendingPathComponent("ai-check.log") }
 
+    /// A fixed string that only a build with the AI check screen contains. ios.yml looks for it in the binary: a main, tag or
+    /// release build that carries it fails, a feat/ios-** build must carry it (plan v3.23.0, F2).
+    static let marker = "AICHECK ---- build with the AI check screen"
+
     static func start() {
         if started { return }
         started = true
+        print(marker)
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in
             memoryWarnings += 1
             say("MEMORY WARNING #\(memoryWarnings) " + mem())

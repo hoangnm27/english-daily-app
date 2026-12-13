@@ -1,1 +1,2 @@
 #include? "ort.xcconfig"
+#include? "aicheck.xcconfig"

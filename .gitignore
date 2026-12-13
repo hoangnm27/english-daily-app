@@ -13,4 +13,5 @@ keystore.properties
 *.keystore
 iosApp/ort/
 iosApp/ort.xcconfig
+iosApp/aicheck.xcconfig
 *.xcodeproj

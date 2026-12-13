@@ -42,8 +42,9 @@ targets:
         OTHER_LDFLAGS: "$(inherited) -framework BikidUi -lsqlite3"
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
-        # Phase 0: the hidden AI check screen. Removed with the release (plan H1).
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) AI_CHECK"
+        # The hidden AI check screen (plan v3.23.0, F2): CI writes iosApp/aicheck.xcconfig, which sets this variable, for
+        # pushes and manual runs of feat/ios-** only. No other build has the screen, and ios.yml fails one that does.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) $(BIKID_DEBUG_SCREEN_FLAG)"
         FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../ui/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
     dependencies:
       # Weak, so the app still starts on iOS 17-25 where the framework does not exist (the AI check reports it).
