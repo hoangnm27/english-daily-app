@@ -149,8 +149,12 @@ class ModelPronEngine(
     }
 
     override suspend fun analyze(pcm: ShortArray, text: String): SentenceResult? {
+        val t0 = TimeSource.Monotonic.markNow()
         val lp = logProbs(pcm) ?: return null
-        return withContext(Dispatchers.Default) { scorer.score(lp, text, pcm.size / PcmAudio.RATE.toFloat()) }
+        val r = withContext(Dispatchers.Default) { scorer.score(lp, text, pcm.size / PcmAudio.RATE.toFloat()) }
+        // The device check (M1) reads these lines: audio length, time, and the memory still available afterwards.
+        log("pron scored ${pcm.size / PcmAudio.RATE.toFloat()} s in ${t0.elapsedNow().inWholeMilliseconds} ms, available=${(memory?.availableBytes() ?: -1L) / MB} MB")
+        return r
     }
 
     override suspend fun comparePair(pcm: ShortArray, target: String, other: String): Float? {

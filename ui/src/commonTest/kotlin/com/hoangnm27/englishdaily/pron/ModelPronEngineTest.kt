@@ -159,6 +159,7 @@ class ModelPronEngineTest {
         val res = assertNotNull(r.engine.analyze(pcm(), "at"))
         assertEquals(1, r.runtime.runs)
         assertEquals(listOf("at"), res.words.map { it.word })
+        assertTrue(r.log.any { "pron scored 0.5 s" in it && "available=2000 MB" in it }, r.log.toString())
     }
 
     @Test fun aClipUnderAFifthOfASecondNeedsNoRunAndComesBackTooShort() = runTest {
