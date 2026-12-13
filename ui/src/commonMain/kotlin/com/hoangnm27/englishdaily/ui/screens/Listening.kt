@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ui.screens
 
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
+import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
 import com.hoangnm27.englishdaily.ui.components.ListKind
 import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
@@ -255,7 +256,7 @@ fun DictationScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
                     SpeakButton(Icons.Filled.SlowMotionVideo, "Chậm") { app.tts.speakLine(u.sentences[sIdx], slow = true) }
                 }
                 OutlinedTextField(
-                    input, { input = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Gõ những gì nghe được") }, minLines = 2,
+                    input, studyInput { input = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Gõ những gì nghe được") }, minLines = 2,
                     keyboardOptions = dictationKeyboard,
                 )
             }
@@ -281,7 +282,7 @@ fun DictationScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
                     SpeakButton(Icons.Filled.SlowMotionVideo, "Chậm") { app.tts.speakLine(u.sentences[i], slow = true) }
                 }
                 OutlinedTextField(
-                    redoInput, { redoInput = it; redoResult = null }, modifier = Modifier.fillMaxWidth(), minLines = 2,
+                    redoInput, studyInput { redoInput = it; redoResult = null }, modifier = Modifier.fillMaxWidth(), minLines = 2,
                     label = { Text("Chép lại") }, keyboardOptions = dictationKeyboard,
                 )
                 redoResult?.let { WordMarks(Scoring.match(lines[i], redoInput).marks) }

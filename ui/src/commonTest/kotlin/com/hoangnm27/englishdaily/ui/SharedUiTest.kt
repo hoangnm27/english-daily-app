@@ -43,7 +43,7 @@ class SharedUiTest {
 
     @Test fun sessionClockAddsUpAndSavesToTheRightProfile() {
         val saved = mutableListOf<Pair<String, Int>>()
-        val clock = SessionClock<String> { p, s -> saved += p to s }
+        val clock = SessionClock<String>({ p, s -> saved += p to s }, { null })
         clock.resume(0, "adult")
         clock.tick(60_000)
         clock.pause(90_000)

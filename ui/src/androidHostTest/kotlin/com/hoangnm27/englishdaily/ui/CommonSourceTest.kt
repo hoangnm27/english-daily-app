@@ -18,6 +18,17 @@ class CommonSourceTest {
         assertTrue("Android or JVM imports in common code: $bad", bad.isEmpty())
     }
 
+    @Test fun kidsCodeLivesInCommonAndKnowsNoAndroidContainer() {
+        // 3.19.0: the kids screens run on iOS too, so they only see AppServices and the Platform.
+        val kids = common.filter { it.path.replace('\\', '/').contains("/ui/kids/") }
+        assertTrue("kids sources not found in common code", kids.size >= 4)
+        kids.forEach { f ->
+            val code = f.readLines().filterNot { it.trimStart().let { t -> t.startsWith("*") || t.startsWith("//") || t.startsWith("/*") } }.joinToString("\n")
+            assertTrue("${f.name} names AppContainer", "AppContainer" !in code)
+            assertTrue("${f.name} uses String.format", Regex("""\.format\(|String\.format""").containsMatchIn(code).not())
+        }
+    }
+
     @Test fun androidOnlyRoutesAreGated() {
         common.forEach { f ->
             f.readLines().forEachIndexed { i, line ->

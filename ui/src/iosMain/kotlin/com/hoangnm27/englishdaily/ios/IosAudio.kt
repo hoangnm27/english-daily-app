@@ -4,6 +4,9 @@ import com.hoangnm27.englishdaily.ui.platform.AudioClips
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioPlayerDelegateProtocol
@@ -55,12 +58,15 @@ object IosAudioSession {
 class IosAudio : AudioClips {
     private var player: AVAudioPlayer? = null
     private var onFinish: (() -> Unit)? = null
+    private val _playing = MutableStateFlow(false)
+    override val playing: StateFlow<Boolean> = _playing.asStateFlow()
 
     // AVAudioPlayer's delegate is weak: this property keeps it alive.
     private val delegate = object : NSObject(), AVAudioPlayerDelegateProtocol {
         override fun audioPlayerDidFinishPlaying(player: AVAudioPlayer, successfully: Boolean) {
             val cb = onFinish
             onFinish = null
+            _playing.value = false
             cb?.invoke()
         }
     }
@@ -72,7 +78,7 @@ class IosAudio : AudioClips {
         p.delegate = delegate
         onFinish = onDone
         player = p
-        return p.play()
+        return p.play().also { _playing.value = it }
     }
 
     override fun playAsset(path: String, onDone: () -> Unit) {
@@ -98,5 +104,6 @@ class IosAudio : AudioClips {
         player?.stop()
         player = null
         onFinish = null
+        _playing.value = false
     }
 }

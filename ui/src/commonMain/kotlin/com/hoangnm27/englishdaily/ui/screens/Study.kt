@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ui.screens
 
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
+import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
 import com.hoangnm27.englishdaily.ui.components.ListKind
 import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
@@ -289,7 +290,7 @@ fun ExerciseBody(st: ExerciseState) {
             Text("Điền vào chỗ trống", style = MaterialTheme.typography.labelLarge)
             Text(ex.prompt, style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(
-                st.typed, { st.typed = it }, singleLine = true, enabled = open,
+                st.typed, studyInput { st.typed = it }, singleLine = true, enabled = open,
                 label = { Text("Đáp án") },
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done,

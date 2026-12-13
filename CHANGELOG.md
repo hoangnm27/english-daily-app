@@ -2,6 +2,26 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.19.0] - 2026-12-13
+
+Kids mode, daily reminders and backup files arrive on iPhone and iPad, and study time stops counting after five idle minutes.
+
+### Added
+- iOS: Kids mode. A kid profile opens the same kids screens as on Android (pictures, recording, stickers, high-pitch voice, daily limit). There is no pronunciation tile on iOS.
+- iOS: a daily reminder. The next seven days are scheduled, the first one carries the streak, and a day with 20 XP already earned is skipped. The first schedule on an updated install asks for notification permission once. If it is refused, Settings shows "Thông báo đang tắt - mở Cài đặt". Banners show while the app is in front. Onboarding asks for the microphone, then notifications.
+- iOS: "Xuất ra file" and "Nhập từ file" in Settings, with the same dialog and messages as Android. "Đã xuất" shows only when the file was saved, and cancelling or swiping the picker away does nothing.
+
+### Changed
+- Study time stops counting after 5 minutes without a touch, key press or typing; the idle gap is not credited, even when the next touch comes much later. Playing a voice or a clip, recorder playback and listening to the microphone keep counting. The kids daily limit still counts real time in front.
+- The kids screens now live in shared code, with no change on Android.
+
+### Fixed
+- iOS: a phone that slept past midnight shows the new day, and the date is read again when the app becomes active or the time zone changes.
+- iOS: earning XP no longer reschedules the reminders every minute. Reminder times use the Gregorian calendar.
+- Android: the home-screen widget is refreshed on every pause, after the save.
+- The backup export's temporary file is deleted also when the export is cancelled.
+- Internal: the iOS CI job limit is 120 minutes, a build fix for the notification delegate, and tests that keep the kids code free of Android-only calls.
+
 ## [3.18.0] - 2026-12-12
 
 Lists show your progress, screens move with transitions, and predictive back works on Android 14 and 15.

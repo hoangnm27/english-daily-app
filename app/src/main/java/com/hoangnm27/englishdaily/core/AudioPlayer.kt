@@ -15,11 +15,14 @@ import java.net.URL
  */
 class AudioPlayer(private val context: Context) : com.hoangnm27.englishdaily.ui.platform.AudioClips {
     private var player: MediaPlayer? = null
+    private val _playing = kotlinx.coroutines.flow.MutableStateFlow(false)
+    override val playing: kotlinx.coroutines.flow.StateFlow<Boolean> = _playing
     private val cacheDir = File(context.filesDir, "audio/tatoeba").apply { mkdirs() }
 
     override fun stop() {
         player?.runCatching { stop(); release() }
         player = null
+        _playing.value = false
     }
 
     override fun playAsset(path: String, onDone: () -> Unit) {
@@ -30,6 +33,7 @@ class AudioPlayer(private val context: Context) : com.hoangnm27.englishdaily.ui.
                     setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
                     prepare(); start()
                 }
+                _playing.value = true
             }
         }.onFailure { onDone() }
     }
@@ -43,6 +47,7 @@ class AudioPlayer(private val context: Context) : com.hoangnm27.englishdaily.ui.
         stop()
         return runCatching {
             player = newPlayer(onDone).apply { setDataSource(f.absolutePath); prepare(); start() }
+            _playing.value = true
             true
         }.getOrElse { f.delete(); false }
     }
@@ -65,6 +70,6 @@ class AudioPlayer(private val context: Context) : com.hoangnm27.englishdaily.ui.
 
     private fun newPlayer(onDone: () -> Unit) = MediaPlayer().apply {
         setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-        setOnCompletionListener { onDone() }
+        setOnCompletionListener { _playing.value = false; onDone() }
     }
 }

@@ -18,6 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -31,8 +34,14 @@ import com.hoangnm27.englishdaily.data.PrefsStores
 import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.data.createAppDb
+import com.hoangnm27.englishdaily.data.today
 import com.hoangnm27.englishdaily.ui.App
+import com.hoangnm27.englishdaily.ui.LocalStudyActivity
+import com.hoangnm27.englishdaily.ui.LocalStudyClock
+import com.hoangnm27.englishdaily.ui.REMINDER_XP
 import com.hoangnm27.englishdaily.ui.SessionClock
+import com.hoangnm27.englishdaily.ui.reminderKey
+import com.hoangnm27.englishdaily.ui.kids.KidsRoot
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.platform.AppServices
 import com.hoangnm27.englishdaily.ui.platform.Platform
@@ -44,6 +53,9 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,7 +63,7 @@ import okio.Path.Companion.toPath
 import platform.AVFAudio.AVAudioSessionInterruptionNotification
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
-import platform.Foundation.NSProcessInfo
+import platform.Foundation.NSSystemTimeZoneDidChangeNotification
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationWillResignActiveNotification
 import platform.UIKit.UIViewController
@@ -81,11 +93,22 @@ class IosRootState {
     val platform = IosPlatform(this)
     val container = MutableStateFlow(IosContainer(this, profiles.state.value.active))
     val message = MutableStateFlow<String?>(null)
+    val reminders = IosReminderScheduler(scope)
     private var messageJob: Job? = null
 
-    private val clock = SessionClock<IosContainer> { c, sec -> c.scope.launch { c.progress.addSeconds(sec) } }
-    private fun now(): Long = (NSProcessInfo.processInfo.systemUptime * 1000).toLong()
+    // Adults: time without a touch, key press or audio for 5 minutes stops counting. Kids: real time in front, for the daily limit.
+    val clock = SessionClock<IosContainer>(
+        { c, sec -> c.scope.launch { c.progress.addSeconds(sec) } },
+        { c -> if (c.profile.age.isKid) null else SessionClock.IDLE_MS },
+    )
+    /** Reported by the UI on every touch, key press, typed character and while audio plays. */
+    val activity: () -> Unit = { clock.activity(now()) }
+    private fun now(): Long = platform.uptimeMillis()
     private var ticker: Job? = null
+
+    private val _refresh = MutableStateFlow(0)
+    /** Counts the times the date or time zone may have changed under the app (it became active, the zone changed). */
+    val refresh: StateFlow<Int> = _refresh
 
     fun toast(text: String, long: Boolean) {
         messageJob?.cancel()
@@ -98,6 +121,8 @@ class IosRootState {
         val center = NSNotificationCenter.defaultCenter
         center.addObserverForName(UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue) { _ -> resumed() }
         center.addObserverForName(UIApplicationWillResignActiveNotification, null, NSOperationQueue.mainQueue) { _ -> paused() }
+        // A new time zone can change today's date and the hour the reminder fires at.
+        center.addObserverForName(NSSystemTimeZoneDidChangeNotification, null, NSOperationQueue.mainQueue) { _ -> _refresh.value++ }
         // A call or Siri takes the audio: stop listening and speaking; they restart only on the next tap.
         center.addObserverForName(AVAudioSessionInterruptionNotification, null, NSOperationQueue.mainQueue) { _ ->
             IosSpeech.cancelAll(); tts.stop(); audio.stop()
@@ -106,6 +131,8 @@ class IosRootState {
     }
 
     private fun resumed() {
+        // The permission, the date or today's XP may have changed while the app was away: the UI collects todayLog again.
+        _refresh.value++
         clock.resume(now(), container.value)
         ticker?.cancel()
         ticker = MainScope().launch { while (true) { delay(SessionClock.TICK_MS); clock.tick(now()) } }
@@ -158,12 +185,32 @@ fun IosRoot(root: IosRootState) {
         val onboarded = runCatching { c.prefs.profile.first().onboarded }.getOrDefault(false)
         println("BIKID ready content=$n home=${if (onboarded) 1 else 0}")
     }
-    DisposableEffect(Unit) { root.startClock(); onDispose { } }
+    DisposableEffect(Unit) { IosReminders.install(); root.startClock(); onDispose { } }
+    // Reschedules the reminders on any change of the settings or of today's XP (so "20 XP today" removes today's).
+    // todayLog fixes its day when collected, so it is collected again after local midnight, and after the app was
+    // away (a timer does not count the time the phone slept, so it cannot be trusted to have fired at midnight).
+    val refresh by root.refresh.collectAsState()
+    var day by remember { mutableLongStateOf(today()) }
+    LaunchedEffect(refresh) {
+        day = today()
+        while (true) { delay(millisToNextMidnight()); day = today() }
+    }
+    LaunchedEffect(c, day, refresh) {
+        // Only what decides the schedule restarts it; earning more XP or a profile edit elsewhere does not.
+        combine(c.prefs.profile, c.progress.todayLog) { p, log -> reminderKey(p, c.profile.age.isKid, log?.xp ?: 0) }
+            .distinctUntilChanged()
+            .collect { k ->
+                root.reminders.update(
+                    ReminderInputs(k.on, k.hour, k.minute, k.onboarded, k.isKid, if (k.studiedToday) REMINDER_XP else 0) { c.db.dao().allDaysDesc() },
+                )
+            }
+    }
+    val settingsExtras = remember { iosSettingsExtras() }
     val switcher: (Int) -> Unit = { id -> root.scope.launch { root.switchProfile(id) } }
     Box(Modifier.fillMaxSize()) {
-        CompositionLocalProvider(LocalProfileSwitcher provides switcher) {
+        CompositionLocalProvider(LocalProfileSwitcher provides switcher, LocalStudyClock provides root.clock, LocalStudyActivity provides root.activity) {
             // A new composition per profile: a fresh back stack, as the new activity gives on Android.
-            key(c.profile.id) { App(c) }
+            key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c, settingsExtras) }
         }
         AnimatedVisibility(
             message != null, enter = fadeIn(), exit = fadeOut(),

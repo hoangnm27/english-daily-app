@@ -2,6 +2,8 @@ package com.hoangnm27.englishdaily.ios
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSData
+import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.NSBundle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSNumber
@@ -30,6 +32,13 @@ object IosStorage {
     fun bundleText(path: String): String {
         val full = NSBundle.mainBundle.resourcePath + "/" + path
         return NSString.stringWithContentsOfFile(full, NSUTF8StringEncoding, null) ?: error("missing in bundle: $path")
+    }
+
+    /** The bytes of a file shipped in the app bundle, by its path under the Android assets folder, or null. */
+    fun bundleBytes(path: String): ByteArray? {
+        val full = bundlePath(path)
+        if (!NSFileManager.defaultManager.fileExistsAtPath(full)) return null
+        return NSData.dataWithContentsOfFile(full)?.toByteArray()
     }
 
     fun bundlePath(path: String): String = NSBundle.mainBundle.resourcePath + "/" + path

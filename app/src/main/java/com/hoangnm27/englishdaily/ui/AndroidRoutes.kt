@@ -14,3 +14,8 @@ val androidRoutes: ExtraRoutes = { go, back ->
     ) { e -> TutorScreen(back, go, e.arguments?.read { getStringOrNull("persona") }) }
     composable("pronlab") { PronLabScreen(back) }
 }
+
+/** The kids app's extra screen on Android: Phòng phát âm, behind the tile that shows once its model is downloaded. */
+val androidKidsRoutes: ExtraRoutes = { _, back ->
+    composable("k/pronlab") { PronLabScreen(back) }
+}
