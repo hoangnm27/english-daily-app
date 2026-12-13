@@ -20,12 +20,21 @@ class TutorEngineTest {
     private fun engine(stream: Boolean = true) = TutorEngine(fake, stream, { logs += it }, { clock })
 
     private fun chatJson(better: String, reply: String) = fieldsJson("better" to better, "reply" to reply)
+
+    /** A fix call that has nothing queued answers with the learner's sentence unchanged: no correction. */
+    init {
+        fake.responder = { kind, _, prompt ->
+            if (kind == TutorKind.PersonaFix && prompt.startsWith("Learner: ")) fieldsJson("better" to prompt.removePrefix("Learner: ")) else null
+        }
+    }
+    private fun chatCalls() = fake.calls.filter { it.kind == TutorKind.Chat }
     private fun learner(text: String) = listOf(ChatMsg(true, text))
 
     // ---- chat mapping ----
 
     @Test fun aStructuredReplyMapsToReplyAndCorrectionWithTheComputedWhy() = runTest {
-        fake.answer(TutorKind.Chat, chatJson("Last weekend we visited my grandmother.", "Nice! Did you see her house?"))
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Last weekend we visited my grandmother."))
+        fake.answer(TutorKind.Chat, fieldsJson("reply" to "Nice! Did you see her house?"))
         val m = engine().chat("Daily life", "A2", learner("Last weekend we visit my grandmother."))
         assertEquals("Nice! Did you see her house?", m.text)
         assertEquals("Last weekend we visited my grandmother.", m.better)
@@ -66,7 +75,8 @@ class TutorEngineTest {
     }
 
     @Test fun aRewriteOfManyChangesShowsBetterWithoutALine() = runTest {
-        fake.answer(TutorKind.Chat, chatJson("She went to the new market and bought two apples for us.", "Nice! What else?"))
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "She went to the new market and bought two apples for us."))
+        fake.answer(TutorKind.Chat, fieldsJson("reply" to "Nice! What else?"))
         val m = engine().chat("Daily life", "A2", learner("She go market buy apple two for we."))
         assertNotNull(m.better)
         assertNull(m.why)
@@ -80,16 +90,16 @@ class TutorEngineTest {
         fake.answer(TutorKind.Chat, chatJson("five " + "x".repeat(400) + " ok", "Okay! Tell me more?"))
         val m = engine().chat("Daily life", "A2", history)
         assertEquals("Okay! Tell me more?", m.text)
-        assertEquals(2, fake.calls.size)
-        assertEquals(4, fake.calls[0].prompt.lines().size)
-        val retry = fake.calls[1].prompt.lines()
+        assertEquals(2, chatCalls().size)
+        assertEquals(4, chatCalls()[0].prompt.lines().size)
+        val retry = chatCalls()[1].prompt.lines()
         assertEquals(listOf("Tutor: four", "Learner: five " + "x".repeat(145)), retry)
         fake.calls.clear()
         fake.fail(TutorKind.Chat, "context")
         fake.fail(TutorKind.Chat, "context")
         val again = engine().chat("Daily life", "A2", history)
         assertEquals(TutorEngine.TOO_LONG, again.text)
-        assertEquals(2, fake.calls.size)
+        assertEquals(2, chatCalls().size)
     }
 
     @Test fun theHistoryKeepsFourTurnsCutAt300CharactersEndsWithTheLearnerAndHasNoChatMl() = runTest {
@@ -100,7 +110,7 @@ class TutorEngineTest {
         )
         fake.answer(TutorKind.Chat, chatJson("u4", "Okay!"))
         engine().chat("Daily life", "A2", history)
-        val c = fake.calls.single()
+        val c = chatCalls().single()
         val lines = c.prompt.lines()
         assertEquals(listOf("Tutor: a2", "Learner: u3 " + "y".repeat(297), "Tutor: a3", "Learner: u4"), lines)
         listOf(c.prompt, c.instructions).forEach { assertFalse(it.contains("<|im_start|>") || it.contains("<|im_end|>")) }
@@ -115,8 +125,9 @@ class TutorEngineTest {
 
     @Test fun theChatPromptsNameTheLastMessageAndAskForOneQuestion() {
         val chat = TutorPrompts.chat("Small talk", "A2", null)
-        assertTrue(chat.contains("last line that starts with \"Learner:\"") && chat.contains("never an earlier message"))
+        assertTrue(chat.contains("last line that starts with \"Learner:\""))
         assertTrue(chat.contains("Ask only one question, never two"))
+        assertFalse(chat.contains("better")) // the chat call writes the reply only; the correction is its own call
         assertTrue(TutorPrompts.personaTalk("You are Mr Brown.", "A2").contains("exactly one question (never two)"))
         assertTrue(TutorPrompts.feedback("A2").contains("Never write the question"))
         assertTrue(TutorPrompts.personaFix("A2").contains("Never write a different sentence"))
@@ -164,6 +175,7 @@ class TutorEngineTest {
     // ---- streaming ----
 
     @Test fun partialsArriveInOrderAndTheLastEqualsTheFinalReply() = runTest {
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Last weekend we visited my grandmother."))
         fake.answer(
             TutorKind.Chat, chatJson("Last weekend we visited my grandmother.", "Nice! Did you see her house?"),
             partials = listOf("{}", fieldsJson("better" to "Last weekend we"), fieldsJson("better" to "Last weekend we visited my grandmother.", "reply" to "Nice!"),
@@ -174,7 +186,7 @@ class TutorEngineTest {
         val m = engine().chat("Daily life", "A2", learner("Last weekend we visit my grandmother."), onPartial = { seen += it })
         assertEquals(listOf("Nice!", "Nice! Did you", "Nice! Did you see her house?"), seen)
         assertEquals(m.text, seen.last())
-        assertTrue(fake.calls.single().streamed)
+        assertTrue(chatCalls().single().streamed)
         // better, the line and the hints come only from the final JSON: no partial carried them
         assertTrue(seen.none { it.contains("Sửa") || it.contains("visited") })
         assertEquals("Sửa: visit -> visited\n" + WordDiff.HINT_ED, m.why)
@@ -212,7 +224,7 @@ class TutorEngineTest {
         fake.answer(TutorKind.Chat, chatJson("Hi", "Hello there!"), partials = listOf(fieldsJson("reply" to "Hello")))
         val seen = mutableListOf<String>()
         val m = engine(stream = false).chat("Daily life", "A2", learner("Hi"), onPartial = { seen += it })
-        assertFalse(fake.calls.single().streamed)
+        assertFalse(chatCalls().single().streamed)
         assertTrue(seen.isEmpty())
         assertEquals("Hello there!", m.text)
     }
@@ -231,7 +243,7 @@ class TutorEngineTest {
     @Test fun theLogLineHasKindMillisecondsErrorAndTheFirstPartial() = runTest {
         fake.answer(TutorKind.Chat, chatJson("Hi", "Hello there!"), partials = listOf(fieldsJson("reply" to "Hello")))
         engine().chat("Daily life", "A2", learner("Hi"), onPartial = {})
-        assertEquals(listOf("tutor kind=chat ms=0 err=none first=0"), logs)
+        assertEquals(listOf("tutor kind=persona_fix ms=0 err=none", "tutor kind=chat ms=0 err=none first=0"), logs)
     }
 
     // ---- prewarm ----
@@ -240,13 +252,13 @@ class TutorEngineTest {
         val e = engine()
         assertTrue(e.prewarmChat("Daily life", "A2", null, null))
         assertEquals(1, fake.prewarms.size)
-        assertEquals(TutorKind.Chat, fake.prewarms[0].first)
-        assertEquals(TutorPrompts.chat("Daily life", "A2", null), fake.prewarms[0].second)
+        assertEquals(TutorKind.PersonaFix, fake.prewarms[0].first) // the first call of every chat turn is the fix call
+        assertEquals(TutorPrompts.personaFix("A2"), fake.prewarms[0].second)
         fake.answer(TutorKind.Chat, chatJson("Hi", "Hello there!"))
         clock = 10_000
         e.chat("Daily life", "A2", learner("Hi"))
         assertEquals(1, fake.prewarms.size)
-        assertEquals(TutorPrompts.chat("Daily life", "A2", null), fake.calls.single().instructions) // the send uses the instructions that were prewarmed
+        assertEquals(TutorPrompts.personaFix("A2"), fake.calls.first().instructions) // the send uses the instructions that were prewarmed
         clock = 200_000
         assertFalse(e.prewarmChat("Daily life", "A2", null, null))
         assertEquals(1, fake.prewarms.size)
@@ -268,7 +280,7 @@ class TutorEngineTest {
         fake.answer(TutorKind.Chat, chatJson("Hi", "Hello there!"))
         val m = e.chat("Job interview", "B1", learner("Hi"))
         assertEquals("Hello there!", m.text)
-        assertEquals(TutorPrompts.chat("Job interview", "B1", null), fake.calls.single().instructions)
+        assertEquals(TutorPrompts.chat("Job interview", "B1", null), chatCalls().single().instructions)
     }
 
     @Test fun eachScreenPrewarmsTheKindOfItsFirstCall() {

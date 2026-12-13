@@ -69,7 +69,10 @@ class CorrectionGuardTest {
         assertTrue(WordDiff.plausibleCorrection("Do you find any bug?", "Did you find any bugs?"))
     }
 
-    private val fake = FakeTutorTransport()
+    private val fake = FakeTutorTransport().also { f ->
+        // a fix call with nothing queued returns the learner's sentence unchanged: no correction
+        f.responder = { kind, _, prompt -> if (kind == TutorKind.PersonaFix) fieldsJson("better" to prompt.removePrefix("Learner: ")) else null }
+    }
     private fun engine() = TutorEngine(fake, true, {}, { 0L })
 
     @Test fun aRoleplayAnswerWithAnEchoedQuestionIsRepairedOnceWithTheAnswerAlone() = runTest {
@@ -89,26 +92,6 @@ class CorrectionGuardTest {
         assertEquals(2, fake.calls.size)
     }
 
-    @Test fun aChatBetterThatIsStillWrongAfterTheRepairShowsNoCorrection() = runTest {
-        fake.answer(TutorKind.Chat, fieldsJson("better" to "We have a new tester in our team.", "reply" to "Good! Do you like it?"))
-        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "I am very tired today."))
-        val m = engine().chat(
-            "Small talk", "A2",
-            listOf(ChatMsg(true, "We have a new tester in our team."), ChatMsg(false, "Nice!"), ChatMsg(true, "I like to drink tea in the morning.")),
-        )
-        assertNull(m.better)
-        assertNull(m.why)
-        assertEquals("Good! Do you like it?", m.text)
-    }
-
-    @Test fun aFailedRepairCallKeepsTheReplyAndShowsNoCorrection() = runTest {
-        fake.answer(TutorKind.Chat, fieldsJson("better" to "I am very tired today.", "reply" to "Good! Do you like it?"))
-        fake.fail(TutorKind.PersonaFix, "guardrail")
-        val m = engine().chat("Small talk", "A2", listOf(ChatMsg(true, "My team are friendly.")))
-        assertNull(m.better)
-        assertEquals("Good! Do you like it?", m.text)
-    }
-
     @Test fun aGoodCorrectionCostsNoExtraCall() = runTest {
         fake.answer(TutorKind.Feedback, fieldsJson("better" to "Yesterday I fixed the login bug."))
         engine().feedback("Q", "Yesterday I fix the login bug.", "A2")
@@ -118,13 +101,13 @@ class CorrectionGuardTest {
     // ---- one question per reply ----
 
     @Test fun aReplyWithTwoQuestionsIsCutAfterTheFirst() = runTest {
-        fake.answer(TutorKind.Chat, fieldsJson("better" to "I like tea.", "reply" to "Good! Do you work with code? Do you test the app?"))
+        fake.answer(TutorKind.Chat, fieldsJson("reply" to "Good! Do you work with code? Do you test the app?"))
         val m = engine().chat("Small talk", "A2", listOf(ChatMsg(true, "I like tea.")))
         assertEquals("Good! Do you work with code?", m.text)
     }
 
     @Test fun theStreamedPartialIsCutTheSameWayAsTheFinalReply() = runTest {
-        val full = fieldsJson("better" to "I like tea.", "reply" to "Good! Do you work with code? Do you test the app?")
+        val full = fieldsJson("reply" to "Good! Do you work with code? Do you test the app?")
         fake.answer(TutorKind.Chat, full, partials = listOf(fieldsJson("reply" to "Good! Do you work with code? Do you"), full))
         val seen = mutableListOf<String>()
         val m = engine().chat("Small talk", "A2", listOf(ChatMsg(true, "I like tea.")), onPartial = { seen += it })

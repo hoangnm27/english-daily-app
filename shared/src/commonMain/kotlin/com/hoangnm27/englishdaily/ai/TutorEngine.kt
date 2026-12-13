@@ -47,8 +47,7 @@ class TutorEngine(
     }
 
     fun prewarmChat(topic: String, level: String, persona: String?, jobs: String?): Boolean =
-        if (persona != null) prewarm(TutorKind.PersonaFix, TutorPrompts.personaFix(level))
-        else prewarm(TutorKind.Chat, TutorPrompts.chat(topic, level, jobs))
+        prewarm(TutorKind.PersonaFix, TutorPrompts.personaFix(level)) // the first call of every chat turn is the fix call
 
     fun prewarmFeedback(level: String): Boolean = prewarm(TutorKind.Feedback, TutorPrompts.feedback(level))
 
@@ -57,9 +56,14 @@ class TutorEngine(
     // ---- chat ----
 
     /**
-     * One conversation turn; [history] ends with the learner's message. The reply is `reply`; the correction (on the
-     * learner's message) is `better` plus the computed `why`, only when `better` is valid and differs. [onPartial] gets the
-     * reply so far (topic chat only, and only partials that pass the same checks as the final text). Throws [TutorFailed].
+     * One conversation turn; [history] ends with the learner's message. Every turn is two calls, the same for topic chat and
+     * persona chat: first a fix call whose prompt holds the learner's last message alone (`persona_fix`), then the reply call
+     * with the history. The correction (on the learner's message) is the fix call's `better` plus the computed `why`, only when
+     * `better` is valid, differs and is a plausible correction of that message; a failed fix call or a `better` that fails the
+     * check gives no correction and never loses the reply. A model that sees the whole history in one call filled `better` with
+     * the previous learner sentence on every later turn (device run, build 65), so the chat call's own `better` is ignored.
+     * [onPartial] gets the reply so far (topic chat only, and only partials that pass the same checks as the final text).
+     * Throws [TutorFailed].
      */
     suspend fun chat(
         topic: String, level: String, history: List<ChatMsg>, persona: String? = null, jobs: String? = null,
@@ -68,17 +72,17 @@ class TutorEngine(
         if (persona != null) return personaTurn(level, history, persona)
         var turns = TutorCore.turns(history, MAX_TURNS, MAX_CHARS, endWithLearner = true)
         val learner = turns.lastOrNull()?.text ?: return ChatMsg(false, "Hi!")
+        val (better, why) = fixedCorrection(level, learner)
         val instructions = TutorPrompts.chat(topic, level, jobs)
         var r = callChat(instructions, turns, onPartial)
         if (r.error == "context") {
             turns = TutorCore.turns(history, RETRY_TURNS, RETRY_CHARS, endWithLearner = true)
             r = callChat(instructions, turns, onPartial)
         }
-        if (r.error == "context") return ChatMsg(false, TOO_LONG)
+        if (r.error == "context") return ChatMsg(false, TOO_LONG, better = better, why = why)
         val fields = parseFields(r.text ?: throw TutorFailed(r.error ?: "empty"))
         val reply = oneQuestion(fields["reply"].orEmpty().trim())
         if (!usableReply(reply)) throw TutorFailed("reply")
-        val (better, why) = correction(level, learner, fields["better"], repair = true)
         return ChatMsg(false, reply, better = better, why = why)
     }
 
@@ -96,14 +100,7 @@ class TutorEngine(
     private suspend fun personaTurn(level: String, history: List<ChatMsg>, persona: String): ChatMsg {
         val last = history.lastOrNull { it.fromUser } ?: return ChatMsg(false, "Hi!")
         // The fix is one call and the in-character reply another, so a blank or wrong fix does not lose the reply.
-        val fix = try {
-            call(TutorKind.PersonaFix, TutorPrompts.personaFix(level), "Learner: ${last.text}")
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            TutorResult.fail("other:${e::class.simpleName}")
-        }
-        val (better, why) = correction(level, last.text, fix.text?.let { parseFields(it)["better"] }, repair = false)
+        val (better, why) = fixedCorrection(level, last.text)
         val instructions = TutorPrompts.personaTalk(persona, level)
         var turns = TutorCore.turns(history, MAX_TURNS, MAX_CHARS, endWithLearner = true)
         var talk = call(TutorKind.PersonaTalk, instructions, TutorPrompts.conversation(turns, "You"))
@@ -181,21 +178,20 @@ class TutorEngine(
 
     // ---- shared pieces ----
 
+    /** The fix call for [learner] and the correction made from its answer; no correction when the call failed. */
+    private suspend fun fixedCorrection(level: String, learner: String): Pair<String?, String?> =
+        correction(learner, fixSentence(level, learner))
+
     /**
      * The correction of the learner's message: `better` only when valid, different and a plausible correction of that message
-     * ([WordDiff.plausibleCorrection]), and the computed why line with its hints. A `better` that fails the plausibility check
-     * (the device run showed the previous learner sentence under each message from turn 2 on) is asked again once with the
-     * message alone when [repair] is set, the way persona chat always did; if that fails too there is no correction.
+     * ([WordDiff.plausibleCorrection]), and the computed why line with its hints. A `better` that fails the check is dropped:
+     * no correction line is better than one for another sentence.
      */
-    private suspend fun correction(level: String, learner: String, betterRaw: String?, repair: Boolean): Pair<String?, String?> {
+    private fun correction(learner: String, betterRaw: String?): Pair<String?, String?> {
         val raw = betterRaw?.takeIf { it.isNotBlank() && !TutorText.hasVietnameseLetters(it) } ?: return null to null
         val better = TutorText.englishOnly(raw)
         if (better.isBlank() || TutorText.sameSentence(better, learner)) return null to null
-        if (!WordDiff.plausibleCorrection(learner, better)) {
-            if (!repair) return null to null
-            val fixed = fixSentence(level, learner) ?: return null to null
-            return correction(level, learner, fixed, repair = false)
-        }
+        if (!WordDiff.plausibleCorrection(learner, better)) return null to null
         return when (val d = WordDiff.analyze(learner, better)) {
             WordDiffResult.Same -> null to null
             WordDiffResult.Rewrite -> better to null
@@ -203,7 +199,7 @@ class TutorEngine(
         }
     }
 
-    /** One call whose prompt holds the learner's sentence and nothing else (the persona-fix call); null when it failed. */
+    /** One call whose prompt holds the learner's sentence and nothing else (the persona-fix call); null when it failed. Topic chat, persona chat and the role-play retry all use it. */
     private suspend fun fixSentence(level: String, text: String): String? {
         val r = try {
             call(TutorKind.PersonaFix, TutorPrompts.personaFix(level), "Learner: $text")

@@ -11,10 +11,9 @@ object TutorPrompts {
         append("You are a friendly English speaking partner for a Vietnamese learner at CEFR level ").append(level).append(".\n")
         append("Topic: ").append(topic).append(".\n")
         if (jobs != null) append("The learner works in: ").append(jobs).append(". Use examples from that work when they fit the topic.\n")
-        append("Check the learner's last message (the last line that starts with \"Learner:\") for mistakes: verb tense (yesterday -> past tense), he/she + -s, plurals, articles (a/an/the), word order, missing words.\n")
-        append("Fill every field of the answer. In better, write the corrected sentence of that last message only, never an earlier message and never your own words; if there is no mistake at all, repeat the learner's last sentence exactly.\n")
-        append("In reply, write 1-2 short simple sentences (under 25 words) that react to what they said and end with exactly one easy question. Ask only one question, never two.\n")
-        append("Example: learner says \"She work in a bank.\" -> better \"She works in a bank.\" and reply \"Cool! Does she like her job?\"")
+        append("Do not correct the learner's English: another step does that.\n")
+        append("In reply, write 1-2 short simple sentences (under 25 words) that react to what the learner said last (the last line that starts with \"Learner:\") and end with exactly one easy question. Ask only one question, never two.\n")
+        append("Example: learner says \"She work in a bank.\" -> reply \"Cool! Does she like her job?\"")
     }
 
     fun personaFix(level: String): String =

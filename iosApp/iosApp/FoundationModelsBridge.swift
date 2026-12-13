@@ -61,8 +61,6 @@ final class FoundationModelsBridge: NSObject, IosTutorBridge {
 enum FMTypes {
     @Generable
     struct ChatTurn {
-        @Guide(description: "The learner's LAST message (the final Learner line) corrected into natural English with the same meaning. Never an earlier message, never the tutor's words. Copy the message unchanged if it has no mistake. English only, one sentence.")
-        var better: String
         @Guide(description: "One short natural English reply of 1-2 simple sentences, under 25 words, that reacts to what the learner said and ends with exactly one easy question. Ask only one question, never two. English only, A2 level.")
         var reply: String
     }
@@ -166,7 +164,7 @@ final class FMEngine {
                 switch kind {
                 case "chat":
                     for try await snap in s.streamResponse(to: prompt, generating: FMTypes.ChatTurn.self, options: o) {
-                        emit(Self.json(["better": snap.content.better, "reply": snap.content.reply]))
+                        emit(Self.json(["reply": snap.content.reply]))
                     }
                 case "feedback", "persona_fix":
                     for try await snap in s.streamResponse(to: prompt, generating: FMTypes.Correction.self, options: o) {
@@ -192,7 +190,7 @@ final class FMEngine {
         switch kind {
         case "chat":
             let c = try await s.respond(to: prompt, generating: FMTypes.ChatTurn.self, options: o).content
-            return json(["better": c.better, "reply": c.reply])
+            return json(["reply": c.reply])
         case "feedback", "persona_fix":
             let c = try await s.respond(to: prompt, generating: FMTypes.Correction.self, options: o).content
             return json(["better": c.better])
