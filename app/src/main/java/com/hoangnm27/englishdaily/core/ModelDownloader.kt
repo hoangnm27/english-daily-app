@@ -117,7 +117,7 @@ class ModelDownloader(
             when (st) {
                 DownloadManager.STATUS_SUCCESSFUL -> {
                     onVerifying()
-                    val outcome = verifier.verifyDownloaded(part)
+                    val outcome = verifier.verifyDownloaded(part.absolutePath)
                     if (generation.get() != mine) return ModelDownload.Result.Cancelled
                     forget()
                     dm.remove(id) // frees the manager's record; the part file is already renamed or deleted

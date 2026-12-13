@@ -1,7 +1,6 @@
 package com.hoangnm27.englishdaily.core
 
 import kotlinx.coroutines.CancellationException
-import java.util.concurrent.atomic.AtomicBoolean
 
 /** What a status means to [ModelController], whatever the engine's own status type is. */
 enum class Kind { Checking, NeedDownload, Downloading, Verifying, Loading, Ready, Failed }
@@ -48,7 +47,7 @@ class ModelController<S>(
     private val job: ModelDownload,
 ) {
     /** A refresh that arrived while a check was running was dropped; the check owes it once it ends. */
-    private val refreshOwed = AtomicBoolean(false)
+    private val refreshOwed = AtomicFlag()
 
     private fun busy(k: Kind) = k == Kind.Ready || k == Kind.Downloading || k == Kind.Loading || k == Kind.Verifying
 
@@ -65,7 +64,7 @@ class ModelController<S>(
         ops.set(ops.checking)
         if (handled()) return
         when {
-            ModelFile.isReady(verifier.file) -> slot.loadLocked()
+            verifier.isReady() -> slot.loadLocked()
             verifier.hasUnverifiedCandidate() -> if (verifyExisting()) slot.loadLocked()
             else -> ops.set(ops.needDownload)
         }
@@ -73,7 +72,7 @@ class ModelController<S>(
 
     suspend fun reload(handled: suspend () -> Boolean = { false }) = slot.withLock {
         ops.set(ops.checking)
-        if (ModelFile.isReady(verifier.file)) slot.loadLocked() else refreshLocked(handled)
+        if (verifier.isReady()) slot.loadLocked() else refreshLocked(handled)
     }
 
     /** Hashes a model file that has no marker yet (once). False means it was wrong and is deleted. */

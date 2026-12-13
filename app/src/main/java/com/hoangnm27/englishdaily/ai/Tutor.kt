@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import com.hoangnm27.englishdaily.core.JavaFileModelFiles
 import com.hoangnm27.englishdaily.core.Kind
 import com.hoangnm27.englishdaily.core.LockedModel
 import com.hoangnm27.englishdaily.core.ModelController
@@ -65,7 +66,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     /** Where a download writes before it is renamed to [modelFile]. */
     val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
 
-    private val verifier = ModelVerifier(modelFile, MODEL_BYTES, MODEL_SHA256)
+    private val verifier = ModelVerifier(JavaFileModelFiles, modelFile.absolutePath, MODEL_BYTES, MODEL_SHA256)
     private val downloader = ModelDownloader(
         context, device, "tutor", verifier, partFile, MODEL_URL,
         "BiKid's English - AI tutor model", "Qwen2.5 1.5B Instruct (1.6 GB)", MODEL_BYTES,

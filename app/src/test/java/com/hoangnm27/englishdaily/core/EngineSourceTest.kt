@@ -7,7 +7,8 @@ import java.io.File
 
 /** Source checks for the 3.22.0 locking and lifecycle rules that a host test cannot run (they need the native engines). */
 class EngineSourceTest {
-    private fun src(path: String) = File("src/main/java/com/hoangnm27/englishdaily/$path").readText()
+    private fun src(path: String) = File("src/main/java/com/hoangnm27/englishdaily/$path").takeIf { it.exists() }?.readText()
+        ?: File("../shared/src/commonMain/kotlin/com/hoangnm27/englishdaily/$path").readText()
 
     @Test fun enginesDeclareNoSecondLockAndDelegateTheStatusRulesToTheController() {
         for (f in listOf("ai/Tutor.kt", "pron/PhonemeEngine.kt")) {
@@ -51,7 +52,7 @@ class EngineSourceTest {
         assertTrue("refreshed on resume", "pronLabReady = app.shared.pron.labReady()" in resume)
         val pron = src("pron/PhonemeEngine.kt")
         assertTrue("the marker decides, a legacy sized file counts until the start-up check ends",
-            "ModelFile.isReady(modelFile) || (!legacyChecked && modelFile.length() == MODEL_BYTES)" in pron)
+            "verifier.isReady() || (!legacyChecked && modelFile.length() == MODEL_BYTES)" in pron)
     }
 
     @Test fun theVersionIs322() {

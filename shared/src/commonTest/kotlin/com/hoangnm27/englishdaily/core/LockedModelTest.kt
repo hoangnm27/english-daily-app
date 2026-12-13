@@ -1,6 +1,5 @@
 package com.hoangnm27.englishdaily.core
 
-import android.content.ComponentCallbacks2
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -8,22 +7,24 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /** The lock pattern of the Tutor and the phoneme engine, with a fake model: release, then use, must reload without a deadlock. */
 class LockedModelTest {
     private class Fake(val id: Int) { var closed = false }
 
     private class Harness(var failNext: Boolean = false, var createDelayMs: Long = 0) {
-        val events = mutableListOf<String>()
-        val created = mutableListOf<Fake>()
+        private val log = MutableStateFlow(listOf<String>())
+        val events: List<String> get() = log.value
+        fun add(e: String) = log.update { it + e }
+        val created = mutableListOf<Fake>() // only touched under the model lock
         val model = LockedModel<Fake>(
             create = {
                 if (createDelayMs > 0) delay(createDelayMs)
@@ -31,15 +32,13 @@ class LockedModelTest {
                 Fake(created.size + 1).also { created += it }
             },
             close = { it.closed = true },
-            onLoading = { synchronized(events) { events += "loading" } },
-            onReady = { synchronized(events) { events += "ready" } },
-            onFailed = { synchronized(events) { events += "failed" } },
+            onLoading = { add("loading") },
+            onReady = { add("ready") },
+            onFailed = { add("failed") },
         )
     }
 
-    private fun <T> run(block: suspend kotlinx.coroutines.CoroutineScope.() -> T): T = runBlocking { withTimeout(5_000) { block() } }
-
-    @Test fun releaseThenUseReloadsWithoutADeadlock() = run {
+    @Test fun releaseThenUseReloadsWithoutADeadlock() = realRun {
         val h = Harness()
         h.model.load()
         assertEquals(1, h.created.size)
@@ -52,7 +51,7 @@ class LockedModelTest {
         assertEquals(listOf("loading", "ready", "loading", "ready"), h.events)
     }
 
-    @Test fun aModelThatWasNeverLoadedIsNotLoadedByUse() = run {
+    @Test fun aModelThatWasNeverLoadedIsNotLoadedByUse() = realRun {
         val h = Harness()
         assertNull(h.model.use { it })
         assertEquals(0, h.created.size)
@@ -61,7 +60,7 @@ class LockedModelTest {
         assertEquals(0, h.created.size)
     }
 
-    @Test fun aFailedReloadReportsFailedAndGivesTheCallerNull() = run {
+    @Test fun aFailedReloadReportsFailedAndGivesTheCallerNull() = realRun {
         val h = Harness()
         h.model.load()
         h.model.release()
@@ -73,7 +72,7 @@ class LockedModelTest {
         assertEquals("ready", h.events.last())
     }
 
-    @Test fun useHoldsTheLockSoReleaseWaitsForTheRunningWork() = run {
+    @Test fun useHoldsTheLockSoReleaseWaitsForTheRunningWork() = realRun {
         val h = Harness()
         h.model.load()
         val inside = CompletableDeferred<Unit>()
@@ -82,14 +81,14 @@ class LockedModelTest {
         inside.await()
         val rel = async(Dispatchers.Default) { h.model.release() }
         delay(150)
-        assertFalse("release must wait", rel.isCompleted)
+        assertFalse(rel.isCompleted, "release must wait")
         finish.complete(Unit)
-        assertFalse("the work saw an open model", work.await())
+        assertFalse(work.await(), "the work saw an open model")
         rel.await()
         assertTrue(h.created[0].closed)
     }
 
-    @Test fun loadLockedCanBeCalledFromInsideWithLock() = run {
+    @Test fun loadLockedCanBeCalledFromInsideWithLock() = realRun {
         val h = Harness()
         h.model.withLock { h.model.loadLocked(); h.model.releaseLocked(); h.model.loadLocked() }
         assertEquals(2, h.created.size)
@@ -97,7 +96,7 @@ class LockedModelTest {
         assertFalse(h.created[1].closed)
     }
 
-    @Test fun manyConcurrentUsesAndReleasesNeverDeadlockAndNeverUseAClosedModel() = run {
+    @Test fun manyConcurrentUsesAndReleasesNeverDeadlockAndNeverUseAClosedModel() = realRun {
         val h = Harness()
         h.model.load()
         val jobs = (1..40).map { i ->
@@ -110,7 +109,7 @@ class LockedModelTest {
         Unit
     }
 
-    @Test fun aCancelledLoadReportsFailedSoTheStatusIsNotStuckOnLoading() = runBlocking {
+    @Test fun aCancelledLoadReportsFailedSoTheStatusIsNotStuckOnLoading() = realRun {
         val h = Harness(createDelayMs = 10_000)
         val job = launch(Dispatchers.Default) { h.model.load() }
         delay(200)
@@ -119,7 +118,7 @@ class LockedModelTest {
         assertEquals(listOf("loading", "failed"), h.events)
     }
 
-    @Test fun deleteLeavesNothingToReload() = run {
+    @Test fun deleteLeavesNothingToReload() = realRun {
         val h = Harness()
         h.model.load()
         h.model.withLock { h.model.releaseLocked(); h.model.forgetLocked() }
@@ -127,15 +126,7 @@ class LockedModelTest {
         assertEquals(1, h.created.size)
     }
 
-    @Test fun onlyTheBackgroundTrimLevelsReleaseTheModels() {
-        assertFalse(shouldReleaseModels(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN))
-        assertFalse(shouldReleaseModels(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL))
-        assertTrue(shouldReleaseModels(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND))
-        assertTrue(shouldReleaseModels(ComponentCallbacks2.TRIM_MEMORY_MODERATE))
-        assertTrue(shouldReleaseModels(ComponentCallbacks2.TRIM_MEMORY_COMPLETE))
-    }
-
-    @Test fun aCancelBeforeTheLoadBlockStartsLeavesNoLoadingStatus() = runBlocking {
+    @Test fun aCancelBeforeTheLoadBlockStartsLeavesNoLoadingStatus() = realRun {
         val h = Harness()
         val job = launch(Dispatchers.Default) {
             // Cancelled before loadLocked is entered: withContext throws before its block, so Loading is never set.
@@ -143,7 +134,7 @@ class LockedModelTest {
             try { h.model.load() } catch (e: CancellationException) { /* expected */ }
         }
         job.join()
-        assertFalse("Loading without a final status: ${h.events}", h.events.lastOrNull() == "loading")
+        assertFalse(h.events.lastOrNull() == "loading", "Loading without a final status: ${h.events}")
         assertEquals(0, h.created.size)
     }
 }

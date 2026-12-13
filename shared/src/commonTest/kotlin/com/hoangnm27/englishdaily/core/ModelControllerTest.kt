@@ -2,34 +2,31 @@ package com.hoangnm27.englishdaily.core
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import java.io.File
-import java.nio.file.Files
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** The status rules shared by the Tutor and the phoneme engine, run against fakes (no native libraries). */
 class ModelControllerTest {
     private data class St(val kind: Kind, val n: Int = 0, val msg: String = "")
 
     private class Ops(start: St) : StatusOps<St> {
-        @Volatile var cur = start
-        val log = mutableListOf<St>()
-        @Synchronized override fun current() = cur
-        @Synchronized override fun set(s: St) { cur = s; log += s }
-        @Synchronized override fun cas(expect: St, update: St): Boolean { if (cur != expect) return false; cur = update; log += update; return true }
+        private val cur = MutableStateFlow(start)
+        private val logState = MutableStateFlow(listOf<St>())
+        val log: List<St> get() = logState.value
+        override fun current() = cur.value
+        override fun set(s: St) { cur.value = s; logState.update { it + s } }
+        override fun cas(expect: St, update: St): Boolean {
+            if (!cur.compareAndSet(expect, update)) return false
+            logState.update { it + update }
+            return true
+        }
         override fun kind(s: St) = s.kind
         override val checking = St(Kind.Checking)
         override val needDownload = St(Kind.NeedDownload)
@@ -40,25 +37,24 @@ class ModelControllerTest {
 
     private class FakeJob : ModelDownload {
         var runBlock: suspend (onProgress: (Int) -> Unit, onVerifying: () -> Unit) -> ModelDownload.Result = { _, _ -> ModelDownload.Result.Verified }
-        val cancelled = AtomicInteger()
-        val forgotten = AtomicInteger()
+        val cancelled = Counter()
+        val forgotten = Counter()
         override suspend fun run(onProgress: (Int) -> Unit, onVerifying: () -> Unit) = runBlock(onProgress, onVerifying)
         override suspend fun cancel() { cancelled.incrementAndGet() }
         override suspend fun forget() { forgotten.incrementAndGet() }
     }
 
-    private lateinit var dir: File
-    private lateinit var model: File
+    private val files = MemModelFiles()
+    private val mf = ModelFile(files)
+    private val model = "/models/m.task"
     private val good = "abcdef"
 
-    @Before fun setUp() { dir = Files.createTempDirectory("ctl").toFile(); model = File(dir, "m.task") }
-    @After fun tearDown() { dir.deleteRecursively() }
+    private class Rig(val ops: Ops, val ctl: ModelController<St>, val job: FakeJob, val slot: LockedModel<Any>)
 
-    private class Rig(val ops: Ops, val ctl: ModelController<St>, val job: FakeJob, val slot: LockedModel<Any>, val hashGate: CountDownLatch?)
-
-    private fun rig(start: St = St(Kind.NeedDownload), gate: CountDownLatch? = null, failLoad: Boolean = false): Rig {
+    /** [gate] holds every hash until it completes, so a check can be kept running while the test acts. */
+    private fun rig(start: St = St(Kind.NeedDownload), gate: CompletableDeferred<Unit>? = null, failLoad: Boolean = false): Rig {
         val ops = Ops(start)
-        val verifier = ModelVerifier(model, good.length.toLong(), "GOOD") { f -> gate?.await(5, TimeUnit.SECONDS); if (f.readText() == good) "GOOD" else "BAD" }
+        val verifier = ModelVerifier(files, model, good.length.toLong(), "GOOD") { p -> gate?.await(); if (files.readText(p) == good) "GOOD" else "BAD" }
         val slot = LockedModel<Any>(
             create = { if (failLoad) error("no") else Any() },
             close = {},
@@ -67,46 +63,44 @@ class ModelControllerTest {
             onFailed = { ops.set(St(Kind.Failed, msg = "load")) },
         )
         val job = FakeJob()
-        return Rig(ops, ModelController(ops, verifier, slot, job), job, slot, gate)
+        return Rig(ops, ModelController(ops, verifier, slot, job), job, slot)
     }
-
-    private fun <T> run(block: suspend kotlinx.coroutines.CoroutineScope.() -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     // ---- 1. migration and a refresh that arrives while it hashes ----
 
-    @Test fun aRefreshDuringTheLegacyCheckIsRunWhenItEndsSoAValidModelEndsReady() = run {
-        model.writeText(good)
-        val gate = CountDownLatch(1)
+    @Test fun aRefreshDuringTheLegacyCheckIsRunWhenItEndsSoAValidModelEndsReady() = realRun {
+        files.write(model, good)
+        val gate = CompletableDeferred<Unit>()
         val r = rig(gate = gate)
-        val mig = async(Dispatchers.Default) { r.ctl.migrateLegacy() }
+        val mig = async { r.ctl.migrateLegacy() }
         while (r.ops.current().kind != Kind.Verifying) delay(10)
         r.ctl.refresh() // dropped while Verifying, but owed
         assertEquals(Kind.Verifying, r.ops.current().kind)
-        gate.countDown()
+        gate.complete(Unit)
         mig.await()
         assertEquals(Kind.Ready, r.ops.current().kind)
-        assertTrue(ModelFile.isReady(model))
+        assertTrue(mf.isReady(model))
     }
 
-    @Test fun withoutARefreshTheLegacyCheckRestoresTheStatusItFound() = run {
-        model.writeText(good)
+    @Test fun withoutARefreshTheLegacyCheckRestoresTheStatusItFound() = realRun {
+        files.write(model, good)
         val r = rig(start = St(Kind.Checking))
         r.ctl.migrateLegacy()
         assertEquals(Kind.Checking, r.ops.current().kind)
-        assertTrue(ModelFile.isReady(model))
+        assertTrue(mf.isReady(model))
     }
 
-    @Test fun aLegacyFileThatDoesNotMatchIsDeletedAndShowsTheDownloadPrompt() = run {
-        model.writeText("zzzzzz")
+    @Test fun aLegacyFileThatDoesNotMatchIsDeletedAndShowsTheDownloadPrompt() = realRun {
+        files.write(model, "zzzzzz")
         val r = rig()
         r.ctl.migrateLegacy()
         assertEquals(Kind.NeedDownload, r.ops.current().kind)
-        assertFalse(model.exists())
+        assertFalse(files.exists(model))
     }
 
     // ---- 2. a download that throws never leaves Downloading or Verifying ----
 
-    @Test fun aThrowingJobEndsFailed() = run {
+    @Test fun aThrowingJobEndsFailed() = realRun {
         val r = rig()
         r.job.runBlock = { _, _ -> error("enqueue failed") }
         r.ctl.download()
@@ -114,18 +108,18 @@ class ModelControllerTest {
         assertTrue(r.ops.current().msg.contains("enqueue failed"))
     }
 
-    @Test fun aJobThatThrowsWhileVerifyingEndsFailed() = run {
+    @Test fun aJobThatThrowsWhileVerifyingEndsFailed() = realRun {
         val r = rig()
-        r.job.runBlock = { _, onVerifying -> onVerifying(); throw java.io.IOException("disk") }
+        r.job.runBlock = { _, onVerifying -> onVerifying(); throw Exception("disk") }
         r.ctl.download()
         assertEquals(Kind.Failed, r.ops.current().kind)
     }
 
-    @Test fun aCancelledDownloadRestoresTheStatusAndRethrows() = run {
+    @Test fun aCancelledDownloadRestoresTheStatusAndRethrows() = realRun {
         val r = rig(start = St(Kind.Failed, msg = "old"))
         val started = CompletableDeferred<Unit>()
         r.job.runBlock = { _, _ -> started.complete(Unit); delay(60_000); ModelDownload.Result.Verified }
-        val j = launch(Dispatchers.Default) { r.ctl.download() }
+        val j = launch { r.ctl.download() }
         started.await()
         assertEquals(Kind.Downloading, r.ops.current().kind)
         j.cancel(CancellationException("x"))
@@ -133,7 +127,7 @@ class ModelControllerTest {
         assertEquals(St(Kind.Failed, msg = "old"), r.ops.current())
     }
 
-    @Test fun aGoodDownloadLoadsTheModel() = run {
+    @Test fun aGoodDownloadLoadsTheModel() = realRun {
         val r = rig()
         r.job.runBlock = { p, v -> p(40); v(); ModelDownload.Result.Verified }
         r.ctl.download()
@@ -141,12 +135,12 @@ class ModelControllerTest {
         assertTrue(r.ops.log.contains(St(Kind.Downloading, 40)))
     }
 
-    @Test fun aSecondDownloadWhileOneRunsReturnsAtOnce() = run {
+    @Test fun aSecondDownloadWhileOneRunsReturnsAtOnce() = realRun {
         val r = rig()
         val release = CompletableDeferred<Unit>()
-        val runs = AtomicInteger()
+        val runs = Counter()
         r.job.runBlock = { _, _ -> runs.incrementAndGet(); release.await(); ModelDownload.Result.Verified }
-        val a = async(Dispatchers.Default) { r.ctl.download() }
+        val a = async { r.ctl.download() }
         while (runs.get() == 0) delay(10)
         r.ctl.download()
         release.complete(Unit); a.await()
@@ -155,31 +149,31 @@ class ModelControllerTest {
 
     // ---- 5. delete during a download ----
 
-    @Test fun deletingDuringADownloadCancelsTheJobAndTheLateResultChangesNothing() = run {
+    @Test fun deletingDuringADownloadCancelsTheJobAndTheLateResultChangesNothing() = realRun {
         val r = rig()
         val started = CompletableDeferred<Unit>()
         val finish = CompletableDeferred<Unit>()
         r.job.runBlock = { p, _ -> started.complete(Unit); finish.await(); p(77); ModelDownload.Result.Cancelled }
-        val d = async(Dispatchers.Default) { r.ctl.download() }
+        val d = async { r.ctl.download() }
         started.await()
         r.ctl.deleteModel()
         assertEquals(1, r.job.cancelled.get())
         assertEquals(Kind.NeedDownload, r.ops.current().kind)
         finish.complete(Unit); d.await()
-        assertEquals("a late progress tick must not revive Downloading", Kind.NeedDownload, r.ops.current().kind)
+        assertEquals(Kind.NeedDownload, r.ops.current().kind, "a late progress tick must not revive Downloading")
     }
 
-    @Test fun deleteRemovesTheModelAndTheMarker() = run {
-        model.writeText(good); ModelFile.writeMarker(model)
+    @Test fun deleteRemovesTheModelAndTheMarker() = realRun {
+        files.write(model, good); mf.writeMarker(model)
         val r = rig(start = St(Kind.Ready))
         r.ctl.deleteModel()
-        assertFalse(model.exists()); assertFalse(ModelFile.marker(model).exists())
+        assertFalse(files.exists(model)); assertFalse(files.exists(mf.marker(model)))
         assertEquals(Kind.NeedDownload, r.ops.current().kind)
         assertTrue(r.job.forgotten.get() >= 1)
     }
 
-    @Test fun refreshOfAReadyFileLoadsIt() = run {
-        model.writeText(good); ModelFile.writeMarker(model)
+    @Test fun refreshOfAReadyFileLoadsIt() = realRun {
+        files.write(model, good); mf.writeMarker(model)
         val r = rig()
         r.ctl.refresh()
         assertEquals(Kind.Ready, r.ops.current().kind)

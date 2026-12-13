@@ -5,12 +5,13 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.util.Log
+import com.hoangnm27.englishdaily.core.JavaFileModelFiles
 import com.hoangnm27.englishdaily.core.Kind
 import com.hoangnm27.englishdaily.core.LockedModel
 import com.hoangnm27.englishdaily.core.ModelController
 import com.hoangnm27.englishdaily.core.ModelDownloader
-import com.hoangnm27.englishdaily.core.ModelFile
 import com.hoangnm27.englishdaily.core.StatusOps
+import com.hoangnm27.englishdaily.core.sha256Of
 import com.hoangnm27.englishdaily.core.ModelVerifier
 import com.hoangnm27.englishdaily.data.DevicePrefs
 import kotlinx.coroutines.Dispatchers
@@ -90,7 +91,7 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
     /** Where a download writes before the check and the rename to [modelFile]. */
     val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
 
-    private val verifier = ModelVerifier(modelFile, MODEL_BYTES, MODEL_SHA256)
+    private val verifier = ModelVerifier(JavaFileModelFiles, modelFile.absolutePath, MODEL_BYTES, MODEL_SHA256)
     private val downloader = ModelDownloader(
         context, device, "pron", verifier, partFile, MODEL_URL,
         "BiKid's English - pronunciation model", "Phoneme scoring model (357 MB)", MODEL_BYTES,
@@ -103,7 +104,7 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
      * Whether the kids tile for Phòng phát âm may show. The marker decides; until the start-up check has finished, a
      * correctly sized file without a marker also counts (today's rule), so the tile never vanishes after the update.
      */
-    fun labReady(): Boolean = ModelFile.isReady(modelFile) || (!legacyChecked && modelFile.length() == MODEL_BYTES)
+    fun labReady(): Boolean = verifier.isReady() || (!legacyChecked && modelFile.length() == MODEL_BYTES)
 
     val classes: Gop.Classes by lazy {
         val text = context.assets.open("pron/phoneme-vocab.json").bufferedReader().use { it.readText() }
@@ -238,6 +239,6 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
         const val MODEL_BYTES = 357_382_272L
         const val MODEL_SHA256 = "616794bd723a99e00ed9d1ce5360e7fad9bf66a539ff2d843d4a58c0e5125e70"
 
-        fun sha256(f: File): String = ModelFile.sha256(f)
+        fun sha256(f: File): String = sha256Of(JavaFileModelFiles, f.absolutePath)
     }
 }
