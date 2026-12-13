@@ -8,7 +8,7 @@ on:
   # also how this workflow starts from a feature branch.)
   push:
     branches: ['feat/ios-**']
-    paths: ['tools/ort/**', '.github/workflows/ort-ios.yml']
+    paths: ['tools/ort/**', '!tools/ort/ORT_PIN']
   workflow_dispatch:
     inputs:
       variant:
