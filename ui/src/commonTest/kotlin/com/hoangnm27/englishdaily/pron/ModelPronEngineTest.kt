@@ -110,6 +110,16 @@ class ModelPronEngineTest {
         assertEquals(PronStatus.Ready, r.engine.status.value)
     }
 
+    @Test fun aZeroReadingMeansUnknownNotNoMemoryLeft() = runTest {
+        // The simulator's os_proc_available_memory() answers 0; refusing there would switch the lab off in CI.
+        val r = rig(available = 0L)
+        r.engine.refresh()
+        assertEquals(PronStatus.Ready, r.engine.status.value)
+        val neg = ModelPronEngineTest().rig(available = -1L)
+        neg.engine.refresh()
+        assertEquals(PronStatus.Ready, neg.engine.status.value)
+    }
+
     @Test fun closingTheLabReleasesTheSessionAndTheNextScoreLoadsItAgain() = runTest {
         val r = rig(available = 2000 * mb)
         assertTrue(r.engine.releaseOnClose)

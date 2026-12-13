@@ -68,7 +68,9 @@ class ModelPronEngine(
     private val slot = LockedModel<PhonemeSession>(
         create = {
             val avail = memory?.availableBytes()
-            if (avail != null && avail in 0 until minAvailableBytes) {
+            // os_proc_available_memory answers 0 where the app has no memory limit to measure against (the simulator):
+            // zero and below read as "unknown", never as "no memory left".
+            if (avail != null && avail > 0 && avail < minAvailableBytes) {
                 log("pron load refused: available=${avail / MB} MB, needs ${minAvailableBytes / MB} MB")
                 throw LowMemory(avail)
             }
