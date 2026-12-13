@@ -33,6 +33,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ai.ChatMsg
@@ -156,7 +159,11 @@ fun TutorChatContent(
             val streamed = state.partial
             if (state.thinking && streamed != null) item(key = "streaming") { Bubble(ChatMsg(false, streamed), onSpeak = null) }
             else if (state.thinking) item(key = "typing") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // A polite live region: a screen reader says that the AI is answering, once, when the node appears.
+                Row(
+                    Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     CircularProgressIndicator(Modifier.size(20.dp)); Text(TUTOR_TYPING_TEXT)
                 }
             }

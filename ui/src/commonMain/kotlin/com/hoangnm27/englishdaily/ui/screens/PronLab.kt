@@ -11,7 +11,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.hoangnm27.englishdaily.ui.components.LineSample
@@ -220,7 +223,7 @@ private fun ModelCard(status: PronStatus, onDownload: () -> Unit, onRetry: () ->
 /** Scoring takes a few seconds: an indeterminate bar above the (disabled) record button, and a line that says what is happening. */
 @Composable
 private fun BusyBar() {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LinearProgressIndicator(Modifier.fillMaxWidth())
         Text("Đang chấm...", style = MaterialTheme.typography.bodyMedium)
     }
@@ -261,7 +264,10 @@ private fun RecordButton(label: String, enabled: Boolean = true, onDone: (ShortA
             Icon(if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord, null)
             Text(if (recording) " Dừng và chấm" else " $label")
         }
-        if (recording) LinearProgressIndicator(progress = { level }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), color = RetroTeal)
+        if (recording) LinearProgressIndicator(
+            progress = { level }, color = RetroTeal,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).semantics { contentDescription = "Mức âm thanh đang thu" },
+        )
         if (mic.blocked) MicBlockedNotice()
     }
 }
@@ -407,7 +413,7 @@ private fun SentenceLab(scroll: ScrollState, pron: PronPort) {
                     val c = if (w.known) verdictColor(w.worst(), onSurface) else onSurface.copy(alpha = 0.55f)
                     val mark = verdictMark(w.worst(), w.known)
                     Box(
-                        Modifier.heightIn(min = TOUCH_TARGET).clickable { selected = i; app.tts.speak(w.word) }
+                        Modifier.heightIn(min = TOUCH_TARGET).clickable(onClickLabel = "Nghe từ ${w.word}", role = Role.Button) { selected = i; app.tts.speak(w.word) }
                             .semantics { stateDescription = markDescription(mark) },
                         contentAlignment = Alignment.Center,
                     ) {

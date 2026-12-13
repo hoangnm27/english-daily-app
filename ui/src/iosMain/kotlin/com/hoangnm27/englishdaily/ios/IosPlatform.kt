@@ -17,6 +17,9 @@ import com.hoangnm27.englishdaily.ui.platform.SpeechListener
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import com.hoangnm27.englishdaily.pron.pronPracticeBadge
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import platform.Foundation.NSBundle
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSData
@@ -60,6 +63,13 @@ class IosPlatform(private val root: IosRootState) : Platform {
         NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "?"
     @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
     override val isDebug: Boolean = kotlin.native.Platform.isDebugBinary
+
+    // The Practice badge of Phòng phát âm; the tutor has no file, so its tile has none.
+    override suspend fun practiceBadge(route: String): String? {
+        val pron = root.pron ?: return null
+        // labReady reads the marker file, so not on the main thread.
+        return if (route == "pronlab") withContext(Dispatchers.Default) { pronPracticeBadge(pron.status.value, pron.labReady()) } else null
+    }
 
     override fun listener(): SpeechListener = IosListener()
     override fun recorder(): Recorder = IosRecorder()
