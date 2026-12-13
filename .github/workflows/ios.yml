@@ -75,7 +75,7 @@ jobs:
           cd ..
           cat > ort.xcconfig <<'XC'
           SWIFT_OBJC_BRIDGING_HEADER = iosApp/Bridging.h
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) AI_CHECK_ORT
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) AI_CHECK_ORT ORT_LINKED
           FRAMEWORK_SEARCH_PATHS = $(inherited) $(SRCROOT)/ort/$(PLATFORM_NAME)
           HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/ort/$(PLATFORM_NAME)/onnxruntime.framework/Headers
           OTHER_LDFLAGS = $(inherited) -framework onnxruntime -framework Foundation -framework Network -framework Security -framework SystemConfiguration -lc++
@@ -83,6 +83,56 @@ jobs:
           cat ort.xcconfig
       - name: Generate Xcode project
         run: cd iosApp && xcodegen generate
+      - name: Build the Swift ORT bridge test
+        # Compiles OrtPhonemeBridge.swift and its test against the real ORT headers on every run, so a Swift error shows
+        # in a quick run too; running it needs the model (next steps, full runs only).
+        if: hashFiles('tools/ort/ORT_PIN') != ''
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project iosApp/BiKid.xcodeproj -scheme BiKidTests -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd-test \
+            CODE_SIGNING_ALLOWED=NO > build-test.log 2>&1 || { grep -E ": error:|Undefined symbol|ld: " build-test.log | sort -u | head -60; tail -40 build-test.log; exit 1; }
+          tail -3 build-test.log
+      - name: Pron model pins
+        if: env.QUICK != 'true' && hashFiles('tools/ort/ORT_PIN') != ''
+        # One source of truth: the pins the app ships (ModelPins.PronOnnx), not a copy in this file.
+        run: |
+          P=shared/src/commonMain/kotlin/com/hoangnm27/englishdaily/core/ModelPins.kt
+          BLOCK=$(sed -n '/object PronOnnx/,/^    }/p' "$P")
+          echo "PRON_SHA=$(echo "$BLOCK" | grep -oE 'SHA256 = "[0-9a-f]{64}"' | grep -oE '[0-9a-f]{64}')" >> "$GITHUB_ENV"
+          echo "PRON_URL=$(echo "$BLOCK" | grep -oE 'URL = "[^"]+"' | sed -E 's/URL = "(.*)"/\1/')" >> "$GITHUB_ENV"
+      - name: Pron model cache
+        if: env.QUICK != 'true' && hashFiles('tools/ort/ORT_PIN') != ''
+        id: pron-model-cache
+        uses: actions/cache@v4
+        with:
+          path: ort-model
+          # Keyed by the model's sha256, so a new pin downloads once and the old file is never reused.
+          key: pron-model-${{ env.PRON_SHA }}
+      - name: Pron model download
+        if: env.QUICK != 'true' && hashFiles('tools/ort/ORT_PIN') != '' && steps.pron-model-cache.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          mkdir -p ort-model
+          curl -fL --retry 3 -o ort-model/model.onnx "$PRON_URL"
+          echo "$PRON_SHA  ort-model/model.onnx" | shasum -a 256 -c -
+      - name: Swift ORT bridge test (simulator)
+        if: env.QUICK != 'true' && hashFiles('tools/ort/ORT_PIN') != ''
+        # fixture-3s.wav against fixture-ref.json: same shape, edit distance <= 1; the session is released and loads again.
+        run: |
+          set -o pipefail
+          echo "$PRON_SHA  ort-model/model.onnx" | shasum -a 256 -c -
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          TEST_RUNNER_BIKID_ORT_MODEL="$PWD/ort-model/model.onnx" xcodebuild test-without-building \
+            -project iosApp/BiKid.xcodeproj -scheme BiKidTests -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd-test \
+            CODE_SIGNING_ALLOWED=NO > test-bridge.log 2>&1 || { tail -80 test-bridge.log; exit 1; }
+          grep -E "BIKIDTEST|Test [Cc]ase .*(passed|failed|skipped)|Executed" test-bridge.log || true
+          # A skipped test (no model path) is not a pass.
+          if grep -qiE "Test case .*skipped" test-bridge.log; then echo "::error::a bridge test was skipped"; exit 1; fi
+          test "$(grep -ciE "Test case .*passed" test-bridge.log)" -ge 5
       - name: Build for simulator
         run: |
           set -o pipefail
@@ -158,5 +208,7 @@ jobs:
             launch.log
             launch-ipad.log
             build-sim.log
+            build-test.log
+            test-bridge.log
             build-dev.log
             iosApp/ort.xcconfig
