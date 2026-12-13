@@ -111,4 +111,9 @@ jobs:
             gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "ORT 1.32.0 iOS (dependency build r$REV)" \
               --notes "Static onnxruntime.xcframework built from microsoft/onnxruntime $ORT_TAG by .github/workflows/ort-ios.yml. Not an app release." || sleep 5
           fi
-          gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber
+          # Never replace a published asset: the app pins its sha256 (tools/ort/ORT_PIN). A new build needs a new revision.
+          if gh release view "$TAG" --json assets -q '.assets[].name' | grep -qx "$ASSET"; then
+            echo "::error::$ASSET already exists on $TAG. Run again with a new revision instead of overwriting the pinned binary."
+            exit 1
+          fi
+          gh release upload "$TAG" "$ASSET" "$ASSET.sha256"
