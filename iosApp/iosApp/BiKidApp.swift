@@ -5,6 +5,15 @@ struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         let bridges = IosBridges()
         bridges.tutor = FoundationModelsBridge()
+        #if ORT_LINKED
+        // The pronunciation lab: ONNX Runtime and the available-memory reading for its refusal rule.
+        bridges.phoneme = PhonemeBridgeAdapter()
+        bridges.memory = MemoryProbeAdapter()
+        #endif
+        #if AI_CHECK
+        // Launch argument -BIKID_FAULT net-drop|disk-full|truncate for the model-download device checks (plan M2).
+        bridges.fault = FaultArgument.current()
+        #endif
         #if AI_CHECK
         // The Kotlin tutor reports "tutor kind=... ms=... err=..." lines here; they land in Documents/ai-check.log.
         bridges.log = { line in AiLog.say(line) }

@@ -100,6 +100,8 @@ class IosAudio : AudioClips {
         return play(file, onDone).also { if (!it) IosStorage.delete(file) }
     }
 
+    override fun playFile(path: String, onDone: () -> Unit): Boolean = play(path, onDone)
+
     override fun stop() {
         player?.stop()
         player = null

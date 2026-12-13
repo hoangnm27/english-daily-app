@@ -22,6 +22,10 @@ targets:
       # Phoneme list of the pronunciation model, used by the AI check screen (Phase 0).
       - path: ../app/src/main/assets/pron/phoneme-vocab.json
         buildPhase: resources
+      # Phòng phát âm: the pronunciation dictionary and the phoneme list, read as "pron/..." like the Android assets.
+      - path: ../app/src/main/assets/pron
+        type: folder
+        buildPhase: resources
     # Optional iosApp/ort.xcconfig (written by CI when tools/ort/ORT_PIN exists) adds the ONNX Runtime link settings.
     configFiles:
       Debug: Config.xcconfig
@@ -51,3 +55,35 @@ targets:
         script: |
           cd "$SRCROOT/.."
           ./gradlew :ui:embedAndSignAppleFrameworkForXcode
+  # The Swift ORT bridge on the CI simulator (ios.yml, full runs). It compiles OrtPhonemeBridge.swift on its own, so it
+  # needs neither the Kotlin framework nor a host app; the ORT settings come from the CI-written ort.xcconfig.
+  BiKidTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: BiKidTests
+      - path: iosApp/Pron/OrtPhonemeBridge.swift
+      - path: iosApp/AiCheck/fixture-3s.wav
+        buildPhase: resources
+      - path: iosApp/AiCheck/fixture-ref.json
+        buildPhase: resources
+      - path: ../app/src/main/assets/pron/phoneme-vocab.json
+        buildPhase: resources
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hoangnm27.bikid.tests
+        GENERATE_INFOPLIST_FILE: YES
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        # ONNX Runtime's static library needs SQLite and zlib (the app gets them through the Kotlin framework).
+        OTHER_LDFLAGS: "$(inherited) -lsqlite3 -lz"
+schemes:
+  BiKidTests:
+    build:
+      targets:
+        BiKidTests: all
+    test:
+      config: Debug
+      targets: [BiKidTests]

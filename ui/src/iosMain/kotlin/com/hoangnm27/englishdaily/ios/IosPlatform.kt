@@ -10,6 +10,7 @@ import com.hoangnm27.englishdaily.data.PrefsStores
 import com.hoangnm27.englishdaily.ui.NotifStatus
 import com.hoangnm27.englishdaily.ui.platform.Features
 import com.hoangnm27.englishdaily.ui.platform.MicPermission
+import com.hoangnm27.englishdaily.ui.platform.PcmCapture
 import com.hoangnm27.englishdaily.ui.platform.Platform
 import com.hoangnm27.englishdaily.ui.platform.Recorder
 import com.hoangnm27.englishdaily.ui.platform.SpeechListener
@@ -17,6 +18,13 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import platform.Foundation.NSBundle
+import platform.Foundation.NSCachesDirectory
+import platform.Foundation.NSData
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSUserDomainMask
+import platform.Foundation.dataWithContentsOfFile
+import platform.Foundation.writeToFile
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSProcessInfo
@@ -31,12 +39,13 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationOpenSettingsURLString
 
-/** The iPhone and iPad platform. The AI tutor, Phòng phát âm and widget come later (4b). */
+/** The iPhone and iPad platform. Phòng phát âm is on when the build carries ONNX Runtime; the tutor and widget come later. */
 @OptIn(ExperimentalForeignApi::class)
 class IosPlatform(private val root: IosRootState) : Platform {
     override val features = Features(
         // The tutor exists when the system model can ever run it (decided once at start, see IosRootState.tutor).
-        tutor = root.tutor != null, pronLab = false, kids = true, widget = false, reminders = true, backupFiles = true,
+        // Phòng phát âm exists when the build carries ONNX Runtime (a phoneme bridge).
+        tutor = root.tutor != null, pronLab = root.bridges.phoneme != null, kids = true, widget = false, reminders = true, backupFiles = true,
         speech = true, offlineModelDownload = false, voiceSettings = false,
     )
     // Reduce Motion: read once, then kept current by the system's notification. The platform lives as long as the app.
@@ -54,6 +63,13 @@ class IosPlatform(private val root: IosRootState) : Platform {
 
     override fun listener(): SpeechListener = IosListener()
     override fun recorder(): Recorder = IosRecorder()
+    override fun pcmCapture(): PcmCapture = IosPcmCapture()
+    override fun cacheDir(): String =
+        (NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String).also {
+            NSFileManager.defaultManager.createDirectoryAtPath(it, true, null, null)
+        }
+    override fun readFile(path: String): ByteArray? = NSData.dataWithContentsOfFile(path)?.toByteArray()
+    override fun writeFile(path: String, bytes: ByteArray): Boolean = bytes.toNSData().writeToFile(path, true)
     override fun hasMic(): Boolean = IosMic.granted()
     override fun assetBytes(path: String): ByteArray? = IosStorage.bundleBytes(path)
     override fun uptimeMillis(): Long = (NSProcessInfo.processInfo.systemUptime * 1000).toLong()

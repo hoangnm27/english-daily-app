@@ -21,9 +21,11 @@ import com.hoangnm27.englishdaily.core.CrashLog
 import com.hoangnm27.englishdaily.core.Listener
 import com.hoangnm27.englishdaily.core.VoiceRecorder
 import com.hoangnm27.englishdaily.core.modelBadge
+import com.hoangnm27.englishdaily.pron.PcmRecorder
 import com.hoangnm27.englishdaily.ui.NotifStatus
 import com.hoangnm27.englishdaily.ui.platform.Features
 import com.hoangnm27.englishdaily.ui.platform.MicPermission
+import com.hoangnm27.englishdaily.ui.platform.PcmCapture
 import com.hoangnm27.englishdaily.ui.platform.Platform
 import com.hoangnm27.englishdaily.ui.platform.Recorder
 import com.hoangnm27.englishdaily.ui.platform.SpeechListener
@@ -49,6 +51,13 @@ class AndroidPlatform(private val app: EnglishDailyApp) : Platform {
 
     override fun listener(): SpeechListener = Listener(app)
     override fun recorder(): Recorder = VoiceRecorder(app)
+    override fun pcmCapture(): PcmCapture = PcmRecorder()
+    override fun cacheDir(): String = app.cacheDir.absolutePath
+    override fun readFile(path: String): ByteArray? = runCatching { java.io.File(path).readBytes() }.getOrNull()
+    override fun writeFile(path: String, bytes: ByteArray): Boolean = runCatching { java.io.File(path).writeBytes(bytes); true }.getOrDefault(false)
+    // Debug builds only: a 16 kHz WAV pushed to files/debug/<name>, to score the model on real voices.
+    override fun debugFile(name: String): String? =
+        if (BuildConfig.DEBUG) java.io.File(app.getExternalFilesDir("debug"), name).takeIf { it.exists() }?.absolutePath else null
     override fun hasMic(): Boolean = hasMic(app)
     override fun assetBytes(path: String): ByteArray? = runCatching { app.assets.open(path).use { it.readBytes() } }.getOrNull()
     override fun uptimeMillis(): Long = android.os.SystemClock.elapsedRealtime()

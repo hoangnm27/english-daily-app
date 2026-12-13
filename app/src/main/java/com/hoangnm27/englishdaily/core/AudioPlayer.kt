@@ -38,6 +38,16 @@ class AudioPlayer(private val context: Context) : com.hoangnm27.englishdaily.ui.
         }.onFailure { onDone() }
     }
 
+    /** Plays the learner's own recording (Phòng phát âm) from [path]. */
+    override fun playFile(path: String, onDone: () -> Unit): Boolean {
+        stop()
+        return runCatching {
+            player = newPlayer(onDone).apply { setDataSource(path); prepare(); start() }
+            _playing.value = true
+            true
+        }.getOrElse { false }
+    }
+
     fun cached(enId: Long): File = File(cacheDir, "$enId.mp3")
 
     /** Plays a Tatoeba recording; downloads it first if needed. Returns false when it cannot be played (offline). */

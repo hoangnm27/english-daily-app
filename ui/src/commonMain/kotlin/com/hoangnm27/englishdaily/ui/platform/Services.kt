@@ -63,6 +63,11 @@ interface Speaker {
     fun voicesFor(country: String): List<VoiceOption>
     fun preview(name: String, text: String)
     fun englishVoiceCountries(): List<String>
+    /**
+     * Renders [text] in the UK or US voice (never the random one) to a 16-bit WAV at [path], then calls [onDone] with true
+     * when the file holds audio. Phòng phát âm compares the learner's melody with it. A platform that cannot answers false.
+     */
+    fun synthesizeToFile(text: String, path: String, onDone: (Boolean) -> Unit) { onDone(false) }
 }
 
 /** Recorded audio: the human-voice clips shipped with the app and Tatoeba sentence audio. */
@@ -71,6 +76,8 @@ interface AudioClips {
     val playing: StateFlow<Boolean>
     fun playAsset(path: String, onDone: () -> Unit = {})
     suspend fun playTatoeba(enId: Long, onDone: () -> Unit = {}): Boolean
+    /** Plays an audio file by its path (the learner's own recording); false when it cannot be played. */
+    fun playFile(path: String, onDone: () -> Unit = {}): Boolean = false
     fun stop()
 }
 
@@ -125,6 +132,8 @@ interface PronPort {
     suspend fun deleteModel()
     /** Frees the loaded model's memory; the next [analyze] loads it again. */
     suspend fun release()
+    /** True when the lab should free the session as its screen closes (iOS); Android keeps it until the system trims memory. */
+    val releaseOnClose: Boolean get() = false
     /** True when the model file has passed its check, so the kids tile may show. */
     fun labReady(): Boolean
     /** Scores 16 kHz mono [pcm] (already trimmed) against [text], or null when the model is not loaded. */
@@ -160,6 +169,18 @@ interface SpeechListener {
     fun stop()
     fun cancel()
     fun destroy()
+}
+
+/**
+ * 16 kHz mono microphone capture for the phoneme model, with a level meter. The caller has the microphone permission.
+ * One instance per recording button; [record] runs until [stop] or [maxSeconds].
+ */
+interface PcmCapture {
+    /** Input loudness 0..1 while recording, for the on-screen meter. */
+    val level: StateFlow<Float>
+    /** Records until [stop] or [maxSeconds]; returns the samples, or null if the microphone could not open. */
+    suspend fun record(maxSeconds: Int = 12): ShortArray?
+    fun stop()
 }
 
 /** Records the learner's own voice so it can be played back next to the model. */
@@ -198,6 +219,14 @@ interface Platform {
     val reduceMotion: StateFlow<Boolean> get() = NoReduceMotion
     fun listener(): SpeechListener
     fun recorder(): Recorder
+    /** A new 16 kHz mono capture for Phòng phát âm. */
+    fun pcmCapture(): PcmCapture
+    /** A folder for scratch files (recordings and rendered voices) that the system may clear: its path, no trailing slash. */
+    fun cacheDir(): String
+    fun readFile(path: String): ByteArray?
+    fun writeFile(path: String, bytes: ByteArray): Boolean
+    /** A debug-only test file the developer pushed to the device (Android: files/debug/<name>), or null. */
+    fun debugFile(name: String): String? = null
     fun hasMic(): Boolean
     /** The bytes of a file shipped with the app, by its path under the assets folder ("kids/stories/x/01.webp"), or null. */
     fun assetBytes(path: String): ByteArray?
@@ -253,6 +282,8 @@ data class Features(
     val offlineModelDownload: Boolean,
     /** The system has a text-to-speech settings page the app can open (Android). */
     val voiceSettings: Boolean,
+    /** Phòng phát âm compares the learner's melody with a synthesized voice; off where the platform cannot render one. */
+    val pronMelody: Boolean = true,
 ) {
     companion object {
         val All = Features(true, true, true, true, true, true, true, true, true)
