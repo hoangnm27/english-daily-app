@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.CircularProgressIndicator
 import com.hoangnm27.englishdaily.data.Cefr
 import com.hoangnm27.englishdaily.data.IpaSound
@@ -97,6 +98,8 @@ import com.hoangnm27.englishdaily.core.Scoring
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.core.ListenState
+import androidx.compose.ui.graphics.Color
 import com.hoangnm27.englishdaily.ui.components.MicButton
 import com.hoangnm27.englishdaily.ui.components.OptionButton
 import com.hoangnm27.englishdaily.ui.components.Pill
@@ -148,7 +151,10 @@ fun IpaListScreen(back: () -> Unit, go: (String) -> Unit) {
                             .clearAndSetSemantics { contentDescription = ipaRingDescription(doneN, total) },
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(72.dp)) {
-                            CircularProgressIndicator(progress = { if (total == 0) 0f else doneN.toFloat() / total }, modifier = Modifier.size(72.dp))
+                            CircularProgressIndicator(
+                                progress = { if (total == 0) 0f else doneN.toFloat() / total }, modifier = Modifier.size(72.dp),
+                                trackColor = MaterialTheme.colorScheme.outlineVariant,
+                            )
                             Text(ipaRingText(doneN, total), style = MaterialTheme.typography.labelMedium)
                         }
                         Spacer(Modifier.width(16.dp))
@@ -213,6 +219,18 @@ private fun IpaTile(s: IpaSound, done: Boolean?, today: Boolean, modifier: Modif
     }
 }
 
+/**
+ * The tip of a sound as a flow of words, each one its own no-wrap [Text], so an IPA token like "/ɪ/" never breaks inside
+ * and no invisible characters are needed. A screen reader reads the whole tip once.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IpaTipText(tip: String, modifier: Modifier = Modifier) {
+    FlowRow(modifier.clearAndSetSemantics { contentDescription = tip }) {
+        ipaTipPieces(tip).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, softWrap = false) }
+    }
+}
+
 @Composable
 fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (String) -> Unit) {
     val app = LocalApp.current
@@ -254,9 +272,9 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("/${s.symbol}/", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(16.dp))
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Pill(groupVi(s.group), MaterialTheme.colorScheme.primary)
-                        Text(s.tipVi, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+                        IpaTipText(s.tipVi, Modifier.padding(top = 6.dp))
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -275,12 +293,17 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (
                         Text(w, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f),
                             color = if (w == target) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                         SpeakButton { app.tts.speak(w) }
-                        SpeakButton(Icons.Filled.SlowMotionVideo) { app.tts.speak(w, slow = true) }
+                        SpeakButton(Icons.Filled.SlowMotionVideo, description = "Nghe chậm") { app.tts.speak(w, slow = true) }
                         r?.let { Text("${it.score}", color = scoreColor(it.score), fontWeight = FontWeight.Bold) }
                     }
                 }
             }
-            Text("Đang luyện: \"$target\"", style = MaterialTheme.typography.bodyMedium)
+            val listenState by listener.state.collectAsState()
+            val listening = listenState == ListenState.LISTENING || listenState == ListenState.HEARING
+            Text(
+                if (listening) "Đang nghe bạn nói: \"$target\"" else "Đang luyện: \"$target\"",
+                style = MaterialTheme.typography.bodyMedium, color = if (listening) MaterialTheme.colorScheme.primary else Color.Unspecified,
+            )
             MicButton(
                 listener, allowTyping = false, expected = target, beforeStart = { app.tts.stop() },
                 onUnavailable = { s.examples.firstOrNull { it != target && it !in results.keys }?.let { target = it } },
@@ -305,11 +328,11 @@ fun IpaSoundScreen(id: String, back: () -> Unit, go: (String) -> Unit, goNext: (
                 }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Spacer(Modifier.width(6.dp)); Text("Đố: app đọc 1 từ, bạn chọn") }
                 quizWord?.let { qw ->
                     val pair = s.pairs.first { qw in it }
-                    pair.forEach { w ->
-                        OptionButton(w, state = when { quizPick == null -> null; w == qw -> true; w == quizPick -> false; else -> null }, enabled = quizPick == null) {
+                    Column(Modifier.selectableGroup()) { pair.forEach { w ->
+                        OptionButton(w, state = when { quizPick == null -> null; w == qw -> true; w == quizPick -> false; else -> null }, enabled = quizPick == null, selected = w == quizPick) {
                             quizPick = w
                         }
-                    }
+                    } }
                 }
             }
 
@@ -340,8 +363,9 @@ fun RecordCompare(text: String, showText: Boolean = true) {
             Text(text, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(colors = appOutlinedColors(), onClick = { app.tts.speak(text) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Text(" Mẫu") }
+        // A flow row: the longer labels wrap to a second line on a narrow phone or a large font instead of squeezing.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(colors = appOutlinedColors(), onClick = { app.tts.speak(text) }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, null); Text(" Nghe mẫu") }
             Button(onClick = {
                 if (!app.platform.hasMic()) { mic.request(); return@Button }
                 if (recording) { recorder.stop(); has = recorder.hasRecording() } else { app.tts.stop(); recorder.start() }
@@ -350,11 +374,11 @@ fun RecordCompare(text: String, showText: Boolean = true) {
                 Text(if (recording) " Dừng" else " Thu âm")
             }
             OutlinedButton(colors = appOutlinedColors(), onClick = { if (playing) recorder.stopPlay() else recorder.play() }, enabled = has && !recording) {
-                Icon(Icons.Filled.PlayArrow, null); Text(" Giọng mình")
+                Icon(Icons.Filled.PlayArrow, null); Text(" Nghe lại bản thu")
             }
         }
         Text(
-            "Nghe mẫu -> thu âm -> nghe lại giọng mình -> tìm chỗ khác mẫu -> sửa và thu lại.",
+            "Nghe mẫu, thu âm, nghe lại giọng mình, tìm chỗ khác mẫu, rồi sửa và thu lại.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp),
         )
         if (mic.blocked) MicBlockedNotice()
@@ -379,8 +403,8 @@ fun ShadowListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                HowToCard(howTo, "Giai đoạn 2 - đọc cho hay") {
-                    Text("Nghe 1 câu -> bấm dừng -> nhại lại y chang: lên xuống, nhanh chậm, cảm xúc. Thu âm giọng mình rồi so với băng.", style = MaterialTheme.typography.bodySmall)
+                HowToCard(howTo, "Giai đoạn 2 - đọc tự nhiên") {
+                    Text("Nghe 1 câu, bấm dừng, rồi nhại lại y chang: lên xuống, nhanh chậm, cảm xúc. Thu âm giọng mình rồi so với băng.", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                     VideoChip("English Singsing - Theme playlist", "https://www.youtube.com/playlist?list=PLii5rkhsE0LecNHNQfsrFcxoG0ki_KVo_")
                 }

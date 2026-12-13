@@ -62,15 +62,16 @@ class IosPlatform(private val root: IosRootState) : Platform {
         val granted by rememberUpdatedState(onGranted)
         val perm = remember { MicPermission() }
         perm.launch = {
-            if (IosMic.blocked()) perm.blocked = true
-            else IosMic.request { ok -> if (ok) { perm.blocked = false; granted() } else perm.blocked = IosMic.blocked() }
+            if (IosMic.blocked()) { perm.blocked = true; perm.denied = true }
+            else IosMic.request { ok -> if (ok) { perm.blocked = false; perm.denied = false; granted() } else { perm.denied = true; perm.blocked = IosMic.blocked() } }
         }
         // Coming back from the app's page in Settings with the permission turned on clears the blocked note.
         DisposableEffect(Unit) {
             perm.blocked = IosMic.blocked()
+            if (IosMic.granted()) perm.denied = false
             val token = NSNotificationCenter.defaultCenter.addObserverForName(
                 UIApplicationDidBecomeActiveNotification, null, NSOperationQueue.mainQueue,
-            ) { _ -> perm.blocked = IosMic.blocked() }
+            ) { _ -> perm.blocked = IosMic.blocked(); if (IosMic.granted()) perm.denied = false }
             onDispose { NSNotificationCenter.defaultCenter.removeObserver(token) }
         }
         return perm

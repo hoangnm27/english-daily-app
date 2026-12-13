@@ -5,6 +5,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 /** What the screens may read of the study clock: when the current stretch in front started (0 while not in front). */
 interface StudyClockView {
     val resumedAt: Long
+
+    /**
+     * Holds the clock while [held] is true: the time so far is saved and nothing counts until the hold is released. The
+     * kids lock screen uses it, so the minutes spent locked do not eat a grant.
+     */
+    fun hold(now: Long, held: Boolean)
 }
 
 /** The platform root's study clock, read-only; null where no root provides one. The kids daily limit reads it. */
@@ -28,9 +34,19 @@ class SessionClock<T : Any>(
     private var target: T? = null
     private var since = 0L
     private var lastActivity = 0L
+    private var held = false
 
-    /** When the current stretch started, or 0 while the app is not in front. */
-    override val resumedAt: Long get() = if (target != null) since else 0L
+    /** When the current stretch started, or 0 while the app is not in front or the clock is held. */
+    override val resumedAt: Long get() = if (target != null && !held) since else 0L
+
+    /**
+     * Holding saves the time so far and stops counting; releasing starts a fresh stretch at [now]. pause, resume and
+     * switchTo keep the flag: while held, tick, activity and flush save nothing.
+     */
+    override fun hold(now: Long, held: Boolean) {
+        if (held == this.held) return
+        if (held) { flush(now); this.held = true } else { this.held = false; since = now; lastActivity = now }
+    }
 
     fun resume(now: Long, container: T) { target = container; since = now; lastActivity = now }
 
@@ -44,6 +60,7 @@ class SessionClock<T : Any>(
 
     /** The learner touched, typed, or is hearing audio: the idle clock restarts. Ignored while not in front. */
     fun activity(now: Long) {
+        if (held) return
         val t = target ?: return
         val idle = idleMs(t)
         // The gap is closed out first, so only its first [idle] milliseconds count.
@@ -52,6 +69,7 @@ class SessionClock<T : Any>(
     }
 
     private fun flush(now: Long) {
+        if (held) return
         val t = target ?: return
         val idle = idleMs(t)
         val end = if (idle == null) now else minOf(now, lastActivity + idle)

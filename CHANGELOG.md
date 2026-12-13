@@ -2,6 +2,42 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.22.0] - 2026-12-13
+
+Fixes from a self-test of the app: a crafted backup can no longer break the start-up, downloaded AI models are checked, the kids lock and extra time behave, weak lessons say so, and the screens read better at large text sizes.
+
+### Security
+- Backup import: every setting is clamped to the range Settings offers (reminder hour 0-23, hesitation 2-10 seconds, speech rate 0.5-1.3, and so on), also for values already stored, so a file with a reminder hour of 99 no longer crashes the app at every start. A file over 20 MB, or with more than 200 000 rows, is refused. The file is read and parsed off the main thread.
+- The reminder scheduler never throws; a failure goes to the crash log.
+- AI models: both downloads are pinned to a fixed Hugging Face commit. The tutor model is now checked by SHA-256 after the download (the pronunciation model already was), and the result of the file rename is checked. A checked file gets a marker next to it. Models downloaded by an earlier version are checked once in the background after the update; a file that does not match is deleted and the usual download prompt appears.
+- One download job per model, also after the app is killed and reopened: the running job is followed instead of started again.
+- The parent gate's wrong-answer lock (30 seconds after five misses, doubling up to 15 minutes) is kept on the phone, so closing the app no longer resets it. The sum asked when no PIN is set counts too.
+
+### Fixed
+- Kids: the daily limit stops counting while the time-up screen or the parent gate shows, so "15 more minutes" gives 15 minutes from the tap. The lock no longer flips back to the home screen for a moment after the last minute is saved.
+- A grammar lesson finished with a score under 50 shows "Cần ôn" in amber, in the list and on Hôm nay, instead of a green tick. It still counts as done for the path and the plan.
+- Lesson progress bar: the track is visible and question 1 shows a first segment.
+- Answer options are neutral before checking, with a radio circle; the colour only appears after "Kiểm tra". The info icon on banners is no longer red.
+- Font size 150%: the Hôm nay ring label stays inside the ring and row subtitles take two lines.
+- Wording: "Việt sang Anh", "Lên A2: 6%", "Thời gian chờ gợi ý", "Giai đoạn 2 - đọc tự nhiên", and no repeated prefixes in Hôm nay rows.
+- A phone held sideways: after an answer the result card is a compact row (text left, button right) and the lesson scrolls so the option you chose stays on screen.
+- Kids "Lật thẻ": all the cards fit the screen without scrolling; a short or wide screen uses more columns and fewer rows.
+- Screen readers: the listen buttons in the kids quizzes and games (listen and choose, "Nghe đúng từ", "Đố bé", spelling, bubbles) no longer say the answer word.
+- Microphone: when the permission is refused a short note says what to do (a note for the parent on kids profiles). The IPA lesson shows "Đang nghe bạn nói" and scrolls the mic into view while listening.
+- Small items: IPA symbols never break across lines, the two "Nghe" buttons in the IPA lesson say what they play, selected filter chips share one colour, and kids screens keep rows aligned with Trước/Tiếp at the bottom.
+- Kids word, phrase and story pages on a tablet or a phone held sideways: the picture sits on the left and the word, the translation and the buttons on the right, so nothing is pushed off the screen.
+- Kids parent area on a tablet: the content keeps a comfortable width in the middle instead of stretching across the whole screen.
+- Kids home on a tablet: the tiles share the height of the screen, with their content centred, so the bottom third is no longer empty.
+- New profile dialog: the name field fills the dialog.
+- Luyện tập on a wide screen keeps the same width as Lộ trình and Tiến bộ.
+- Setup chips (minutes a day, accent, reminder time) are 48 dp tall, easier to tap.
+
+### Changed
+- The Phòng phát âm tile on the kids home reads the model's marker once per resume instead of the file on every redraw.
+- The two AI models free their memory when Android asks apps to give memory back, and load again on the next use (the chat shows "Đang nạp model" for a few seconds).
+- Leaving the app also stops a recorded clip that was still playing.
+- Kids story pictures decode off the main thread.
+
 ## [3.21.0] - 2026-12-13
 
 Kids mode gets a polish: readable colours, a sticker reward with confetti, flipping memory cards, a bigger parent area with limits and a 7-day chart, and an optional night scheme.

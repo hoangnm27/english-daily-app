@@ -183,6 +183,10 @@ fun headerNote(ui: RoadmapUi): HeaderNote = when {
 /** The level-up test button shows from 80%, or when the whole level is done, and never at the highest level. */
 fun showsTestButton(ui: RoadmapUi): Boolean = ui.nextLevel != null && (ui.percent >= 80 || ui.levelFinished)
 
+/** The header's title: "Lên A2: 6%" while there is a next level, "C1: 100%" at the top. No arrow, so nothing is read oddly aloud. */
+fun roadmapHeaderTitle(level: String, next: String?, percent: Int): String =
+    if (next != null) "Lên $next: $percent%" else "$level: $percent%"
+
 /** One sentence for the whole header row: "Cấp A1, đã xong 34%, tiếp theo A2, xong 80% để làm bài kiểm tra lên cấp". */
 fun headerDescription(ui: RoadmapUi): String = buildString {
     append("Cấp ${ui.learnerLevel}, đã xong ${ui.percent}%")

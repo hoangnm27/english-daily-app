@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -119,8 +120,8 @@ private fun ListenTab() {
         }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(country == null, { country = null }, label = { Text("Tất cả") })
-                countries.forEach { c -> FilterChip(country == c, { country = c }, label = { Text(countryNameVi(c)) }) }
+                FilterChip(country == null, { country = null }, label = { Text("Tất cả") }, colors = appFilterChipColors())
+                countries.forEach { c -> FilterChip(country == c, { country = c }, label = { Text(countryNameVi(c)) }, colors = appFilterChipColors()) }
             }
         }
         items(data.speakers.filter { country == null || it.country == country }, key = { it.id }) { s ->

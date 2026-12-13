@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.theme.levelColor
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
@@ -54,6 +55,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.InputChip
@@ -144,7 +146,7 @@ fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
             item {
                 HowToCard(howTo, "Mất gốc: Elementary (A1-A2) là đủ để nói chuyện.") {
                     Text(
-                        "A1-A2 theo Essential Grammar in Use, đúng như video. Vững rồi thì lên B1-B2 (Grammar in Use Intermediate) " +
+                        "A1-A2 theo Essential Grammar in Use. Vững rồi thì lên B1-B2 (Grammar in Use Intermediate) " +
                             "và C1 (Advanced Grammar in Use). Mỗi bài 1 điểm ngữ pháp: đọc giải thích, xem ví dụ, làm 8 câu.",
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -158,7 +160,7 @@ fun GrammarListScreen(back: () -> Unit, go: (String) -> Unit) {
                     details = listOf(g.titleVi, g.level, g.unitRef),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Pill(g.level, pillarColor(Pillar.GRAMMAR))
+                        Pill(g.level, levelColor(g.level))
                         if (g.unitRef.isNotBlank()) Text("  ${g.unitRef}", style = MaterialTheme.typography.labelSmall)
                     }
                     Text(g.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
@@ -296,14 +298,14 @@ fun ExerciseBody(st: ExerciseState) {
         "mcq" -> {
             Text("Chọn đáp án đúng", style = MaterialTheme.typography.labelLarge)
             Text(ex.prompt, style = MaterialTheme.typography.titleLarge)
-            ex.options.forEach { o ->
+            Column(Modifier.selectableGroup()) { ex.options.forEach { o ->
                 val state = when {
                     !open && st.accepted.any { it.equals(o, true) } -> true
                     !open && o == st.given -> false
                     else -> null
                 }
-                OptionButton(o, enabled = open, state = state, selected = open && o == st.selected) { st.selected = o }
-            }
+                OptionButton(o, enabled = open, state = state, selected = o == st.selected) { st.selected = o }
+            } }
         }
         "fill" -> {
             Text("Điền vào chỗ trống", style = MaterialTheme.typography.labelLarge)

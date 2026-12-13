@@ -127,7 +127,7 @@ fun recentKinds(attempts: List<SpeechAttempt>, features: Features): List<String>
 fun practiceTitle(route: String): String = tileTitle(route)
 
 /**
- * The drill kinds that have content at the learner's [level] and tracks, for rule (d). Hỏi nhanh and Việt -> Anh
+ * The drill kinds that have content at the learner's [level] and tracks, for rule (d). Hỏi nhanh and Việt sang Anh
  * have content at every level (the phrase bank falls back to what it has); the others need an item of the level.
  */
 fun levelContentKinds(

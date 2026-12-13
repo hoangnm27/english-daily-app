@@ -62,20 +62,20 @@ class PracticeLogicTest {
         assertEquals("Luyện thêm: Hỏi nhanh", s.title)
         assertEquals("Phản xạ trung bình 7s (ngưỡng 5s)", s.reason)
         assertEquals("Phản xạ trung bình 6.2s (ngưỡng 5s)", suggest(attempts = List(3) { a("vien", latency = 6200) })!!.reason)
-        assertEquals("Luyện thêm: Việt -> Anh", suggest(attempts = List(3) { a("vien", latency = 6200) })!!.title)
+        assertEquals("Luyện thêm: Việt sang Anh", suggest(attempts = List(3) { a("vien", latency = 6200) })!!.title)
     }
 
     @Test fun medianNotMeanAndTheThresholdIsStrict() {
-        // the mean is above 5 s, the median is 1 s: no reflex reason; quick was tried today, so Việt -> Anh is next
+        // the mean is above 5 s, the median is 1 s: no reflex reason; quick was tried today, so Việt sang Anh is next
         val att = listOf(a("quick", latency = 1000), a("quick", latency = 1000), a("quick", latency = 20_000))
-        assertEquals("Thử: Việt -> Anh", suggest(attempts = att)!!.title)
+        assertEquals("Thử: Việt sang Anh", suggest(attempts = att)!!.title)
         // a median of exactly the threshold is not above it
         assertEquals("Thử: Hỏi nhanh", suggest(attempts = List(3) { a("vien", latency = 5000) })!!.title)
     }
 
     @Test fun typedAnswersAndFewAttemptsAreIgnored() {
         val typed = List(5) { a("quick", latency = 0) }
-        assertEquals("Thử: Việt -> Anh", suggest(attempts = typed)!!.title)
+        assertEquals("Thử: Việt sang Anh", suggest(attempts = typed)!!.title)
         // two timed answers plus typed ones: under 3 with a latency
         val mixed = List(2) { a("vien", latency = 9000) } + List(4) { a("vien", latency = 0) }
         assertEquals("Thử: Hỏi nhanh", suggest(attempts = mixed)!!.title)
@@ -124,14 +124,14 @@ class PracticeLogicTest {
         // from B2 IPA is off, so everything left has been tried: the least recent wins
         val old = listOf(a("quick", 1), a("vien", 2), a("shadow", 1))
         val s = suggest(attempts = old, level = "B2", content = setOf("quick", "vien", "shadow"))!!
-        assertEquals("Lâu chưa luyện: Việt -> Anh (2 ngày)", s.title)
+        assertEquals("Lâu chưa luyện: Việt sang Anh (2 ngày)", s.title)
     }
 
     @Test fun leastRecentKindWinsWithItsAge() {
         val att = listOf(a("quick", 1), a("vien", 5), a("shadow", 2), a("roleplay", 3), a("story", 4), a("ipa", 2))
         val s = suggest(attempts = att)!!
         assertEquals("vien", s.route)
-        assertEquals("Lâu chưa luyện: Việt -> Anh (5 ngày)", s.title)
+        assertEquals("Lâu chưa luyện: Việt sang Anh (5 ngày)", s.title)
     }
 
     @Test fun usesTheLatestAttemptOfAKind() {

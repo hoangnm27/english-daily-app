@@ -87,7 +87,7 @@ fun HowToCard(howTo: HowToHolder, title: String, body: @Composable ColumnScope.(
                 .semantics { stateDescription = if (open) "đang mở" else "đang đóng" }
                 .clickable(role = Role.Button) { howTo.toggle() },
         ) {
-            Icon(Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(12.dp))
             Text(
                 if (open) title else "Cách học",

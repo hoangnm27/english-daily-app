@@ -1,20 +1,22 @@
 package com.hoangnm27.englishdaily.ai
 
-import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import com.hoangnm27.englishdaily.core.Kind
+import com.hoangnm27.englishdaily.core.LockedModel
+import com.hoangnm27.englishdaily.core.ModelController
+import com.hoangnm27.englishdaily.core.ModelDownloader
+import com.hoangnm27.englishdaily.core.StatusOps
+import com.hoangnm27.englishdaily.core.ModelVerifier
+import com.hoangnm27.englishdaily.data.DevicePrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -26,29 +28,87 @@ import java.io.File
  *    It is downloaded once (about 1.6 GB) into the app's own storage.
  * Nothing leaves the phone once the model is on it.
  */
-class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platform.AiPort {
+class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.englishdaily.ui.platform.AiPort {
     private val _status = MutableStateFlow<AiStatus>(AiStatus.Checking)
     override val status: StateFlow<AiStatus> = _status.asStateFlow()
-    private var llm: LlmInference? = null
     private var source = AiSource.NONE
-    private val lock = Mutex()
     var backend: String = "CPU"
+
+    /**
+     * The loaded LLM behind the one lock that also serialises completions. Never call a public locking method of the
+     * Tutor (refresh, reload, load, release, deleteModel, complete) from inside that lock: the lock is not reentrant,
+     * so inside it only [LockedModel.loadLocked] and [LockedModel.releaseLocked] are used (see [refreshLocked]).
+     */
+    private val slot = LockedModel<LlmInference>(
+        create = {
+            val be = if (backend == "GPU") LlmInference.Backend.GPU else LlmInference.Backend.CPU
+            LlmInference.createFromOptions(
+                context,
+                LlmInference.LlmInferenceOptions.builder()
+                    .setModelPath(modelFile.absolutePath)
+                    .setMaxTokens(1280)
+                    .setPreferredBackend(be)
+                    .build(),
+            )
+        },
+        close = { runCatching { it.close() } },
+        onLoading = { _status.value = AiStatus.Loading },
+        onReady = { source = AiSource.LOCAL_MODEL; _status.value = AiStatus.Ready(AiSource.LOCAL_MODEL) },
+        onFailed = { e ->
+            Log.e("Tutor", "load failed", e)
+            _status.value = AiStatus.Failed("Không nạp được model: ${e.message}")
+        },
+    )
 
     val modelFile: File get() = File(context.getExternalFilesDir("models"), MODEL_FILE)
 
     /** Where a download writes before it is renamed to [modelFile]. */
     val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
 
-    override suspend fun refresh() {
-        if (_status.value is AiStatus.Ready || _status.value is AiStatus.Downloading || _status.value is AiStatus.Loading) return
-        _status.value = AiStatus.Checking
-        if (nanoAvailable()) {
-            source = AiSource.GEMINI_NANO
-            _status.value = AiStatus.Ready(AiSource.GEMINI_NANO)
-            return
-        }
-        if (modelFile.exists() && modelFile.length() > MIN_MODEL_BYTES) load() else _status.value = AiStatus.NeedDownload
+    private val verifier = ModelVerifier(modelFile, MODEL_BYTES, MODEL_SHA256)
+    private val downloader = ModelDownloader(
+        context, device, "tutor", verifier, partFile, MODEL_URL,
+        "BiKid's English - AI tutor model", "Qwen2.5 1.5B Instruct (1.6 GB)", MODEL_BYTES,
+    )
+
+    private val ctl = ModelController(
+        object : StatusOps<AiStatus> {
+            override fun current(): AiStatus = _status.value
+            override fun set(s: AiStatus) { _status.value = s }
+            override fun cas(expect: AiStatus, update: AiStatus) = _status.compareAndSet(expect, update)
+            override fun kind(s: AiStatus) = when (s) {
+                AiStatus.Checking -> Kind.Checking
+                AiStatus.NeedDownload -> Kind.NeedDownload
+                is AiStatus.Downloading -> Kind.Downloading
+                AiStatus.Verifying -> Kind.Verifying
+                AiStatus.Loading -> Kind.Loading
+                is AiStatus.Ready -> Kind.Ready
+                is AiStatus.Failed -> Kind.Failed
+            }
+            override val checking get() = AiStatus.Checking
+            override val needDownload get() = AiStatus.NeedDownload
+            override val verifying get() = AiStatus.Verifying
+            override fun downloading(percent: Int) = AiStatus.Downloading(percent)
+            override fun failed(message: String) = AiStatus.Failed(message)
+        },
+        verifier, slot, downloader,
+    )
+
+    /** Gemini Nano settles the status by itself when the system has it; true = done. */
+    private suspend fun nanoHandled(): Boolean {
+        if (!nanoAvailable()) return false
+        source = AiSource.GEMINI_NANO
+        _status.value = AiStatus.Ready(AiSource.GEMINI_NANO)
+        return true
     }
+
+    override suspend fun refresh() = ctl.refresh(::nanoHandled)
+
+    /**
+     * Start-up job for an install from before the marker existed (see [ModelController.migrateLegacy]). Nothing is
+     * loaded here unless a screen asked for a refresh while the file was being checked.
+     */
+    suspend fun migrateLegacy() = ctl.migrateLegacy()
 
     internal suspend fun nanoAvailable(): Boolean = try {
         Generation.getClient().checkStatus() == FeatureStatus.AVAILABLE
@@ -58,77 +118,31 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
         false
     }
 
-    private suspend fun load() = withContext(Dispatchers.Default) {
-        _status.value = AiStatus.Loading
-        try {
-            llm?.close()
-            val be = if (backend == "GPU") LlmInference.Backend.GPU else LlmInference.Backend.CPU
-            llm = LlmInference.createFromOptions(
-                context,
-                LlmInference.LlmInferenceOptions.builder()
-                    .setModelPath(modelFile.absolutePath)
-                    .setMaxTokens(1280)
-                    .setPreferredBackend(be)
-                    .build(),
-            )
-            source = AiSource.LOCAL_MODEL
-            _status.value = AiStatus.Ready(AiSource.LOCAL_MODEL)
-        } catch (e: Throwable) {
-            Log.e("Tutor", "load failed", e)
-            _status.value = AiStatus.Failed("Không nạp được model: ${e.message}")
-        }
-    }
+    /** Loads the model from its file (takes the lock). */
+    suspend fun load() { slot.load() }
 
-    suspend fun reload() {
-        _status.value = AiStatus.Checking
-        if (modelFile.exists()) load() else refresh()
-    }
+    suspend fun reload() = ctl.reload(::nanoHandled)
 
-    /** Starts the one-time model download with the system DownloadManager and follows its progress. */
-    suspend fun download() {
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        modelFile.parentFile?.mkdirs()
-        val tmp = partFile
-        tmp.delete()
-        val req = DownloadManager.Request(Uri.parse(MODEL_URL))
-            .setTitle("BiKid's English - AI tutor model")
-            .setDescription("Qwen2.5 1.5B Instruct (1.6 GB)")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            .setDestinationUri(Uri.fromFile(tmp))
-            .setAllowedOverMetered(true)
-        val id = dm.enqueue(req)
-        _status.value = AiStatus.Downloading(0)
-        while (true) {
-            delay(1000)
-            val c = dm.query(DownloadManager.Query().setFilterById(id)) ?: break
-            c.use {
-                if (!it.moveToFirst()) { _status.value = AiStatus.Failed("Tải model bị huỷ"); return }
-                val st = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                val done = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                val total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)).takeIf { t -> t > 0 } ?: MODEL_BYTES
-                when (st) {
-                    DownloadManager.STATUS_SUCCESSFUL -> {
-                        tmp.renameTo(modelFile)
-                        load()
-                        return
-                    }
-                    DownloadManager.STATUS_FAILED -> { _status.value = AiStatus.Failed("Tải model thất bại, kiểm tra mạng rồi thử lại"); return }
-                    else -> _status.value = AiStatus.Downloading(((done * 100) / total).toInt())
-                }
-            }
-        }
-    }
+    /**
+     * Frees the model's memory; the next completion loads it again under the same lock and shows Loading meanwhile.
+     * Called from the application's onTrimMemory, in the app scope: a running completion holds the lock for seconds.
+     */
+    suspend fun release() = slot.release()
 
-    suspend fun deleteModel() {
-        llm?.close(); llm = null
-        modelFile.delete()
-        _status.value = AiStatus.NeedDownload
-    }
+    /**
+     * Starts the one-time model download with the system DownloadManager and follows its progress. One job per model:
+     * called while a download or a check is running it returns at once; after a restart it follows the job that is
+     * still running (see [ModelDownloader]).
+     */
+    suspend fun download() = ctl.download()
+
+    /** Deletes the model, and a download in progress; waits for a running completion or check first. */
+    suspend fun deleteModel() = ctl.deleteModel()
 
     fun isReady() = _status.value is AiStatus.Ready
 
     /** One completion. history is the recent conversation; the last item is the learner's message. */
-    suspend fun complete(system: String, history: List<ChatMsg>): String = lock.withLock {
+    suspend fun complete(system: String, history: List<ChatMsg>): String = slot.use { llm ->
         withContext(Dispatchers.Default) {
             when (source) {
                 AiSource.GEMINI_NANO -> {
@@ -140,7 +154,7 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
                     Generation.getClient().generateContent(prompt).candidates.firstOrNull()?.text?.trim().orEmpty()
                 }
                 AiSource.LOCAL_MODEL -> {
-                    val engine = llm ?: return@withContext ""
+                    val engine = llm ?: return@withContext "" // a failed reload: the status now says Failed
                     val prompt = buildString {
                         append("<|im_start|>system\n").append(system).append("<|im_end|>\n")
                         history.takeLast(6).forEach {
@@ -256,8 +270,10 @@ class Tutor(private val context: Context) : com.hoangnm27.englishdaily.ui.platfo
 
     companion object {
         const val MODEL_FILE = "qwen2.5-1.5b-instruct-q8.task"
-        const val MODEL_URL = "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
+        /** Pinned to one commit of the Hugging Face repo, so the file cannot change under the hash below. */
+        const val MODEL_URL = "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
         const val MODEL_BYTES = 1_597_913_616L
+        const val MODEL_SHA256 = "8d867a7c93a6acf2892f08e0174e2f6f351ad256b7e3cfb6d6cd9c89794b42e0"
         const val MIN_MODEL_BYTES = 1_500_000_000L
 
         fun englishOnly(text: String): String = TutorText.englishOnly(text)

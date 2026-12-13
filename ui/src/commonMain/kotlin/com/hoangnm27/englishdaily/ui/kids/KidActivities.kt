@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.kids
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import com.hoangnm27.englishdaily.ui.StudyActivityWhile
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,7 +50,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +77,8 @@ import com.hoangnm27.englishdaily.data.Emoji
 import com.hoangnm27.englishdaily.data.KidWord
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
+import com.hoangnm27.englishdaily.ui.components.micDeniedText
 import com.hoangnm27.englishdaily.ui.components.MicButton
 import com.hoangnm27.englishdaily.ui.components.rememberListener
 import com.hoangnm27.englishdaily.ui.theme.Good
@@ -85,11 +93,17 @@ import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 private val band @Composable get() = LocalApp.current.profile.age.band
 private val young @Composable get() = LocalApp.current.profile.age == AgeGroup.KID_3_5
 
-/** Big round "listen" button. */
+/** Shown in the sticker book while no sticker is earned yet. */
+internal const val STICKER_HINT = "Xong một hoạt động để nhận nhãn dán"
+
+/**
+ * Big round "listen" button. [isAnswer] is true where the spoken word is what the child has to find (a listening quiz or
+ * game): the spoken label then leaves the word out, or a screen reader would read the answer aloud.
+ */
 @Composable
-internal fun HearButton(text: String, slow: Boolean = false, size: Int = 64, turtle: Boolean = slow) {
+internal fun HearButton(text: String, slow: Boolean = false, size: Int = 64, turtle: Boolean = slow, isAnswer: Boolean = false) {
     val app = LocalApp.current
-    val label = if (slow) "Nghe chậm $text" else "Nghe $text"
+    val label = hearLabel(text, slow, isAnswer)
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(KidSky).kidClick(label) { app.tts.speak(text, slow = slow) }
             .semantics { contentDescription = label },
@@ -99,6 +113,24 @@ internal fun HearButton(text: String, slow: Boolean = false, size: Int = 64, tur
         // read still tells the two apart. A lone play button keeps the speaker icon. The button speaks for both.
         if (turtle) Text(Emoji.of("1F422"), fontSize = (size * 0.45f).sp, modifier = Modifier.clearAndSetSemantics { })
         else Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = Color.White, modifier = Modifier.size((size * 0.5f).dp))
+    }
+}
+
+/** The spoken label of a listen button: the word is named only where it is already on screen. */
+internal fun hearLabel(text: String, slow: Boolean, isAnswer: Boolean): String {
+    val base = if (slow) "Nghe chậm" else "Nghe"
+    return if (isAnswer) (if (slow) base else "$base từ") else "$base $text"
+}
+
+/** The normal and the slow listen buttons: the same size, side by side on one centred row. */
+@Composable
+internal fun KidHearRow(text: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HearButton(text)
+        HearButton(text, slow = true)
     }
 }
 
@@ -116,7 +148,8 @@ private fun SayIt(target: String, onPass: () -> Unit) {
         val hearing by rec.playing.collectAsState()
         StudyActivityWhile(hearing)
         var has by remember(target) { mutableStateOf(false) }
-        val perm = app.platform.rememberMicPermission { }
+        val perm = app.platform.rememberMicPermission { app.tts.stop(); rec.start() }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = {
                 if (!app.platform.hasMic()) { perm.request(); return@Button }
@@ -126,6 +159,11 @@ private fun SayIt(target: String, onPass: () -> Unit) {
                 Text(if (recording) " Xong" else " Bé nói")
             }
             if (has) OutlinedButton(colors = appOutlinedColors(), onClick = { rec.play() }) { Icon(Icons.Filled.PlayArrow, null); Text(" Nghe bé") }
+        }
+        if (perm.blocked) MicBlockedNotice() else if (perm.denied) Text(
+            micDeniedText(kid = true), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp),
+        )
         }
     } else {
         val listener = rememberListener()
@@ -153,13 +191,15 @@ fun KidTopicsScreen(back: () -> Unit, go: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         KidBar("Từ và tranh", back)
         LazyVerticalGrid(GridCells.Fixed(3), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(topics) { t ->
+            items(topics, key = { it.id }) { t ->
                 Column(
-                    Modifier.aspectRatio(0.9f).clip(RoundedCornerShape(22.dp)).background(KidSun.copy(alpha = 0.18f)).kidClick("Mở ${t.titleVi}") { go("k/words/${t.id}") }.padding(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                    Modifier.heightIn(min = 130.dp).clip(RoundedCornerShape(22.dp)).background(KidSun.copy(alpha = 0.18f)).kidClick("Mở ${t.titleVi}") { go("k/words/${t.id}") }.padding(8.dp),
+                    // Top-aligned: the picture sits at the same height in every tile, whatever the title's line count.
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top,
                 ) {
-                    Text(Emoji.of(t.icon), fontSize = 44.sp)
-                    Text(t.titleVi, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    Text(Emoji.of(t.icon), fontSize = 44.sp, modifier = Modifier.padding(top = 10.dp))
+                    // Two lines are reserved for the title; with a larger font the tile grows to fit (heightIn), nothing is cut.
+                    Text(t.titleVi, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, minLines = 2)
                 }
             }
         }
@@ -188,26 +228,53 @@ fun KidWordsScreen(topicId: String, back: () -> Unit) {
             app.awardSticker("words:$topicId")?.let(reward)
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Sideways on a tablet or a phone the picture would fill the height and push the word and the buttons off the screen: it goes left, the rest right.
+    val split = kidSplit(maxWidth, maxHeight)
+    val side = kidPictureSide(maxWidth, maxHeight)
+    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar(topic.titleVi, back)
         if (w == null) {
             KidDoneCard(size, "từ", p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0, onAgain = { i = 0 }, onList = back)
         } else {
             Text("${i + 1} / $size", style = MaterialTheme.typography.bodyMedium)
-            Box(
-                Modifier.padding(16.dp).fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(32.dp))
-                    .background(KidTeal.copy(alpha = 0.12f)).kidClick("Nghe từ ${w.en}") { app.tts.speak(w.en) },
-                contentAlignment = Alignment.Center,
-            ) { Text(Emoji.of(w.emoji), fontSize = 140.sp) }
-            Text(w.en, fontSize = 44.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text(w.vi, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(16.dp)) {
-                HearButton(w.en)
-                HearButton(w.en, slow = true, size = 52)
+            val picture: @Composable (Modifier) -> Unit = { m ->
+                Box(
+                    m.clip(RoundedCornerShape(32.dp)).background(KidTeal.copy(alpha = 0.12f)).kidClick("Nghe từ ${w.en}") { app.tts.speak(w.en) },
+                    contentAlignment = Alignment.Center,
+                ) { Text(Emoji.of(w.emoji), fontSize = if (split) 110.sp else 140.sp) }
             }
-            SayIt(w.en) { scope.launch { app.progress.logSpeech("kid", w.en, "", 100, 0) } }
-            KidNavButtons(i, size, onPrev = { i-- }, onNext = { i++ })
+            val details: @Composable ColumnScope.() -> Unit = {
+                Text(w.en, fontSize = 44.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(w.vi, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                KidHearRow(w.en)
+                SayIt(w.en) { scope.launch { app.progress.logSpeech("kid", w.en, "", 100, 0) } }
+            }
+            if (split) KidSplitRow(picture = { picture(Modifier.size(side)) }, details = details)
+            else {
+                picture(Modifier.padding(16.dp).fillMaxWidth().aspectRatio(1.2f))
+                details()
+            }
         }
+    }
+    if (w != null) KidNavButtons(i, size, onPrev = { i-- }, onNext = { i++ })
+    }
+    }
+}
+
+/**
+ * The sideways layout of a picture screen: the picture on the left, [details] centred on the right, both half the width.
+ * The row has no fixed height, so it sits inside the screen's scrolling column like the stacked layout does.
+ */
+@Composable
+internal fun KidSplitRow(picture: @Composable () -> Unit, details: @Composable ColumnScope.() -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { picture() }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { details() }
     }
 }
 
@@ -238,7 +305,7 @@ fun KidListenGame(back: () -> Unit) {
             KidBar("Nghe và chọn", back)
             Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
-            HearButton(r.first.en, size = 88)
+            HearButton(r.first.en, size = 88, isAnswer = true)
             Text("Tranh nào là từ bé vừa nghe?", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
             r.second.forEach { opt ->
                 val state = when { picked == null -> null; opt == r.first -> true; opt == picked -> false; else -> null }
@@ -274,12 +341,37 @@ fun KidListenGame(back: () -> Unit) {
 
 // ======================= STORIES =======================
 
+/** Where a story picture stands: still decoding, ready, or not there (a missing or bad file shows nothing, as before). */
+internal sealed interface StoryPic {
+    data object Loading : StoryPic
+    class Ready(val bitmap: androidx.compose.ui.graphics.ImageBitmap) : StoryPic
+    data object Missing : StoryPic
+}
+
+/**
+ * A story picture decoded on Dispatchers.Default, so a page turn or a scrolling list never waits on a WebP decode. While it
+ * decodes, a box of the same size holds the place ([modifier] fixes the size), so nothing jumps when the picture arrives.
+ */
 @Composable
-private fun storyImage(id: String, n: Int): androidx.compose.ui.graphics.ImageBitmap? {
+private fun StoryPicture(id: String, n: Int, contentScale: ContentScale, modifier: Modifier) {
     val platform = LocalApp.current.platform
     val path = storyImagePath(id, n)
-    // Decoded in the first frame: story pictures are small WebP files. A bad file gives null, as before.
-    return remember(path) { runCatching { platform.assetBytes(path)?.decodeToImageBitmap() }.getOrNull() }
+    val pic by produceState<StoryPic>(StoryPic.Loading, path) {
+        value = withContext(Dispatchers.Default) {
+            try {
+                platform.assetBytes(path)?.decodeToImageBitmap()?.let { StoryPic.Ready(it) } ?: StoryPic.Missing
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                StoryPic.Missing
+            }
+        }
+    }
+    when (val p = pic) {
+        StoryPic.Loading -> Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+        is StoryPic.Ready -> Image(p.bitmap, null, contentScale = contentScale, modifier = modifier)
+        StoryPic.Missing -> {}
+    }
 }
 
 /** The bundled picture of page [n] of story [id]; page 0 is the cover. */
@@ -294,12 +386,13 @@ fun KidStoriesScreen(back: () -> Unit, go: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         KidBar("Truyện tranh", back)
         LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(stories) { s ->
+            items(stories, key = { it.id }) { s ->
                 Column(Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).kidClick("Mở truyện ${s.title}") { go("k/story/${s.id}") }) {
-                    storyImage(s.id, 0)?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f)) }
+                    StoryPicture(s.id, 0, ContentScale.Crop, Modifier.fillMaxWidth().aspectRatio(1f))
                     Text(
                         (if ("kid:story:${s.id}" in read) Emoji.of("2705") + " " else "") + s.title,
-                        style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(10.dp), maxLines = 2,
+                        // Two lines are always reserved, so the tiles of a row are the same height and the pictures line up.
+                        style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(10.dp), minLines = 2, maxLines = 2,
                     )
                 }
             }
@@ -328,16 +421,31 @@ fun KidStoryReader(id: String, back: () -> Unit) {
         if (page == last) app.awardSticker("story:$id")?.let(reward)
     }
     DisposableEffect(Unit) { onDispose { app.tts.stop() } }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Sideways, the square picture would be as tall as the screen is wide: it goes left and the text and buttons right.
+    val split = kidSplit(maxWidth, maxHeight)
+    val side = kidPictureSide(maxWidth, maxHeight)
+    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar(s.title, back)
         if (page < s.pages.size) {
-            storyImage(s.id, page + 1)?.let {
-                Image(it, null, contentScale = ContentScale.Fit, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+            val details: @Composable ColumnScope.() -> Unit = {
+                Text(
+                    s.pages[page], fontSize = if (isYoung) 26.sp else 22.sp, lineHeight = if (isYoung) 36.sp else 31.sp,
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp).kidClick("Nghe lại trang này", shape = RoundedCornerShape(12.dp)) { readPage(page) },
+                )
+                Text("${minOf(page + 1, last)} / $last", style = MaterialTheme.typography.bodyMedium)
+                FilledTonalButton(onClick = { auto = !auto; if (auto) readPage(page) else app.tts.stop() }, modifier = Modifier.padding(top = 8.dp)) {
+                    Text(if (auto) "Dừng kể" else "Kể cả truyện cho bé nghe")
+                }
             }
-            Text(
-                s.pages[page], fontSize = if (isYoung) 26.sp else 22.sp, lineHeight = if (isYoung) 36.sp else 31.sp,
-                textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp).kidClick("Nghe lại trang này", shape = RoundedCornerShape(12.dp)) { readPage(page) },
-            )
+            if (split) KidSplitRow(
+                picture = { StoryPicture(s.id, page + 1, ContentScale.Fit, Modifier.size(side).clip(RoundedCornerShape(24.dp))) },
+                details = details,
+            ) else {
+                StoryPicture(s.id, page + 1, ContentScale.Fit, Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+                details()
+            }
         } else {
             Text(Emoji.of("1F389"), fontSize = 96.sp, modifier = Modifier.padding(top = 24.dp))
             Text("Hết truyện!", style = MaterialTheme.typography.headlineMedium)
@@ -346,15 +454,14 @@ fun KidStoryReader(id: String, back: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(20.dp),
             )
         }
-        Text("${minOf(page + 1, last)} / $last", style = MaterialTheme.typography.bodyMedium)
-        KidNavButtons(
-            page, last, onPrev = { auto = false; app.tts.stop(); page-- }, onNext = { auto = false; app.tts.stop(); page++ },
-            middle = { if (page < s.pages.size) HearButton(s.pages[page], slow = isYoung, size = 56, turtle = false) },
-        )
-        if (page < s.pages.size) FilledTonalButton(onClick = { auto = !auto; if (auto) readPage(page) else app.tts.stop() }) {
-            Text(if (auto) "Dừng kể" else "Kể cả truyện cho bé nghe")
-        }
+        if (page >= s.pages.size) Text("${minOf(page + 1, last)} / $last", style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(24.dp))
+    }
+    KidNavButtons(
+        page, last, onPrev = { auto = false; app.tts.stop(); page-- }, onNext = { auto = false; app.tts.stop(); page++ },
+        middle = { if (page < s.pages.size) HearButton(s.pages[page], slow = isYoung, size = 56, turtle = false) },
+    )
+    }
     }
 }
 
@@ -367,13 +474,14 @@ fun KidRhymesScreen(back: () -> Unit, go: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         KidBar("Đồng dao", back)
         LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(rhymes) { r ->
+            items(rhymes, key = { it.id }) { r ->
                 Column(
                     Modifier.clip(RoundedCornerShape(22.dp)).background(KidSky.copy(alpha = 0.14f)).kidClick("Mở bài ${r.title}") { go("k/rhyme/${r.id}") }.padding(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(Emoji.of(r.icon), fontSize = 48.sp)
-                    Text(r.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    // Three lines are always reserved (the longest title takes three), so the tiles of a row share one height.
+                    Text(r.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, minLines = 3)
                 }
             }
         }
@@ -433,15 +541,15 @@ fun KidPhonicsScreen(back: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         KidBar("Chữ và âm", back)
         Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(mode == 0, { mode = 0 }, label = { Text("Âm và từ") })
-            FilterChip(mode == 1, { mode = 1 }, label = { Text("Nghe đúng từ") })
+            FilterChip(mode == 0, { mode = 0 }, label = { Text("Âm và từ") }, colors = appFilterChipColors())
+            FilterChip(mode == 1, { mode = 1 }, label = { Text("Nghe đúng từ") }, colors = appFilterChipColors())
         }
         if (mode == 1) { BlendGame(onWin = { scope.launch { app.awardSticker("blend")?.let(reward) } }); return@Column }
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            phases.forEachIndexed { i, p -> FilterChip(phase == i, { phase = i }, label = { Text(p.phase) }) }
+            phases.forEachIndexed { i, p -> FilterChip(phase == i, { phase = i }, label = { Text(p.phase) }, colors = appFilterChipColors()) }
         }
         val sounds = phases[phase].sounds
-        FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             sounds.forEachIndexed { i, s ->
                 Box(
                     Modifier.size(58.dp).clip(RoundedCornerShape(16.dp))
@@ -503,7 +611,7 @@ private fun BlendGame(onWin: () -> Unit) {
     LaunchedEffect(set) { delay(300); app.tts.speak(answer, slow = true) }
     Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
-        HearButton(answer, slow = true, size = 88, turtle = false)
+        HearButton(answer, slow = true, size = 88, turtle = false, isAnswer = true)
         Text("Từ nào bé vừa nghe?", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))
         options.forEach { o ->
             val st = when { picked == null -> null; o == answer -> true; o == picked -> false; else -> null }
@@ -539,12 +647,12 @@ fun KidSightScreen(back: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         KidBar("Từ hay gặp", back)
         Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            lists.forEachIndexed { i, l -> FilterChip(li == i, { li = i; quiz = false }, label = { Text(l.list) }) }
+            lists.forEachIndexed { i, l -> FilterChip(li == i, { li = i; quiz = false }, label = { Text(l.list) }, colors = appFilterChipColors()) }
         }
         val words = lists[li].words
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!quiz, { quiz = false }, label = { Text("Thẻ từ") })
-            FilterChip(quiz, { quiz = true }, label = { Text("Đố bé") })
+            FilterChip(!quiz, { quiz = false }, label = { Text("Thẻ từ") }, colors = appFilterChipColors())
+            FilterChip(quiz, { quiz = true }, label = { Text("Đố bé") }, colors = appFilterChipColors())
         }
         if (!quiz) {
             FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -563,7 +671,7 @@ fun KidSightScreen(back: () -> Unit) {
             LaunchedEffect(target) { delay(300); app.tts.speak(target) }
             Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
-                HearButton(target, size = 80)
+                HearButton(target, size = 80, isAnswer = true)
                 opts.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
                         row.forEach { o ->
@@ -607,25 +715,34 @@ fun KidPhrasesScreen(back: () -> Unit) {
     val p by app.prefs.profile.collectAsState(initial = null)
     val ph = list.getOrNull(i)
     LaunchedEffect(i) { if (ph != null) app.tts.speak(ph.en) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val split = kidSplit(maxWidth, maxHeight)
+    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar("Nói câu", back)
         if (ph == null) {
             KidDoneCard(list.size, "câu", p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0, onAgain = { i = 0 }, onList = back)
         } else {
             Text("${i + 1} / ${list.size}", style = MaterialTheme.typography.bodyMedium)
-            Text(Emoji.of(ph.emoji), fontSize = 110.sp, modifier = Modifier.padding(12.dp))
-            Text(ph.en, fontSize = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp))
-            Text(ph.vi, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(12.dp)) {
-                HearButton(ph.en)
-                HearButton(ph.en, slow = true, size = 52)
+            val picture: @Composable () -> Unit = { Text(Emoji.of(ph.emoji), fontSize = 110.sp, modifier = Modifier.padding(12.dp)) }
+            val details: @Composable ColumnScope.() -> Unit = {
+                Text(ph.en, fontSize = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(ph.vi, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
+                KidHearRow(ph.en)
+                SayIt(ph.en) {
+                    passed++
+                    if (passed == 5) scope.launch { app.awardSticker("phrases")?.let(reward) }
+                }
             }
-            SayIt(ph.en) {
-                passed++
-                if (passed == 5) scope.launch { app.awardSticker("phrases")?.let(reward) }
+            if (split) KidSplitRow(picture, details)
+            else {
+                picture()
+                details()
             }
-            KidNavButtons(i, list.size, onPrev = { i-- }, onNext = { i++ })
         }
+    }
+    if (ph != null) KidNavButtons(i, list.size, onPrev = { i-- }, onNext = { i++ })
+    }
     }
 }
 
@@ -639,8 +756,10 @@ fun KidStickersScreen(back: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         KidBar("Nhãn dán của bé", back)
         Text("${owned.size} / ${app.content.kids.pack.stickers.size}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp))
-        LazyVerticalGrid(GridCells.Fixed(4), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(app.content.kids.pack.stickers) { s ->
+        // Until the first one is earned the book says how to get it (above the grid, which fills the screen).
+        if (owned.isEmpty()) Text(STICKER_HINT, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        LazyVerticalGrid(GridCells.Fixed(4), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+            items(app.content.kids.pack.stickers, key = { it }) { s ->
                 Box(
                     Modifier.aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(if (s in owned) KidSun.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,

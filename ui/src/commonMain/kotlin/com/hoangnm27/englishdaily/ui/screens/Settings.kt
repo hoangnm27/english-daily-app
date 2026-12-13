@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.appFilterChipColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,6 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.People
@@ -91,6 +91,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ai.AiStatus
 import com.hoangnm27.englishdaily.data.Profile
+import com.hoangnm27.englishdaily.data.SPEECH_RATE_MAX
+import com.hoangnm27.englishdaily.data.SPEECH_RATE_MIN
 import com.hoangnm27.englishdaily.data.Tracks
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.Screen
@@ -108,7 +110,7 @@ import kotlinx.coroutines.launch
 fun aiSummary(st: AiStatus): String = when (st) {
     is AiStatus.Ready -> "sẵn sàng"
     is AiStatus.Downloading -> "đang tải ${st.percent}%"
-    AiStatus.Loading, AiStatus.Checking -> "đang kiểm tra"
+    AiStatus.Loading, AiStatus.Checking, AiStatus.Verifying -> "đang kiểm tra"
     is AiStatus.Failed -> "lỗi"
     AiStatus.NeedDownload -> "chưa tải"
 }
@@ -229,7 +231,7 @@ fun SettingsScreen(back: () -> Unit, go: (String) -> Unit, extras: SettingsExtra
                         RowDivider()
                         SettingsRow(Icons.Filled.Speed, "Tốc độ đọc", rateSummary(p.speechRate)) { open(SettingsSheet.RATE) }
                         RowDivider()
-                        SettingsRow(Icons.Filled.Mic, "Ngưỡng ngập ngừng", "${p.hesitationSec} giây") { open(SettingsSheet.HESITATION) }
+                        SettingsRow(Icons.Filled.Mic, "Thời gian chờ gợi ý", "${p.hesitationSec} giây") { open(SettingsSheet.HESITATION) }
                         extras.voiceRows(this, host)
                     }
                 }
@@ -264,7 +266,7 @@ fun SettingsScreen(back: () -> Unit, go: (String) -> Unit, extras: SettingsExtra
                         RowDivider()
                         SettingsRow(Icons.Filled.Info, "Giới hạn cần biết", "App chấm được gì, chưa chấm được gì") { open(SettingsSheet.LIMITS) }
                         RowDivider()
-                        SettingsRow(Icons.Filled.NewReleases, "Phiên bản", app.platform.versionName, chevron = false, onClick = null)
+                        SettingsRow(Icons.Filled.Info, "Phiên bản", app.platform.versionName, chevron = false, onClick = null)
                     }
                 }
             }
@@ -309,13 +311,13 @@ fun SettingsScreen(back: () -> Unit, go: (String) -> Unit, extras: SettingsExtra
         SettingsSheet.RATE -> SettingsSheetFrame("Tốc độ đọc", ::closeSheet) {
             var v by remember { mutableFloatStateOf(p.speechRate) }
             Text("Tốc độ đọc: ${rateSummary(v)}", style = MaterialTheme.typography.titleMedium)
-            Slider(v, { v = (it * 20).toInt() / 20f }, valueRange = 0.5f..1.3f, onValueChangeFinished = { upd { it.copy(speechRate = v) } })
+            Slider(v, { v = (it * 20).toInt() / 20f }, valueRange = SPEECH_RATE_MIN..SPEECH_RATE_MAX, onValueChangeFinished = { upd { it.copy(speechRate = v) } })
             TextButton(onClick = { app.tts.speak("Hello! Let's practise English together today.") }) { Text("Nghe thử") }
         }
-        SettingsSheet.HESITATION -> SettingsSheetFrame("Ngưỡng ngập ngừng", ::closeSheet) {
+        SettingsSheet.HESITATION -> SettingsSheetFrame("Thời gian chờ gợi ý", ::closeSheet) {
             var v by remember { mutableFloatStateOf(p.hesitationSec.toFloat()) }
             SheetHelp("Khi đang nói mà im lâu hơn số giây này, app tính là ngập ngừng.")
-            Text("Ngưỡng ngập ngừng khi nói: ${v.toInt()}s", style = MaterialTheme.typography.titleMedium)
+            Text("Thời gian chờ gợi ý khi nói: ${v.toInt()}s", style = MaterialTheme.typography.titleMedium)
             Slider(v, { v = it }, valueRange = 2f..10f, steps = 7, onValueChangeFinished = { upd { it.copy(hesitationSec = v.toInt()) } })
         }
         SettingsSheet.THEME -> SettingsSheetFrame("Chủ đề", ::closeSheet) {
@@ -514,8 +516,8 @@ fun VoicePicker(accent: String, selected: String, onPick: (String) -> Unit) {
     LaunchedEffect(country) { kotlinx.coroutines.delay(800); voices = app.tts.voicesFor(country) }
     Text("Chọn giọng ${if (country == "US") "Mỹ" else "Anh"} (bấm để nghe thử):", style = MaterialTheme.typography.bodyMedium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected.isBlank() || voices.none { it.name == selected }, { onPick(""); app.tts.speak(sample) }, label = { Text("Mặc định") })
-        voices.forEach { v -> FilterChip(selected == v.name, { onPick(v.name); app.tts.preview(v.name, sample) }, label = { Text(v.label) }) }
+        FilterChip(selected.isBlank() || voices.none { it.name == selected }, { onPick(""); app.tts.speak(sample) }, label = { Text("Mặc định") }, colors = appFilterChipColors())
+        voices.forEach { v -> FilterChip(selected == v.name, { onPick(v.name); app.tts.preview(v.name, sample) }, label = { Text(v.label) }, colors = appFilterChipColors()) }
     }
     val androidVoices = app.platform.features.voiceSettings
     if (voices.none { it.label.startsWith("Nam") }) Text(

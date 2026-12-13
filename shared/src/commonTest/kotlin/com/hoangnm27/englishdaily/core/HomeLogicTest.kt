@@ -6,6 +6,7 @@ import com.hoangnm27.englishdaily.data.Pillar
 import com.hoangnm27.englishdaily.data.PlanTask
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.data.ProgressRepository
+import com.hoangnm27.englishdaily.data.isWeakScore
 import com.hoangnm27.englishdaily.data.Stats
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -122,5 +123,30 @@ class HomeLogicTest {
         assertEquals("70", u.streakText)
         assertEquals(12, u.xpToday)
         assertEquals("400+", ui(stats = stats.copy(streak = 400))!!.streakText)
+    }
+
+    @Test fun weakScoreBoundaryIsFifty() {
+        assertTrue(isWeakScore(12))
+        assertTrue(isWeakScore(49))
+        assertFalse(isWeakScore(50))
+        assertFalse(isWeakScore(100))
+        assertFalse(isWeakScore(null))
+    }
+
+    @Test fun aWeakFinishedTaskStaysDoneInThePlanProgress() {
+        val weak = PlanTask("grammar", Pillar.GRAMMAR, "t", "s", "grammar/g01", 6, true, weak = true)
+        val u = ui(plan = listOf(weak, PlanTask("vocab", Pillar.VOCAB, "v", "s", "vocab/session", 6, false)))!!
+        assertEquals(1, u.doneCount, "a weak lesson still counts as done")
+        assertTrue(u.tasks.first().weak)
+        assertEquals("vocab", u.next?.id)
+    }
+
+    @Test fun theDayCountAndTheBarSegmentsComeFromThePlanTasksOnly() {
+        // No tests yet, so the placement prompt row shows on Home; it is not a plan task, so it is not in x or N.
+        val tasks = listOf(task("pron", true), task("grammar", false), task("vocab", true), task("check", false))
+        val u = ui(plan = tasks, tests = emptyList())!!
+        assertEquals(TestPrompt.Placement, u.testPrompt)
+        assertEquals(4, u.tasks.size, "N and the number of segments")
+        assertEquals(2, u.doneCount, "x")
     }
 }

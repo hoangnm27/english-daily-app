@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -92,25 +93,30 @@ fun KidGamesScreen(back: () -> Unit, go: (String) -> Unit) {
     }
     Column(Modifier.fillMaxSize()) {
         KidBar("Trò chơi", back)
+        // The tiles take the height the screen has left (like the home grid), so there is no empty band under them.
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val square = (maxWidth - 32.dp - 14.dp) / 2
+        val tileHeight = kidTileHeight(maxHeight, (games.size + 1) / 2, 0.dp, square)
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            itemsIndexed(games) { _, g ->
+            itemsIndexed(games, key = { _, g -> g.route }) { _, g ->
                 Column(
-                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(g.color.copy(alpha = 0.22f))
+                    Modifier.heightIn(min = tileHeight).clip(RoundedCornerShape(28.dp)).background(g.color.copy(alpha = 0.22f))
                         .kidClick("Mở trò ${g.title}") { go(g.route) }
                         .semantics { contentDescription = "${g.title}. ${g.sub}" }.padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     Text(Emoji.of(g.icon), fontSize = 52.sp)
                     Text(g.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-                    Text(g.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                    Text(g.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, minLines = 2)
                 }
             }
+        }
         }
     }
 }
@@ -149,14 +155,14 @@ fun KidMemoryGame(back: () -> Unit) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar("Lật thẻ", back)
         Text(if (done) "Bé tìm hết rồi! ($moves lượt)" else "Tìm ${pairs - found.size} cặp nữa", style = MaterialTheme.typography.titleLarge)
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(cols),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.weight(1f),
-        ) {
-            itemsIndexed(cards, key = { _, c -> "$round:${c.id}" }) { _, c ->
+        // The cards share the height the screen leaves, so all of them show at once: no scrolling to find the last row.
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+            val grid = memoryGrid(cards.size, maxWidth, maxHeight, minColumns = cols)
+            val face = (grid.cardWidth.value * 0.4f).coerceIn(20f, 64f).sp
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                cards.chunked(grid.columns).forEach { rowCards ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        rowCards.forEach { c -> key("$round:${c.id}") {
                 val faceUp = c.id in open || c.word.emoji in found
                 val matched = c.word.emoji in found
                 // The card turns about its vertical axis in 300 ms; the face that shows switches when it is edge-on (90 degrees).
@@ -164,7 +170,7 @@ fun KidMemoryGame(back: () -> Unit) {
                 val angle by animateFloatAsState(if (faceUp) 180f else 0f, if (reduce) snap() else tween(300), label = "flip")
                 val front = angle > 90f
                 Box(
-                    Modifier.aspectRatio(0.85f).graphicsLayer { rotationY = angle; cameraDistance = 12f * density }
+                    Modifier.size(grid.cardWidth, grid.cardHeight).graphicsLayer { rotationY = angle; cameraDistance = 12f * density }
                         .clip(RoundedCornerShape(20.dp))
                         .background(if (!front) KidGrape else if (matched) Good.copy(alpha = 0.25f) else KidSun.copy(alpha = 0.25f))
                         .border(2.dp, if (front) KidSun else KidGrape, RoundedCornerShape(20.dp))
@@ -190,9 +196,12 @@ fun KidMemoryGame(back: () -> Unit) {
                 ) {
                     // The front is drawn turned back by 180 degrees, so the picture and the word are not mirrored.
                     when {
-                        !front -> Text("?", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        c.showWord -> Text(c.word.en, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.graphicsLayer { rotationY = 180f }.padding(6.dp))
-                        else -> Text(Emoji.of(c.word.emoji), fontSize = 56.sp, modifier = Modifier.graphicsLayer { rotationY = 180f })
+                        !front -> Text("?", fontSize = face, fontWeight = FontWeight.Bold, color = Color.White)
+                        c.showWord -> Text(c.word.en, fontSize = memoryWordSize(c.word.en, grid.cardWidth.value, face.value).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.graphicsLayer { rotationY = 180f }.padding(6.dp))
+                        else -> Text(Emoji.of(c.word.emoji), fontSize = face, modifier = Modifier.graphicsLayer { rotationY = 180f })
+                    }
+                }
+                        } }
                     }
                 }
             }
@@ -239,12 +248,11 @@ fun KidBubbleGame(back: () -> Unit) {
         KidBar("Bắt bong bóng", back)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${Emoji.of("2B50")} $score / 5   ", style = MaterialTheme.typography.titleLarge)
-            HearButton(target.en, size = 64)
+            HearButton(target.en, size = 64, isAnswer = true)
         }
         Text("Chạm vào bong bóng có tranh bé vừa nghe", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(8.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(8.dp).clip(RoundedCornerShape(24.dp)).background(KidSky.copy(alpha = 0.10f))) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(8.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
             val size = 110.dp
-            val laneW = maxWidth / n
             bubbles.forEachIndexed { i, w ->
                 // Each bubble has its own lane, speed and starting height, and always stays inside the box:
                 // f goes from 1 (bottom) to 0 (top), then the bubble fades out and comes back at the bottom.
@@ -253,7 +261,7 @@ fun KidBubbleGame(back: () -> Unit) {
                 val fade = minOf(1f, f * 8f, (1f - f) * 8f).coerceAtLeast(0.3f)
                 val isPopped = popped == w.emoji
                 Box(
-                    Modifier.offset(x = laneW * i + (laneW - size) / 2, y = (maxHeight - size) * f)
+                    Modifier.offset(x = bubbleX(maxWidth, n, i, size), y = (maxHeight - size) * f)
                         .size(size).graphicsLayer { alpha = fade }.clip(CircleShape)
                         .background(if (wrong == w.emoji) KidCoral.copy(alpha = 0.5f) else colors[i % colors.size].copy(alpha = if (isPopped) 0f else 0.35f))
                         .border(3.dp, colors[i % colors.size].copy(alpha = if (isPopped) 0f else 0.8f), CircleShape)
@@ -315,7 +323,7 @@ fun KidSpellGame(back: () -> Unit) {
         KidBar("Ghép chữ", back)
         Text("${Emoji.of("2B50")} $score / 5", style = MaterialTheme.typography.titleLarge)
         Text(Emoji.of(word.emoji), fontSize = 96.sp, modifier = Modifier.padding(top = 8.dp))
-        HearButton(word.en, size = 64)
+        HearButton(word.en, size = 64, isAnswer = true)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             target.forEachIndexed { i, ch ->

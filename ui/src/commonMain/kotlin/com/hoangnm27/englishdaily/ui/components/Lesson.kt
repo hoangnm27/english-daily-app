@@ -42,6 +42,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.ScrollState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -128,6 +134,9 @@ fun rememberExitGuard(dirty: Boolean, onExit: () -> Unit, text: String = DEFAULT
     return { if (dirty) ask = true else onExit() }
 }
 
+/** The lesson bar's fill: 0..1, but never under 3% so the first question shows a sliver of progress. */
+internal fun lessonProgressShown(progress: Float): Float = progress.coerceIn(0.03f, 1f)
+
 /**
  * Frame of a lesson. [progress] is 0..1 (null hides the bar), [progressLabel] reads like "3 / 8".
  * [bottomBar] holds [LessonActions] or a [FeedbackPanel].
@@ -164,20 +173,48 @@ fun LessonScaffold(
                         )
                     },
                 )
+                // The track is outlineVariant (the default is nearly the paper colour), and question 1 already shows a sliver of fill.
                 if (progress != null) LinearProgressIndicator(
-                    progress = { progress.coerceIn(0f, 1f) },
+                    progress = { lessonProgressShown(progress) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(6.dp).clip(RoundedCornerShape(6.dp)),
+                    trackColor = MaterialTheme.colorScheme.outlineVariant,
                     drawStopIndicator = {},
                 )
             }
         },
         bottomBar = bottomBar,
     ) { pad ->
+        val scroll = rememberScrollState()
+        if (compactHeight(screenHeightDp())) KeepAnswerVisible(pad.calculateBottomPadding(), scroll)
         Column(
-            Modifier.fillMaxSize().padding(pad).centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(pad).centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).verticalScroll(scroll).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
+    }
+}
+
+/** A phone held sideways: so little height that the feedback panel and the question compete for it. */
+internal fun compactHeight(heightDp: Int): Boolean = heightDp < COMPACT_HEIGHT_DP
+
+internal const val COMPACT_HEIGHT_DP = 480
+
+/**
+ * On a short screen the feedback panel takes a big share of the height, and the content above it is scrolled by the
+ * same amount, so the option the learner just chose stays on screen: when the bottom bar grows by some height the
+ * content scrolls down by that height (what sat at the bottom stays at the bottom); when it shrinks the next
+ * question starts at the top. Portrait never calls this.
+ */
+@Composable
+private fun KeepAnswerVisible(bottom: Dp, scroll: ScrollState) {
+    val density = LocalDensity.current
+    var previous by remember { mutableStateOf(bottom) }
+    LaunchedEffect(bottom) {
+        val grew = bottom - previous
+        previous = bottom
+        if (grew == 0.dp) return@LaunchedEffect
+        withFrameNanos { } // wait for the layout with the new height, or the scroll range is the old one
+        if (grew > 0.dp) scroll.animateScrollBy(with(density) { grew.toPx() }) else scroll.scrollTo(0)
     }
 }
 
@@ -238,12 +275,15 @@ fun FeedbackPanel(
         if (correct != null) haptic.performHapticFeedback(if (correct) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
     }
     val shown = remember { MutableTransitionState(false).apply { targetState = true } }
-    val maxDetail = (screenHeightDp() * 0.40f).dp
+    val compact = compactHeight(screenHeightDp())
+    // Sideways the panel is a row (text left, buttons right) and its text scrolls inside a smaller share of the height,
+    // so the question and the chosen option keep room above it.
+    val maxDetail = (screenHeightDp() * if (compact) 0.30f else 0.40f).dp
     AnimatedVisibility(shown, enter = slideInVertically { it } + fadeIn()) {
         Surface(color = bg, contentColor = fg, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
-            Column(Modifier.centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 16.dp)) {
+            val message: @Composable (Modifier) -> Unit = { mod ->
                 Column(
-                    Modifier.fillMaxWidth().heightIn(max = maxDetail).verticalScroll(rememberScrollState())
+                    mod.heightIn(max = maxDetail).verticalScroll(rememberScrollState())
                         .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -256,11 +296,27 @@ fun FeedbackPanel(
                     }
                     Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = detail)
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            }
+            val buttons: @Composable (Modifier) -> Unit = { mod ->
+                Row(mod, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (secondaryText != null) OutlinedButton(colors = appOutlinedColors(), 
                         onClick = onSecondary, modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     ) { Text(secondaryText, color = fg) }
                     Button(onClick = onAction, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text(actionText) }
+                }
+            }
+            if (compact) {
+                Row(
+                    Modifier.centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    message(Modifier.weight(1f))
+                    buttons(Modifier.width(if (secondaryText != null) 340.dp else 200.dp))
+                }
+            } else {
+                Column(Modifier.centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 16.dp)) {
+                    message(Modifier.fillMaxWidth())
+                    buttons(Modifier.fillMaxWidth().padding(top = 12.dp))
                 }
             }
         }

@@ -5,6 +5,7 @@ import kotlinx.coroutines.launch
 import com.hoangnm27.englishdaily.ai.Tutor
 import com.hoangnm27.englishdaily.core.AudioPlayer
 import com.hoangnm27.englishdaily.core.CrashLog
+import com.hoangnm27.englishdaily.core.shouldReleaseModels
 import com.hoangnm27.englishdaily.core.Tts
 import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.data.BackupRepository
@@ -24,13 +25,22 @@ import com.hoangnm27.englishdaily.ui.platform.AppServices
 /** Services shared by every profile: voices, models, course content, the profile list. */
 class Shared(app: EnglishDailyApp) {
     val content = ContentRepository { path -> app.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() } }
+    val device = DevicePrefs(PrefsStores.get(app, DevicePrefs.FILE))
     val tts = Tts(app)
     val audio = AudioPlayer(app)
-    val tutor = Tutor(app)
-    val pron = PhonemeEngine(app)
+    val tutor = Tutor(app, device)
+    val pron = PhonemeEngine(app, device)
     val profiles = ProfileStore(File(app.filesDir, "profiles.json").toOkioPath())
     val platform = AndroidPlatform(app)
-    val device = DevicePrefs(PrefsStores.get(app, DevicePrefs.FILE))
+
+    /**
+     * Start-up check for models downloaded before 3.22.0 (no marker yet): hashes each correctly sized file once,
+     * writes its marker, or deletes a file that does not match. Run on Dispatchers.IO; never loads a model.
+     */
+    suspend fun migrateModels() {
+        runCatching { pron.migrateLegacy() }
+        runCatching { tutor.migrateLegacy() }
+    }
 }
 
 /**
@@ -74,9 +84,24 @@ class EnglishDailyApp : Application() {
         CrashLog.install(this, BuildConfig.VERSION_NAME)
         shared = Shared(this)
         container = AppContainer(this, shared, shared.profiles.state.value.active)
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { shared.migrateModels() }
         // Parse the course JSON off the main thread at start-up, so the first screens open without a stall.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
             with(container.content) { grammar; vocab; listening; shadowing; speaking; ipa; sources; global; phrasebank; placement; accents; personas; kids }
+        }
+    }
+
+    /**
+     * When the system asks for memory and the app is no longer in front, the two AI models are closed. The next use loads
+     * them again (the Tutor is also reached through Speaking and Email, so a per-screen timer would miss uses). Launched
+     * in the app scope: a running completion holds the model lock for seconds and the main thread must not wait for it.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (!shouldReleaseModels(level) || !::shared.isInitialized) return
+        appScope.launch {
+            runCatching { shared.tutor.release() }
+            runCatching { shared.pron.release() }
         }
     }
 
