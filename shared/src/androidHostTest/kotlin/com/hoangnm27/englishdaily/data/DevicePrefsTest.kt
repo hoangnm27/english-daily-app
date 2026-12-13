@@ -3,6 +3,8 @@ package com.hoangnm27.englishdaily.data
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -83,7 +85,8 @@ class DevicePrefsTest {
                 repeat(5) { d.gateMiss(now) }
                 assertEquals(30, d.gateState(now).lockLeftSec(now))
             }
-            first.cancel()
+            // The file is released only when the first scope has finished; a plain cancel() races the second open.
+            runBlocking { first.coroutineContext[Job]!!.cancelAndJoin() }
             // A new process: a new DataStore over the same file still sees the lock.
             val second = CoroutineScope(SupervisorJob() + Dispatchers.IO)
             runBlocking {
@@ -94,7 +97,7 @@ class DevicePrefsTest {
                 d.gateOk()
                 assertEquals(GateState(), d.gateState(now))
             }
-            second.cancel()
+            runBlocking { second.coroutineContext[Job]!!.cancelAndJoin() }
         } finally {
             dir.deleteRecursively()
         }
