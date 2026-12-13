@@ -41,6 +41,10 @@ targets:
         # Phase 0: the hidden AI check screen. Removed with the release (plan H1).
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) AI_CHECK"
         FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../ui/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+    dependencies:
+      # Weak, so the app still starts on iOS 17-25 where the framework does not exist (the AI check reports it).
+      - sdk: FoundationModels.framework
+        weak: true
     preBuildScripts:
       - name: Compile Kotlin framework
         basedOnDependencyAnalysis: false
