@@ -118,15 +118,17 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
                 }
             }
             val src = (status as AiStatus.Ready).source
-            Text(
+            // Keyboard open on a wide window: the caption and the topic chips give their height to the conversation.
+            val compact = rememberCompactChat()
+            if (!compact) Text(
                 when (src) {
                     AiSource.GEMINI_NANO -> "Gemini Nano trên máy"
                     AiSource.SYSTEM_MODEL -> "Apple Intelligence chạy trên máy"
                     else -> "Qwen2.5 1.5B chạy offline trên máy"
                 },
-                style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp),
             )
-            if (persona == null) LazyRow(Modifier.padding(vertical = 6.dp), contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (persona == null && !compact) LazyRow(Modifier.padding(vertical = 6.dp), contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(tutorTopics) { t -> FilterChip(topic == t, { topic = t; state.clear() }, label = { Text(t) }) }
             }
             val firstMessage = state.msgs.isEmpty()

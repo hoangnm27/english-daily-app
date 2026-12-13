@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,6 +39,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ai.ChatMsg
 import com.hoangnm27.englishdaily.ui.components.InfoCard
@@ -126,6 +130,24 @@ class TutorChatState(
     }
 }
 
+/**
+ * The list index the conversation scrolls to after a message or a reply: the latest learner message, so that it (with its
+ * correction) and the reply under it are what the learner sees, even when the list is only one bubble high (a tablet held
+ * sideways with the keyboard open). When the learner message and the reply fit, the list simply ends at the reply, as before.
+ */
+fun chatScrollTarget(msgs: List<ChatMsg>): Int = msgs.indexOfLast { it.fromUser }.coerceAtLeast(0)
+
+/** True when the chat should give its height to the conversation: the keyboard is open on a window that is wider than tall. */
+fun compactChat(imeVisible: Boolean, windowWidthPx: Int, windowHeightPx: Int): Boolean = imeVisible && windowWidthPx > windowHeightPx
+
+/** Whether the keyboard is open now (the IME inset is above zero) and whether the chat should use its compact layout. */
+@Composable
+fun rememberCompactChat(): Boolean {
+    val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val size = LocalWindowInfo.current.containerSize
+    return compactChat(imeVisible, size.width, size.height)
+}
+
 /** The text shown while the learner waits for the first words of an answer. */
 const val TUTOR_TYPING_TEXT = "AI đang trả lời..."
 
@@ -145,9 +167,10 @@ fun TutorChatContent(
     inputExtras: @Composable RowScope.() -> Unit = {},
 ) {
     val listState = rememberLazyListState()
-    LaunchedEffect(state.msgs.size, state.thinking, state.failed) {
+    val compact = rememberCompactChat()
+    LaunchedEffect(state.msgs.size, state.thinking, state.failed, compact) {
         val n = listState.layoutInfo.totalItemsCount
-        if (n > 0) listState.animateScrollToItem(n - 1)
+        if (n > 0) listState.animateScrollToItem(chatScrollTarget(state.msgs.toList()).coerceAtMost(n - 1))
     }
     Column(modifier) {
         LazyColumn(
