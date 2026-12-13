@@ -13,6 +13,8 @@ import com.hoangnm27.englishdaily.ui.platform.Platform
 import com.hoangnm27.englishdaily.ui.platform.Recorder
 import com.hoangnm27.englishdaily.ui.platform.SpeechListener
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import platform.Foundation.NSBundle
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -20,6 +22,8 @@ import platform.Foundation.NSString
 import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.stringWithContentsOfFile
+import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
+import platform.UIKit.UIAccessibilityReduceMotionStatusDidChangeNotification
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
@@ -32,6 +36,14 @@ class IosPlatform(private val root: IosRootState) : Platform {
         tutor = false, pronLab = false, kids = false, widget = false, reminders = false, backupFiles = false,
         speech = true, offlineModelDownload = false, voiceSettings = false,
     )
+    // Reduce Motion: read once, then kept current by the system's notification. The platform lives as long as the app.
+    private val reduce = MutableStateFlow(UIAccessibilityIsReduceMotionEnabled())
+    override val reduceMotion: StateFlow<Boolean> get() = reduce
+    init {
+        NSNotificationCenter.defaultCenter.addObserverForName(
+            UIAccessibilityReduceMotionStatusDidChangeNotification, null, NSOperationQueue.mainQueue,
+        ) { _ -> reduce.value = UIAccessibilityIsReduceMotionEnabled() }
+    }
     override val versionName: String =
         NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "?"
     @OptIn(kotlin.experimental.ExperimentalNativeApi::class)

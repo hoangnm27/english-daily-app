@@ -2,6 +2,25 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.18.0] - 2026-12-12
+
+Lists show your progress, screens move with transitions, and predictive back works on Android 14 and 15.
+
+### Added
+- "Cách học" cards: open on the first visit, a one-line row afterwards. The choice is not part of a backup.
+- List rows show done or not started, with a score badge for each kind that has a score and an "N / M đã xong" header. Each row reads its Vietnamese title, level, unit and count to a screen reader.
+- The IPA list is a grid of tiles (4 columns on a phone, 6 from 600 dp wide) with a "Hôm nay" mark on the next sounds, a done check and an "N / 44" header.
+- Screen transitions: a short fade between tabs, a slide for opening and going back, and a fade into the next lesson. With Reduce motion on (Android's animation scale, iOS Reduce Motion) they become a plain fade.
+- Android 14 and 15: the predictive back gesture, as Android 16 already did for this app.
+
+### Changed
+- The bottom bar and the navigation rail fade in and out over a full-size screen, so no screen changes size when they appear or go. Tab screens reserve the bar's measured height and the rail's measured width.
+
+### Fixed
+- Font size 200%: the bar no longer covers the last card, bar and rail labels stay on one line, Luyện tập uses one column on a phone above 150% with titles on two lines, and the IPA grid drops to 3 columns.
+- Lists draw no header or marks until their data has loaded. The "Cách học" card does not collapse while you read, and the next-lesson fade survives a rotation.
+- Internal: a source check for predictive back, and an iOS layout test for the tab inset.
+
 ## [3.17.0] - 2026-12-12
 
 The Tiến bộ tab reads at a glance, and loading screens say so instead of staying blank.

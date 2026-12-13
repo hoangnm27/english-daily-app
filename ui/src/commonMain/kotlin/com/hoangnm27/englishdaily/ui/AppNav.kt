@@ -1,21 +1,37 @@
 package com.hoangnm27.englishdaily.ui
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.navigation.NavBackStackEntry
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.hoangnm27.englishdaily.ui.platform.Features
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.InsertChart
@@ -24,10 +40,10 @@ import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -125,53 +141,86 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
     val features = com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.features
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
+    // The bar's height and the rail's width as laid out, in px (0 = not measured yet). They grow with the font scale, so
+    // tab roots reserve what the bar really covers; the 80 dp constants only stand in for the first frames.
+    var barHeightPx by remember { mutableIntStateOf(0) }
+    var railWidthPx by remember { mutableIntStateOf(0) }
+    val motion = rememberSaveable(saver = NavMotion.Saver) { NavMotion() }
+    val reduce by com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.reduceMotion.collectAsState()
     val showBar = tabs.any { it.route == route }
-    // One Scaffold and one NavHost in a fixed place for every width: a rotation or a Split View resize only adds
-    // or removes the bar and the rail, so the screen on top keeps its state (v3.15.0 plan, R1-1).
-    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        val cls = widthClass(maxWidth)
-        val rail = navKind(cls) == NavKind.Rail
-        CompositionLocalProvider(
-            LocalWidthClass provides cls,
-            LocalTabNavigator provides { r: String -> nav.navigateTab(r) },
-            com.hoangnm27.englishdaily.ui.components.LocalOpenSpeechSettings provides { nav.navigate("settings") },
-        ) {
-            Scaffold(
-                bottomBar = {
-                    if (!rail && showBar) NavigationBar {
+    // One NavHost in a fixed place for every width, filling the window at all times: a rotation or a Split View resize
+    // only adds or removes the bar and the rail, so the screen on top keeps its state (v3.15.0 plan, R1-1). The bar and
+    // the rail are drawn over it and fade in and out, so no screen changes size when they come or go (v3.18.0 plan).
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val cls = widthClass(maxWidth)
+            val rail = navKind(cls) == NavKind.Rail
+            val layoutDirection = LocalLayoutDirection.current
+            val bottomInset = WindowInsets.systemBars.only(WindowInsetsSides.Bottom).asPaddingValues().calculateBottomPadding()
+            val startInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start).asPaddingValues()
+            val startInset = if (layoutDirection == LayoutDirection.Ltr) startInsets.calculateLeftPadding(layoutDirection)
+            else startInsets.calculateRightPadding(layoutDirection)
+            val density = LocalDensity.current
+            val measuredBar = if (barHeightPx > 0) with(density) { barHeightPx.toDp() } else null
+            val measuredRail = if (railWidthPx > 0) with(density) { railWidthPx.toDp() } else null
+            CompositionLocalProvider(
+                LocalWidthClass provides cls,
+                LocalBarInset provides barInsetFor(navKind(cls), bottomInset, startInset, measuredBar, measuredRail),
+                LocalTabNavigator provides { r: String -> nav.navigateTab(r) },
+                com.hoangnm27.englishdaily.ui.components.LocalOpenSpeechSettings provides { nav.navigate("settings") },
+            ) {
+                NavHost(
+                    nav, startDestination = if (startOnboarding) "onboarding" else "home",
+                    modifier = Modifier.fillMaxSize(),
+                    // One rule for all four, so the enter and the exit of a change agree (v3.18.0 plan).
+                    enterTransition = { enterFor(kindOf(motion, pop = false, reduce)) },
+                    exitTransition = { exitFor(kindOf(motion, pop = false, reduce)) },
+                    popEnterTransition = { enterFor(kindOf(motion, pop = true, reduce)) },
+                    popExitTransition = { exitFor(kindOf(motion, pop = true, reduce)) },
+                ) {
+                    graph(nav, motion, settingsExtras, features)
+                    extraRoutes({ r: String -> nav.navigate(r) }, { nav.popBackStack() })
+                }
+                // Out fast when a transition starts, in after it has mostly run, so the bar never sits over an
+                // incoming lesson's docked action bar.
+                AnimatedVisibility(
+                    visible = !rail && showBar,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    enter = fadeIn(tween(BAR_FADE_IN_MS, delayMillis = BAR_FADE_IN_DELAY_MS)),
+                    exit = fadeOut(tween(BAR_FADE_OUT_MS)),
+                ) {
+                    NavigationBar(Modifier.onSizeChanged { barHeightPx = it.height }) {
                         tabs.forEach { t ->
                             NavigationBarItem(
                                 selected = route == t.route,
                                 onClick = { nav.navigateTab(t.route) },
                                 // The label already names the tab; a description too made TalkBack read it twice.
                                 icon = { Icon(t.icon, null) },
-                                label = { Text(t.label) },
+                                label = { BarLabel(t.label) },
                             )
                         }
                     }
-                },
-            ) { pad ->
-                Row(Modifier.fillMaxSize()) {
-                    if (rail && showBar) NavigationRail(windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)) {
+                }
+                AnimatedVisibility(
+                    visible = rail && showBar,
+                    modifier = Modifier.align(Alignment.CenterStart),
+                    enter = fadeIn(tween(BAR_FADE_IN_MS, delayMillis = BAR_FADE_IN_DELAY_MS)),
+                    exit = fadeOut(tween(BAR_FADE_OUT_MS)),
+                ) {
+                    NavigationRail(
+                        modifier = Modifier.fillMaxHeight().onSizeChanged { railWidthPx = it.width },
+                        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical),
+                    ) {
                         Spacer(Modifier.weight(1f))
                         tabs.forEach { t ->
                             NavigationRailItem(
                                 selected = route == t.route,
                                 onClick = { nav.navigateTab(t.route) },
                                 icon = { Icon(t.icon, null) },
-                                label = { Text(t.label) },
+                                label = { BarLabel(t.label) },
                             )
                         }
                         Spacer(Modifier.weight(1f))
-                    }
-                    NavHost(
-                        nav, startDestination = if (startOnboarding) "onboarding" else "home",
-                        modifier = Modifier.weight(1f)
-                            .padding(bottom = if (!rail && showBar) pad.calculateBottomPadding() else 0.dp)
-                            .then(if (rail && showBar) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)) else Modifier),
-                    ) {
-                        graph(nav, settingsExtras, features)
-                        extraRoutes({ r: String -> nav.navigate(r) }, { nav.popBackStack() })
                     }
                 }
             }
@@ -179,11 +228,32 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
     }
 }
 
-private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController, settingsExtras: SettingsExtras, features: Features) {
+/** A tab label on one line: it never wraps, and it grows with the system font only up to [BAR_LABEL_MAX_FONT_SCALE]. */
+@Composable
+private fun BarLabel(text: String) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density, barLabelFontScale(d.fontScale))) {
+        Text(text, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The bar and the rail fade out in 100 ms when a transition starts and in over 150 ms after a 150 ms delay. */
+const val BAR_FADE_OUT_MS = 100
+const val BAR_FADE_IN_MS = 150
+const val BAR_FADE_IN_DELAY_MS = 150
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.kindOf(motion: NavMotion, pop: Boolean, reduce: Boolean): TransitionKind =
+    transitionKind(
+        initialState.destination.route, targetState.destination.route, pop,
+        isNextLesson(initialState.id, targetState.id, motion.nextLessonEntryId), reduce,
+    )
+
+private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController, motion: NavMotion, settingsExtras: SettingsExtras, features: Features) {
     val back: () -> Unit = { nav.popBackStack() }
     val go: (String) -> Unit = { nav.navigate(routeFor(it, features)) }
     // From a lesson's completion screen to the next lesson of the plan: Home stays under it, so Back returns Home.
-    val goNext: (String) -> Unit = { nav.navigate(routeFor(it, features)) { popUpTo("home") } }
+    // The entry it creates is remembered, so the change into it (and back out of it) is a fade, not a slide.
+    val goNext: (String) -> Unit = { nav.navigate(routeFor(it, features)) { popUpTo("home") }; motion.nextLessonEntryId = nav.currentBackStackEntry?.id }
 
     composable("onboarding") {
         OnboardingScreen(onDone = { nav.navigate("test/placement") { popUpTo("onboarding") { inclusive = true } } })

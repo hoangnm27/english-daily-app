@@ -1,5 +1,12 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.rememberHowTo
+import com.hoangnm27.englishdaily.ui.components.HowToCard
+import com.hoangnm27.englishdaily.ui.components.ListKind
+import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
+import com.hoangnm27.englishdaily.ui.components.StateRow
+import com.hoangnm27.englishdaily.ui.components.doneCount
+import com.hoangnm27.englishdaily.ui.components.rowState
 import com.hoangnm27.englishdaily.ui.components.TappableSentence
 import com.hoangnm27.englishdaily.ui.components.LessonScaffold
 import com.hoangnm27.englishdaily.ui.components.LessonActions
@@ -85,9 +92,11 @@ fun Speaker.speakLine(line: String, slow: Boolean = false) = speak(stripSpeaker(
 fun ListeningListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     var lvl by rememberLevelFilter()
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val best = done.associate { it.id to it.bestScore }
+    val howTo = rememberHowTo("listen")
+    val done by app.progress.lessons.collectAsState(initial = null)
+    val best = done?.associate { it.id to it.bestScore }
     val tv = trackView(app.content.listening) { it.tracks }
+    val shown = tv.items.filter { lvl == null || it.level == lvl }
     Screen("Nghe chép chính tả", back) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
@@ -95,8 +104,7 @@ fun ListeningListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                InfoCard {
-                    Text("5 bước nghe chép chính tả", style = MaterialTheme.typography.titleMedium)
+                HowToCard(howTo, "5 bước nghe chép chính tả") {
                     Text(
                         "B1: Đọc hiểu script (dùng từ điển được)\nB2: Nghe đi nghe lại tới khi hiểu toàn bài\n" +
                             "B3: Chép từng câu, không nhìn script - chỗ nào không chép được thì bỏ trống\n" +
@@ -107,16 +115,15 @@ fun ListeningListScreen(back: () -> Unit, go: (String) -> Unit) {
             }
             tv.chips?.let { item { it() } }
             item { LevelChips(lvl, { lvl = it }, tv.items.groupingBy { it.level }.eachCount()) }
-            items(tv.items.filter { lvl == null || it.level == lvl }, key = { it.id }) { u ->
-                InfoCard(onClick = { go("listen/${u.id}") }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Pill(u.level, MaterialTheme.colorScheme.primary)
-                            Text(u.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
-                            Text(u.titleVi, style = MaterialTheme.typography.bodySmall)
-                        }
-                        best[u.id]?.let { Text("$it%", color = scoreColor(it), fontWeight = FontWeight.Bold) }
-                    }
+            best?.let { b -> item { ListProgressHeader(doneCount(shown.map { it.id }, b), shown.size) } }
+            items(shown, key = { it.id }) { u ->
+                StateRow(
+                    u.title, best?.let { rowState(ListKind.Listening, u.id, it) }, onClick = { go("listen/${u.id}") },
+                    details = listOf(u.titleVi, u.level),
+                ) {
+                    Pill(u.level, MaterialTheme.colorScheme.primary)
+                    Text(u.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+                    Text(u.titleVi, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

@@ -75,6 +75,9 @@ interface AiPort {
 /** The default of [SpeechListener.missHint]: one shared flow, never true. */
 val NoMissHint: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
 
+/** The default of [Platform.reduceMotion]: one shared flow, never true. */
+val NoReduceMotion: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
+
 /** Speech recognition for one screen. */
 interface SpeechListener {
     val state: StateFlow<ListenState>
@@ -123,6 +126,11 @@ interface Platform {
     val features: Features
     val versionName: String
     val isDebug: Boolean
+    /**
+     * True while the system asks for less motion; screen changes then only cross-fade. Android keeps the default: Compose
+     * already scales animations by the system animator duration scale. iOS follows Reduce Motion.
+     */
+    val reduceMotion: StateFlow<Boolean> get() = NoReduceMotion
     fun listener(): SpeechListener
     fun recorder(): Recorder
     fun hasMic(): Boolean

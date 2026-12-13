@@ -1,5 +1,12 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import com.hoangnm27.englishdaily.ui.components.rememberHowTo
+import com.hoangnm27.englishdaily.ui.components.HowToCard
+import com.hoangnm27.englishdaily.ui.components.ListKind
+import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
+import com.hoangnm27.englishdaily.ui.components.StateRow
+import com.hoangnm27.englishdaily.ui.components.doneCount
+import com.hoangnm27.englishdaily.ui.components.rowState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,8 +46,10 @@ fun GlobalListScreen(back: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
     // These strategies help at every level, so the list starts on all levels.
     var lvl by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
-    val done by app.progress.lessons.collectAsState(initial = emptyList())
-    val ids = done.map { it.id }.toSet()
+    val howTo = rememberHowTo("global")
+    val done by app.progress.lessons.collectAsState(initial = null)
+    val best = done?.associate { it.id to it.bestScore }
+    val shown = app.content.global.filter { lvl == null || it.level == lvl }
     val links = app.content.sources.filter { it.pillar == "GLOBAL" }
     Screen("Giao tiếp quốc tế", back) { pad ->
         LazyColumn(
@@ -49,8 +58,7 @@ fun GlobalListScreen(back: () -> Unit, go: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                InfoCard {
-                    Text("Nói để người nước nào cũng hiểu", style = MaterialTheme.typography.titleMedium)
+                HowToCard(howTo, "Nói để người nước nào cũng hiểu") {
                     Text(
                         "Phần lớn người nói tiếng Anh trên thế giới không phải người bản xứ. Mục tiêu là dễ hiểu, " +
                             "không phải giọng giống người Mỹ hay Anh: hỏi lại khi chưa rõ, kiểm tra lại số liệu, nói đơn giản, " +
@@ -60,16 +68,17 @@ fun GlobalListScreen(back: () -> Unit, go: (String) -> Unit) {
                 }
             }
             item { LevelChips(lvl, { lvl = it }, app.content.global.groupingBy { it.level }.eachCount()) }
-            items(app.content.global.filter { lvl == null || it.level == lvl }, key = { it.id }) { g ->
-                InfoCard(onClick = { go("global/${g.id}") }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Pill(g.level, RetroTeal)
-                            Text(g.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
-                            Text(g.titleVi, style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (g.practiceId in ids) Text("Đã luyện", color = RetroTeal, fontWeight = FontWeight.Bold)
-                    }
+            // Global's own rule: a lesson is done when its role-play (practiceId) has a LessonDone row.
+            best?.let { b -> item { ListProgressHeader(doneCount(shown.map { it.practiceId }, b), shown.size) } }
+            items(shown, key = { it.id }) { g ->
+                StateRow(
+                    g.title, best?.let { rowState(ListKind.Global, g.practiceId, it) }, onClick = { go("global/${g.id}") }, doneWord = "đã luyện",
+                    details = listOf(g.titleVi, g.level),
+                    trailing = { Text("Đã luyện", color = RetroTeal, fontWeight = FontWeight.Bold) },
+                ) {
+                    Pill(g.level, RetroTeal)
+                    Text(g.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
+                    Text(g.titleVi, style = MaterialTheme.typography.bodySmall)
                 }
             }
             if (links.isNotEmpty()) {
