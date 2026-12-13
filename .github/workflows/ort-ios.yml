@@ -1,0 +1,104 @@
+name: ORT iOS
+
+# Builds ONNX Runtime from the official source as a static xcframework (iphoneos arm64 + iphonesimulator arm64,
+# CPU execution provider only) and publishes it as a release asset on a prerelease tag. No third-party binary.
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'full = every operator, reduced = only the operators of the pron model'
+        required: true
+        default: full
+        type: choice
+        options: [full, reduced]
+      revision:
+        description: 'Release suffix: asset goes to tag deps-ort-1.32.0-r<revision>'
+        required: true
+        default: '1'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 300
+    env:
+      ORT_TAG: v1.32.0
+      TAG: deps-ort-1.32.0-r${{ inputs.revision }}
+      VARIANT: ${{ inputs.variant }}
+      ASSET: onnxruntime-1.32.0-${{ inputs.variant }}-xcframework.zip
+      MODEL_URL: https://huggingface.co/asingingbird/buddy-pronunciation-onnx/resolve/bbc37113ff91fdda6b2b1a79f44fbb78bdc4c588/en/v1/model.int8.onnx
+      MODEL_SHA: 616794bd723a99e00ed9d1ce5360e7fad9bf66a539ff2d843d4a58c0e5125e70
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/onnxruntime
+          ref: v1.32.0
+          path: ort-src
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          cmake --version
+          python3 --version
+          python3 -m pip install --upgrade pip
+          python3 -m pip install numpy packaging wheel flatbuffers
+          echo "ORT commit: $(git -C ort-src rev-parse HEAD)"
+          echo "T_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Operator config for the reduced variant
+        if: env.VARIANT == 'reduced'
+        run: |
+          python3 -m pip install onnx onnxruntime==1.32.0
+          curl -fL --retry 3 -o model.int8.onnx "$MODEL_URL"
+          echo "$MODEL_SHA  model.int8.onnx" | shasum -a 256 -c -
+          (cd ort-src && python3 tools/python/create_reduced_build_config.py -f ONNX ../model.int8.onnx ../required_operators.config)
+          cat required_operators.config
+      - name: Build xcframework
+        run: |
+          set -o pipefail
+          ARGS=""
+          if [ "$VARIANT" = reduced ]; then ARGS="--include_ops_by_config $PWD/required_operators.config"; fi
+          T0=$(date +%s)
+          python3 ort-src/tools/ci_build/github/apple/build_apple_framework.py \
+            --build_dir "$PWD/ort-build" $ARGS "$PWD/tools/ort/ios_settings.json" 2>&1 | tee ort-build.log | tail -n 40
+          echo "BUILD_SECONDS=$(( $(date +%s) - T0 ))" >> "$GITHUB_ENV"
+      - name: Package
+        run: |
+          OUT="$PWD/ort-build/framework_out"
+          ls -la "$OUT"
+          (cd "$OUT" && zip -qry "$GITHUB_WORKSPACE/$ASSET" onnxruntime.xcframework Headers LICENSE)
+          shasum -a 256 "$ASSET" | tee "$ASSET.sha256"
+          {
+            echo "## ORT $ORT_TAG $VARIANT"
+            echo "- ORT commit: $(git -C ort-src rev-parse HEAD)"
+            echo "- build wall time: $BUILD_SECONDS s ($(( BUILD_SECONDS / 60 )) min); job so far: $(( $(date +%s) - T_START )) s"
+            echo "- zip: $(stat -f%z "$ASSET") bytes"
+            echo "- sha256: $(cut -d' ' -f1 "$ASSET.sha256")"
+            echo '```'
+            find "$OUT/onnxruntime.xcframework" -name onnxruntime -type f -exec ls -l {} \;
+            du -sh "$OUT/onnxruntime.xcframework"/*
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ort-${{ inputs.variant }}-r${{ inputs.revision }}
+          path: |
+            ${{ env.ASSET }}
+            ${{ env.ASSET }}.sha256
+            ort-build.log
+            required_operators.config
+      - name: Publish release asset
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "ORT 1.32.0 iOS (dependency build r${{ inputs.revision }})" \
+              --notes "Static onnxruntime.xcframework built from microsoft/onnxruntime $ORT_TAG by .github/workflows/ort-ios.yml. Not an app release." || sleep 5
+          fi
+          gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber
