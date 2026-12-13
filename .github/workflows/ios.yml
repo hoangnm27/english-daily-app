@@ -3,8 +3,15 @@ name: iOS
 on:
   push:
     branches: [main, 'feat/ios-**']
+    # The ONNX Runtime build and the plan do not change the app.
+    paths-ignore: ['tools/ort/ios_settings.json', 'docs/**', '.github/workflows/ort-ios.yml']
   pull_request:
   workflow_dispatch:
+    inputs:
+      quick:
+        description: 'Quick: skip the shared UI tests and the simulator and iPad smoke tests (build + unsigned IPA only)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -15,7 +22,11 @@ jobs:
     # A feat/ios-* branch runs once, on push (its IPA comes from that run); any other branch once, on its pull request.
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'feat/ios-')
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 150
+    env:
+      # Quick = build and IPA only. Pushes to feat/ios-* are quick (their IPA is what gets installed on the iPad);
+      # main, pull requests and a manual run without the box keep the full run.
+      QUICK: ${{ (inputs.quick || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/ios-'))) && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -42,7 +53,33 @@ jobs:
           echo "VERSION=$V" >> "$GITHUB_ENV"
           echo "iOS app version $V, build ${{ github.run_number }}"
       - name: Shared UI tests (iOS simulator)
+        if: env.QUICK != 'true'
         run: ./gradlew --no-daemon :ui:iosSimulatorArm64Test
+      - name: ONNX Runtime xcframework
+        # Only when tools/ort/ORT_PIN exists (tag, asset name and sha256 of a release built by ort-ios.yml).
+        # Writes iosApp/ort.xcconfig, which turns on the AI_CHECK_ORT Swift condition and the link settings.
+        if: hashFiles('tools/ort/ORT_PIN') != ''
+        run: |
+          set -e
+          . tools/ort/ORT_PIN
+          mkdir -p iosApp/ort && cd iosApp/ort
+          curl -fL --retry 3 -o ort.zip "https://github.com/${{ github.repository }}/releases/download/$tag/$asset"
+          echo "$sha256  ort.zip" | shasum -a 256 -c -
+          unzip -q ort.zip
+          ls onnxruntime.xcframework
+          mkdir -p iphoneos iphonesimulator
+          cp -R onnxruntime.xcframework/ios-arm64/onnxruntime.framework iphoneos/onnxruntime.framework
+          cp -R onnxruntime.xcframework/ios-arm64-simulator/onnxruntime.framework iphonesimulator/onnxruntime.framework
+          du -sh iphoneos/onnxruntime.framework/onnxruntime iphonesimulator/onnxruntime.framework/onnxruntime
+          cd ..
+          cat > ort.xcconfig <<'XC'
+          SWIFT_OBJC_BRIDGING_HEADER = iosApp/Bridging.h
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) AI_CHECK_ORT
+          FRAMEWORK_SEARCH_PATHS = $(inherited) $(SRCROOT)/ort/$(PLATFORM_NAME)
+          HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/ort/$(PLATFORM_NAME)/onnxruntime.framework/Headers
+          OTHER_LDFLAGS = $(inherited) -framework onnxruntime -framework Foundation -framework Network -framework Security -framework SystemConfiguration -lc++
+          XC
+          cat ort.xcconfig
       - name: Generate Xcode project
         run: cd iosApp && xcodegen generate
       - name: Build for simulator
@@ -54,6 +91,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build > build-sim.log 2>&1 || { grep -E ": error:|Undefined symbol|ld: |e: " build-sim.log | sort -u | head -60; tail -40 build-sim.log; exit 1; }
           tail -3 build-sim.log
       - name: Smoke test in simulator
+        if: env.QUICK != 'true'
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$UDID" || true
@@ -67,6 +105,7 @@ jobs:
           tail -30 launch.log
           grep -E "BIKID ready content=13 home=0" launch.log
       - name: Smoke test in iPad simulator
+        if: env.QUICK != 'true'
         run: |
           xcrun simctl shutdown all || true
           read -r UDID NAME < <(xcrun simctl list devices available -j | python3 -c "
@@ -119,3 +158,4 @@ jobs:
             launch-ipad.log
             build-sim.log
             build-dev.log
+            iosApp/ort.xcconfig
