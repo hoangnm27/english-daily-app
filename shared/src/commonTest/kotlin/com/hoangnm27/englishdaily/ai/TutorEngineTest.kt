@@ -129,6 +129,12 @@ class TutorEngineTest {
         assertTrue(chat.contains("Ask only one question, never two"))
         assertFalse(chat.contains("better")) // the chat call writes the reply only; the correction is its own call
         assertTrue(TutorPrompts.personaTalk("You are Mr Brown.", "A2").contains("exactly one question (never two)"))
+        // iPad build 69: replies drifted to the learner's job on every topic and repeated earlier lines.
+        val withJobs = TutorPrompts.chat("Daily life", "A2", "QA tester")
+        assertTrue(withJobs.contains("only when the learner brings it up"))
+        assertTrue(!withJobs.contains("Use examples from that work"))
+        assertTrue(withJobs.contains("Never repeat a sentence or a question"))
+        assertTrue(TutorPrompts.personaTalk("You are Mr Brown.", "A2").contains("Never repeat a question you already asked"))
         assertTrue(TutorPrompts.feedback("A2").contains("Never write the question"))
         assertTrue(TutorPrompts.personaFix("A2").contains("Never write a different sentence"))
     }

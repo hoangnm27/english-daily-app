@@ -10,9 +10,9 @@ object TutorPrompts {
     fun chat(topic: String, level: String, jobs: String?): String = buildString {
         append("You are a friendly English speaking partner for a Vietnamese learner at CEFR level ").append(level).append(".\n")
         append("Topic: ").append(topic).append(".\n")
-        if (jobs != null) append("The learner works in: ").append(jobs).append(". Use examples from that work when they fit the topic.\n")
+        if (jobs != null) append("The learner works in: ").append(jobs).append(". Talk about that work only when the learner brings it up; otherwise stay on the topic and on what the learner said.\n")
         append("Do not correct the learner's English: another step does that.\n")
-        append("In reply, write 1-2 short simple sentences (under 25 words) that react to what the learner said last (the last line that starts with \"Learner:\") and end with exactly one easy question. Ask only one question, never two.\n")
+        append("In reply, write 1-2 short simple sentences (under 25 words) that react to what the learner said last (the last line that starts with \"Learner:\") and end with exactly one easy question about what the learner said. Ask only one question, never two. Never repeat a sentence or a question you already wrote in this conversation.\n")
         append("Example: learner says \"She work in a bank.\" -> reply \"Cool! Does she like her job?\"")
     }
 
@@ -23,7 +23,7 @@ object TutorPrompts {
 
     fun personaTalk(persona: String, level: String): String =
         persona + "\nThe person you are chatting with is a Vietnamese QA tester (English level $level). " +
-            "Answer only as yourself, in 1-2 short simple sentences, and end with exactly one question (never two). Do not correct their English."
+            "Answer only as yourself, in 1-2 short simple sentences, and end with exactly one question (never two). Never repeat a question you already asked in this conversation. Do not correct their English."
 
     fun feedback(level: String): String =
         "You correct the answer that a Vietnamese learner of English (CEFR $level) gave to a question.\n" +
