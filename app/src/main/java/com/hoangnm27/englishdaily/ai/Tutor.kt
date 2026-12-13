@@ -137,7 +137,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
      * called while a download or a check is running it returns at once; after a restart it follows the job that is
      * still running (see [ModelDownloader]).
      */
-    suspend fun download() = ctl.download()
+    override suspend fun download() = ctl.download()
 
     /** Deletes the model, and a download in progress; waits for a running completion or check first. */
     override suspend fun deleteModel() = ctl.deleteModel()
@@ -170,7 +170,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
                     }
                     engine.generateResponse(prompt).replace("<|im_end|>", "").trim()
                 }
-                AiSource.NONE -> ""
+                AiSource.NONE, AiSource.SYSTEM_MODEL -> "" // SYSTEM_MODEL is iOS only
             }
         }
     }

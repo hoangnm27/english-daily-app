@@ -27,4 +27,17 @@ class AiStatusTest {
     @Test fun aPlatformWithNoAiReportsUnavailableNotNeedDownload() {
         assertEquals(AiStatus.Unavailable(TutorAvailability.DeviceNotEligible), noAi.value)
     }
+
+    @Test fun everyAvailabilityMapsToTheRightStatus() {
+        assertEquals(AiStatus.Ready(AiSource.SYSTEM_MODEL), systemModelStatus(null))
+        TutorAvailability.entries.forEach { assertEquals(AiStatus.Unavailable(it), systemModelStatus(it)) }
+    }
+
+    @Test fun onlyTheReasonsThatCanChangeOfferARetry() {
+        assertTrue(isTransient(TutorAvailability.ModelNotReady))
+        assertTrue(isTransient(TutorAvailability.AppleIntelligenceNotEnabled))
+        assertTrue(isTransient(TutorAvailability.Other))
+        assertTrue(!isTransient(TutorAvailability.DeviceNotEligible))
+        assertTrue(!isTransient(TutorAvailability.UnsupportedLanguage))
+    }
 }

@@ -64,10 +64,10 @@ class SettingsLayoutTest {
 
     /** Downloads must not run in a composable scope that a closing sheet or screen cancels. */
     @Test fun aiDownloadRunsInTheAppScope() {
-        listOf("screens/SettingsAndroid.kt", "screens/TutorScreen.kt").forEach { f ->
+        listOf("screens/SettingsAndroid.kt" to "app.tutor.download()", "screens/TutorScreen.kt" to "ai.download()").forEach { (f, call) ->
             val text = read(f)
-            assertFalse("$f: download in a composable scope", Regex("""(?<!app\.)scope\.launch \{ app\.tutor\.download\(\) \}""").containsMatchIn(text))
-            assertTrue("$f: download not in the app scope", "app.scope.launch { app.tutor.download() }" in text)
+            assertFalse("$f: download in a composable scope", Regex("""(?<!app\.)scope\.launch \{ ${Regex.escape(call)} \}""").containsMatchIn(text))
+            assertTrue("$f: download not in the app scope", "app.scope.launch { $call }" in text)
         }
     }
 

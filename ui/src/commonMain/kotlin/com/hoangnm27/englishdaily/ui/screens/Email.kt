@@ -158,6 +158,7 @@ fun EmailScreen(id: String, back: () -> Unit) {
     var paid by rememberSaveable { mutableStateOf(false) }
     val saver = rememberOnceSaver(e.id)
     LaunchedEffect(Unit) { app.ai?.refresh() }
+    LaunchedEffect(ai is AiStatus.Ready, profile.level) { if (ai is AiStatus.Ready) app.ai?.prewarmEmail(profile.level) }
     val full = "Subject: ${e.subject}\n\n" + e.body.joinToString("\n\n")
     val checks = emailChecklist(draft)
     val outcome = if (checked) emailOutcome(checks.count { it.first }, confirmed) else null

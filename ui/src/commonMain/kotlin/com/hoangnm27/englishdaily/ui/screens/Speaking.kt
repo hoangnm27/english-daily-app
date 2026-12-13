@@ -206,6 +206,7 @@ fun RoleplayScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
     val results = remember(id) { mutableStateListOf<Answer>() }
     var round by remember(id) { mutableIntStateOf(0) } // "Làm lại" starts a new round, which pays again as before
     LaunchedEffect(Unit) { app.ai?.refresh() }
+    LaunchedEffect(aiStatus is AiStatus.Ready, profile.level) { if (aiStatus is AiStatus.Ready) app.ai?.prewarmFeedback(profile.level) }
     val n = r.turns.size
     // Created outside the completion branch: a branch that leaves and comes back must not get a fresh saver and pay again.
     val saver = rememberOnceSaver(id, round)
@@ -337,6 +338,7 @@ fun StoryScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
     var retell by remember(id) { mutableStateOf<String?>(null) }
     var retellAi by remember(id) { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { app.ai?.refresh() }
+    LaunchedEffect(aiStatus is AiStatus.Ready, profile.level) { if (aiStatus is AiStatus.Ready) app.ai?.prewarmFeedback(profile.level) }
     val nq = s.questions.size
     // Created outside the completion branch: a branch that leaves and comes back must not get a fresh saver and pay again.
     val saver = rememberOnceSaver(id)

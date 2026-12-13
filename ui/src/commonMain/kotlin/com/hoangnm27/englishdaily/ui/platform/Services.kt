@@ -94,8 +94,20 @@ interface AiPort {
         onPartial: (String) -> Unit = {},
     ): ChatMsg
 
+    /** Loads the model ahead of the first [chat] of a screen (the system model takes seconds on a cold call). The default does nothing. */
+    fun prewarmChat(topic: String, level: String, persona: String? = null, jobs: String? = null) {}
+
+    /** As [prewarmChat], for the screens that ask [feedback]. */
+    fun prewarmFeedback(level: String) {}
+
+    /** As [prewarmChat], for the screen that asks [emailFeedback]. */
+    fun prewarmEmail(level: String) {}
+
     /** Checks the model again (after a failure, or when the system's model may have become ready). */
     suspend fun reload()
+
+    /** Starts the one-time model download; an engine with no file does nothing. */
+    suspend fun download() {}
 
     /** Deletes the downloaded model; an engine with no file does nothing. */
     suspend fun deleteModel()

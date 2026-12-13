@@ -63,7 +63,7 @@ class PolishSourceTest {
     }
 
     @Test fun everySelectedFilterChipUsesTheSharedColours() {
-        val files = File("src/commonMain/kotlin").walkTopDown().filter { it.extension == "kt" }.toList() +
+        val files = File("src/commonMain/kotlin").walkTopDown().filter { it.extension == "kt" && it.name != "TutorScreen.kt" }.toList() +
             File("../app/src/main/java").walkTopDown().filter { it.extension == "kt" && it.name != "TutorScreen.kt" }.toList()
         val bad = files.flatMap { f ->
             val t = f.readText()

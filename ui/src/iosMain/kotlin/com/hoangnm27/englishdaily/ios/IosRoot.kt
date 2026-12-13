@@ -35,6 +35,7 @@ import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ai.tutorFeatureOn
 import com.hoangnm27.englishdaily.ios.bridge.IosBridges
 import com.hoangnm27.englishdaily.ui.App
 import com.hoangnm27.englishdaily.ui.LocalStudyActivity
@@ -44,6 +45,7 @@ import com.hoangnm27.englishdaily.ui.SessionClock
 import com.hoangnm27.englishdaily.ui.reminderKey
 import com.hoangnm27.englishdaily.ui.kids.KidsRoot
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
+import com.hoangnm27.englishdaily.ui.platform.AiPort
 import com.hoangnm27.englishdaily.ui.platform.AppServices
 import com.hoangnm27.englishdaily.ui.platform.Platform
 import com.hoangnm27.englishdaily.ui.platform.PronPort
@@ -81,7 +83,7 @@ class IosContainer(root: IosRootState, override val profile: LearnerProfile) : A
     override val profiles: ProfileStore = root.profiles
     override val tts = root.tts
     override val audio = root.audio
-    override val ai = null
+    override val ai: AiPort? = root.tutor
     override val pron: PronPort? = null
     override val platform: Platform = root.platform
     override val scope: CoroutineScope = root.scope
@@ -98,6 +100,9 @@ class IosRootState(val bridges: IosBridges = IosBridges()) {
     val profiles = ProfileStore((IosStorage.dir + "/profiles.json").toPath())
     val tts = IosTts()
     val audio = IosAudio()
+    // The system model decides at start whether the tutor exists at all (a device that can never run it has none);
+    // a transient reason (not ready, not enabled) keeps it, and the screen shows the reason with a retry.
+    val tutor: IosTutor? = bridges.tutor?.let { b -> IosTutor(b, scope, bridges.log).takeIf { tutorFeatureOn(it.availability()) } }
     val platform = IosPlatform(this)
     val container = MutableStateFlow(IosContainer(this, profiles.state.value.active))
     val message = MutableStateFlow<String?>(null)
@@ -218,7 +223,7 @@ fun IosRoot(root: IosRootState) {
     Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalProfileSwitcher provides switcher, LocalStudyClock provides root.clock, LocalStudyActivity provides root.activity) {
             // A new composition per profile: a fresh back stack, as the new activity gives on Android.
-            key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c, settingsExtras) }
+            key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c, settingsExtras, iosRoutes) }
         }
         AnimatedVisibility(
             message != null, enter = fadeIn(), exit = fadeOut(),

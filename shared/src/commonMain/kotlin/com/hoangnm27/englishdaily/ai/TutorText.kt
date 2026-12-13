@@ -27,6 +27,16 @@ object TutorText {
         return norm(a) == norm(b)
     }
 
+    /** True when [text] has a letter that only Vietnamese uses (tone marks, a-breve, a-circumflex, d-bar, horn letters), precomposed or combining. */
+    fun hasVietnameseLetters(text: String): Boolean = text.any { c ->
+        val x = c.code
+        x in 0x00C0..0x00C3 || x in 0x00C8..0x00CA || x == 0x00CC || x == 0x00CD || x in 0x00D2..0x00D5 || x == 0x00D9 || x == 0x00DA ||
+            x == 0x00DD || x in 0x00E0..0x00E3 || x in 0x00E8..0x00EA || x == 0x00EC || x == 0x00ED || x in 0x00F2..0x00F5 ||
+            x == 0x00F9 || x == 0x00FA || x == 0x00FD || x == 0x0102 || x == 0x0103 || x == 0x0110 || x == 0x0111 || x == 0x0128 ||
+            x == 0x0129 || x == 0x0168 || x == 0x0169 || x == 0x01A0 || x == 0x01A1 || x == 0x01AF || x == 0x01B0 ||
+            x in 0x1EA0..0x1EF9 || x in 0x0300..0x036F
+    }
+
     fun parseTurn(raw: String): ChatMsg {
         val lines = raw.lines().map { it.trim() }.filter { it.isNotBlank() }
         val better = lines.firstOrNull { it.startsWith("Better:", true) }?.substringAfter(":")?.trim()

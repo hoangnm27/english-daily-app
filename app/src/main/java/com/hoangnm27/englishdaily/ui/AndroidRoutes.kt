@@ -1,17 +1,11 @@
 package com.hoangnm27.englishdaily.ui
 
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
-import androidx.savedstate.read
 import com.hoangnm27.englishdaily.ui.screens.PronLabScreen
-import com.hoangnm27.englishdaily.ui.screens.TutorScreen
 
 /** Routes only the Android app has: the on-device AI tutor and Phòng phát âm (ONNX phoneme model). */
 val androidRoutes: ExtraRoutes = { go, back ->
-    screen(
-        "tutor?persona={persona}",
-        arguments = listOf(navArgument("persona") { nullable = true; defaultValue = null }),
-    ) { e -> TutorScreen(back, go, e.arguments?.read { getStringOrNull("persona") }) }
+    tutorRoute(go, back)
     screen("pronlab") { PronLabScreen(back) }
 }
 

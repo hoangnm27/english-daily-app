@@ -82,6 +82,7 @@ fun iosSettingsExtras(): SettingsExtras {
     val launchers = IosSettingsLaunchers()
     return SettingsExtras(
         afterVoice = { host ->
+            item(key = "aitutor") { IosAiTutorGroup() }
             item(key = "reminder") {
                 val app = LocalApp.current
                 val p by app.prefs.profile.collectAsState(initial = Profile())

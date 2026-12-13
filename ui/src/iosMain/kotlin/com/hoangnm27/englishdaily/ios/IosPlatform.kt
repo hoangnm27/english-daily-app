@@ -35,7 +35,8 @@ import platform.UIKit.UIApplicationOpenSettingsURLString
 @OptIn(ExperimentalForeignApi::class)
 class IosPlatform(private val root: IosRootState) : Platform {
     override val features = Features(
-        tutor = false, pronLab = false, kids = true, widget = false, reminders = true, backupFiles = true,
+        // The tutor exists when the system model can ever run it (decided once at start, see IosRootState.tutor).
+        tutor = root.tutor != null, pronLab = false, kids = true, widget = false, reminders = true, backupFiles = true,
         speech = true, offlineModelDownload = false, voiceSettings = false,
     )
     // Reduce Motion: read once, then kept current by the system's notification. The platform lives as long as the app.

@@ -48,7 +48,8 @@ final class FoundationModelsBridge: NSObject, IosTutorBridge {
         done(nil, "unsupported")
     }
 
-    func prewarm(kind: String, instructions: String) {
+    // Kotlin/Native exports the last parameter of this selector as `instructions_` (measured in the CI build).
+    func prewarm(kind: String, instructions_ instructions: String) {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), let e = engine as? FMEngine { e.prewarm(kind, instructions) }
         #endif
