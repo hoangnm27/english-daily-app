@@ -1,0 +1,21 @@
+{
+  "note": "Unseen tutor eval set for the v3.23.0 plan (v3). None of these sentences appears in any prompt example. 5 sentences with one known error each (wrong = phrases a correct explanation should mention) and 2 correct sentences (negative controls: better must equal the learner sentence).",
+  "items": [
+    {"id": "past-tense", "type": "past tense", "question": "What did you do last weekend?", "learner": "Last weekend we visit my grandmother.", "expected": "Last weekend we visited my grandmother.", "wrong": ["visit"], "correct": false},
+    {"id": "subject-verb", "type": "subject-verb agreement", "question": "What does your brother do on Sundays?", "learner": "My brother play football every Sunday.", "expected": "My brother plays football every Sunday.", "wrong": ["play"], "correct": false},
+    {"id": "article", "type": "article", "question": "Why do you take that with you?", "learner": "I need a umbrella because it is raining.", "expected": "I need an umbrella because it is raining.", "wrong": ["umbrella", "a/an", "\"a\"", "'a'"], "correct": false},
+    {"id": "preposition", "type": "preposition", "question": "What is your sister good at?", "learner": "She is good in math.", "expected": "She is good at math.", "wrong": ["good in", "\"in\"", "'in'", "good at"], "correct": false},
+    {"id": "word-order", "type": "word order", "question": "What kind of things do you like?", "learner": "I like very much music.", "expected": "I like music very much.", "wrong": ["very much", "word order", "order"], "correct": false},
+    {"id": "ok-1", "type": "correct (negative control)", "question": "How do you go to work?", "learner": "I usually take the bus to work.", "expected": "I usually take the bus to work.", "wrong": [], "correct": true},
+    {"id": "ok-2", "type": "correct (negative control)", "question": "Where does your sister work?", "learner": "My sister works in a hospital.", "expected": "My sister works in a hospital.", "wrong": [], "correct": true}
+  ],
+  "persona": {
+    "who": "You are Mr Brown, a busy project manager at a software company. You talk to a QA tester in a short stand-up chat.",
+    "learner": "The developer fix the login bug yesterday.",
+    "expected": "The developer fixed the login bug yesterday."
+  },
+  "email": {
+    "situation": "Ask a colleague to review your test report",
+    "text": "Hi Anna, I finish the test report for the login feature. Two test is failed and I attach the screenshot. Could you check it before tomorrow morning? I will fix the bug if you agree with me. Thanks, Linh"
+  }
+}

@@ -72,6 +72,8 @@ enum AiLog {
         return withUnsafePointer(to: &u.machine) { $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) } }
     }
 
+    static func osText() -> String { "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)" }
+
     static func freeDiskMB() -> Int {
         let v = try? docs.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         return Int((v?.volumeAvailableCapacityForImportantUsage ?? 0) / 1_048_576)

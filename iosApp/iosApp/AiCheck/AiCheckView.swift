@@ -13,13 +13,15 @@ struct AiCheckView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("AI check (Phase 0)").font(.headline)
+                Text("AI check (Phase 0, v3 eval)").font(.headline)
                 Spacer()
                 Button("Close") { dismiss() }
             }
+            ScrollView(.horizontal, showsIndicators: false) {
             HStack {
-                Button("Run tutor probes") { runTutor(structured: false) }.buttonStyle(.borderedProminent).disabled(busy)
-                Button("Run tutor probes (structured)") { runTutor(structured: true) }.buttonStyle(.borderedProminent).disabled(busy)
+                Button("Run tutor eval (v3)") { runTutor(mode: 2) }.buttonStyle(.borderedProminent).disabled(busy)
+                Button("Run tutor probes") { runTutor(mode: 0) }.buttonStyle(.borderedProminent).disabled(busy)
+                Button("Run tutor probes (structured)") { runTutor(mode: 1) }.buttonStyle(.borderedProminent).disabled(busy)
                 #if AI_CHECK_ORT
                 Button("Download pron model") { runTask { await OrtProbe.download() } }.buttonStyle(.bordered).disabled(busy)
                 Button("Pick model from Files") { showPicker = true }.buttonStyle(.bordered).disabled(busy)
@@ -27,6 +29,7 @@ struct AiCheckView: View {
                 #else
                 Text("ONNX Runtime is not in this build").font(.footnote).foregroundColor(.secondary)
                 #endif
+            }
             }
             HStack {
                 Button(copied ? "Copied" : "Copy log") {
@@ -69,13 +72,14 @@ struct AiCheckView: View {
         }
     }
 
-    private func runTutor(structured: Bool) {
+    /// mode 0 = free text probes, 1 = structured probes (round 2), 2 = unseen eval set v3 (round 3).
+    private func runTutor(mode: Int) {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
-            if structured {
-                runTask { await FmStructProbe.runAll() }
-            } else {
-                runTask { await FmProbe.runAll() }
+            switch mode {
+            case 2: runTask { await EvalProbe.runAll() }
+            case 1: runTask { await FmStructProbe.runAll() }
+            default: runTask { await FmProbe.runAll() }
             }
         } else {
             AiLog.say("FM not run: this iOS is older than 26 (tutor entry would be hidden, reason deviceNotEligible)")
