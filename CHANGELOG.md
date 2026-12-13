@@ -2,6 +2,38 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.20.0] - 2026-12-13
+
+A friendlier first run, safer profile and PIN controls, and a round of fixes across the practice screens.
+
+### Added
+- First run: three intro slides, then the setup steps with a Back, dots and Next bar that stays at the bottom. What you typed survives a rotation. The app no longer asks for the microphone or notifications at the start: the first microphone tap asks, and after the first finished lesson a card offers the daily reminder once.
+- Placement and weekly tests: an exit dialog, "Previous question", a wrong answer that stays on screen until you move on, and progress that is kept if the screen is recreated and cannot save a result twice.
+- Grammar explanations in blocks: Quy tắc, Cấu trúc (a two-column table), Cách dùng and a collapsed "Lỗi hay gặp", with the English parts in bold.
+- Vocabulary cards turn over, and review cards are graded Quên, Khó or Dễ (a swipe past 40 percent of the width works too). Khó keeps the stage and brings the review forward to half the interval. The microphone sits behind a "Nói thử" button.
+- Hiding a phrase in Việt sang Anh or deleting an error in the error review can be undone. The last phrase of a round stays on screen with an inline undo.
+- Email: Mẫu, Câu hay dùng and Tự viết segments. A check of 4 of 5 saves 100 and 8 XP once, or you can mark it as written for 60. Below 4 the card lists what is missing.
+- Role-play and story list the key words as chips with a check or a dot, scored by the same rule as the result.
+- Quick: the comment after five answers opens as a sheet before the sixth question.
+- Profiles: a "Chuyển" button on each profile card, a show-PIN eye, and a labelled avatar picker. Touching a chip or the delete link no longer switches profile.
+- AI tutor: after the first message the composer is one row of field, microphone and send. An AI failure shows a short card with a retry.
+- Phòng phát âm: results are marked with a check, a dotted or a wavy underline as well as colour, the melody chart uses solid and dashed lines, and scoring shows a progress bar.
+- Personas show a letter circle with a flag badge.
+- An app-wide snackbar for short messages.
+
+### Changed
+- The Progress level card offers the placement test when you have none, and a retake otherwise.
+- Global opens on your own level when that level has lessons. Accents uses a segmented row and its guess tab scrolls.
+- Tappable words and word marks are 48 dp tall.
+
+### Fixed
+- A restored backup could pay the email XP twice; the paid flag is now saved before the write.
+- Spoken words in the tutor are added to the field instead of being sent at once.
+- The test result is saved even if you leave the screen right after finishing.
+- Screen readers: personas read as one line, the avatar row is a selectable group, and the PIN eye says whether the PIN is shown.
+- The "asked about notifications" choice is stored on the device only and is not in backups. Learners who already finished onboarding are not asked again.
+- Internal: pure tests for the new rules and source checks for the changed screens.
+
 ## [3.19.0] - 2026-12-13
 
 Kids mode, daily reminders and backup files arrive on iPhone and iPad, and study time stops counting after five idle minutes.

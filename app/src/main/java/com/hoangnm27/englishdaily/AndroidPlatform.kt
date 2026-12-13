@@ -21,6 +21,7 @@ import com.hoangnm27.englishdaily.core.CrashLog
 import com.hoangnm27.englishdaily.core.Listener
 import com.hoangnm27.englishdaily.core.VoiceRecorder
 import com.hoangnm27.englishdaily.core.modelBadge
+import com.hoangnm27.englishdaily.ui.NotifStatus
 import com.hoangnm27.englishdaily.ui.platform.Features
 import com.hoangnm27.englishdaily.ui.platform.MicPermission
 import com.hoangnm27.englishdaily.ui.platform.Platform
@@ -72,15 +73,19 @@ class AndroidPlatform(private val app: EnglishDailyApp) : Platform {
     }
 
     @Composable
-    override fun rememberStartupPermissions(onDone: () -> Unit): () -> Unit {
-        val done by rememberUpdatedState(onDone)
-        val perms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { done() }
+    override fun rememberNotificationPermission(onResult: (Boolean) -> Unit): () -> Unit {
+        val result by rememberUpdatedState(onResult)
+        val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> result(ok) }
         return {
-            val list = mutableListOf(Manifest.permission.RECORD_AUDIO)
-            if (Build.VERSION.SDK_INT >= 33) list += Manifest.permission.POST_NOTIFICATIONS
-            perms.launch(list.toTypedArray())
+            if (notificationsNeedPrompt && !notificationsGranted(app)) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else result(true)
         }
     }
+
+    override val notificationsNeedPrompt: Boolean get() = Build.VERSION.SDK_INT >= 33
+
+    override suspend fun notificationStatus(): NotifStatus =
+        if (notificationsGranted(app)) NotifStatus.Authorized else NotifStatus.NotDetermined
 
     /** Opens this app's page in Android settings (the package name includes the dev or staging suffix). */
     override fun openAppSettings() {
@@ -117,6 +122,10 @@ class AndroidPlatform(private val app: EnglishDailyApp) : Platform {
     override suspend fun practiceBadge(route: String): String? = modelBadge(app, route)
 
     companion object {
+        /** Notifications can be shown: always before Android 13, the POST_NOTIFICATIONS grant from then on. */
+        fun notificationsGranted(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
         fun hasMic(ctx: Context) =
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
     }

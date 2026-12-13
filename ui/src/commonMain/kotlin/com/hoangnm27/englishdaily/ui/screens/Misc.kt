@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -63,6 +64,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.components.LocalSnackbar
+import com.hoangnm27.englishdaily.ui.components.TOUCH_TARGET
 import com.hoangnm27.englishdaily.ui.components.MicButton
 import com.hoangnm27.englishdaily.ui.components.OptionButton
 import com.hoangnm27.englishdaily.ui.components.Pill
@@ -272,6 +275,7 @@ fun ErrorReviewScreen(back: () -> Unit, goNext: (String) -> Unit) {
     // state stays here, so opening it and coming back keeps the review where it was.
     var showBook by remember { mutableStateOf(false) }
     val listener = rememberListener()
+    val snackbar = LocalSnackbar.current
     // Created outside the completion branch: a branch that leaves and comes back must not get a fresh saver and pay again.
     val saver = rememberOnceSaver()
     LaunchedEffect(Unit) { queue = app.progress.errorsToReview(5) }
@@ -304,7 +308,10 @@ fun ErrorReviewScreen(back: () -> Unit, goNext: (String) -> Unit) {
                                 Text("Đúng: ${e.correct}", color = Good, style = MaterialTheme.typography.bodyMedium)
                                 Text("${e.source} - đã ôn ${e.reviews} lần", style = MaterialTheme.typography.labelSmall)
                             }
-                            IconButton(onClick = { scope.launch { app.progress.deleteError(e.id) } }) { Icon(Icons.Filled.Delete, "Xoá") }
+                            IconButton(onClick = {
+                                scope.launch { app.progress.deleteError(e.id) }
+                                snackbar("Đã xoá một lỗi", "Hoàn tác", onAction = { app.scope.launch { app.progress.restoreError(e) } })
+                            }, modifier = Modifier.size(TOUCH_TARGET)) { Icon(Icons.Filled.Delete, "Xoá lỗi này") }
                         }
                     }
                 }
@@ -397,11 +404,10 @@ fun SourcesScreen(back: () -> Unit) {
                             Text(s.author, style = MaterialTheme.typography.labelMedium)
                             Text(s.noteVi, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                         }
-                        Icon(Icons.AutoMirrored.Filled.OpenInNew, null)
+                        Icon(Icons.AutoMirrored.Filled.OpenInNew, "Mở trong trình duyệt")
                     }
                 }
             }
-            item { HorizontalDivider() }
         }
     }
 }

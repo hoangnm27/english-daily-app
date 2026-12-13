@@ -97,13 +97,13 @@ const val DEFAULT_EXIT_TEXT = "Tiến độ bài này sẽ không được lưu.
  * leaves at once.
  */
 @Composable
-fun rememberExitGuard(dirty: Boolean, onExit: () -> Unit, text: String = DEFAULT_EXIT_TEXT): () -> Unit {
+fun rememberExitGuard(dirty: Boolean, onExit: () -> Unit, text: String = DEFAULT_EXIT_TEXT, title: String = "Thoát bài?"): () -> Unit {
     var ask by remember { mutableStateOf(false) }
     PlatformBackHandler(enabled = dirty) { ask = true }
     if (ask) AlertDialog(
         // Tapping outside means "stay": leaving loses work, so it must be a deliberate choice.
         onDismissRequest = { ask = false },
-        title = { Text("Thoát bài?") },
+        title = { Text(title) },
         text = { Text(text) },
         confirmButton = { Button(onClick = { ask = false }) { Text("Ở lại") } },
         dismissButton = { TextButton(onClick = { ask = false; onExit() }) { Text("Thoát") } },
@@ -133,6 +133,7 @@ fun LessonScaffold(
     Scaffold(
         // Edge-to-edge ignores adjustResize; this lifts the bottom bar above the keyboard.
         modifier = Modifier.imePadding(),
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             Column {
                 TopAppBar(
@@ -335,6 +336,7 @@ fun LessonComplete(
     }
     KeepScreenOn()
     Scaffold(
+        snackbarHost = { AppSnackbarHost() },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.centeredColumn(com.hoangnm27.englishdaily.ui.ReadingMax).navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -375,6 +377,7 @@ fun LessonComplete(
                 style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            ReminderCard()
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), content = extra)
         }
     }

@@ -89,12 +89,25 @@ object Scoring {
     fun bestMatch(target: String, alternatives: List<String>): Pair<String, MatchResult> =
         alternatives.ifEmpty { listOf("") }.map { it to match(target, it) }.maxBy { it.second.score }
 
+    /**
+     * Whether [keyword] is among the [heard] words (see [words]): every word of the keyword is there, or some heard word starts
+     * like it (its first four letters, so "walking" meets "walk"). The one rule behind [keywordScore] and [keywordMarks].
+     */
+    fun keywordHit(heard: Set<String>, keyword: String): Boolean =
+        words(keyword).all { it in heard } || heard.any { it.startsWith(keyword.lowercase().take(4)) }
+
     /** Loose check for open answers: share of keywords present. */
     fun keywordScore(answer: String, keywords: List<String>): Int {
         if (keywords.isEmpty()) return if (words(answer).size >= 3) 100 else 50
         val w = words(answer).toSet()
-        val hit = keywords.count { k -> words(k).all { it in w } || w.any { it.startsWith(k.lowercase().take(4)) } }
+        val hit = keywords.count { k -> keywordHit(w, k) }
         return (hit * 100) / keywords.size
+    }
+
+    /** Each keyword and whether the answer has it, by the same rule as [keywordScore]. */
+    fun keywordMarks(answer: String, keywords: List<String>): List<WordMark> {
+        val w = words(answer).toSet()
+        return keywords.map { WordMark(it, keywordHit(w, it)) }
     }
 
     /** Typed answer equality, forgiving case, punctuation and contractions. */

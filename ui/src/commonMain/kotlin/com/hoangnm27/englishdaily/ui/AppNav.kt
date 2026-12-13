@@ -1,5 +1,13 @@
 package com.hoangnm27.englishdaily.ui
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHostState
+import com.hoangnm27.englishdaily.ui.components.AppSnackbarHost
+import com.hoangnm27.englishdaily.ui.components.LocalEntryId
+import com.hoangnm27.englishdaily.ui.components.LocalSnackbar
+import com.hoangnm27.englishdaily.ui.components.LocalTopEntryId
+import com.hoangnm27.englishdaily.ui.components.SnackbarPoster
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.onSizeChanged
@@ -148,6 +156,10 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
     val motion = rememberSaveable(saver = NavMotion.Saver) { NavMotion() }
     val reduce by com.hoangnm27.englishdaily.ui.components.LocalApp.current.platform.reduceMotion.collectAsState()
     val showBar = tabs.any { it.route == route }
+    // One snackbar for the whole app (v3.20.0 plan, item 7); the message in view goes when the route changes.
+    val snackScope = androidx.compose.runtime.rememberCoroutineScope()
+    val snackbar = remember { SnackbarPoster(SnackbarHostState(), snackScope) }
+    androidx.compose.runtime.LaunchedEffect(route) { snackbar.dismiss() }
     // One NavHost in a fixed place for every width, filling the window at all times: a rotation or a Split View resize
     // only adds or removes the bar and the rail, so the screen on top keeps its state (v3.15.0 plan, R1-1). The bar and
     // the rail are drawn over it and fade in and out, so no screen changes size when they come or go (v3.18.0 plan).
@@ -167,6 +179,8 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                 LocalWidthClass provides cls,
                 LocalBarInset provides barInsetFor(navKind(cls), bottomInset, startInset, measuredBar, measuredRail),
                 LocalTabNavigator provides { r: String -> nav.navigateTab(r) },
+                LocalSnackbar provides snackbar,
+                LocalTopEntryId provides entry?.id,
                 com.hoangnm27.englishdaily.ui.components.LocalOpenSpeechSettings provides { nav.navigate("settings") },
             ) {
                 NavHost(
@@ -223,6 +237,14 @@ fun AppNav(startOnboarding: Boolean, settingsExtras: SettingsExtras = SettingsEx
                         Spacer(Modifier.weight(1f))
                     }
                 }
+                // On a tab root no Scaffold owns a snackbar host, so the message is drawn here, above the bar (or beside the rail).
+                if (showBar) {
+                    val inset = LocalBarInset.current
+                    AppSnackbarHost(
+                        Modifier.align(Alignment.BottomCenter).padding(start = inset.start, bottom = inset.bottom)
+                            .then(if (rail) Modifier.navigationBarsPadding() else Modifier),
+                    )
+                }
             }
         }
     }
@@ -248,6 +270,13 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.kindOf(motion: Nav
         isNextLesson(initialState.id, targetState.id, motion.nextLessonEntryId), reduce,
     )
 
+/** A destination that tells its screen which back-stack entry it is, so only the top one draws the snackbar. */
+fun androidx.navigation.NavGraphBuilder.screen(
+    route: String,
+    arguments: List<androidx.navigation.NamedNavArgument> = emptyList(),
+    content: @Composable (NavBackStackEntry) -> Unit,
+) = composable(route, arguments = arguments) { e -> CompositionLocalProvider(LocalEntryId provides e.id) { content(e) } }
+
 private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController, motion: NavMotion, settingsExtras: SettingsExtras, features: Features) {
     val back: () -> Unit = { nav.popBackStack() }
     val go: (String) -> Unit = { nav.navigate(routeFor(it, features)) }
@@ -255,47 +284,48 @@ private fun androidx.navigation.NavGraphBuilder.graph(nav: NavHostController, mo
     // The entry it creates is remembered, so the change into it (and back out of it) is a fade, not a slide.
     val goNext: (String) -> Unit = { nav.navigate(routeFor(it, features)) { popUpTo("home") }; motion.nextLessonEntryId = nav.currentBackStackEntry?.id }
 
-    composable("onboarding") {
+    screen("onboarding") {
         OnboardingScreen(onDone = { nav.navigate("test/placement") { popUpTo("onboarding") { inclusive = true } } })
     }
-    composable("test/{kind}") { e ->
+    screen("test/{kind}") { e ->
         val kind = e.arguments?.read { getStringOrNull("kind") } ?: "placement"
-        LevelTestScreen(kind = kind, onDone = {
-            nav.navigate("home") { popUpTo(nav.graph.id) { inclusive = true } }
-        })
+        val toHome = { nav.navigate("home") { popUpTo(nav.graph.id) { inclusive = true } }; Unit }
+        // A weekly test or a retake opened from a screen goes back to it; the first test, reached from onboarding, has
+        // nothing under it, and Home (which offers the test again) is where leaving it lands.
+        LevelTestScreen(kind = kind, onBack = { if (nav.previousBackStackEntry != null) nav.popBackStack() else toHome() }, onDone = toHome)
     }
-    composable("home") { HomeScreen(go) }
-    composable("learn") { LearnScreen(go) }
-    composable("practice") { PracticeScreen(go) }
-    composable("progress") { ProgressScreen(go) }
-    composable("settings") { SettingsScreen(back, go, settingsExtras) }
-    composable("sources") { SourcesScreen(back) }
+    screen("home") { HomeScreen(go) }
+    screen("learn") { LearnScreen(go) }
+    screen("practice") { PracticeScreen(go) }
+    screen("progress") { ProgressScreen(go) }
+    screen("settings") { SettingsScreen(back, go, settingsExtras) }
+    screen("sources") { SourcesScreen(back) }
 
-    composable("ipa") { IpaListScreen(back, go) }
-    composable("ipa/{id}") { e -> IpaSoundScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go, goNext) }
-    composable("grammar") { GrammarListScreen(back, go) }
-    composable("grammar/{id}") { e -> GrammarLessonScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
-    composable("vocab") { VocabTopicsScreen(back, go) }
-    composable("vocab/session") { VocabSessionScreen(back, goNext) }
-    composable("vocab/topic/{id}") { e -> VocabTopicScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
-    composable("listen") { ListeningListScreen(back, go) }
-    composable("listen/{id}") { e -> DictationScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
-    composable("shadow") { ShadowListScreen(back, go) }
-    composable("shadow/{id}") { e -> ShadowScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
-    composable("roleplay") { RoleplayListScreen(back, go) }
-    composable("roleplay/{id}") { e -> RoleplayScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
-    composable("story") { StoryListScreen(back, go) }
-    composable("story/{id}") { e -> StoryScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
-    composable("quick") { QuickScreen(back, goNext) }
-    composable("email") { EmailListScreen(back, go) }
-    composable("email/{id}") { e -> EmailScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
-    composable("global") { GlobalListScreen(back, go) }
-    composable("vien") { ViEnScreen(back, goNext) }
-    composable("accents") { AccentsScreen(back) }
-    composable("global/{id}") { e -> GlobalLessonScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go) }
-    composable("personas") { PersonaListScreen(back, go) }
-    composable("persona/{id}") { e -> PersonaScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go) }
-    composable("check") { CheckScreen(back, goNext) }
-    composable("errors") { ErrorReviewScreen(back, goNext) }
-    composable("profiles") { com.hoangnm27.englishdaily.ui.screens.ProfilesScreen(back) }
+    screen("ipa") { IpaListScreen(back, go) }
+    screen("ipa/{id}") { e -> IpaSoundScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go, goNext) }
+    screen("grammar") { GrammarListScreen(back, go) }
+    screen("grammar/{id}") { e -> GrammarLessonScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    screen("vocab") { VocabTopicsScreen(back, go) }
+    screen("vocab/session") { VocabSessionScreen(back, goNext) }
+    screen("vocab/topic/{id}") { e -> VocabTopicScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
+    screen("listen") { ListeningListScreen(back, go) }
+    screen("listen/{id}") { e -> DictationScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    screen("shadow") { ShadowListScreen(back, go) }
+    screen("shadow/{id}") { e -> ShadowScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    screen("roleplay") { RoleplayListScreen(back, go) }
+    screen("roleplay/{id}") { e -> RoleplayScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    screen("story") { StoryListScreen(back, go) }
+    screen("story/{id}") { e -> StoryScreen(e.arguments?.read { getStringOrNull("id") }!!, back, goNext) }
+    screen("quick") { QuickScreen(back, goNext) }
+    screen("email") { EmailListScreen(back, go) }
+    screen("email/{id}") { e -> EmailScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
+    screen("global") { GlobalListScreen(back, go) }
+    screen("vien") { ViEnScreen(back, goNext) }
+    screen("accents") { AccentsScreen(back) }
+    screen("global/{id}") { e -> GlobalLessonScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go) }
+    screen("personas") { PersonaListScreen(back, go) }
+    screen("persona/{id}") { e -> PersonaScreen(e.arguments?.read { getStringOrNull("id") }!!, back, go) }
+    screen("check") { CheckScreen(back, goNext) }
+    screen("errors") { ErrorReviewScreen(back, goNext) }
+    screen("profiles") { com.hoangnm27.englishdaily.ui.screens.ProfilesScreen(back) }
 }

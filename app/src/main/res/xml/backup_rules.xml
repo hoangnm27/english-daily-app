@@ -4,4 +4,6 @@
     <exclude domain="external" path="." />
     <exclude domain="file" path="audio/" />
     <exclude domain="file" path="crash.log" />
+    <!-- State of this phone (device.preferences_pb), not of the learner; the main settings file stays in the backup. -->
+    <exclude domain="file" path="datastore/device.preferences_pb" />
 </full-backup-content>

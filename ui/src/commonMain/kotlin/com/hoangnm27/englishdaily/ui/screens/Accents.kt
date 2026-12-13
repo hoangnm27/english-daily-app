@@ -37,6 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.verticalScroll
 import com.hoangnm27.englishdaily.data.AccentSpeaker
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
@@ -73,9 +78,14 @@ fun AccentsScreen(back: () -> Unit) {
     DisposableEffect(Unit) { onDispose { app.audio.stop() } }
     Screen("Nghe nhiều giọng", back) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
-            TabRow(selectedTabIndex = tab) {
-                Tab(tab == 0, { tab = 0; app.audio.stop() }, text = { Text("Nghe") })
-                Tab(tab == 1, { tab = 1; app.audio.stop() }, text = { Text("Đoán giọng") })
+            // The control PronLab uses for its two modes: a segmented row, not a tab bar.
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                listOf("Nghe", "Đoán giọng").forEachIndexed { i, label ->
+                    SegmentedButton(
+                        selected = tab == i, onClick = { tab = i; app.audio.stop() },
+                        shape = SegmentedButtonDefaults.itemShape(i, 2),
+                    ) { Text(label) }
+                }
             }
             if (tab == 0) ListenTab() else GuessTab()
         }
@@ -158,7 +168,8 @@ private fun GuessTab() {
     var playing by remember { mutableStateOf(false) }
     val (s, options) = round
 
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Scrolls: at a large font the options, the answer card and "Câu tiếp" no longer fit one screen.
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Câu ${if (picked == null) done + 1 else done} - đúng $right/$done", style = MaterialTheme.typography.labelLarge)
         InfoCard {
             Text("Nghe rồi đoán người này đến từ đâu", style = MaterialTheme.typography.titleMedium)

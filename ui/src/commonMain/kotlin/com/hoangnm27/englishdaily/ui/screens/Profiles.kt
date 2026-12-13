@@ -2,18 +2,32 @@ package com.hoangnm27.englishdaily.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.VisualTransformation
+import com.hoangnm27.englishdaily.ui.components.LocalSnackbar
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -64,13 +78,21 @@ import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 /** Name to show: profile 1 started without a name in the profile list, so fall back to a neutral word. */
 fun LearnerProfile.displayName() = name.ifBlank { if (id == 1) "Bạn" else "Hồ sơ $id" }
 
+/**
+ * A round emoji avatar. In a picker pass [onClick] and [description]: the tile is then a radio button that says whether it
+ * is [selected] and what it shows (the emoji is read out with its own name by the screen reader).
+ */
 @Composable
-fun Avatar(cp: String, size: Int = 44, selected: Boolean = false, onClick: (() -> Unit)? = null) {
+fun Avatar(cp: String, size: Int = 44, selected: Boolean = false, description: String? = null, onClick: (() -> Unit)? = null) {
     Box(
         Modifier.size(size.dp).clip(CircleShape)
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
+            .then(
+                if (onClick != null) Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                    .semantics { if (description != null) contentDescription = description }
+                else Modifier,
+            ),
         contentAlignment = Alignment.Center,
     ) { Text(Emoji.of(cp), fontSize = (size * 0.55f).sp) }
 }
@@ -88,6 +110,7 @@ fun ProfilesScreen(back: () -> Unit) {
     var pinMode by remember { mutableStateOf<String?>(null) } // set | change | clear
     var recovery by remember { mutableStateOf<String?>(null) }
     var confirmKid by remember { mutableStateOf<LearnerProfile?>(null) }
+    val snackbar = LocalSnackbar.current
 
     Screen("Hồ sơ người học", back) { pad ->
         Column(
@@ -100,7 +123,8 @@ fun ProfilesScreen(back: () -> Unit) {
             )
             state.profiles.forEach { p ->
                 val active = p.id == state.activeId
-                InfoCard(onClick = if (active) null else ({ if (p.age.isKid) confirmKid = p else switch(p.id) })) {
+                // The card is not a button any more: a touch on a chip or the delete link used to risk switching profile.
+                InfoCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Avatar(p.avatar)
                         Spacer(Modifier.width(12.dp))
@@ -109,7 +133,13 @@ fun ProfilesScreen(back: () -> Unit) {
                             Text(p.age.labelVi + if (p.age.isKid && p.dailyLimitMin > 0) " - ${p.dailyLimitMin} phút/ngày" else "", style = MaterialTheme.typography.bodySmall)
                         }
                         if (active) Pill("Đang dùng", MaterialTheme.colorScheme.tertiary)
-                        else if (p.id != 1) TextButton(onClick = { deleting = p }) { Text("Xoá") }
+                        else FilledTonalButton(
+                            onClick = { if (p.age.isKid) confirmKid = p else switch(p.id) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text("Chuyển") }
+                    }
+                    if (!active && p.id != 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { deleting = p }) { Text("Xoá") }
                     }
                     if (p.age.isKid) {
                         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -117,7 +147,7 @@ fun ProfilesScreen(back: () -> Unit) {
                                 FilterChip(
                                     selected = p.dailyLimitMin == m,
                                     onClick = { scope.launch { app.profiles.update { s -> s.copy(profiles = s.profiles.map { if (it.id == p.id) it.copy(dailyLimitMin = m) else it }) } } },
-                                    label = { Text(if (m == 0) "Không giới hạn" else "$m'") },
+                                    label = { Text(if (m == 0) "Không giới hạn" else "$m phút") },
                                 )
                             }
                         }
@@ -126,7 +156,7 @@ fun ProfilesScreen(back: () -> Unit) {
             }
             confirmKid?.let { k -> KidSwitchConfirm(k, state.hasPin, onDismiss = { confirmKid = null }) { confirmKid = null; switch(k.id) } }
             Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) { Text("Thêm hồ sơ") }
-            Text("Bấm vào một hồ sơ để chuyển sang hồ sơ đó.", style = MaterialTheme.typography.bodySmall)
+            Text("Bấm Chuyển trên một hồ sơ để dùng hồ sơ đó.", style = MaterialTheme.typography.bodySmall)
 
             SectionTitle("Mã PIN phụ huynh")
             Text(
@@ -155,7 +185,7 @@ fun ProfilesScreen(back: () -> Unit) {
                     reminderOn = !p.age.isKid, goalMinutes = if (p.age.isKid) p.dailyLimitMin else 30,
                 )
             }
-            app.platform.toast("Đã tạo hồ sơ ${p.displayName()}")
+            snackbar("Đã tạo hồ sơ ${p.displayName()}")
         }
     }
     deleting?.let { p ->
@@ -207,8 +237,8 @@ private fun AddProfileDialog(store: ProfileStore, onDismiss: () -> Unit, onCreat
                     AgeGroup.entries.filter { kids || !it.isKid }.forEach { g -> FilterChip(age == g, { age = g }, label = { Text(g.labelVi) }) }
                 }
                 Text("Hình đại diện")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    avatars.forEach { a -> Avatar(a, 40, selected = a == avatar) { avatar = a } }
+                FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    avatars.forEach { a -> Avatar(a, 48, selected = a == avatar, description = "Hình đại diện: ${Emoji.of(a)}") { avatar = a } }
                 }
             }
         },
@@ -242,10 +272,17 @@ fun NewPinDialog(onDismiss: () -> Unit, onSet: (String) -> Unit) {
 
 @Composable
 private fun PinField(value: String, label: String, onChange: (String) -> Unit) {
+    // Off by default; the eye shows what was typed, for a learner who cannot tell whether a digit went in.
+    var shown by remember { mutableStateOf(false) }
     OutlinedTextField(
         value, { v -> onChange(v.filter { it.isDigit() }.take(8)) }, label = { Text(label) }, singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
+        visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+        trailingIcon = {
+            IconButton(onClick = { shown = !shown }, modifier = Modifier.semantics { stateDescription = if (shown) "đang hiện" else "đang ẩn" }) {
+                Icon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, if (shown) "Ẩn PIN" else "Hiện PIN")
+            }
+        },
     )
 }
 

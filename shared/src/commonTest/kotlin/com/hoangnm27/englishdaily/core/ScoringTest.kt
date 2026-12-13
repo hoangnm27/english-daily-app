@@ -71,4 +71,21 @@ class ScoringTest {
         assertEquals(100, Scoring.keywordScore("We'd like 45-day payment terms", listOf("forty-five", "payment terms")))
         assertEquals(100, Scoring.keywordScore("Can you change blue to gray", listOf("change", "grey")))
     }
+
+    @Test fun keywordMarksAgreeWithKeywordScore() {
+        val cases = listOf(
+            "We need fifty units before Friday" to listOf("fifty", "friday", "invoice"),
+            "I was walking to the office" to listOf("walk", "office"),
+            "We'd like 45-day payment terms" to listOf("forty-five", "payment terms", "discount"),
+            "um" to listOf("price"),
+            "" to emptyList(),
+        )
+        cases.forEach { (answer, keys) ->
+            val marks = Scoring.keywordMarks(answer, keys)
+            assertEquals(keys, marks.map { it.word }, "words for \"$answer\"")
+            if (keys.isNotEmpty()) assertEquals(Scoring.keywordScore(answer, keys), marks.count { it.ok } * 100 / keys.size, "score for \"$answer\"")
+        }
+        val m = Scoring.keywordMarks("We need fifty units", listOf("fifty", "friday")).map { it.ok }
+        assertEquals(listOf(true, false), m)
+    }
 }

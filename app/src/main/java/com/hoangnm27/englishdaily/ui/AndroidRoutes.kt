@@ -8,11 +8,11 @@ import com.hoangnm27.englishdaily.ui.screens.TutorScreen
 
 /** Routes only the Android app has: the on-device AI tutor and Phòng phát âm (ONNX phoneme model). */
 val androidRoutes: ExtraRoutes = { go, back ->
-    composable(
+    screen(
         "tutor?persona={persona}",
         arguments = listOf(navArgument("persona") { nullable = true; defaultValue = null }),
     ) { e -> TutorScreen(back, go, e.arguments?.read { getStringOrNull("persona") }) }
-    composable("pronlab") { PronLabScreen(back) }
+    screen("pronlab") { PronLabScreen(back) }
 }
 
 /** The kids app's extra screen on Android: Phòng phát âm, behind the tile that shows once its model is downloaded. */
