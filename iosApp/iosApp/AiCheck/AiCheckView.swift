@@ -18,7 +18,8 @@ struct AiCheckView: View {
                 Button("Close") { dismiss() }
             }
             HStack {
-                Button("Run tutor probes") { runTutor() }.buttonStyle(.borderedProminent).disabled(busy)
+                Button("Run tutor probes") { runTutor(structured: false) }.buttonStyle(.borderedProminent).disabled(busy)
+                Button("Run tutor probes (structured)") { runTutor(structured: true) }.buttonStyle(.borderedProminent).disabled(busy)
                 #if AI_CHECK_ORT
                 Button("Download pron model") { runTask { await OrtProbe.download() } }.buttonStyle(.bordered).disabled(busy)
                 Button("Pick model from Files") { showPicker = true }.buttonStyle(.bordered).disabled(busy)
@@ -68,10 +69,14 @@ struct AiCheckView: View {
         }
     }
 
-    private func runTutor() {
+    private func runTutor(structured: Bool) {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
-            runTask { await FmProbe.runAll() }
+            if structured {
+                runTask { await FmStructProbe.runAll() }
+            } else {
+                runTask { await FmProbe.runAll() }
+            }
         } else {
             AiLog.say("FM not run: this iOS is older than 26 (tutor entry would be hidden, reason deviceNotEligible)")
         }

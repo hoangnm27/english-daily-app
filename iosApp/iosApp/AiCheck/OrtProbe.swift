@@ -1,6 +1,7 @@
 #if AI_CHECK && AI_CHECK_ORT
 import Foundation
 import CryptoKit
+import Darwin
 
 /// P0-SPIKE-b: the pronunciation model on the own-built ONNX Runtime. C-API flow adapted from the archive spike
 /// (AiProbes.onnx), with every ORT object released and the input name read from the model.
@@ -34,12 +35,18 @@ final class OrtRunner {
     }
 
     /// Loads the model. Returns false (and leaves nothing allocated) on any error.
-    func load(path: String, threads: Int32 = 4) -> Bool {
+    func load(path: String, threads: Int32 = 4, arenaOff: Bool = true) -> Bool {
         guard ok(api.CreateEnv(ORT_LOGGING_LEVEL_WARNING, "bikid", &env), "CreateEnv") else { close(); return false }
         // The app promises that nothing leaves the device: switch off ONNX Runtime's telemetry events.
         _ = ok(api.DisableTelemetryEvents(env), "DisableTelemetryEvents")
         guard ok(api.CreateSessionOptions(&opts), "CreateSessionOptions") else { close(); return false }
         _ = ok(api.SetIntraOpNumThreads(opts, threads), "SetIntraOpNumThreads")
+        if arenaOff {
+            // The CPU arena keeps every block it ever grew to; with it off, freed tensors go back to malloc.
+            _ = ok(api.DisableCpuMemArena(opts), "DisableCpuMemArena")
+            // This session must not borrow allocators from the env either (default is already 0).
+            _ = ok(api.AddSessionConfigEntry(opts, "session.use_env_allocators", "0"), "AddSessionConfigEntry use_env_allocators")
+        }
         guard ok(api.CreateSession(env, path, opts, &session), "CreateSession") else { close(); return false }
         guard ok(api.GetAllocatorWithDefaultOptions(&alloc), "GetAllocator") else { close(); return false }
         guard ok(api.SessionGetInputName(session, 0, alloc, &inName), "InputName"), let inName else { close(); return false }
@@ -299,7 +306,9 @@ enum OrtProbe {
             AiLog.say("ORT fixture \(f) samples=\(pcm.count) (\(AiLog.f2(Double(pcm.count) / 16000))s)")
         }
         let idle = AiLog.availMB()
-        AiLog.say("ORT idle " + AiLog.mem())
+        let idleFoot = AiLog.footprintMB()
+        var footReleased = [Int]()
+        AiLog.say("ORT idle " + AiLog.mem() + " arena=off, env created and released per cycle")
         var loadMs = [Int]()
         var medRun = [String: Double]()
         var parityNotes = [String]()
@@ -309,7 +318,7 @@ enum OrtProbe {
         for cycle in 1...3 {
             guard let r = OrtRunner() else { AiLog.say("ORT RESULT FAIL no ORT API"); return }
             let t0 = Date()
-            let loaded = r.load(path: modelFile.path)
+            let loaded = r.load(path: modelFile.path, arenaOff: true)
             let ms = Int(Date().timeIntervalSince(t0) * 1000)
             loadMs.append(ms)
             AiLog.say("ORT cycle\(cycle) load=\(ms)ms ok=\(loaded) input=\(r.inputName) output=\(r.outputName) " + AiLog.mem())
@@ -340,17 +349,27 @@ enum OrtProbe {
                 if cycle == 1 { medRun[f] = AiLog.median(times) }
             }
             r.close()
-            AiLog.say("ORT cycle\(cycle) released " + AiLog.mem())
+            footReleased.append(AiLog.footprintMB())
+            AiLog.say("ORT cycle\(cycle) released (session, options and env freed) " + AiLog.mem())
         }
-
         let endAvail = AiLog.availMB()
+        // One malloc pressure relief after the last cycle, only to see how much of the rest is freed-but-held memory.
+        let freedByRelief = malloc_zone_pressure_relief(nil, 0)
+        let footRelief = AiLog.footprintMB()
+        AiLog.say("ORT after malloc_zone_pressure_relief: freed=\(freedByRelief / 1_048_576)MB " + AiLog.mem())
+
         func pf(_ ok: Bool) -> String { ok ? "PASS" : "FAIL" }
         AiLog.say("ORT RESULT O1 runtime version: \(OrtRunner.versionString) (expect 1.32.0)")
         AiLog.say("ORT RESULT O2 load: \(pf(loadMs[0] < 5000 && loadMs.dropFirst().allSatisfy { $0 < 3000 })) cold=\(loadMs[0])ms warm=\(loadMs.dropFirst().map(String.init).joined(separator: ","))ms (cold <5000, warm <3000)")
-        AiLog.say("ORT RESULT O3 run: \(pf((medRun["fixture-12s"] ?? 99) < 3 && (medRun["fixture-3s"] ?? 99) < 1)) median 12s=\(AiLog.f2(medRun["fixture-12s"] ?? 0))s (<3) 3s=\(AiLog.f2(medRun["fixture-3s"] ?? 0))s (<1)")
+        AiLog.say("ORT RESULT O3 run (arena off): \(pf((medRun["fixture-12s"] ?? 99) < 3 && (medRun["fixture-3s"] ?? 99) < 1)) median 12s=\(AiLog.f2(medRun["fixture-12s"] ?? 0))s (<3) 3s=\(AiLog.f2(medRun["fixture-3s"] ?? 0))s (<1)")
         AiLog.say("ORT RESULT O4 memory: \(pf(availAfterLoad >= 800 && availAfter12 >= 500 && footAfterLoad <= 1024)) availAfterLoad=\(availAfterLoad)MB (>=800) availAfter12s=\(availAfter12)MB (>=500) footprintAfterLoad=\(footAfterLoad)MB (<=1024)")
         AiLog.say("ORT RESULT O5 parity (apply: shape equal and edit distance <= 1): shapeOK=\(shapeOK) " + (parityNotes.isEmpty ? "no reference file in bundle" : parityNotes.joined(separator: "; ")))
-        AiLog.say("ORT RESULT O6 leak: \(pf(abs(idle - endAvail) <= 100)) idle=\(idle)MB afterCycles=\(endAvail)MB (within 100)")
+        AiLog.say("ORT RESULT O6 leak (old avail rule): \(pf(abs(idle - endAvail) <= 100)) idle=\(idle)MB afterCycles=\(endAvail)MB (within 100)")
+        let lastRel = footReleased.last ?? 0
+        let spread = (footReleased.max() ?? 0) - (footReleased.min() ?? 0)
+        let nearIdle = lastRel - idleFoot <= 150
+        let stable = spread <= 30
+        AiLog.say("ORT RESULT O6v footprint after release, arena off: \(pf(nearIdle || stable)) idleFoot=\(idleFoot)MB released=\(footReleased.map(String.init).joined(separator: ","))MB lastMinusIdle=\(lastRel - idleFoot)MB (<=150: \(nearIdle)) spread=\(spread)MB (<=30: \(stable)) afterPressureRelief=\(footRelief)MB (arena on, earlier build: idle 202, released 805,820,819)")
         AiLog.say("ORT done " + AiLog.mem())
     }
 }
