@@ -126,11 +126,11 @@ class TutorBlocksTest {
         "tip" to "Please review the report and let me know if there are any issues - Hãy xem lại báo cáo và cho tôi biết nếu có vấn đề nào",
     )
 
-    @Test fun theEmailBlockShowsRewriteToneAndMissingAndNeverATipOrADiff() = runTest {
+    @Test fun theEmailBlockShowsRewriteAndToneAndNeverATipADiffOrAMissingLine() = runTest {
         fake.answer(TutorKind.EmailRewrite, rewrite)
         fake.answer(TutorKind.EmailMeta, meta)
         val shown = engine().emailFeedback("Report a bug", email, "A2")
-        assertEquals("Bản viết lại:\n$rewrite\n\nGiọng văn: Rất lịch sự và rõ ràng\nThiếu: Không thiếu", shown)
+        assertEquals("Bản viết lại:\n$rewrite\n\nGiọng văn: Rất lịch sự và rõ ràng", shown)
         assertFalse(shown.contains("Please review the report") || shown.contains("Sửa:"))
         assertEquals(listOf(TutorKind.EmailRewrite, TutorKind.EmailMeta), fake.calls.map { it.kind })
         assertTrue(fake.calls.all { it.prompt == "Situation: Report a bug\nLearner's email:\n$email" })
@@ -139,7 +139,7 @@ class TutorBlocksTest {
     @Test fun aRewriteUnderSixtyPercentOfTheInputWordsOrWithVietnameseLettersIsNotShown() = runTest {
         fake.answer(TutorKind.EmailRewrite, "Hi Anna, thanks. Linh")
         fake.answer(TutorKind.EmailMeta, meta)
-        assertEquals("Giọng văn: Rất lịch sự và rõ ràng\nThiếu: Không thiếu", engine().emailFeedback("S", email, "A2"))
+        assertEquals("Giọng văn: Rất lịch sự và rõ ràng", engine().emailFeedback("S", email, "A2"))
         fake.answer(TutorKind.EmailRewrite, "$rewrite Cảm ơn bạn nhiều.")
         fake.answer(TutorKind.EmailMeta, meta)
         assertFalse(engine().emailFeedback("S", email, "A2").contains("Bản viết lại"))
@@ -154,9 +154,18 @@ class TutorBlocksTest {
         assertEquals("Bản viết lại:\n$rewrite", engine().emailFeedback("S", email, "A2"))
     }
 
-    @Test fun missingIsHiddenWhenTheFlagIsOff() {
-        // G1 decides the flag; the constant is the single switch, on by default
-        assertTrue(TutorEngine.SHOW_MISSING)
+    @Test fun theMissingLineIsHiddenByDefaultAndTheToneStays() = runTest {
+        // iPad run of build 65: the model did not name the missing deadline, so the "Thiếu:" line is off
+        assertFalse(TutorEngine.SHOW_MISSING)
+        fake.answer(TutorKind.EmailRewrite, rewrite)
+        fake.answer(TutorKind.EmailMeta, fieldsJson("tone" to "Rất lịch sự và rõ ràng", "missing" to "Thiếu hạn chót"))
+        val shown = engine().emailFeedback("Report a bug", email, "A2")
+        assertFalse(shown.contains("Thiếu"))
+        assertTrue(shown.contains("Giọng văn: Rất lịch sự và rõ ràng"))
+    }
+
+    @Test fun streamingIsOffByDefaultOnIos() {
+        assertFalse(TutorEngine.STREAM_DEFAULT)
     }
 
     // ---- availability rules ----

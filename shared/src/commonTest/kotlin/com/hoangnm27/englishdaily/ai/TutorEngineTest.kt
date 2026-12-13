@@ -113,6 +113,15 @@ class TutorEngineTest {
         assertFalse(TutorPrompts.chat("Travel", "B1", null).contains("The learner works in"))
     }
 
+    @Test fun theChatPromptsNameTheLastMessageAndAskForOneQuestion() {
+        val chat = TutorPrompts.chat("Small talk", "A2", null)
+        assertTrue(chat.contains("last line that starts with \"Learner:\"") && chat.contains("never an earlier message"))
+        assertTrue(chat.contains("Ask only one question, never two"))
+        assertTrue(TutorPrompts.personaTalk("You are Mr Brown.", "A2").contains("exactly one question (never two)"))
+        assertTrue(TutorPrompts.feedback("A2").contains("Never write the question"))
+        assertTrue(TutorPrompts.personaFix("A2").contains("Never write a different sentence"))
+    }
+
     // ---- persona ----
 
     private val persona = "You are Mr Brown, a project manager at a software company. Speak plainly."

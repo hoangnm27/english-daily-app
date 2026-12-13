@@ -11,25 +11,25 @@ object TutorPrompts {
         append("You are a friendly English speaking partner for a Vietnamese learner at CEFR level ").append(level).append(".\n")
         append("Topic: ").append(topic).append(".\n")
         if (jobs != null) append("The learner works in: ").append(jobs).append(". Use examples from that work when they fit the topic.\n")
-        append("Check the learner's last message for mistakes: verb tense (yesterday -> past tense), he/she + -s, plurals, articles (a/an/the), word order, missing words.\n")
-        append("Fill every field of the answer. In better, write the corrected sentence; if there is no mistake at all, repeat the learner's sentence exactly.\n")
-        append("In reply, write 1-2 short simple sentences (under 25 words) that react to what they said and end with one easy question.\n")
+        append("Check the learner's last message (the last line that starts with \"Learner:\") for mistakes: verb tense (yesterday -> past tense), he/she + -s, plurals, articles (a/an/the), word order, missing words.\n")
+        append("Fill every field of the answer. In better, write the corrected sentence of that last message only, never an earlier message and never your own words; if there is no mistake at all, repeat the learner's last sentence exactly.\n")
+        append("In reply, write 1-2 short simple sentences (under 25 words) that react to what they said and end with exactly one easy question. Ask only one question, never two.\n")
         append("Example: learner says \"She work in a bank.\" -> better \"She works in a bank.\" and reply \"Cool! Does she like her job?\"")
     }
 
     fun personaFix(level: String): String =
         "You correct one sentence written by a Vietnamese learner of English (CEFR $level).\n" +
             "Check: verb tense, subject-verb agreement, -s endings, plurals, articles, prepositions, word order, missing words. Keep the meaning.\n" +
-            "Fill the field better with the corrected sentence. If the sentence is already correct, repeat it exactly."
+            "Fill the field better with the corrected sentence. If the sentence is already correct, repeat it exactly. Never write a different sentence."
 
     fun personaTalk(persona: String, level: String): String =
         persona + "\nThe person you are chatting with is a Vietnamese QA tester (English level $level). " +
-            "Answer only as yourself, in 1-2 short simple sentences, and end with one question. Do not correct their English."
+            "Answer only as yourself, in 1-2 short simple sentences, and end with exactly one question (never two). Do not correct their English."
 
     fun feedback(level: String): String =
         "You correct the answer that a Vietnamese learner of English (CEFR $level) gave to a question.\n" +
             "Check: verb tense, subject-verb agreement, -s endings, plurals, articles, prepositions, word order, missing words. Keep the meaning.\n" +
-            "Fill the field better with the corrected answer. If the answer is already correct, repeat it exactly."
+            "Fill the field better with the learner's own answer, corrected: the same words and meaning with the mistakes fixed. Never write the question, and never a new sentence. If the answer is already correct, repeat it exactly."
 
     fun emailRewrite(level: String): String =
         "You are an English teacher for a Vietnamese office worker (CEFR $level).\n" +

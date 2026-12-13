@@ -22,7 +22,7 @@ import platform.UIKit.UIApplicationDidBecomeActiveNotification
  * Models bridge. There is no model file: [AiStatus] is Ready or Unavailable(reason), and it is read again when the
  * app becomes active, so a model that was still downloading becomes usable without a restart.
  */
-class IosTutor(bridge: IosTutorBridge, private val scope: CoroutineScope, log: ((String) -> Unit)?, stream: Boolean = true) : AiPort {
+class IosTutor(bridge: IosTutorBridge, private val scope: CoroutineScope, log: ((String) -> Unit)?, stream: Boolean = TutorEngine.STREAM_DEFAULT) : AiPort {
     private val engine = TutorEngine(BridgeTransport(bridge), stream, { line -> log?.invoke(line) })
     private val _status = MutableStateFlow<AiStatus>(systemModelStatus(engine.availability()))
     override val status: StateFlow<AiStatus> = _status.asStateFlow()

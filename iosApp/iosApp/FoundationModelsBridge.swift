@@ -61,15 +61,15 @@ final class FoundationModelsBridge: NSObject, IosTutorBridge {
 enum FMTypes {
     @Generable
     struct ChatTurn {
-        @Guide(description: "The learner's last message corrected into natural English with the same meaning. Copy the message unchanged if it has no mistake. English only, one sentence.")
+        @Guide(description: "The learner's LAST message (the final Learner line) corrected into natural English with the same meaning. Never an earlier message, never the tutor's words. Copy the message unchanged if it has no mistake. English only, one sentence.")
         var better: String
-        @Guide(description: "One short natural English reply of 1-2 simple sentences, under 25 words, that reacts to what the learner said and ends with one easy question. English only, A2 level.")
+        @Guide(description: "One short natural English reply of 1-2 simple sentences, under 25 words, that reacts to what the learner said and ends with exactly one easy question. Ask only one question, never two. English only, A2 level.")
         var reply: String
     }
 
     @Generable
     struct Correction {
-        @Guide(description: "The learner's sentence corrected into natural English with the same meaning. Copy it unchanged if it has no mistake. English only, one sentence.")
+        @Guide(description: "The learner's own sentence or answer corrected into natural English: the same words and meaning with the mistakes fixed. Never the question, never a new sentence. Copy it unchanged if it has no mistake. English only, one sentence.")
         var better: String
     }
 

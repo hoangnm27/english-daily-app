@@ -269,8 +269,11 @@ class TutorEngine(
         const val NO_FIX = "AI chưa đưa ra được câu sửa cho câu này. Bạn thử nói lại nhé."
         const val TOO_LONG = "Sorry, that is too long for me. Can you say it in a shorter way?"
 
-        /** G1 decides whether the model's `missing` line is trustworthy; false hides the "Thiếu:" line. */
-        const val SHOW_MISSING = true
+        /** Hides the "Thiếu:" line: on the iPad the model did not name the missing deadline in the logged emails (bar failed); the tone line stays. */
+        const val SHOW_MISSING = false
+
+        /** Streaming of the topic-chat reply on iOS: off, because the median gap between the first partial and the final text was 72 ms on the iPad (bar C6 needs 500 ms). */
+        const val STREAM_DEFAULT = false
 
         private val LABEL = Regex("^([A-Z][A-Za-z.']*(?: [A-Z][A-Za-z.']*){0,2}):\\s+(.*)$")
         private val GENERIC_LABELS = setOf("You", "Tutor", "Assistant")
