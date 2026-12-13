@@ -150,7 +150,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
                 AiSource.GEMINI_NANO -> {
                     val prompt = buildString {
                         append(system).append("\n\n")
-                        history.takeLast(8).forEach { append(if (it.fromUser) "Learner: " else "Tutor: ").append(it.text).append("\n") }
+                        TutorCore.turns(history, maxTurns = 8).forEach { append(if (it.fromUser) "Learner: " else "Tutor: ").append(it.text).append("\n") }
                         append("Tutor:")
                     }
                     Generation.getClient().generateContent(prompt).candidates.firstOrNull()?.text?.trim().orEmpty()
@@ -159,9 +159,9 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
                     val engine = llm ?: return@withContext "" // a failed reload: the status now says Failed
                     val prompt = buildString {
                         append("<|im_start|>system\n").append(system).append("<|im_end|>\n")
-                        history.takeLast(6).forEach {
+                        TutorCore.turns(history, maxTurns = 6, maxChars = 400, preferRaw = true).forEach {
                             append(if (it.fromUser) "<|im_start|>user\n" else "<|im_start|>assistant\n")
-                            append((it.raw ?: it.text).take(400)).append("<|im_end|>\n")
+                            append(it.text).append("<|im_end|>\n")
                         }
                         append("<|im_start|>assistant\n")
                     }
