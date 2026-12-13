@@ -100,6 +100,29 @@ class ProfileStore(private val file: Path, private val fs: FileSystem = systemFi
         p
     }
 
+    /** Gives profile [id] the display name [name] (trimmed); a blank name or an unchanged one writes nothing. */
+    suspend fun rename(id: Int, name: String) = lock.withLock {
+        val n = name.trim()
+        val s = _state.value
+        if (n.isNotEmpty() && s.profiles.any { it.id == id && it.name != n }) {
+            save(s.copy(profiles = s.profiles.map { if (it.id == id) it.copy(name = n) else it }))
+        }
+    }
+
+    /**
+     * Fills every blank name in the list from [storedName], the name that profile's own settings hold. Onboarding and Settings
+     * used to save the name only in the settings, so the adult showed as "Bạn" in the kids' parent area. Runs once per start; a
+     * name that is already there is never touched.
+     */
+    suspend fun repairBlankNames(storedName: suspend (LearnerProfile) -> String) {
+        _state.value.profiles.filter { it.name.isBlank() }.forEach { rename(it.id, storedName(it)) }
+    }
+
+    /** Keeps the list's name of profile [id] equal to the name the learner saves in that profile's settings ([names]). */
+    suspend fun followName(id: Int, names: kotlinx.coroutines.flow.Flow<String>) {
+        names.collect { rename(id, it) }
+    }
+
     suspend fun setActive(id: Int) = update { s -> if (s.profiles.any { it.id == id }) s.copy(activeId = id) else s }
 
     /** Removes a profile from the list. The caller deletes its files. Profile 1 and the active one stay. */

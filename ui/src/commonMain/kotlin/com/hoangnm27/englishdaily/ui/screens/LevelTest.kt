@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.hoangnm27.englishdaily.core.Scoring
 import com.hoangnm27.englishdaily.data.LevelTest
 import com.hoangnm27.englishdaily.data.PlacementQ
+import com.hoangnm27.englishdaily.ui.components.CardStyle
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.MicButton
@@ -235,7 +236,7 @@ private fun ResultView(r: LevelTest, kind: String, onDone: () -> Unit) {
         )
     }
     Spacer(Modifier.height(8.dp))
-    InfoCard {
+    InfoCard(style = CardStyle.Elevated) {
         listOf("Ngữ pháp" to r.grammar, "Từ vựng" to r.vocab, "Nghe" to r.listening, "Nói" to r.speaking).forEach { (n, v) ->
             SkillBar(n, v, fraction = f)
         }

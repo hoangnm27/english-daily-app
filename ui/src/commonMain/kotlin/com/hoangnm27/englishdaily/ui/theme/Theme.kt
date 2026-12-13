@@ -5,6 +5,7 @@ import com.hoangnm27.englishdaily.ui.res.bitter
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -232,16 +233,18 @@ fun EnglishDailyTheme(darkMode: String = "system", content: @Composable () -> Un
     }
 }
 
-// Kids: the same retro family, warmer and brighter, always light, with bigger type and rounder shapes.
+// Kids: the same retro family, warmer and brighter, light by day (and dark in the evening if a parent chooses), with bigger type and rounder shapes.
 // High contrast text on cream keeps it easy to read for early readers.
-val KidCoral = Color(0xFFD9543F)
+// Coral and teal carry white text and are also drawn as text on the cream background: both reach 4.5:1 for either use
+// (KidsContrastTest). The 3.20.0 values (0xFFD9543F, 0xFF23897C) gave white on coral 3.97:1 and on teal 4.25:1.
+val KidCoral = Color(0xFFC2402B)
 val KidSun = Color(0xFFF0B13A)
-val KidTeal = Color(0xFF23897C)
+val KidTeal = Color(0xFF1C7A6D)
 val KidSky = Color(0xFF3F7FBF)
 val KidGrape = Color(0xFF8A5BB8)
 val KidLeaf = Color(0xFF5E9E3A)
 
-private val KidsLight = lightColorScheme(
+internal val KidsLight = lightColorScheme(
     primary = KidCoral,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFFFDCD3),
@@ -260,11 +263,56 @@ private val KidsLight = lightColorScheme(
     onSurface = Color(0xFF2B2420),
     surfaceVariant = Color(0xFFF3E7D3),
     onSurfaceVariant = Color(0xFF5A4E44),
+    surfaceContainerLowest = Color(0xFFFFFDF8),
     surfaceContainerLow = Color(0xFFFFF3DF),
     surfaceContainer = Color(0xFFFCEBD0),
+    // Dialogs (high) and switches (highest) read these: warm cream, not the baseline lavender. High stays light enough for
+    // the coral dialog buttons to reach 4.5:1.
+    surfaceContainerHigh = Color(0xFFFEEFD6),
+    surfaceContainerHighest = Color(0xFFF6DAB4),
+    inverseSurface = Color(0xFF3B312A),
+    inverseOnSurface = Color(0xFFFFF1DC),
+    inversePrimary = Color(0xFFFF9C88),
     outline = Color(0xFF9A8B7C),
     outlineVariant = Color(0xFFE5D5BE),
     error = BadFill,
+)
+
+/**
+ * The kids scheme for the evening (the parent's switch, 19:00 to 06:00): warm brown, not black, with every role the light scheme
+ * sets. KidsContrastTest keeps each text pair at 4.5:1 and the outline at 3:1.
+ */
+internal val KidsNight = darkColorScheme(
+    primary = Color(0xFFFF8A75),
+    onPrimary = Color(0xFF3A0A02),
+    primaryContainer = Color(0xFF5C2318),
+    onPrimaryContainer = Color(0xFFFFDCD3),
+    secondary = Color(0xFFF0B13A),
+    onSecondary = Color(0xFF3A2800),
+    secondaryContainer = Color(0xFF5A4310),
+    onSecondaryContainer = Color(0xFFFFE9B8),
+    tertiary = Color(0xFF5FCDBE),
+    onTertiary = Color(0xFF00201C),
+    tertiaryContainer = Color(0xFF17504A),
+    onTertiaryContainer = Color(0xFFC6EDE6),
+    background = Color(0xFF2A211B),
+    onBackground = Color(0xFFF4E9DC),
+    surface = Color(0xFF302620),
+    onSurface = Color(0xFFF4E9DC),
+    surfaceVariant = Color(0xFF4A3D32),
+    onSurfaceVariant = Color(0xFFCDBFB0),
+    surfaceContainerLowest = Color(0xFF241B16),
+    surfaceContainerLow = Color(0xFF352A21),
+    surfaceContainer = Color(0xFF3D3027),
+    // Dialogs and switches read these: warm brown, not the baseline grey.
+    surfaceContainerHigh = Color(0xFF463829),
+    surfaceContainerHighest = Color(0xFF504234),
+    inverseSurface = Color(0xFFF4E9DC),
+    inverseOnSurface = Color(0xFF2A211B),
+    inversePrimary = Color(0xFFC2402B),
+    outline = Color(0xFF8A7A6A),
+    outlineVariant = Color(0xFF4A3D32),
+    error = Color(0xFFFF9A8B),
 )
 
 val KidsTypography = kidsTypography(FontFamily.Default)
@@ -283,7 +331,13 @@ private val KidsShapes = Shapes(
     large = RoundedCornerShape(28.dp),
 )
 
+/** The kids theme: light, or the [KidsNight] scheme when [night] is on (the feedback colours follow it). */
 @Composable
-fun KidsTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = KidsLight, typography = kidsTypography(displayFamily()), shapes = KidsShapes, content = content)
+fun KidsTheme(night: Boolean = false, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalExtColors provides if (night) DarkExt else LightExt) {
+        MaterialTheme(colorScheme = if (night) KidsNight else KidsLight, typography = kidsTypography(displayFamily()), shapes = KidsShapes) {
+            // The kids tree has no Surface of its own: without this, LocalContentColor stays black and plain Text is unreadable on the night background.
+            Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground, content = content)
+        }
+    }
 }

@@ -5,10 +5,11 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -47,6 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -97,7 +101,8 @@ fun KidGamesScreen(back: () -> Unit, go: (String) -> Unit) {
             itemsIndexed(games) { _, g ->
                 Column(
                     Modifier.aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(g.color.copy(alpha = 0.22f))
-                        .clickable { go(g.route) }.padding(12.dp),
+                        .kidClick("Mở trò ${g.title}") { go(g.route) }
+                        .semantics { contentDescription = "${g.title}. ${g.sub}" }.padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -135,7 +140,11 @@ fun KidMemoryGame(back: () -> Unit) {
     val found = remember { mutableStateListOf<String>() }
     var moves by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
+    // Each deal is a new round: items are keyed by round and id, so the cards of a new deal start face down instead of
+    // turning from the old faces.
+    var round by remember { mutableIntStateOf(0) }
     val done = found.size == pairs
+    val reduce by app.platform.reduceMotion.collectAsState()
 
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         KidBar("Lật thẻ", back)
@@ -147,14 +156,19 @@ fun KidMemoryGame(back: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f),
         ) {
-            itemsIndexed(cards, key = { _, c -> c.id }) { _, c ->
+            itemsIndexed(cards, key = { _, c -> "$round:${c.id}" }) { _, c ->
                 val faceUp = c.id in open || c.word.emoji in found
                 val matched = c.word.emoji in found
+                // The card turns about its vertical axis in 300 ms; the face that shows switches when it is edge-on (90 degrees).
+                // With reduce motion it snaps.
+                val angle by animateFloatAsState(if (faceUp) 180f else 0f, if (reduce) snap() else tween(300), label = "flip")
+                val front = angle > 90f
                 Box(
-                    Modifier.aspectRatio(0.85f).clip(RoundedCornerShape(20.dp))
-                        .background(if (matched) Good.copy(alpha = 0.25f) else if (faceUp) KidSun.copy(alpha = 0.25f) else KidGrape.copy(alpha = 0.55f))
-                        .border(2.dp, if (faceUp) KidSun else KidGrape, RoundedCornerShape(20.dp))
-                        .clickable(enabled = !faceUp && !busy) {
+                    Modifier.aspectRatio(0.85f).graphicsLayer { rotationY = angle; cameraDistance = 12f * density }
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(if (!front) KidGrape else if (matched) Good.copy(alpha = 0.25f) else KidSun.copy(alpha = 0.25f))
+                        .border(2.dp, if (front) KidSun else KidGrape, RoundedCornerShape(20.dp))
+                        .kidClick("Lật thẻ", enabled = !faceUp && !busy) {
                             open += c.id
                             app.tts.speak(c.word.en)
                             if (open.size == 2) {
@@ -174,15 +188,16 @@ fun KidMemoryGame(back: () -> Unit) {
                         },
                     contentAlignment = Alignment.Center,
                 ) {
+                    // The front is drawn turned back by 180 degrees, so the picture and the word are not mirrored.
                     when {
-                        !faceUp -> Text("?", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        c.showWord -> Text(c.word.en, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(6.dp))
-                        else -> Text(Emoji.of(c.word.emoji), fontSize = 56.sp)
+                        !front -> Text("?", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        c.showWord -> Text(c.word.en, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.graphicsLayer { rotationY = 180f }.padding(6.dp))
+                        else -> Text(Emoji.of(c.word.emoji), fontSize = 56.sp, modifier = Modifier.graphicsLayer { rotationY = 180f })
                     }
                 }
             }
         }
-        if (done) Button(onClick = { cards = deal(); open.clear(); found.clear(); moves = 0 }, modifier = Modifier.padding(16.dp)) {
+        if (done) Button(onClick = { round++; cards = deal(); open.clear(); found.clear(); moves = 0 }, modifier = Modifier.padding(16.dp)) {
             Text("Chơi lại", fontSize = 20.sp)
         }
     }
@@ -242,7 +257,7 @@ fun KidBubbleGame(back: () -> Unit) {
                         .size(size).graphicsLayer { alpha = fade }.clip(CircleShape)
                         .background(if (wrong == w.emoji) KidCoral.copy(alpha = 0.5f) else colors[i % colors.size].copy(alpha = if (isPopped) 0f else 0.35f))
                         .border(3.dp, colors[i % colors.size].copy(alpha = if (isPopped) 0f else 0.8f), CircleShape)
-                        .clickable(enabled = popped == null) {
+                        .kidClick("Chạm bong bóng", enabled = popped == null) {
                             if (w.emoji == target.emoji) {
                                 popped = w.emoji
                                 score++
@@ -329,7 +344,7 @@ fun KidSpellGame(back: () -> Unit) {
                 Box(
                     Modifier.size(58.dp).clip(RoundedCornerShape(14.dp))
                         .background(if (isUsed) Color.Transparent else KidTeal.copy(alpha = 0.35f))
-                        .clickable(enabled = !isUsed) {
+                        .kidClick("Chọn chữ $ch", enabled = !isUsed) {
                             if (ch == target[typed.length]) {
                                 used += i; typed += ch; misses = 0
                                 if (typed == target) {

@@ -82,7 +82,9 @@ class RoadmapPracticeSourceTest {
 
     @Test fun aTappableCardIsAButton() {
         val common = UiSources.read("ui/components/Common.kt")
-        assertTrue("Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button)" in common)
+        // 3.21.0: Card(onClick) clips the ripple; it adds no role, so the card sets Role.Button itself.
+        assertTrue("Card(\n            onClick = onClick," in common.replace("\r\n", "\n"))
+        assertTrue("semantics { role = androidx.compose.ui.semantics.Role.Button }" in common)
     }
 
     @Test fun errorReviewMarksTheDayItFinishes() {

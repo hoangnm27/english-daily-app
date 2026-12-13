@@ -1,7 +1,9 @@
 package com.hoangnm27.englishdaily.ui
 
+import com.hoangnm27.englishdaily.ui.kids.kidTimeIcon
 import com.hoangnm27.englishdaily.core.VoiceOption
 import com.hoangnm27.englishdaily.data.Profile
+import com.hoangnm27.englishdaily.ui.kids.confettiDots
 import com.hoangnm27.englishdaily.ui.kids.kidLiveSeconds
 import com.hoangnm27.englishdaily.ui.kids.kidUsedMinutes
 import com.hoangnm27.englishdaily.ui.kids.storyImagePath
@@ -10,6 +12,31 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import androidx.compose.ui.unit.dp
+import com.hoangnm27.englishdaily.core.weekdayShortVi
+import com.hoangnm27.englishdaily.data.AgeGroup
+import com.hoangnm27.englishdaily.data.DayLog
+import com.hoangnm27.englishdaily.data.ProfileStore
+import com.hoangnm27.englishdaily.ui.kids.KidTimeLeft
+import com.hoangnm27.englishdaily.ui.kids.isKidNight
+import com.hoangnm27.englishdaily.ui.kids.kidColumns
+import com.hoangnm27.englishdaily.ui.kids.kidFrom
+import com.hoangnm27.englishdaily.ui.kids.kidNightFlow
+import com.hoangnm27.englishdaily.ui.kids.kidTileHeight
+import com.hoangnm27.englishdaily.ui.kids.kidTimeLeft
+import com.hoangnm27.englishdaily.ui.kids.lastSevenDays
+import com.hoangnm27.englishdaily.ui.kids.listenOptionHeight
+import com.hoangnm27.englishdaily.ui.kids.weekChartSummary
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 
 class KidsLogicTest {
     @Test fun storyPicturePathPadsThePageToTwoDigits() {
@@ -67,5 +94,112 @@ class KidsLogicTest {
         val tts = FakeSpeaker()
         tts.applyProfileVoice(Profile(highPitch = true), kid = false)
         assertEquals(1.0f, tts.pitch)
+    }
+
+    @Test fun theConfettiOfAStickerIsTheSameEveryTime() {
+        val a = confettiDots("1F436")
+        assertEquals(24, a.size)
+        assertEquals(a, confettiDots("1F436"))
+        assertNotEquals(a, confettiDots("1F431"))
+        assertTrue(a.all { it.x in 0f..1f && it.y0 <= 0f && it.color in 0..5 })
+    }
+
+    @Test fun listenOptionsShareWhatTheScreenLeavesBetween88And120() {
+        assertEquals(120.dp, listenOptionHeight(800.dp))
+        assertEquals(120.dp, listenOptionHeight(656.dp))
+        assertEquals(100.dp, listenOptionHeight(596.dp))
+        assertEquals(88.dp, listenOptionHeight(500.dp))
+        assertEquals(88.dp, listenOptionHeight(0.dp))
+    }
+
+    @Test fun homeTilesGrowWithATallWindowAndKeepAFloorOnAShortOne() {
+        val square = 160.dp
+        // A tall phone, three rows: the share is 254 dp, capped at 1.5 times the old square.
+        assertEquals(240.dp, kidTileHeight(900.dp, 3, 78.dp, square))
+        // Four rows and a time bar: the share is 177 dp, between the floor and the cap.
+        assertEquals(177.dp, kidTileHeight(900.dp, 4, 118.dp, square))
+        // A short phone: never below 140 dp (the grid scrolls instead).
+        assertEquals(140.dp, kidTileHeight(600.dp, 4, 118.dp, square))
+        // A narrow window whose square is under the floor still gets a valid range.
+        assertEquals(150.dp, kidTileHeight(2000.dp, 2, 78.dp, 100.dp))
+    }
+
+    @Test fun timeLeftIsTheShareOfTheDayAndNothingWithoutALimit() {
+        assertNull(kidTimeLeft(0, 0, 12))
+        assertEquals(KidTimeLeft(15, 0.5f), kidTimeLeft(20, 10, 15))
+        assertEquals(KidTimeLeft(0, 0f), kidTimeLeft(20, 0, 25))
+        assertEquals(KidTimeLeft(20, 1f), kidTimeLeft(20, 0, 0))
+    }
+
+    @Test fun lastSevenDaysEndsToday_andMissingDaysAreZero() {
+        val today = 20000L // a Friday
+        val bars = lastSevenDays(listOf(DayLog(20000, seconds = 600), DayLog(19998, seconds = 125), DayLog(19000, seconds = 3600)), today)
+        assertEquals((19994L..20000L).toList(), bars.map { it.day })
+        assertEquals(listOf(0, 0, 0, 0, 2, 0, 10), bars.map { it.minutes })
+        assertEquals(1, bars.count { it.isToday })
+        assertTrue(bars.last().isToday)
+        assertEquals(4, bars.last().weekday)
+        assertEquals(5, bars.first().weekday)
+        assertEquals("Phút học 7 ngày: T7 0, CN 0, T2 0, T3 0, T4 2, T5 0, T6 10", weekChartSummary(bars, weekdayShortVi))
+    }
+
+    @Test fun kidFromSeesANewLimitAtOnce() = runTest {
+        val store = ProfileStore("/data/profiles.json".toPath(), FakeFileSystem())
+        val kid = store.add("Bi", AgeGroup.KID_6_8, "1F98A")
+        assertEquals(20, kidFrom(store.state.value, kid.id)?.dailyLimitMin)
+        store.update { s -> s.copy(profiles = s.profiles.map { if (it.id == kid.id) it.copy(dailyLimitMin = 45) else it }) }
+        assertEquals(45, kidFrom(store.state.value, kid.id)?.dailyLimitMin)
+        assertNull(kidFrom(store.state.value, 99))
+    }
+
+    @Test fun nightIsFromSevenPmToSixAmAndOnlyWhenSwitchedOn() {
+        assertEquals(false, isKidNight(18, true))
+        assertEquals(true, isKidNight(19, true))
+        assertEquals(true, isKidNight(23, true))
+        assertEquals(true, isKidNight(0, true))
+        assertEquals(true, isKidNight(5, true))
+        assertEquals(false, isKidNight(6, true))
+        assertEquals(false, isKidNight(12, true))
+        assertEquals(false, isKidNight(20, false))
+        assertEquals(false, isKidNight(3, false))
+    }
+
+    @Test fun theNightTickerFlipsAcrossSevenPmWithAFakeClock() = runTest {
+        var minute = 18 * 60 + 58
+        val seen = mutableListOf<Boolean>()
+        backgroundScope.launch { kidNightFlow(true, { minute / 60 }, { delay(60_000); minute++ }).collect { seen += it } }
+        advanceTimeBy(5 * 60_000L)
+        runCurrent()
+        // 18:58 and 18:59 are day, 19:00 turns night once; the minutes after it add nothing.
+        assertEquals(listOf(false, true), seen)
+        // Across 06:00 the other way.
+        minute = 5 * 60 + 58
+        advanceTimeBy(5 * 60_000L)
+        runCurrent()
+        assertEquals(listOf(false, true, false), seen)
+    }
+
+    @Test fun wideWindowsGetMoreHomeColumnsAndTilesStayTall() {
+        assertEquals(2, kidColumns(390.dp))
+        assertEquals(2, kidColumns(599.dp))
+        assertEquals(3, kidColumns(600.dp))
+        assertEquals(4, kidColumns(820.dp))
+        assertEquals(5, kidColumns(1180.dp))
+        // An iPad in landscape, eight tiles: two rows of tiles about 218 dp wide get 1.5 times that in height, not a flat strip.
+        val columns = kidColumns(1180.dp)
+        val square = (1180.dp - 32.dp - 14.dp * (columns - 1)) / columns
+        val h = kidTileHeight(820.dp, (8 + columns - 1) / columns, 78.dp, square)
+        assertTrue(h >= square, "tile $h is flatter than it is wide ($square)")
+    }
+
+    @Test fun todaysBarCanTakeTheLiveMinutes() {
+        val bars = lastSevenDays(listOf(DayLog(20000, seconds = 600)), 20000L, todayMinutes = 13)
+        assertEquals(13, bars.last().minutes)
+        assertEquals(10, lastSevenDays(listOf(DayLog(20000, seconds = 600)), 20000L).last().minutes)
+    }
+
+    @Test fun theTimeBarShowsAMoonAtNightAndASunByDay() {
+        assertEquals("1F319", kidTimeIcon(true))
+        assertEquals("1F31E", kidTimeIcon(false))
     }
 }

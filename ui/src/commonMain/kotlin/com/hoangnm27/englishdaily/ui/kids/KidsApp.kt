@@ -5,14 +5,15 @@ import androidx.compose.foundation.verticalScroll
 import com.hoangnm27.englishdaily.ui.screens.VoicePicker
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +38,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +52,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -60,6 +66,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.hoangnm27.englishdaily.data.AgeGroup
 import com.hoangnm27.englishdaily.data.Emoji
+import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.today
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
@@ -127,13 +134,15 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
     val nav = rememberNavController()
-    val kid = app.profile
+    // Read live from the profile store: a limit changed in the parent area applies at once, with no restart.
+    val kid = rememberKid()
     val prefsState by app.prefs.profile.collectAsState(initial = null)
     // todayLog fixes its day when collected: the day is read again with the clock below, so a phone that slept past
     // midnight (a timer does not count sleep) shows the new day's time within 15 seconds of waking.
     var day by remember { mutableLongStateOf(today()) }
     val log by remember(day) { app.progress.todayLog }.collectAsState(initial = null)
     var reward by remember { mutableStateOf<String?>(null) }
+    var parentUnlocked by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(app.platform.uptimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(15_000); now = app.platform.uptimeMillis(); day = today() } }
     val clock = LocalStudyClock.current
@@ -143,40 +152,47 @@ fun KidsApp(extraRoutes: ExtraRoutes = { _, _ -> }, pronLabReady: () -> Boolean 
     val timeUp = kid.dailyLimitMin > 0 && usedMin >= kid.dailyLimitMin + bonus
 
     androidx.compose.runtime.CompositionLocalProvider(LocalReward provides { s -> reward = s }) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
-            if (timeUp) {
-                TimeUpScreen(onUnlock = { scope.launch { app.prefs.update { it.copy(bonusDay = today(), bonusMinutes = bonus + 15) } } })
-            } else NavHost(nav, startDestination = "k/home") {
-                val back: () -> Unit = { nav.popBackStack() }
-                val go: (String) -> Unit = { nav.navigate(it) }
-                composable("k/home") { KidsHome(usedMin, bonus, pronLabReady, go) }
-                composable("k/words") { KidTopicsScreen(back, go) }
-                composable("k/words/{id}") { e -> KidWordsScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
-                composable("k/listen") { KidListenGame(back) }
-                composable("k/games") { KidGamesScreen(back, go) }
-                composable("k/memory") { KidMemoryGame(back) }
-                composable("k/bubbles") { KidBubbleGame(back) }
-                composable("k/spell") { KidSpellGame(back) }
-                composable("k/stories") { KidStoriesScreen(back, go) }
-                composable("k/story/{id}") { e -> KidStoryReader(e.arguments?.read { getStringOrNull("id") }!!, back) }
-                composable("k/rhymes") { KidRhymesScreen(back, go) }
-                composable("k/rhyme/{id}") { e -> KidRhymeScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
-                composable("k/phonics") { KidPhonicsScreen(back) }
-                composable("k/sight") { KidSightScreen(back) }
-                composable("k/phrases") { KidPhrasesScreen(back) }
-                composable("k/stickers") { KidStickersScreen(back) }
-                extraRoutes(go, back)
-                composable("k/parent") { ParentArea(usedMin, bonus, back) }
+        // The reward is a sibling of the padded content, so its scrim covers the system bars too. While it shows, a screen
+        // reader stays inside it: the content under it is cleared from the semantics tree.
+        Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()
+                    .then(if (reward != null) Modifier.clearAndSetSemantics { } else Modifier),
+            ) {
+                if (timeUp) {
+                    TimeUpScreen(onUnlock = { scope.launch { app.prefs.update { it.copy(bonusDay = today(), bonusMinutes = bonus + 15) } } })
+                } else NavHost(nav, startDestination = "k/home") {
+                    val back: () -> Unit = { nav.popBackStack() }
+                    val go: (String) -> Unit = { nav.navigate(it) }
+                    composable("k/home") { KidsHome(kid, usedMin, bonus, pronLabReady, { parentUnlocked = true }, go) }
+                    composable("k/words") { KidTopicsScreen(back, go) }
+                    composable("k/words/{id}") { e -> KidWordsScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
+                    composable("k/listen") { KidListenGame(back) }
+                    composable("k/games") { KidGamesScreen(back, go) }
+                    composable("k/memory") { KidMemoryGame(back) }
+                    composable("k/bubbles") { KidBubbleGame(back) }
+                    composable("k/spell") { KidSpellGame(back) }
+                    composable("k/stories") { KidStoriesScreen(back, go) }
+                    composable("k/story/{id}") { e -> KidStoryReader(e.arguments?.read { getStringOrNull("id") }!!, back) }
+                    composable("k/rhymes") { KidRhymesScreen(back, go) }
+                    composable("k/rhyme/{id}") { e -> KidRhymeScreen(e.arguments?.read { getStringOrNull("id") }!!, back) }
+                    composable("k/phonics") { KidPhonicsScreen(back) }
+                    composable("k/sight") { KidSightScreen(back) }
+                    composable("k/phrases") { KidPhrasesScreen(back) }
+                    composable("k/stickers") { KidStickersScreen(back) }
+                    extraRoutes(go, back)
+                    // The route has no PIN check of its own: it opens only after the gate on the home screen set the flag. The flag is
+                    // plain remember (not saved), so after process death a restored back stack pops straight back to the home screen.
+                    composable("k/parent") {
+                        if (parentUnlocked) {
+                            DisposableEffect(Unit) { onDispose { parentUnlocked = false } }
+                            ParentArea(kid, usedMin, bonus, back)
+                        } else LaunchedEffect(Unit) { nav.popBackStack() }
+                    }
+                }
             }
+            reward?.let { s -> RewardOverlay(s) { reward = null } }
         }
-    }
-    reward?.let { s ->
-        AlertDialog(
-            onDismissRequest = { reward = null },
-            title = { Text("Bé được nhãn dán mới!", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
-            text = { Text(Emoji.of(s), fontSize = 96.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { Button(onClick = { reward = null }) { Text("Tuyệt!") } },
-        )
     }
 }
 
@@ -192,52 +208,79 @@ fun KidBar(title: String, back: (() -> Unit)?) {
 }
 
 @Composable
-private fun KidsHome(usedMin: Int, bonusMin: Int, pronLabReady: () -> Boolean, go: (String) -> Unit) {
+private fun KidsHome(kid: LearnerProfile, usedMin: Int, bonusMin: Int, pronLabReady: () -> Boolean, onParentUnlocked: () -> Unit, go: (String) -> Unit) {
     val app = LocalApp.current
-    val kid = app.profile
     val p by app.prefs.profile.collectAsState(initial = null)
     val stickers = p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0
     var gate by remember { mutableStateOf(false) }
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        item(span = { GridItemSpan(2) }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(kid.avatar, 64)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Chào ${kid.displayName()}!", style = MaterialTheme.typography.headlineMedium)
-                    Text("${Emoji.of("2B50")} $stickers nhãn dán", style = MaterialTheme.typography.bodyLarge)
+    // The pronunciation lab only shows when an adult has already downloaded its model.
+    val labReady = pronLabReady()
+    val list = tiles(kid.age).filter { it.route != "k/pronlab" || labReady }
+    val time = kidTimeLeft(kid.dailyLimitMin, bonusMin, usedMin)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Columns with 16 dp padding and a 14 dp gap (two on a phone): the old tile was this square. The tile now grows with the window.
+        val columns = kidColumns(maxWidth)
+        val square = (maxWidth - 32.dp - 14.dp * (columns - 1)) / columns
+        val tileHeight = kidTileHeight(maxHeight, (list.size + columns - 1) / columns, KID_HOME_HEADER + if (time != null) KID_HOME_TIME_ROW else 0.dp, square)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            item(span = { GridItemSpan(columns) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(kid.avatar, 64)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Chào ${kid.displayName()}!", style = MaterialTheme.typography.headlineMedium)
+                        Text("${Emoji.of("2B50")} $stickers nhãn dán", style = MaterialTheme.typography.bodyLarge)
+                    }
+                    // Parent area behind the PIN (or a sum when no PIN is set).
+                    IconButton(onClick = { gate = true }) { Icon(Icons.Filled.Lock, "Khu phụ huynh", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
-                // Parent area behind the PIN (or a sum when no PIN is set).
-                IconButton(onClick = { gate = true }) { Icon(Icons.Filled.Lock, "Khu phụ huynh", tint = MaterialTheme.colorScheme.outline) }
             }
-        }
-        if (kid.dailyLimitMin > 0) item(span = { GridItemSpan(2) }) {
-            val left = (kid.dailyLimitMin + bonusMin - usedMin).coerceAtLeast(0)
-            Text("Hôm nay còn $left phút chơi học", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        // The pronunciation lab only shows when an adult has already downloaded its model.
-        val labReady = pronLabReady()
-        items(tiles(kid.age).filter { it.route != "k/pronlab" || labReady }) { t ->
-            Column(
-                Modifier.aspectRatio(1f).clip(RoundedCornerShape(28.dp)).background(t.color.copy(alpha = 0.16f))
-                    .clickable { go(t.route) }.padding(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(Emoji.of(t.icon), fontSize = 56.sp)
-                Spacer(Modifier.height(6.dp))
-                Text(t.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-                Text(t.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (time != null) item(span = { GridItemSpan(columns) }) { KidTimeBar(time, rememberKidNight(p?.kidNight == true)) }
+            items(list) { t ->
+                Column(
+                    Modifier.heightIn(min = tileHeight).clip(RoundedCornerShape(28.dp)).background(t.color.copy(alpha = 0.16f))
+                        .kidClick("Mở ${t.title}") { go(t.route) }
+                        .semantics { contentDescription = "${t.title}. ${t.sub}" }.padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(Emoji.of(t.icon), fontSize = 56.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text(t.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                    Text(t.sub, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
-    if (gate) PinDialog(app.profiles, onDismiss = { gate = false }) { gate = false; go("k/parent") }
+    if (gate) PinDialog(app.profiles, onDismiss = { gate = false }) { gate = false; onParentUnlocked(); go("k/parent") }
+}
+
+/** Today's time left: a sun (a moon at night), a 16 dp bar of the remaining share and "Còn N phút". A screen reader gets one progress value. */
+@Composable
+private fun KidTimeBar(t: KidTimeLeft, night: Boolean) {
+    val text = "Còn ${t.minutes} phút"
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 32.dp).clearAndSetSemantics {
+            contentDescription = text
+            progressBarRangeInfo = ProgressBarRangeInfo(t.fraction, 0f..1f)
+        },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // The row speaks for the emoji: one sentence with the minutes left, whether it is a sun or a moon.
+        Text(Emoji.of(kidTimeIcon(night)), fontSize = 24.sp)
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.weight(1f).height(16.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+            Box(Modifier.fillMaxHeight().fillMaxWidth(t.fraction).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.tertiary))
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @Composable
@@ -263,40 +306,4 @@ private fun TimeUpScreen(onUnlock: () -> Unit) {
     }
     if (gate) PinDialog(app.profiles, onDismiss = { gate = false }) { gate = false; onUnlock() }
     if (toAdult && adult != null) PinDialog(app.profiles, onDismiss = { toAdult = false }) { toAdult = false; switch(adult.id) }
-}
-
-@Composable
-private fun ParentArea(usedMin: Int, bonusMin: Int, back: () -> Unit) {
-    val app = LocalApp.current
-    val switch = LocalProfileSwitcher.current
-    val state by app.profiles.state.collectAsState()
-    val lessons by app.progress.lessons.collectAsState(initial = emptyList())
-    val p by app.prefs.profile.collectAsState(initial = null)
-    val kid = app.profile
-    val done = lessons.filter { it.id.startsWith("kid:") }
-    val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize()) {
-        KidBar("Khu phụ huynh", back)
-        Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("${kid.displayName()} - ${kid.age.labelVi}", style = MaterialTheme.typography.titleLarge)
-            Text("Hôm nay: $usedMin phút" + if (kid.dailyLimitMin > 0) " / giới hạn ${kid.dailyLimitMin} phút" + (if (bonusMin > 0) " + $bonusMin phút thêm" else "") else "", style = MaterialTheme.typography.bodyLarge)
-            Text("Hoạt động đã xong: ${done.size}. Nhãn dán: ${p?.stickers?.split(',')?.count { it.isNotBlank() } ?: 0}.", style = MaterialTheme.typography.bodyLarge)
-            Text("Đổi giới hạn thời gian, thêm hoặc xoá hồ sơ trong hồ sơ người lớn: Cài đặt -> Hồ sơ người học và mã PIN.", style = MaterialTheme.typography.bodyMedium)
-            p?.let { pr ->
-                Text("Giọng đọc cho bé", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
-                VoicePicker(pr.accent, pr.voice) { v -> scope.launch { app.prefs.update { it.copy(voice = v) } } }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Đọc giọng cao hơn (trẻ em thường thích hơn)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    Switch(pr.highPitch, { on -> scope.launch { app.prefs.update { it.copy(highPitch = on) } } })
-                }
-                Text("Máy không có giọng trẻ em thật; giọng cao hơn là giọng người lớn được nâng tông.", style = MaterialTheme.typography.bodySmall)
-            }
-            Text("Chuyển sang hồ sơ", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
-            state.profiles.filter { it.id != kid.id }.forEach { other ->
-                OutlinedButton(colors = appOutlinedColors(), onClick = { switch(other.id) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(Emoji.of(other.avatar) + "  " + other.displayName() + " (" + other.age.labelVi + ")")
-                }
-            }
-        }
-    }
 }

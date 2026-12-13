@@ -37,6 +37,7 @@ fun App(services: AppServices, settingsExtras: SettingsExtras = SettingsExtras.N
             services.tts.applyProfileVoice(p, kid = false)
         }
     }
+    ProfileNameSync(services)
     CompositionLocalProvider(LocalApp provides services) {
         EnglishDailyTheme(darkMode = p?.darkMode ?: "system") {
             // Decided once, when the profile is first read: later profile edits must not reset navigation.
