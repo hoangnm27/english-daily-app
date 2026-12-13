@@ -1,6 +1,5 @@
 package com.hoangnm27.englishdaily.ui.kids
 
-import com.hoangnm27.englishdaily.AppContainer
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -69,7 +68,7 @@ import kotlinx.coroutines.launch
 /** Picture words for the child's age band, one per picture. */
 @Composable
 private fun gameWords(): List<KidWord> {
-    val app = (LocalApp.current as AppContainer)
+    val app = LocalApp.current
     val band = app.profile.age.band
     return remember(band) { app.content.kids.topics(band).flatMap { it.words }.distinctBy { it.emoji } }
 }
@@ -79,7 +78,7 @@ private data class Game(val title: String, val sub: String, val icon: String, va
 /** All kids' games in one place. Spelling needs reading, so it is offered from age 6. */
 @Composable
 fun KidGamesScreen(back: () -> Unit, go: (String) -> Unit) {
-    val app = (LocalApp.current as AppContainer)
+    val app = LocalApp.current
     val young = app.profile.age == AgeGroup.KID_3_5
     val games = buildList {
         add(Game("Nghe và chọn", "Nghe từ, chọn đúng tranh", "1F3AF", KidTeal, "k/listen"))
@@ -121,7 +120,7 @@ private data class Card(val id: Int, val word: KidWord, val showWord: Boolean)
  */
 @Composable
 fun KidMemoryGame(back: () -> Unit) {
-    val app = (LocalApp.current as AppContainer)
+    val app = LocalApp.current
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val pool = gameWords()
@@ -197,7 +196,7 @@ fun KidMemoryGame(back: () -> Unit) {
  */
 @Composable
 fun KidBubbleGame(back: () -> Unit) {
-    val app = (LocalApp.current as AppContainer)
+    val app = LocalApp.current
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val pool = gameWords()
@@ -278,7 +277,7 @@ fun KidBubbleGame(back: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KidSpellGame(back: () -> Unit) {
-    val app = (LocalApp.current as AppContainer)
+    val app = LocalApp.current
     val reward = LocalReward.current
     val scope = rememberCoroutineScope()
     val all = gameWords()

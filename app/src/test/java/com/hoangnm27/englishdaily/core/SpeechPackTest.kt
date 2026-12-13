@@ -56,7 +56,7 @@ class SpeechPackTest {
     }
 
     @Test fun kidsNeverGetTheAdultSettingsButton() {
-        val kids = File("src/main/java/com/hoangnm27/englishdaily/ui/kids").walkTopDown().filter { it.extension == "kt" }.toList()
+        val kids = File("../ui/src/commonMain/kotlin/com/hoangnm27/englishdaily/ui/kids").walkTopDown().filter { it.extension == "kt" }.toList()
         assertTrue("kids sources not found", kids.isNotEmpty())
         kids.forEach { assertFalse("${it.name} provides LocalOpenSpeechSettings", "LocalOpenSpeechSettings" in it.readText()) }
     }

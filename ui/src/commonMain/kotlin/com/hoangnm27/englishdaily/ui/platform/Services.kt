@@ -59,6 +59,8 @@ interface Speaker {
 
 /** Recorded audio: the human-voice clips shipped with the app and Tatoeba sentence audio. */
 interface AudioClips {
+    /** True while a clip is playing, so the study clock knows the learner is listening without touching the screen. */
+    val playing: StateFlow<Boolean>
     fun playAsset(path: String, onDone: () -> Unit = {})
     suspend fun playTatoeba(enId: Long, onDone: () -> Unit = {}): Boolean
     fun stop()
@@ -134,6 +136,10 @@ interface Platform {
     fun listener(): SpeechListener
     fun recorder(): Recorder
     fun hasMic(): Boolean
+    /** The bytes of a file shipped with the app, by its path under the assets folder ("kids/stories/x/01.webp"), or null. */
+    fun assetBytes(path: String): ByteArray?
+    /** Milliseconds from a monotonic clock that keeps counting while the app is in the background. */
+    fun uptimeMillis(): Long
     /** A grant from the prompt runs [onGranted] at once; a permanent denial sets [MicPermission.blocked]. */
     @Composable fun rememberMicPermission(onGranted: () -> Unit): MicPermission
     /** The permissions asked at the end of onboarding. Returns the function that asks them; [onDone] runs after. */

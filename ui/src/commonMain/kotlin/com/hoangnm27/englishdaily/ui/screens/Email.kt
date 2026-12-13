@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ui.screens
 
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
+import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
 import com.hoangnm27.englishdaily.ui.components.ListKind
 import com.hoangnm27.englishdaily.ui.components.ListProgressHeader
@@ -177,7 +178,7 @@ fun EmailScreen(id: String, back: () -> Unit) {
             SectionTitle("Tự viết")
             Text("Viết lại email theo tình huống thật của bạn (đổi tên, mã hàng, số lượng, ngày).", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
-                draft, { draft = it; checked = false; feedback = null },
+                draft, studyInput { draft = it; checked = false; feedback = null },
                 label = { Text("Email của bạn") }, minLines = 6, modifier = Modifier.fillMaxWidth(),
             )
             Button(

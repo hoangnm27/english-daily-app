@@ -1,5 +1,7 @@
 package com.hoangnm27.englishdaily.ui.components
 
+import com.hoangnm27.englishdaily.ui.StudyActivityWhile
+import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.fmtDecimal
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.MutableState
@@ -291,6 +293,9 @@ fun rememberListener(): SpeechListener {
     val app = LocalApp.current
     val l = remember { app.platform.listener() }
     DisposableEffect(Unit) { onDispose { l.destroy() } }
+    // Speaking to the phone is activity even though the screen is not touched.
+    val state by l.state.collectAsState()
+    StudyActivityWhile(state == ListenState.LISTENING || state == ListenState.HEARING)
     return l
 }
 
@@ -395,7 +400,7 @@ fun MicButton(
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 OutlinedTextField(
-                    typed, { typed = it }, Modifier.weight(1f), singleLine = true,
+                    typed, studyInput { typed = it }, Modifier.weight(1f), singleLine = true,
                     placeholder = { Text("Gõ câu trả lời tiếng Anh") },
                     // The keyboard's own action key sends, so the answer goes even when the keyboard covers "Gửi".
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -427,7 +432,7 @@ private fun NoSpeechInput(enabled: Boolean, allowTyping: Boolean, onUnavailable:
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 OutlinedTextField(
-                    typed, { typed = it }, Modifier.weight(1f), singleLine = true,
+                    typed, studyInput { typed = it }, Modifier.weight(1f), singleLine = true,
                     placeholder = { Text("Gõ câu trả lời tiếng Anh") },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { send() }),

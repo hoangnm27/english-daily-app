@@ -15,7 +15,7 @@ jobs:
     # A feat/ios-* branch runs once, on push (its IPA comes from that run); any other branch once, on its pull request.
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'feat/ios-')
     runs-on: macos-15
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

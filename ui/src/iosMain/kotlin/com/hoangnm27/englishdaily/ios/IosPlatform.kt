@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import platform.Foundation.NSBundle
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
+import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
@@ -29,11 +30,11 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationOpenSettingsURLString
 
-/** The iPhone platform. The AI tutor, Phòng phát âm, kids mode, widget, reminders and backup files come later (4b). */
+/** The iPhone and iPad platform. The AI tutor, Phòng phát âm and widget come later (4b). */
 @OptIn(ExperimentalForeignApi::class)
 class IosPlatform(private val root: IosRootState) : Platform {
     override val features = Features(
-        tutor = false, pronLab = false, kids = false, widget = false, reminders = false, backupFiles = false,
+        tutor = false, pronLab = false, kids = true, widget = false, reminders = true, backupFiles = true,
         speech = true, offlineModelDownload = false, voiceSettings = false,
     )
     // Reduce Motion: read once, then kept current by the system's notification. The platform lives as long as the app.
@@ -52,6 +53,8 @@ class IosPlatform(private val root: IosRootState) : Platform {
     override fun listener(): SpeechListener = IosListener()
     override fun recorder(): Recorder = IosRecorder()
     override fun hasMic(): Boolean = IosMic.granted()
+    override fun assetBytes(path: String): ByteArray? = IosStorage.bundleBytes(path)
+    override fun uptimeMillis(): Long = (NSProcessInfo.processInfo.systemUptime * 1000).toLong()
 
     @Composable
     override fun rememberMicPermission(onGranted: () -> Unit): MicPermission {
@@ -75,7 +78,14 @@ class IosPlatform(private val root: IosRootState) : Platform {
     @Composable
     override fun rememberStartupPermissions(onDone: () -> Unit): () -> Unit {
         val done by rememberUpdatedState(onDone)
-        return remember { { if (IosMic.granted() || IosMic.blocked()) done() else IosMic.request { done() } } }
+        // The microphone first (and speech recognition with it), then notifications for the reminder; iOS shows each
+        // prompt only once, so on a later run this goes straight on.
+        return remember {
+            {
+                val notifications = { IosReminders.requestAuthorization { done() } }
+                if (IosMic.granted() || IosMic.blocked()) notifications() else IosMic.request { notifications() }
+            }
+        }
     }
 
     private fun open(url: String) {
