@@ -76,9 +76,9 @@ class TutorEngine(
         }
         if (r.error == "context") return ChatMsg(false, TOO_LONG)
         val fields = parseFields(r.text ?: throw TutorFailed(r.error ?: "empty"))
-        val reply = fields["reply"].orEmpty().trim()
+        val reply = oneQuestion(fields["reply"].orEmpty().trim())
         if (!usableReply(reply)) throw TutorFailed("reply")
-        val (better, why) = correction(learner, fields["better"])
+        val (better, why) = correction(level, learner, fields["better"], repair = true)
         return ChatMsg(false, reply, better = better, why = why)
     }
 
@@ -88,7 +88,7 @@ class TutorEngine(
         var shown = ""
         return call(TutorKind.Chat, instructions, prompt) { raw ->
             // A partial `better` is half a sentence, so only the reply is shown; one that would fail the final check is held back.
-            val reply = parseFields(raw)["reply"].orEmpty().trim()
+            val reply = oneQuestion(parseFields(raw)["reply"].orEmpty().trim())
             if (reply.isNotEmpty() && usableReply(reply) && reply != shown) { shown = reply; onPartial(reply) }
         }
     }
@@ -103,7 +103,7 @@ class TutorEngine(
         } catch (e: Exception) {
             TutorResult.fail("other:${e::class.simpleName}")
         }
-        val (better, why) = correction(last.text, fix.text?.let { parseFields(it)["better"] })
+        val (better, why) = correction(level, last.text, fix.text?.let { parseFields(it)["better"] }, repair = false)
         val instructions = TutorPrompts.personaTalk(persona, level)
         var turns = TutorCore.turns(history, MAX_TURNS, MAX_CHARS, endWithLearner = true)
         var talk = call(TutorKind.PersonaTalk, instructions, TutorPrompts.conversation(turns, "You"))
@@ -114,7 +114,7 @@ class TutorEngine(
         if (talk.error == "context") return ChatMsg(false, TOO_LONG, better = better, why = why)
         val text = talk.text ?: throw TutorFailed(talk.error ?: "empty")
         val reply = text.lines().map { stripLabel(TutorText.englishOnly(it), persona) }.firstOrNull { it.isNotBlank() }
-            ?.removePrefix("Reply:")?.trim().orEmpty().ifBlank { "Okay. What else?" }
+            ?.removePrefix("Reply:")?.trim().orEmpty().let { oneQuestion(it) }.ifBlank { "Okay. What else?" }
         if (TutorCore.isRefusal(reply)) throw TutorFailed("reply")
         return ChatMsg(false, reply, better = better, why = why)
     }
@@ -136,8 +136,12 @@ class TutorEngine(
         }
         val raw = parseFields(r.text ?: return FAILED)["better"] ?: return FAILED
         if (raw.isBlank() || TutorText.hasVietnameseLetters(raw)) return FAILED
-        val better = TutorText.englishOnly(raw)
+        var better = TutorText.englishOnly(raw)
         if (better.isBlank() || TutorCore.isRefusal(better)) return FAILED
+        if (!WordDiff.plausibleCorrection(answer, better)) {
+            // The model answered the question or made up a sentence: ask once more with the answer alone, else show no correction.
+            better = fixSentence(level, answer)?.let { TutorText.englishOnly(it) }?.takeIf { WordDiff.plausibleCorrection(answer, it) } ?: return NO_FIX
+        }
         return buildString {
             append("Câu đúng hơn: ").append(better)
             when (val d = WordDiff.analyze(answer, better)) {
@@ -177,16 +181,44 @@ class TutorEngine(
 
     // ---- shared pieces ----
 
-    /** The correction of the learner's message: `better` only when valid and different, and the computed why line with its hints. */
-    private fun correction(learner: String, betterRaw: String?): Pair<String?, String?> {
+    /**
+     * The correction of the learner's message: `better` only when valid, different and a plausible correction of that message
+     * ([WordDiff.plausibleCorrection]), and the computed why line with its hints. A `better` that fails the plausibility check
+     * (the device run showed the previous learner sentence under each message from turn 2 on) is asked again once with the
+     * message alone when [repair] is set, the way persona chat always did; if that fails too there is no correction.
+     */
+    private suspend fun correction(level: String, learner: String, betterRaw: String?, repair: Boolean): Pair<String?, String?> {
         val raw = betterRaw?.takeIf { it.isNotBlank() && !TutorText.hasVietnameseLetters(it) } ?: return null to null
         val better = TutorText.englishOnly(raw)
         if (better.isBlank() || TutorText.sameSentence(better, learner)) return null to null
+        if (!WordDiff.plausibleCorrection(learner, better)) {
+            if (!repair) return null to null
+            val fixed = fixSentence(level, learner) ?: return null to null
+            return correction(level, learner, fixed, repair = false)
+        }
         return when (val d = WordDiff.analyze(learner, better)) {
             WordDiffResult.Same -> null to null
             WordDiffResult.Rewrite -> better to null
             is WordDiffResult.Changes -> better to (listOf(d.line) + d.hints).joinToString("\n")
         }
+    }
+
+    /** One call whose prompt holds the learner's sentence and nothing else (the persona-fix call); null when it failed. */
+    private suspend fun fixSentence(level: String, text: String): String? {
+        val r = try {
+            call(TutorKind.PersonaFix, TutorPrompts.personaFix(level), "Learner: $text")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return null
+        }
+        return r.text?.let { parseFields(it)["better"] }
+    }
+
+    /** A reply asks at most one question: the text is cut after the first question mark (the model sometimes asks two). */
+    private fun oneQuestion(reply: String): String {
+        val i = reply.indexOf('?')
+        return if (i < 0) reply else reply.substring(0, i + 1)
     }
 
     private fun usableReply(reply: String): Boolean =
@@ -232,6 +264,9 @@ class TutorEngine(
 
         const val FAILED = "AI chưa trả lời được."
         const val NO_CHANGE = "Không có từ nào cần sửa."
+
+        /** Shown instead of "Câu đúng hơn" when the model's corrected sentence does not belong to the learner's answer. */
+        const val NO_FIX = "AI chưa đưa ra được câu sửa cho câu này. Bạn thử nói lại nhé."
         const val TOO_LONG = "Sorry, that is too long for me. Can you say it in a shorter way?"
 
         /** G1 decides whether the model's `missing` line is trustworthy; false hides the "Thiếu:" line. */

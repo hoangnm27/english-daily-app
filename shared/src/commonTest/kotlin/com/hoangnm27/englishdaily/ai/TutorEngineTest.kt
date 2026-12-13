@@ -77,7 +77,7 @@ class TutorEngineTest {
             ChatMsg(true, "one"), ChatMsg(false, "two"), ChatMsg(true, "three"), ChatMsg(false, "four"), ChatMsg(true, "five " + "x".repeat(400)),
         )
         fake.fail(TutorKind.Chat, "context")
-        fake.answer(TutorKind.Chat, chatJson("Yes.", "Okay! Tell me more?"))
+        fake.answer(TutorKind.Chat, chatJson("five " + "x".repeat(400) + " ok", "Okay! Tell me more?"))
         val m = engine().chat("Daily life", "A2", history)
         assertEquals("Okay! Tell me more?", m.text)
         assertEquals(2, fake.calls.size)

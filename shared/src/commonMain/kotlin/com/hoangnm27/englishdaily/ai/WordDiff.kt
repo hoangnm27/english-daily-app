@@ -38,6 +38,25 @@ object WordDiff {
     internal fun tokens(text: String): List<String> =
         text.split(Regex("\\s+")).map { it.trim { c -> !c.isLetterOrDigit() } }.filter { it.isNotEmpty() }
 
+    /** Share of the learner's words that [plausibleCorrection] needs to find again in the corrected sentence. */
+    const val MIN_KEPT = 0.4
+
+    /**
+     * True when [better] can be a correction of [answer]: it keeps at least [MIN_KEPT] of the answer's words (a word counts
+     * as kept when the other sentence has the same word, or one with the same first four letters: visit / visited) and it is
+     * not a question when the answer is not one. A model that echoes the tutor's question or an earlier learner sentence
+     * keeps almost nothing (device run, build 65: 0 to 1 word of 8), a real correction keeps at least half (the largest
+     * rewrite in the tests keeps 5 of 8). Pure text, so it is the same on every platform.
+     */
+    fun plausibleCorrection(answer: String, better: String): Boolean {
+        val a = tokens(answer).map { it.lowercase() }
+        val b = tokens(better).map { it.lowercase() }
+        if (a.isEmpty() || b.isEmpty()) return false
+        if (better.trimEnd().endsWith("?") && !answer.trimEnd().endsWith("?")) return false
+        val kept = a.count { w -> b.any { v -> w == v || (w.length >= 4 && v.length >= 4 && w.take(4) == v.take(4)) } }
+        return kept.toDouble() / a.size >= MIN_KEPT
+    }
+
     private class Segment(val deleted: List<String>, val inserted: List<String>)
 
     fun analyze(learner: String, better: String): WordDiffResult {

@@ -13,6 +13,9 @@ class FakeTutorTransport(var availabilityText: String = "available") : TutorTran
 
     class Scripted(val partials: List<String>, val result: TutorResult, val gate: CompletableDeferred<Unit>? = null)
 
+    /** When set and it returns text for a call, that text is the answer (the scripted queue is not used): a model that answers from the prompt. */
+    var responder: ((kind: TutorKind, instructions: String, prompt: String) -> String?)? = null
+
     val calls = mutableListOf<Call>()
     val prewarms = mutableListOf<Pair<TutorKind, String>>()
     private val queues = mutableMapOf<TutorKind, ArrayDeque<Scripted>>()
@@ -31,6 +34,7 @@ class FakeTutorTransport(var availabilityText: String = "available") : TutorTran
 
     private suspend fun next(kind: TutorKind, instructions: String, prompt: String, streamed: Boolean, onPartial: ((String) -> Unit)?): TutorResult {
         calls += Call(kind, instructions, prompt, streamed)
+        responder?.invoke(kind, instructions, prompt)?.let { return TutorResult.ok(it) }
         val s = queues[kind]?.removeFirstOrNull() ?: error("no scripted answer left for ${kind.wire}")
         if (onPartial != null) s.partials.forEach(onPartial)
         s.gate?.await()
