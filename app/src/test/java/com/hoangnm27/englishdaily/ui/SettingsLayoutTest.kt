@@ -22,7 +22,7 @@ class SettingsLayoutTest {
     private fun read(path: String) = UiSources.read("ui/$path")
 
     /** The Settings screen: its shared part and the Android rows, sheets and dialogs. */
-    private val settingsText by lazy { read("screens/Settings.kt") + "\n" + read("screens/SettingsAndroid.kt") }
+    private val settingsText by lazy { read("screens/Settings.kt") + "\n" + read("screens/SettingsAndroid.kt") + "\n" + read("screens/SettingsModels.kt") }
 
     /** Route patterns registered with composable("...") or the screen("...") wrapper, without the "?arg=" part. */
     private val routes: Set<String> by lazy {
@@ -54,7 +54,7 @@ class SettingsLayoutTest {
             "Thời gian chờ gợi ý", "Nhắc mỗi ngày", "TimePicker(", "reminderMinute = state.minute",
             "Theo máy", "\"Sáng\"", "\"Tối\"", "Thêm widget ra màn hình chính", "isRequestPinAppWidgetSupported",
             "AiStatusCard(", "Chạy AI bằng", "CPU nạp nhanh, GPU trả lời nhanh", "app.tutor.backend = b", "Xoá model AI",
-            "app.tutor.modelFile.exists()", "Mô hình đã sẵn sàng", "Xoá mô hình chấm âm", "Vào Luyện tập, chọn Phòng phát âm",
+            "ai.modelPresent()", "Mô hình đã sẵn sàng", "Xoá mô hình chấm âm", "Vào Luyện tập, chọn Phòng phát âm",
             "Xuất ra file", "Nhập từ file", "Thay tiến độ hiện tại?", "Đã xuất: ", "Không nhập được",
             "Nguồn học và giấy phép", "Gửi nhật ký lỗi của app", "Xoá nhật ký lỗi", "Phiên bản", "Giới hạn cần biết",
             "Chưa thấy giọng nam offline", "Mở cài đặt giọng đọc của Android", "POST_NOTIFICATIONS",
@@ -64,7 +64,7 @@ class SettingsLayoutTest {
 
     /** Downloads must not run in a composable scope that a closing sheet or screen cancels. */
     @Test fun aiDownloadRunsInTheAppScope() {
-        listOf("screens/SettingsAndroid.kt" to "app.tutor.download()", "screens/TutorScreen.kt" to "ai.download()").forEach { (f, call) ->
+        listOf("screens/SettingsModels.kt" to "ai.download()", "screens/TutorScreen.kt" to "ai.download()").forEach { (f, call) ->
             val text = read(f)
             assertFalse("$f: download in a composable scope", Regex("""(?<!app\.)scope\.launch \{ ${Regex.escape(call)} \}""").containsMatchIn(text))
             assertTrue("$f: download not in the app scope", "app.scope.launch { $call }" in text)

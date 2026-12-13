@@ -91,7 +91,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.hoangnm27.englishdaily.ai.AiStatus
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.data.Tracks
 import com.hoangnm27.englishdaily.ui.components.LocalApp
@@ -110,25 +109,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.hoangnm27.englishdaily.AppContainer
-import com.hoangnm27.englishdaily.pron.PronStatus
 import com.hoangnm27.englishdaily.widget.BikidWidgetReceiver
 
 // The Android part of Settings (docs/plans/phase-4a-ios-app.md): the offline speech pack, the daily reminder, the
 // home screen widget, the AI tutor and pronunciation models, and backup to a file. The shared SettingsScreen places
 // these rows and opens these sheets and dialogs by key.
-
-internal fun pronSummary(st: PronStatus): String = when (st) {
-    PronStatus.Ready -> "sẵn sàng"
-    is PronStatus.Downloading -> "đang tải ${st.percent}%"
-    is PronStatus.Failed -> "lỗi"
-    PronStatus.Verifying -> "đang kiểm tra"
-    else -> "chưa tải"
-}
-
-private const val SHEET_AI = "AI"
-private const val SHEET_PRON = "PRON"
-private const val DIALOG_DELETE_AI = "DELETE_AI"
-private const val DIALOG_DELETE_PRON = "DELETE_PRON"
 
 /** Launchers registered by the overlay at screen level, so a result is not lost when a row scrolls away. */
 private class AndroidSettingsLaunchers {
@@ -196,16 +181,7 @@ fun androidSettingsExtras(): SettingsExtras {
             }
         },
         afterLook = { host ->
-            item(key = "models") {
-                val app = LocalApp.current as AppContainer
-                val ai by app.tutor.status.collectAsState()
-                val pron by app.pron.status.collectAsState()
-                SettingsGroup("AI và dữ liệu tải về") {
-                    SettingsRow(Icons.Filled.SmartToy, "AI tutor offline", aiSummary(ai).replaceFirstChar { it.uppercase() }) { host.openSheet(SHEET_AI) }
-                    RowDivider()
-                    SettingsRow(Icons.Filled.GraphicEq, "Chấm phát âm từng âm", pronSummary(pron).replaceFirstChar { it.uppercase() }) { host.openSheet(SHEET_PRON) }
-                }
-            }
+            modelsGroup(host)
             item(key = "backup") {
                 val stamp = remember { java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date()) }
                 SettingsGroup("Sao lưu tiến độ") {
@@ -222,64 +198,30 @@ fun androidSettingsExtras(): SettingsExtras {
             }
         },
         sheet = { key, host ->
-            val app = LocalApp.current as AppContainer
-            val p by app.prefs.profile.collectAsState(initial = Profile())
-            when (key) {
-                SHEET_AI -> SettingsSheetFrame(null, host::closeSheet) {
-                    val ai by app.tutor.status.collectAsState()
-                    // AiStatusCard carries its own "AI tutor offline" title. Downloads and reloads run in the app
-                    // scope: a sheet closing must not cancel their progress loop.
-                    AiStatusCard(ai, onDownload = { app.scope.launch { app.tutor.download() } }, onRetry = { app.scope.launch { app.tutor.reload() } })
-                    Spacer(Modifier.height(16.dp))
-                    Text("Chạy AI bằng", style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(8.dp))
-                    val backends = listOf("CPU", "GPU")
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        backends.forEachIndexed { i, b ->
-                            SegmentedButton(
-                                selected = p.aiBackend == b,
-                                onClick = { host.update { it.copy(aiBackend = b) }; app.tutor.backend = b; app.scope.launch { app.tutor.reload() } },
-                                shape = SegmentedButtonDefaults.itemShape(i, backends.size),
-                            ) { Text(b) }
-                        }
-                    }
-                    SheetHelp("CPU nạp nhanh, GPU trả lời nhanh.")
-                    if (ai is AiStatus.Ready || app.tutor.modelFile.exists()) {
-                        TextButton(onClick = { host.openDialog(DIALOG_DELETE_AI) }) { Text("Xoá model AI (giải phóng 1.6 GB)") }
+            ModelsSheet(key, host) { h ->
+                val app = LocalApp.current as AppContainer
+                val p by app.prefs.profile.collectAsState(initial = Profile())
+                Text("Chạy AI bằng", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                val backends = listOf("CPU", "GPU")
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    backends.forEachIndexed { i, b ->
+                        SegmentedButton(
+                            selected = p.aiBackend == b,
+                            onClick = { h.update { it.copy(aiBackend = b) }; app.tutor.backend = b; app.scope.launch { app.tutor.reload() } },
+                            shape = SegmentedButtonDefaults.itemShape(i, backends.size),
+                        ) { Text(b) }
                     }
                 }
-                SHEET_PRON -> SettingsSheetFrame("Chấm phát âm từng âm", host::closeSheet) {
-                    val pron by app.pron.status.collectAsState()
-                    Text(
-                        when (pron) {
-                            PronStatus.Ready -> "Mô hình đã sẵn sàng (357 MB, chạy offline)."
-                            is PronStatus.Downloading -> "Đang tải..."
-                            PronStatus.Verifying -> "Đang kiểm tra file..."
-                            else -> "Chưa tải. Vào Luyện tập, chọn Phòng phát âm để tải (357 MB)."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    if (pron is PronStatus.Ready) TextButton(onClick = { host.openDialog(DIALOG_DELETE_PRON) }) { Text("Xoá mô hình chấm âm (giải phóng 357 MB)") }
-                }
+                SheetHelp("CPU nạp nhanh, GPU trả lời nhanh.")
             }
         },
-        dialog = { key, host ->
-            val app = LocalApp.current as AppContainer
-            val scope = rememberCoroutineScope()
-            when (key) {
-                DIALOG_DELETE_AI -> ConfirmDialog("Xoá model AI?", "AI tutor sẽ không dùng được cho tới khi tải lại 1.6 GB.", "Xoá", host::closeDialog) {
-                    scope.launch { app.tutor.deleteModel() }
-                }
-                DIALOG_DELETE_PRON -> ConfirmDialog("Xoá mô hình chấm âm?", "Phòng phát âm sẽ cần tải lại 357 MB.", "Xoá", host::closeDialog) {
-                    scope.launch { app.pron.deleteModel() }
-                }
-            }
-        },
+        dialog = { key, host -> ModelsDialog(key, host) },
         overlay = { host ->
             val app = LocalApp.current as AppContainer
             val ctx = LocalContext.current
             val scope = rememberCoroutineScope()
-            LaunchedEffect(Unit) { app.tutor.refresh(); app.pron.refresh() }
+            ModelsOverlay()
             val pack = remember { com.hoangnm27.englishdaily.core.SpeechPack(ctx.applicationContext) }
             DisposableEffect(pack) {
                 launchers.pack = pack
