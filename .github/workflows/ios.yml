@@ -54,7 +54,8 @@ jobs:
           echo "iOS app version $V, build ${{ github.run_number }}"
       - name: Shared UI tests (iOS simulator)
         if: env.QUICK != 'true'
-        run: ./gradlew --no-daemon :ui:iosSimulatorArm64Test
+        # :shared tests carry the moved model-manager tests, Sha256 and WordDiff, which must also pass on iOS.
+        run: ./gradlew --no-daemon :shared:iosSimulatorArm64Test :ui:iosSimulatorArm64Test
       - name: ONNX Runtime xcframework
         # Only when tools/ort/ORT_PIN exists (tag, asset name and sha256 of a release built by ort-ios.yml).
         # Writes iosApp/ort.xcconfig, which turns on the AI_CHECK_ORT Swift condition and the link settings.
