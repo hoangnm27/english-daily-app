@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +34,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Stop
@@ -70,6 +73,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -115,6 +119,7 @@ fun Screen(
     Scaffold(
         // Edge-to-edge ignores adjustResize, so shrink the screen above the keyboard ourselves.
         modifier = Modifier.imePadding(),
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             Column {
                 TopAppBar(
@@ -227,21 +232,37 @@ fun OptionButton(text: String, state: Boolean?, enabled: Boolean, selected: Bool
     ) { Text(text, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), textAlign = TextAlign.Start) }
 }
 
-/** Target words colored green when heard, red when missed. */
+/**
+ * Target words, green with a check when heard and red with a dot when missed, so the result does not rest on colour alone.
+ * Each word is a 48 dp tall touch target (a tap reads it aloud) whose coloured box is only as tall as the text.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WordMarks(marks: List<WordMark>) {
     val app = LocalApp.current
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
         marks.forEach { m ->
-            Text(
-                m.word, color = if (m.ok) Good else Bad, fontWeight = FontWeight.SemiBold, fontSize = 18.sp,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background((if (m.ok) Good else Bad).copy(alpha = 0.08f))
-                    .clickable { speakWord(app, m.word) }.padding(horizontal = 6.dp, vertical = 2.dp),
-            )
+            val c = if (m.ok) Good else Bad
+            Box(
+                Modifier.heightIn(min = TOUCH_TARGET).clickable { speakWord(app, m.word) }
+                    .semantics { stateDescription = if (m.ok) "đúng" else "chưa đúng" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(6.dp)).background(c.copy(alpha = 0.08f)).padding(horizontal = 6.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(if (m.ok) Icons.Filled.Check else Icons.Filled.FiberManualRecord, null, Modifier.size(if (m.ok) 16.dp else 10.dp), tint = c)
+                    Spacer(Modifier.width(4.dp))
+                    Text(m.word, color = c, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                }
+            }
         }
     }
 }
+
+/** The smallest touch target the app asks of a tappable word: 48 dp tall. */
+val TOUCH_TARGET = 48.dp
 
 /** Reads one word of a sentence, without the punctuation stuck to it, a little slower than normal. */
 private fun speakWord(app: AppServices, raw: String) {
@@ -251,7 +272,9 @@ private fun speakWord(app: AppServices, raw: String) {
 
 /**
  * A sentence whose words can each be tapped to hear that word alone. The tapped word stays highlighted
- * until another one is tapped. Line breaks follow the words, as in normal text.
+ * until another one is tapped. Line breaks follow the words, as in normal text. A word is as wide as its text and
+ * [TOUCH_TARGET] tall, with the text centred in it; the highlight is only as tall as the text, so a tapped word does
+ * not turn into a tall block.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -259,14 +282,17 @@ fun TappableSentence(text: String, modifier: Modifier = Modifier, style: TextSty
     val app = LocalApp.current
     var active by remember(text) { mutableIntStateOf(-1) }
     val hi = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-    FlowRow(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    FlowRow(modifier, verticalArrangement = Arrangement.spacedBy(0.dp)) {
         text.split(' ').filter { it.isNotBlank() }.forEachIndexed { i, w ->
-            Text(
-                w, style = style, color = color,
-                modifier = Modifier.padding(end = 4.dp).clip(RoundedCornerShape(4.dp))
-                    .background(if (i == active) hi else Color.Transparent)
-                    .clickable { active = i; speakWord(app, w) },
-            )
+            Box(
+                Modifier.padding(end = 4.dp).heightIn(min = TOUCH_TARGET).clickable { active = i; speakWord(app, w) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    w, style = style, color = color,
+                    modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(if (i == active) hi else Color.Transparent),
+                )
+            }
         }
     }
 }
@@ -409,6 +435,43 @@ fun MicButton(
                 TextButton(onClick = send, enabled = enabled) { Text("Gửi") }
             }
         }
+    }
+}
+
+/**
+ * A compact microphone for a composer row: a 48 dp icon button that starts listening on a tap and stops on the next, with the
+ * same permission path as [MicButton]. [onBlocked] reports whether the permission can only be turned on in the system settings.
+ * Where the platform has no speech recognition nothing is drawn.
+ */
+@Composable
+fun MicIconButton(
+    listener: SpeechListener,
+    enabled: Boolean = true,
+    beforeStart: () -> Unit = {},
+    onBlocked: (Boolean) -> Unit = {},
+    onResult: (SpeechResult) -> Unit,
+) {
+    val app = LocalApp.current
+    if (!app.platform.features.speech) return
+    val state by listener.state.collectAsState()
+    val start = { beforeStart(); listener.start(onResult = onResult) }
+    val mic = app.platform.rememberMicPermission(onGranted = start)
+    val active = state == ListenState.LISTENING || state == ListenState.HEARING
+    LaunchedEffect(mic.blocked) { onBlocked(mic.blocked) }
+    IconButton(
+        onClick = {
+            when {
+                !app.platform.hasMic() -> mic.request()
+                active -> listener.stop()
+                else -> start()
+            }
+        },
+        enabled = enabled, modifier = Modifier.size(TOUCH_TARGET),
+    ) {
+        Icon(
+            if (active) Icons.Filled.Stop else Icons.Filled.Mic, if (active) "Dừng nói" else "Nói",
+            tint = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+        )
     }
 }
 

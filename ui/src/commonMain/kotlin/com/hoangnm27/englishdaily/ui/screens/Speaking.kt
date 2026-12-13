@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -88,6 +90,7 @@ import com.hoangnm27.englishdaily.ui.components.SpeakButton
 import com.hoangnm27.englishdaily.ui.components.StepProgress
 import com.hoangnm27.englishdaily.ui.components.putAt
 import com.hoangnm27.englishdaily.ui.components.VideoChip
+import com.hoangnm27.englishdaily.ui.components.WordMarks
 import com.hoangnm27.englishdaily.ui.components.latencyText
 import com.hoangnm27.englishdaily.ui.components.rememberListener
 import com.hoangnm27.englishdaily.ui.components.scoreColor
@@ -116,13 +119,18 @@ private data class Answer(val heard: String, val score: Int, val latencyMs: Long
 
 /** Detail lines of a spoken answer, inside a [SpokenFeedback]: reaction time, the sample answer, the AI comment. */
 @Composable
-private fun AnswerDetail(a: Answer, sample: String, hesitationSec: Int, onAskAi: (() -> Unit)?) {
+private fun AnswerDetail(a: Answer, sample: String, hesitationSec: Int, onAskAi: (() -> Unit)?, keywords: List<String> = emptyList()) {
     val app = LocalApp.current
     val slow = a.latencyMs > hesitationSec * 1000L
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill("Phản xạ ${latencyText(a.latencyMs)}", if (slow) Warn else Good)
     }
     if (slow) Text("Hơi ngập ngừng - lần sau trả lời ngay bằng câu ngắn.")
+    // The score is the share of these key words in the answer, so show which ones were there (not a diff against the sample).
+    if (keywords.isNotEmpty()) {
+        Text("Ý chính:", fontWeight = FontWeight.SemiBold)
+        WordMarks(Scoring.keywordMarks(a.heard, keywords))
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Câu mẫu: ", fontWeight = FontWeight.SemiBold)
         Text(sample, modifier = Modifier.weight(1f))
@@ -228,6 +236,7 @@ fun RoleplayScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
                                 else results.indexOfFirst { it === pending }.takeIf { it >= 0 }?.let { results[it] = pending.copy(ai = reply) }
                             }
                         }) else null,
+                        keywords = t.keywords,
                     )
                 }
             } else if (idx > 0) LessonActions { SecondaryAction("Câu trước") { idx-- } }
@@ -356,7 +365,7 @@ fun StoryScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
                             actionText = "Tiếp",
                             onAction = { results.putAt(idx, a); answer = null; if (idx + 1 >= nq) phase = 2 else idx++ },
                             onSecondary = { answer = null },
-                        ) { AnswerDetail(a, q.answer, profile.hesitationSec, null) }
+                        ) { AnswerDetail(a, q.answer, profile.hesitationSec, null, q.keywords) }
                     } else if (idx > 0) LessonActions { SecondaryAction("Câu trước") { idx-- } }
                 }
                 else -> LessonActions { MainAction(if (retell == null) "Bỏ qua" else "Hoàn thành") { app.tts.stop(); phase = 3 } }
@@ -436,10 +445,11 @@ fun QuickScreen(back: () -> Unit, goNext: (String) -> Unit) {
     val listener = rememberListener()
     val round = remember { mutableStateListOf<Pair<QuickQ, Answer>>() }
     var last by remember { mutableStateOf<Answer?>(null) }
+    var checkpoint by remember { mutableStateOf(false) }
     LaunchedEffect(all) { if (round.isEmpty() && idx == 0) queue = all.shuffled().take(10) }
     val newRound = { c: String ->
         queue = (if (c == "all") all else all.filter { it.topic == c }).shuffled().take(10)
-        idx = 0; round.clear(); last = null
+        idx = 0; round.clear(); last = null; checkpoint = false
     }
 
     if (idx >= queue.size && queue.isNotEmpty()) {
@@ -464,7 +474,11 @@ fun QuickScreen(back: () -> Unit, goNext: (String) -> Unit) {
                 val slow = a.latencyMs > profile.hesitationSec * 1000L
                 SpokenFeedback(
                     title = "Phản xạ ${latencyText(a.latencyMs)}", score = null, heard = a.heard,
-                    actionText = "Câu tiếp", onAction = { round.putAt(idx, q to a); last = null; idx++ },
+                    actionText = "Câu tiếp", onAction = {
+                        round.putAt(idx, q to a); last = null; idx++
+                        // After the fifth answer the five-answer comment opens as a sheet, once, before the sixth question.
+                        if (idx == QUICK_CHECKPOINT && round.size == QUICK_CHECKPOINT && idx < n) checkpoint = true
+                    },
                     onSecondary = { last = null },
                 ) {
                     Text(if (slow) "Hơi ngập ngừng - lần sau trả lời ngay bằng câu ngắn." else "Trả lời nhanh.", color = if (slow) Warn else Good)
@@ -494,8 +508,26 @@ fun QuickScreen(back: () -> Unit, goNext: (String) -> Unit) {
             last = Answer(res.text, sc, res.latencyMs)
             scope.launch { app.progress.logSpeech("quick", q.q, res.text, sc, res.latencyMs) }
         }
-        // after 5 answers: one combined comment, like the coach's rhythm
-        if (round.size == 5 && last == null && idx == 5) QuickSummary(round, profile.hesitationSec)
+    }
+    if (checkpoint) QuickCheckpoint(round, profile.hesitationSec) { checkpoint = false }
+}
+
+/** The answer after which Hỏi nhanh stops for a short comment. */
+private const val QUICK_CHECKPOINT = 5
+
+/** The comment on the first five answers, in a sheet: closing it by any means is the same as "Tiếp tục". */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun QuickCheckpoint(round: List<Pair<QuickQ, Answer>>, hesitationSec: Int, onContinue: () -> Unit) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onContinue) {
+        Column(
+            Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("$QUICK_CHECKPOINT câu đầu", style = MaterialTheme.typography.titleLarge)
+            QuickSummary(round.take(QUICK_CHECKPOINT), hesitationSec)
+            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Tiếp tục") }
+        }
     }
 }
 

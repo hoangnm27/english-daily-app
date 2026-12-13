@@ -1,0 +1,49 @@
+package com.hoangnm27.englishdaily.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+/**
+ * State of this phone, not of a learner: it lives in its own small DataStore file ([FILE]), which Android backup rules
+ * leave out. A restore onto another phone therefore brings the profile and progress but not these answers, which belong
+ * to the system on this device (for example whether the notification question was already put to the learner here).
+ */
+class DevicePrefs(private val dataStore: DataStore<Preferences>) {
+    private object K {
+        val notifyAsked = booleanPreferencesKey("notify_asked")
+        val migrated = booleanPreferencesKey("migrated_3_20")
+    }
+
+    /** True once the learner answered the one-time reminder card on this phone (accepted or put off). */
+    val notifyAsked: Flow<Boolean> = dataStore.data.map { it[K.notifyAsked] ?: false }
+
+    suspend fun markNotifyAsked() {
+        dataStore.edit { it[K.notifyAsked] = true }
+    }
+
+    /**
+     * Runs once per phone, at the first start of the version that has the reminder card: a learner who was already
+     * onboarded before it (they chose their reminder in the old first run) never sees the card. A new learner, not yet
+     * onboarded, still gets it after their first lesson. Later calls change nothing.
+     */
+    suspend fun migrate(alreadyOnboarded: Boolean) {
+        dataStore.edit {
+            if (it[K.migrated] == true) return@edit
+            it[K.migrated] = true
+            if (alreadyOnboarded) it[K.notifyAsked] = true
+        }
+    }
+
+    /** True when [migrate] has run on this phone. */
+    suspend fun migrated(): Boolean = dataStore.data.first()[K.migrated] == true
+
+    companion object {
+        /** The DataStore file name (without extension): `device.preferences_pb`. Excluded from Android backup. */
+        const val FILE = "device"
+    }
+}

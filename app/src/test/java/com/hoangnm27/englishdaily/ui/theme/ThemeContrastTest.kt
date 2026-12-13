@@ -76,6 +76,24 @@ class ThemeContrastTest {
     @Test fun darkRoadmapGraphicsReadOnTheirSurfaces() = checkRoadmap("dark", DarkScheme, DarkExt.pillars)
 
     /**
+     * 3.20.0: the wavy and dotted underlines and the check of the pronunciation lab are non-text marks drawn in the good, warn
+     * and bad tokens, over the tinted chip on a card: 3:1 on every card surface.
+     */
+    private fun checkMarks(name: String, s: androidx.compose.material3.ColorScheme, ext: ExtColors) {
+        listOf("good" to ext.good, "warn" to ext.warn, "bad" to ext.bad).forEach { (n, c) ->
+            listOf(s.surface, s.surfaceContainerLow, s.surfaceContainer, s.surfaceContainerHigh).forEach { card ->
+                val tinted = composite(c, 0.14f, card)
+                assertTrue("$name $n mark on $card: ${contrast(c, card)}", contrast(c, card) >= 3.0)
+                assertTrue("$name $n mark over its tint on $card: ${contrast(c, tinted)}", contrast(c, tinted) >= 3.0)
+            }
+        }
+    }
+
+    @Test fun lightVerdictMarksReadOnCards() = checkMarks("light", LightScheme, LightExt)
+
+    @Test fun darkVerdictMarksReadOnCards() = checkMarks("dark", DarkScheme, DarkExt)
+
+    /**
      * The greyed nodes and the connector are outlineVariant on the background. They are recorded, not required: the
      * greyed state is also carried by text ("Chưa có bài ở cấp này", "Bỏ qua từ B2"), so a low ratio is not a failure.
      */

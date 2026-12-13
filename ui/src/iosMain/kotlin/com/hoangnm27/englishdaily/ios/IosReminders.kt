@@ -88,9 +88,9 @@ object IosReminders {
         center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, _ -> c.resume(granted) }
     }
 
-    /** The same ask for the end of onboarding, answered on the main queue. */
-    fun requestAuthorization(done: () -> Unit) {
-        center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { _, _ -> onMain(done) }
+    /** The same ask for the reminder card, answered on the main queue with the grant. */
+    fun requestAuthorization(done: (granted: Boolean) -> Unit) {
+        center.requestAuthorizationWithOptions(UNAuthorizationOptionAlert or UNAuthorizationOptionSound) { granted, _ -> onMain { done(granted) } }
     }
 
     private suspend fun pendingIds(): List<String> = suspendCancellableCoroutine { c ->

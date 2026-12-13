@@ -28,6 +28,8 @@ interface AppServices {
     val db: AppDb
     val content: ContentRepository
     val prefs: Prefs
+    /** State of this phone rather than of the learner (its file is left out of Android backup). */
+    val device: com.hoangnm27.englishdaily.data.DevicePrefs
     val progress: ProgressRepository
     val backup: BackupRepository
     val profiles: ProfileStore
@@ -142,8 +144,15 @@ interface Platform {
     fun uptimeMillis(): Long
     /** A grant from the prompt runs [onGranted] at once; a permanent denial sets [MicPermission.blocked]. */
     @Composable fun rememberMicPermission(onGranted: () -> Unit): MicPermission
-    /** The permissions asked at the end of onboarding. Returns the function that asks them; [onDone] runs after. */
-    @Composable fun rememberStartupPermissions(onDone: () -> Unit): () -> Unit
+    /**
+     * The notification permission, asked from the one-time reminder card (never from onboarding). Returns the function that asks;
+     * [onResult] gets true when notifications are allowed, also at once where the platform needs no prompt.
+     */
+    @Composable fun rememberNotificationPermission(onResult: (granted: Boolean) -> Unit): () -> Unit
+    /** True where turning the reminder on needs a permission prompt (Android 13+, iOS): onboarding then saves the reminder off. */
+    val notificationsNeedPrompt: Boolean get() = false
+    /** The notification permission now. Android cannot tell "never asked" from "refused", so it answers NotDetermined for both. */
+    suspend fun notificationStatus(): com.hoangnm27.englishdaily.ui.NotifStatus = com.hoangnm27.englishdaily.ui.NotifStatus.Authorized
     /** Shown under the mic when the permission can only be turned on in the system settings. */
     val micBlockedText: String
         get() = "Micro đang bị tắt cho app. Bật lại trong cài đặt Android: Quyền -> Micro -> Cho phép."

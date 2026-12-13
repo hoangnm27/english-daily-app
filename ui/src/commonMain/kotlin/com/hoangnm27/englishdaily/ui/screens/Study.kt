@@ -103,6 +103,25 @@ import com.hoangnm27.englishdaily.ui.theme.Bad
 import com.hoangnm27.englishdaily.ui.theme.Good
 import com.hoangnm27.englishdaily.ui.theme.pillarColor
 import com.hoangnm27.englishdaily.data.Pillar
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.Icon
+import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.IntOffset
+import com.hoangnm27.englishdaily.data.Grade
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 // ======================= GRAMMAR =======================
@@ -206,7 +225,7 @@ fun GrammarLessonScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) 
     ) {
         if (st == null) {
             Text(g.titleVi, style = MaterialTheme.typography.titleLarge)
-            InfoCard { Text(g.explanationVi, style = MaterialTheme.typography.bodyLarge) }
+            ExplanationView(g.explanationVi)
             SectionTitle("Ví dụ")
             g.examples.forEach { ex ->
                 InfoCard(onClick = { app.tts.speak(ex.en) }) {
@@ -442,13 +461,14 @@ fun VocabSessionScreen(back: () -> Unit, goNext: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf<List<SessionItem>?>(null) }
     var idx by remember { mutableIntStateOf(0) }
-    var reveal by remember { mutableStateOf(false) }
+    var revealIdx by remember { mutableIntStateOf(-1) } // the card the learner turned over by hand
     var busy by remember { mutableStateOf(false) }
-    // Review answers by position, so going back to a graded word shows its grade instead of grading twice.
-    val graded = remember { mutableStateMapOf<Int, Boolean>() }
+    // Review grades by position, so going back to a graded word shows its grade instead of grading twice.
+    val graded = remember { mutableStateMapOf<Int, Grade>() }
     val listener = rememberListener()
     var spoken by remember { mutableStateOf<Int?>(null) }
     var heard by remember { mutableStateOf("") }
+    var micOpen by remember { mutableStateOf(false) }
     val learnedTotal by app.progress.cardCount.collectAsState(initial = 0)
 
     LaunchedEffect(Unit) {
@@ -471,7 +491,7 @@ fun VocabSessionScreen(back: () -> Unit, goNext: (String) -> Unit) {
         val fresh = list.filter { it.card == null }
         LessonComplete(
             title = "Xong phiên từ vựng", xp = 10,
-            score = if (reviews > 0) "${graded.values.count { it }}/$reviews nhớ" else "${fresh.size} từ mới",
+            score = if (reviews > 0) "${graded.values.count { it != Grade.Forgot }}/$reviews nhớ" else "${fresh.size} từ mới",
             taskId = "vocab", saved = saver.done, goNext = goNext, onDone = back,
         ) {
             InfoCard {
@@ -489,6 +509,8 @@ fun VocabSessionScreen(back: () -> Unit, goNext: (String) -> Unit) {
     val cur = list?.getOrNull(idx)
     val isNew = cur?.card == null
     val grade = graded[idx]
+    // Derived at once from the card, so a new or graded card opens turned over without a flip.
+    val reveal = isNew || grade != null || revealIdx == idx
     LessonScaffold(
         title = "Học từ vựng",
         progress = if (list.isNullOrEmpty()) null else idx.toFloat() / list.size,
@@ -509,7 +531,7 @@ fun VocabSessionScreen(back: () -> Unit, goNext: (String) -> Unit) {
                 }
                 !reveal -> LessonActions {
                     if (idx > 0) SecondaryAction("Từ trước") { idx-- }
-                    MainAction("Hiện nghĩa") { reveal = true }
+                    MainAction("Hiện nghĩa") { revealIdx = idx }
                 }
                 isNew -> LessonActions {
                     if (idx > 0) SecondaryAction("Từ trước") { idx-- }
@@ -517,11 +539,12 @@ fun VocabSessionScreen(back: () -> Unit, goNext: (String) -> Unit) {
                 }
                 grade != null -> LessonActions {
                     SecondaryAction("Từ trước") { idx-- }
-                    MainAction(if (grade) "Đã chấm: Nhớ - Tiếp" else "Đã chấm: Quên - Tiếp") { idx++ }
+                    MainAction("Đã chấm: ${gradeLabel(grade)} - Tiếp") { idx++ }
                 }
                 else -> LessonActions {
-                    SecondaryAction("Quên rồi", enabled = !busy) { step { app.progress.reviewWord(cur.card!!.key, false); graded[idx] = false } }
-                    MainAction("Nhớ", enabled = !busy) { step { app.progress.reviewWord(cur.card!!.key, true); graded[idx] = true } }
+                    SecondaryAction("Quên", enabled = !busy) { step { app.progress.reviewWord(cur.card!!.key, Grade.Forgot); graded[idx] = Grade.Forgot } }
+                    SecondaryAction("Khó", enabled = !busy) { step { app.progress.reviewWord(cur.card!!.key, Grade.Hard); graded[idx] = Grade.Hard } }
+                    MainAction("Dễ", enabled = !busy) { step { app.progress.reviewWord(cur.card!!.key, Grade.Easy); graded[idx] = Grade.Easy } }
                 }
             }
         },
@@ -533,41 +556,122 @@ fun VocabSessionScreen(back: () -> Unit, goNext: (String) -> Unit) {
         }
         StateHost(hostState) {
             if (cur == null) return@StateHost
-            LaunchedEffect(idx) { reveal = isNew || graded[idx] != null; spoken = null; heard = ""; app.tts.speak(cur.word.word) }
+            LaunchedEffect(idx) { spoken = null; heard = ""; micOpen = false; app.tts.speak(cur.word.word) }
             Pill(if (isNew) "Từ mới - ${cur.topic.title}" else "Ôn lại - ${Srs.stageLabel(cur.card!!.stage)}", if (isNew) pillarColor(Pillar.VOCAB) else Good)
-            InfoCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(cur.word.word, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                        Text(cur.word.ipa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    SpeakButton { app.tts.speak(cur.word.word) }
-                }
-                if (reveal) {
-                    Spacer(Modifier.height(8.dp))
-                    Text("(${cur.word.pos}) ${cur.word.vi}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            TappableSentence(cur.word.example)
-                            Text(cur.word.exampleVi, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        SpeakButton { app.tts.speak(cur.word.example) }
-                    }
-                } else Text(
-                    if (isNew) "Đoán nghĩa trước, rồi bấm Hiện nghĩa." else "Nhớ nghĩa từ này không? Nghĩ ra rồi bấm Hiện nghĩa.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
+            // A card is turned over by a tap or by "Hiện nghĩa"; a review card also answers to a swipe: left forgot, right easy.
+            val canSwipe = reveal && !isNew && grade == null && !busy
+            key(idx) {
+                FlashCard(
+                    word = cur.word, reveal = reveal,
+                    onFlip = { if (!isNew && grade == null) revealIdx = if (revealIdx == idx) -1 else idx },
+                    onSpeak = { app.tts.speak(cur.word.word) }, onSpeakExample = { app.tts.speak(cur.word.example) },
+                    onSwipe = if (canSwipe) ({ dir: Int ->
+                        val g = if (dir < 0) Grade.Forgot else Grade.Easy
+                        step { app.progress.reviewWord(cur.card!!.key, g); graded[idx] = g }
+                    }) else null,
                 )
             }
-            Text("Nói thử từ này:", style = MaterialTheme.typography.bodyMedium)
-            MicButton(listener, allowTyping = false, expected = cur.word.word, beforeStart = { app.tts.stop() }) { r ->
-                heard = r.text
-                spoken = Scoring.bestMatch(cur.word.word, r.alternatives).second.score
+            // The microphone is out of the way until the learner asks for it.
+            if (!micOpen) OutlinedButton(colors = appOutlinedColors(), onClick = { micOpen = true }) {
+                Icon(Icons.Filled.Mic, null, Modifier.size(18.dp)); Text(" Nói thử")
+            } else {
+                Text("Nói thử từ này:", style = MaterialTheme.typography.bodyMedium)
+                MicButton(listener, allowTyping = false, expected = cur.word.word, beforeStart = { app.tts.stop() }) { r ->
+                    heard = r.text
+                    spoken = Scoring.bestMatch(cur.word.word, r.alternatives).second.score
+                }
             }
             spoken?.let { sc ->
                 Text("${Scoring.verdict(sc)} ($sc)", color = scoreColor(sc), fontWeight = FontWeight.SemiBold)
                 Text("App nghe được: \"$heard\"", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** The label of a grade, as the buttons show it. */
+fun gradeLabel(g: Grade): String = when (g) { Grade.Forgot -> "Quên"; Grade.Hard -> "Khó"; Grade.Easy -> "Dễ" }
+
+/** A horizontal drag counts as a swipe past this share of the card's width. */
+const val SWIPE_SHARE = 0.4f
+
+/** The side of a drag of [dx] px on a card [width] px wide: -1 left, 1 right, 0 when it did not go far enough. */
+fun swipeDirection(dx: Float, width: Float): Int = when {
+    width <= 0f -> 0
+    dx <= -width * SWIPE_SHARE -> -1
+    dx >= width * SWIPE_SHARE -> 1
+    else -> 0
+}
+
+/**
+ * A word card that turns over (300 ms around its vertical axis, the face changing at 90 degrees; no animation when the
+ * system asks for less motion). The front has the word, its IPA and a speaker; the back the word smaller, the meaning and
+ * an example. [onSwipe], when not null, receives -1 or 1 after a drag past [SWIPE_SHARE] of the width: an extra way to grade.
+ */
+@Composable
+private fun FlashCard(
+    word: com.hoangnm27.englishdaily.data.Word,
+    reveal: Boolean,
+    onFlip: () -> Unit,
+    onSpeak: () -> Unit,
+    onSpeakExample: () -> Unit,
+    onSwipe: ((Int) -> Unit)?,
+) {
+    val app = LocalApp.current
+    val reduce by app.platform.reduceMotion.collectAsState()
+    val rotation by animateFloatAsState(
+        if (reveal) 180f else 0f,
+        animationSpec = if (reduce) snap() else tween(300), label = "flip",
+    )
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    var drag by remember { mutableFloatStateOf(0f) }
+    var width by remember { mutableFloatStateOf(0f) }
+    val swipe by androidx.compose.runtime.rememberUpdatedState(onSwipe)
+    Box(
+        Modifier.fillMaxWidth().onSizeChanged { width = it.width.toFloat() }
+            .offset { IntOffset(drag.roundToInt(), 0) }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragEnd = {
+                        val dir = swipeDirection(drag, width)
+                        drag = 0f
+                        if (dir != 0) swipe?.invoke(dir)
+                    },
+                    onDragCancel = { drag = 0f },
+                ) { _, dx -> if (swipe != null) drag += dx }
+            }
+            .graphicsLayer { rotationY = rotation; cameraDistance = 12f * density }
+            .clickable(role = Role.Button, onClickLabel = if (reveal) "Lật về mặt trước" else "Hiện nghĩa") { onFlip() },
+    ) {
+        InfoCard(
+            if (rotation > 90f) Modifier.graphicsLayer { rotationY = 180f } else Modifier,
+        ) {
+            if (rotation <= 90f) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(word.word, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                        Text(word.ipa, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    SpeakButton(onClick = onSpeak)
+                }
+                Text(
+                    "Nghĩ ra nghĩa rồi bấm Hiện nghĩa, hoặc chạm vào thẻ.", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp),
+                )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(word.word, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    SpeakButton(onClick = onSpeak)
+                }
+                Text("(${word.pos}) ${word.vi}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        TappableSentence(word.example)
+                        Text(word.exampleVi, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    SpeakButton(onClick = onSpeakExample)
+                }
             }
         }
     }

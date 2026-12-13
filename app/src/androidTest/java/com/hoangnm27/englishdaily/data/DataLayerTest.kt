@@ -45,6 +45,26 @@ class DataLayerTest {
         assertEquals(1, dao.dueCount(today()).first())
     }
 
+    @Test fun reviewWordByGradeMovesTheStoredCard() = runBlocking {
+        val dao = db.dao()
+        val repo = progress()
+        dao.upsertCard(CardState("w", "t", stage = 3, dueDay = today()))
+        repo.reviewWord("w", Grade.Hard)
+        assertEquals(3, dao.card("w")!!.stage)
+        assertEquals(today() + 7, dao.card("w")!!.dueDay)
+        assertEquals(0, dao.card("w")!!.lapses)
+        repo.reviewWord("w", Grade.Easy)
+        assertEquals(4, dao.card("w")!!.stage)
+        repo.reviewWord("w", Grade.Forgot)
+        assertEquals(3, dao.card("w")!!.stage)
+        assertEquals(today() + 1, dao.card("w")!!.dueDay)
+        assertEquals(1, dao.card("w")!!.lapses)
+        repo.reviewWord("w", true) // the two-outcome overload still means Easy
+        assertEquals(4, dao.card("w")!!.stage)
+        repo.reviewWord("missing", Grade.Hard) // no card, no row
+        assertEquals(null, dao.card("missing"))
+    }
+
     @Test fun attemptsSinceReturnsOnlyTheWindowNewestFirst() = runBlocking {
         val dao = db.dao()
         dao.insertAttempt(SpeechAttempt(at = 1_000, kind = "quick", target = "a", heard = "a", score = 100, latencyMs = 1))

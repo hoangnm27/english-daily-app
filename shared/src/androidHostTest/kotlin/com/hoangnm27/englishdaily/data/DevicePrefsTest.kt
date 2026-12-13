@@ -1,0 +1,62 @@
+package com.hoangnm27.englishdaily.data
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import okio.Path.Companion.toOkioPath
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** The device-only file: the reminder card answer and the one-time migration (v3.20.0). It is never part of a profile backup. */
+class DevicePrefsTest {
+    private fun withDevice(block: suspend (DevicePrefs, Prefs) -> Unit) {
+        val dir = Files.createTempDirectory("device").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val device = DevicePrefs(PreferenceDataStoreFactory.createWithPath(scope = scope) { dir.resolve("device.preferences_pb").toOkioPath() })
+            val profile = Prefs(PreferenceDataStoreFactory.createWithPath(scope = scope) { dir.resolve("profile.preferences_pb").toOkioPath() })
+            runBlocking { block(device, profile) }
+        } finally {
+            scope.cancel(); dir.deleteRecursively()
+        }
+    }
+
+    @Test fun startsFalseAndStaysTrueOnceMarked() = withDevice { device, _ ->
+        assertFalse(device.notifyAsked.first())
+        device.markNotifyAsked()
+        device.markNotifyAsked()
+        assertTrue(device.notifyAsked.first())
+    }
+
+    @Test fun anAlreadyOnboardedLearnerNeverSeesTheCardAfterTheUpgrade() = withDevice { device, _ ->
+        assertFalse(device.migrated())
+        device.migrate(alreadyOnboarded = true)
+        assertTrue(device.migrated())
+        assertTrue(device.notifyAsked.first())
+    }
+
+    @Test fun aNewLearnerStillGetsTheCardAndTheMigrationDoesNotRunAgain() = withDevice { device, _ ->
+        device.migrate(alreadyOnboarded = false)
+        assertTrue(device.migrated())
+        assertFalse(device.notifyAsked.first())
+        // The learner finishes onboarding later; a second start must not mark the card as answered.
+        device.migrate(alreadyOnboarded = true)
+        assertFalse(device.notifyAsked.first())
+    }
+
+    @Test fun theProfileFileAndItsBackupJsonCarryNothingOfIt() = withDevice { device, profile ->
+        device.markNotifyAsked()
+        profile.update { it.copy(name = "x", reminderOn = true) }
+        val json = BackupFile.json.encodeToString(BackupFile.serializer(), BackupFile(profile = profile.current()))
+        assertFalse("notify_asked" in json)
+        assertFalse("notifyAsked" in json)
+        profile.update { Profile(name = "restored", onboarded = true) }
+        assertTrue(device.notifyAsked.first())
+    }
+}

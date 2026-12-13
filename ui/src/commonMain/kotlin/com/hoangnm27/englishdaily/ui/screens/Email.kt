@@ -19,6 +19,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import com.hoangnm27.englishdaily.ui.components.LocalSnackbar
+import com.hoangnm27.englishdaily.ui.components.rememberOnceSaver
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -124,20 +134,50 @@ fun emailChecklist(text: String): List<Pair<Boolean, String>> {
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmailScreen(id: String, back: () -> Unit) {
     val app = LocalApp.current
     @Suppress("DEPRECATION") val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
+    val snackbar = LocalSnackbar.current
     val e: EmailTemplate = app.content.emails.firstOrNull { it.id == id } ?: return back()
     val profile by app.prefs.profile.collectAsState(initial = Profile())
     val ai by (app.ai?.status ?: noAi).collectAsState()
+    var tab by rememberSaveable { mutableIntStateOf(0) } // 0 Mẫu, 1 Câu hay dùng, 2 Tự viết
     var draft by rememberSaveable { mutableStateOf("") }
     var feedback by rememberSaveable { mutableStateOf<String?>(null) }
-    var thinking by rememberSaveable { mutableStateOf(false) }
+    var feedbackFailed by rememberSaveable { mutableStateOf(false) }
+    // Not saved: a request is not running after a restore, so a saved true would leave the button stuck.
+    var thinking by remember { mutableStateOf(false) }
     var checked by rememberSaveable { mutableStateOf(false) }
+    var confirmed by rememberSaveable { mutableStateOf(false) }
+    // Saved, so a restore after process death does not pay the lesson a second time; it is set before the write starts.
+    var paid by rememberSaveable { mutableStateOf(false) }
+    val saver = rememberOnceSaver(e.id)
     LaunchedEffect(Unit) { app.ai?.refresh() }
     val full = "Subject: ${e.subject}\n\n" + e.body.joinToString("\n\n")
+    val checks = emailChecklist(draft)
+    val outcome = if (checked) emailOutcome(checks.count { it.first }, confirmed) else null
+    // Finishing is no longer the first tap on "Kiểm tra email": a score is saved when 4 of 5 checks pass, or when the learner
+    // says the email is written (v3.20.0, item 14).
+    LaunchedEffect(outcome) {
+        if (outcome != null && !paid) {
+            paid = true
+            saver.run { app.progress.completeLesson(e.id, "email", outcome, 8) }
+        }
+    }
+
+    fun askAi() {
+        scope.launch {
+            thinking = true; feedbackFailed = false; feedback = null
+            val r = runCatching { app.ai!!.emailFeedback(e.situationVi, draft.trim(), profile.level) }
+            r.exceptionOrNull()?.let { println("BIKID email feedback failed: $it") }
+            val text = r.getOrNull()
+            if (text.isNullOrBlank()) feedbackFailed = true else feedback = text
+            thinking = false
+        }
+    }
 
     Screen(e.title, back) { pad ->
         Column(
@@ -148,77 +188,87 @@ fun EmailScreen(id: String, back: () -> Unit) {
                 Text("Tình huống", style = MaterialTheme.typography.titleMedium)
                 Text(e.situationVi, style = MaterialTheme.typography.bodyMedium)
             }
-            SectionTitle("Email mẫu")
-            InfoCard {
-                Text("Subject: ${e.subject}", fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(8.dp))
-                e.body.forEach { p ->
-                    Text(p, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 8.dp))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SpeakButton(Icons.Filled.PlayArrow, "Nghe") { app.tts.speak(e.body.joinToString(" ")) }
-                    SpeakButton(Icons.Filled.ContentCopy, "Chép") {
-                        clipboard.setText(AnnotatedString(full))
-                        app.platform.toast("Đã chép email mẫu")
-                    }
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                listOf("Mẫu", "Câu hay dùng", "Tự viết").forEachIndexed { i, label ->
+                    SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 3)) { Text(label, maxLines = 1) }
                 }
             }
-            SectionTitle("Câu hay dùng")
-            e.phrases.forEach { p ->
-                InfoCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(p.en, style = MaterialTheme.typography.bodyLarge)
-                            Text(p.vi, style = MaterialTheme.typography.bodySmall)
+            when (tab) {
+                0 -> {
+                    InfoCard {
+                        Text("Subject: ${e.subject}", fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(8.dp))
+                        e.body.forEach { p ->
+                            Text(p, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 8.dp))
                         }
-                        SpeakButton { app.tts.speak(p.en) }
-                    }
-                }
-            }
-            SectionTitle("Tự viết")
-            Text("Viết lại email theo tình huống thật của bạn (đổi tên, mã hàng, số lượng, ngày).", style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
-                draft, studyInput { draft = it; checked = false; feedback = null },
-                label = { Text("Email của bạn") }, minLines = 6, modifier = Modifier.fillMaxWidth(),
-            )
-            Button(
-                enabled = draft.trim().length >= 20 && !thinking,
-                onClick = {
-                    checked = true
-                    scope.launch {
-                        app.progress.completeLesson(e.id, "email", 100, 8)
-                        if (ai is AiStatus.Ready) {
-                            thinking = true
-                            feedback = runCatching { app.ai!!.emailFeedback(e.situationVi, draft.trim(), profile.level) }
-                                .getOrElse { "AI chưa trả lời được: ${it.message}" }.ifBlank { "AI chưa trả lời được." }
-                            thinking = false
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SpeakButton(Icons.Filled.PlayArrow, "Nghe") { app.tts.speak(e.body.joinToString(" ")) }
+                            SpeakButton(Icons.Filled.ContentCopy, "Chép") {
+                                clipboard.setText(AnnotatedString(full))
+                                snackbar("Đã chép email mẫu")
+                            }
                         }
                     }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Kiểm tra email") }
-            if (checked) {
-                InfoCard {
-                    Text("Tự kiểm", style = MaterialTheme.typography.titleMedium)
-                    emailChecklist(draft).forEach { (ok, label) ->
-                        Text((if (ok) "Có - " else "Chưa - ") + label, color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                }
+                1 -> e.phrases.forEach { p ->
+                    InfoCard {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(p.en, style = MaterialTheme.typography.bodyLarge)
+                                Text(p.vi, style = MaterialTheme.typography.bodySmall)
+                            }
+                            SpeakButton { app.tts.speak(p.en) }
+                        }
                     }
                 }
-                when {
-                    thinking -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.padding(end = 8.dp))
-                        Text("AI đang đọc email...")
-                    }
-                    feedback != null -> InfoCard {
-                        Text("AI nhận xét", style = MaterialTheme.typography.titleMedium)
-                        Text(feedback!!, style = MaterialTheme.typography.bodyMedium)
-                    }
-                    app.ai != null && ai !is AiStatus.Ready -> Text(
-                        "Cài AI tutor (Cài đặt -> AI tutor offline) để được sửa câu và góp ý giọng văn.",
-                        style = MaterialTheme.typography.bodySmall,
+                else -> {
+                    Text("Viết lại email theo tình huống thật của bạn (đổi tên, mã hàng, số lượng, ngày).", style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(
+                        draft, studyInput { draft = it; checked = false; feedback = null; feedbackFailed = false },
+                        label = { Text("Email của bạn") }, minLines = 6, modifier = Modifier.fillMaxWidth(),
                     )
+                    Button(
+                        enabled = draft.trim().length >= 20 && !thinking,
+                        onClick = {
+                            checked = true
+                            if (ai is AiStatus.Ready) askAi()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Kiểm tra email") }
+                    if (checked) {
+                        InfoCard {
+                            Text("Tự kiểm", style = MaterialTheme.typography.titleMedium)
+                            checks.forEach { (ok, label) ->
+                                Text((if (ok) "Có - " else "Chưa - ") + label, color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                            }
+                            if (outcome == null) {
+                                emailMissing(checks)?.let { Text(it, modifier = Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium) }
+                            } else Text("Đã ghi nhận bài này (+8 XP).", modifier = Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        if (outcome == null) OutlinedButton(
+                            colors = appOutlinedColors(), onClick = { confirmed = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) { Text("Đánh dấu là đã viết xong") }
+                        when {
+                            thinking -> Row(verticalAlignment = Alignment.CenterVertically) {
+                                CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                                Text("AI đang đọc email...")
+                            }
+                            feedback != null -> InfoCard {
+                                Text("AI nhận xét", style = MaterialTheme.typography.titleMedium)
+                                Text(feedback!!, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            feedbackFailed -> InfoCard {
+                                Text(aiErrorText(AiErrorKind.Failed), style = MaterialTheme.typography.bodyMedium)
+                                TextButton(onClick = { askAi() }) { Text("Thử lại") }
+                            }
+                            app.ai != null && ai !is AiStatus.Ready -> Text(
+                                "Cài AI tutor (Cài đặt -> AI tutor offline) để được sửa câu và góp ý giọng văn.",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        OutlinedButton(colors = appOutlinedColors(), onClick = back, modifier = Modifier.fillMaxWidth()) { Text("Xong") }
+                    }
                 }
-                OutlinedButton(colors = appOutlinedColors(), onClick = back, modifier = Modifier.fillMaxWidth()) { Text("Xong") }
             }
         }
     }

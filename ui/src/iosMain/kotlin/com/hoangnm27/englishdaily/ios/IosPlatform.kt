@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import com.hoangnm27.englishdaily.data.Prefs
 import com.hoangnm27.englishdaily.data.PrefsStores
+import com.hoangnm27.englishdaily.ui.NotifStatus
 import com.hoangnm27.englishdaily.ui.platform.Features
 import com.hoangnm27.englishdaily.ui.platform.MicPermission
 import com.hoangnm27.englishdaily.ui.platform.Platform
@@ -76,17 +77,15 @@ class IosPlatform(private val root: IosRootState) : Platform {
     }
 
     @Composable
-    override fun rememberStartupPermissions(onDone: () -> Unit): () -> Unit {
-        val done by rememberUpdatedState(onDone)
-        // The microphone first (and speech recognition with it), then notifications for the reminder; iOS shows each
-        // prompt only once, so on a later run this goes straight on.
-        return remember {
-            {
-                val notifications = { IosReminders.requestAuthorization { done() } }
-                if (IosMic.granted() || IosMic.blocked()) notifications() else IosMic.request { notifications() }
-            }
-        }
+    override fun rememberNotificationPermission(onResult: (Boolean) -> Unit): () -> Unit {
+        val result by rememberUpdatedState(onResult)
+        // iOS shows its prompt only the first time; later the same call answers with the current choice.
+        return remember { { IosReminders.requestAuthorization { granted -> result(granted) } } }
     }
+
+    override val notificationsNeedPrompt: Boolean get() = true
+
+    override suspend fun notificationStatus(): NotifStatus = IosReminders.status()
 
     private fun open(url: String) {
         val u = NSURL.URLWithString(url) ?: return

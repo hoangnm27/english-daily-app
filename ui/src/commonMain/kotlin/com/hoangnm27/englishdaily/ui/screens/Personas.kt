@@ -1,5 +1,17 @@
 package com.hoangnm27.englishdaily.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
+import com.hoangnm27.englishdaily.data.Persona
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +39,22 @@ import com.hoangnm27.englishdaily.ui.components.SpeakButton
 import com.hoangnm27.englishdaily.ui.theme.RetroTeal
 import com.hoangnm27.englishdaily.ui.components.appOutlinedColors
 
+/** A 48 dp circle with the first letter of the name, and the flag of the country as a small badge (decoration: the row says the country). */
+@Composable
+private fun PersonaAvatar(p: Persona) {
+    Box(Modifier.size(48.dp)) {
+        Box(
+            Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) { Text(p.nameEn.take(1).uppercase(), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSecondaryContainer) }
+        val flag = personaFlag(p.id)
+        if (flag.isNotEmpty()) Box(
+            Modifier.align(Alignment.BottomEnd).size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).clearAndSetSemantics { },
+            contentAlignment = Alignment.Center,
+        ) { Text(flag, fontSize = 13.sp) }
+    }
+}
+
 /** People the learner works with, by country: how they tend to speak, their expressions, role-plays, AI chat. */
 @Composable
 fun PersonaListScreen(back: () -> Unit, go: (String) -> Unit) {
@@ -47,14 +75,20 @@ fun PersonaListScreen(back: () -> Unit, go: (String) -> Unit) {
                 )
             }
             items(app.content.personas, key = { it.id }) { p ->
-                InfoCard(onClick = { go("persona/${p.id}") }) {
+                val n = p.roleplayIds.count { it in ids }
+                // One line for a screen reader: "<tên>, <nước>, <n> trên <m> bài" (the flag and the count add nothing to it).
+                InfoCard(
+                    Modifier.semantics(mergeDescendants = true) { contentDescription = personaRowText(p, n, p.roleplayIds.size) },
+                    onClick = { go("persona/${p.id}") },
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        PersonaAvatar(p)
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { Pill(p.countryVi, RetroTeal); Pill(p.level, MaterialTheme.colorScheme.tertiary) }
                             Text(p.nameEn, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp))
                             Text(p.roleEn, style = MaterialTheme.typography.bodySmall)
                         }
-                        val n = p.roleplayIds.count { it in ids }
                         Text("$n/${p.roleplayIds.size} bài", style = MaterialTheme.typography.labelLarge)
                     }
                 }
@@ -76,8 +110,12 @@ fun PersonaScreen(id: String, back: () -> Unit, go: (String) -> Unit) {
         ) {
             item {
                 InfoCard {
-                    Text(p.roleEn, style = MaterialTheme.typography.titleMedium)
-                    Text(p.aboutVi, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PersonaAvatar(p)
+                        Spacer(Modifier.width(12.dp))
+                        Text(p.roleEn, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    }
+                    Text(p.aboutVi, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                 }
             }
             item { Text("Cách nói thường gặp", style = MaterialTheme.typography.titleMedium) }

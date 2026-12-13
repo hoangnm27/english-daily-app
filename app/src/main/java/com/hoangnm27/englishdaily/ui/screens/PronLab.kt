@@ -10,6 +10,21 @@ import android.media.MediaPlayer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.hoangnm27.englishdaily.ui.components.LineSample
+import com.hoangnm27.englishdaily.ui.components.TOUCH_TARGET
+import com.hoangnm27.englishdaily.ui.components.VerdictLegend
+import com.hoangnm27.englishdaily.ui.components.VerdictMark
+import com.hoangnm27.englishdaily.ui.components.underlineMark
+import com.hoangnm27.englishdaily.ui.components.verdictMark
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -150,10 +165,12 @@ fun PronLabScreen(back: () -> Unit) {
     val status by app.pron.status.collectAsState()
     LaunchedEffect(Unit) { app.pron.refresh() }
     var mode by remember { mutableIntStateOf(0) }
+    // Hoisted so the sentence lab can scroll to its results when scoring finishes.
+    val scroll = rememberScrollState()
 
     Screen("Phòng phát âm", back) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).padding(16.dp).verticalScroll(rememberScrollState()),
+            Modifier.fillMaxSize().padding(pad).padding(16.dp).verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (status !is PronStatus.Ready) {
@@ -166,7 +183,7 @@ fun PronLabScreen(back: () -> Unit) {
                     SegmentedButton(selected = mode == i, onClick = { mode = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
                 }
             }
-            if (mode == 0) SentenceLab() else PairLab()
+            if (mode == 0) SentenceLab(scroll) else PairLab()
             Text(
                 "Chấm bằng mô hình nhận diện âm vị chạy ngay trên máy, không gửi giọng nói đi đâu. Máy vẫn có thể chấm nhầm, " +
                     "nhất là khi ồn: hãy coi đây là gợi ý để luyện, không phải điểm thi.",
@@ -199,6 +216,15 @@ private fun ModelCard(status: PronStatus, onDownload: () -> Unit, onRetry: () ->
             }
             else -> Button(onClick = onDownload, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Download, null); Text(" Tải mô hình (357 MB)") }
         }
+    }
+}
+
+/** Scoring takes a few seconds: an indeterminate bar above the (disabled) record button, and a line that says what is happening. */
+@Composable
+private fun BusyBar() {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        Text("Đang chấm...", style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -261,7 +287,7 @@ private fun WordResult.worst(): PhoneVerdict = when {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SentenceLab() {
+private fun SentenceLab(scroll: ScrollState) {
     val app = (LocalApp.current as AppContainer)
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -307,6 +333,7 @@ private fun SentenceLab() {
         value = custom, onValueChange = studyInput { custom = it.take(400) }, singleLine = true,
         label = { Text("Hoặc gõ câu của bạn (tiếng Anh)") }, modifier = Modifier.fillMaxWidth(),
     )
+    if (busy) BusyBar()
     RecordButton("Thu âm và chấm", enabled = !busy) { pcm ->
         quiet = PcmRecorder.tooQuiet(pcm)
         if (quiet) { result = null; return@RecordButton }
@@ -332,7 +359,6 @@ private fun SentenceLab() {
             busy = false
         }
     }
-    if (busy) Text("Đang chấm...", style = MaterialTheme.typography.bodySmall)
     if (quiet) InfoCard { Text("Âm thanh quá nhỏ nên chưa chấm. Cầm máy gần miệng hơn (khoảng 20 cm), nói to và rõ rồi thử lại.", color = Warn) }
     // Debug builds only: score a 16 kHz WAV pushed to files/debug/test.wav, to check the model on real voices.
     if (com.hoangnm27.englishdaily.BuildConfig.DEBUG) {
@@ -353,6 +379,15 @@ private fun SentenceLab() {
         }) { Text("Debug: chấm files/debug/test.wav") }
     }
 
+    // The results come in below the fold on a phone: scroll to their top once scoring has finished.
+    var resultsTop by remember { mutableIntStateOf(0) }
+    Spacer(Modifier.height(0.dp).onPlaced { resultsTop = it.positionInParent().y.toInt() })
+    LaunchedEffect(result) {
+        if (result != null) {
+            androidx.compose.runtime.withFrameNanos { }
+            scroll.animateScrollTo(resultsTop)
+        }
+    }
     result?.let { r ->
         if (r.tooShort || r.words.none { it.phones.isNotEmpty() }) {
             InfoCard { Text("Chưa nghe rõ. Nói to hơn, gần micro, ở chỗ yên tĩnh rồi thử lại.", color = Warn) }
@@ -369,18 +404,28 @@ private fun SentenceLab() {
                 OutlinedButton(colors = appOutlinedColors(), onClick = { playMine() }) { Icon(Icons.Filled.PlayArrow, null); Text(" Giọng mình") }
             }
             val onSurface = MaterialTheme.colorScheme.onSurface
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 10.dp)) {
+            // Each word is a 48 dp tall touch target; its tint and mark are drawn on a box only as tall as the text.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(0.dp), modifier = Modifier.padding(top = 10.dp)) {
                 r.words.forEachIndexed { i, w ->
                     val c = if (w.known) verdictColor(w.worst(), onSurface) else onSurface.copy(alpha = 0.55f)
-                    Text(
-                        w.word, color = c, fontSize = 20.sp, fontWeight = if (selected == i) FontWeight.Bold else FontWeight.Medium,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                            .background(if (selected == i) c.copy(alpha = 0.15f) else Color.Transparent)
-                            .clickable { selected = i; app.tts.speak(w.word) }.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
+                    val mark = verdictMark(w.worst(), w.known)
+                    Box(
+                        Modifier.heightIn(min = TOUCH_TARGET).clickable { selected = i; app.tts.speak(w.word) }
+                            .semantics { stateDescription = markDescription(mark) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(
+                            Modifier.clip(RoundedCornerShape(8.dp)).background(if (selected == i) c.copy(alpha = 0.15f) else Color.Transparent)
+                                .underlineMark(mark, c).padding(horizontal = 6.dp).padding(top = 2.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (mark == VerdictMark.Check) { Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = c); Spacer(Modifier.width(4.dp)) }
+                            Text(w.word, color = c, fontSize = 20.sp, fontWeight = if (selected == i) FontWeight.Bold else FontWeight.Medium)
+                        }
+                    }
                 }
             }
-            Legend()
+            VerdictLegend(Modifier.padding(top = 10.dp))
         }
         selected?.let { r.words.getOrNull(it) }?.let { w -> WordDetail(w) }
         val problems = r.problems.take(3)
@@ -409,17 +454,11 @@ private fun SentenceLab() {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Legend() {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 10.dp)) {
-        listOf(Good to "Tốt", Warn to "Gần đúng", Bad to "Cần sửa", MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f) to "Không chấm").forEach { (c, t) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).clip(RoundedCornerShape(50)).background(c))
-                Text(" $t", style = MaterialTheme.typography.labelSmall)
-            }
-        }
-    }
+private fun markDescription(m: VerdictMark): String = when (m) {
+    VerdictMark.Check -> "Tốt"
+    VerdictMark.Dotted -> "Gần đúng"
+    VerdictMark.Wavy -> "Cần sửa"
+    VerdictMark.None -> "Không chấm"
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -438,9 +477,11 @@ private fun WordDetail(w: WordResult) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
             w.phones.zip(w.verdicts).forEach { (p, v) ->
                 val c = verdictColor(v, onSurface)
+                val mark = verdictMark(v)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.copy(alpha = 0.15f)).padding(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.copy(alpha = 0.15f)).underlineMark(mark, c)
+                        .semantics { stateDescription = markDescription(mark) }.padding(horizontal = 10.dp).padding(top = 6.dp, bottom = 10.dp),
                 ) {
                     Text("/${Arpabet.ipa(p.phone)}/", color = c, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     if (v == PhoneVerdict.BAD && p.heardInstead in Arpabet.IPA) {
@@ -465,7 +506,14 @@ private fun MelodyCard(text: String, refShape: FloatArray, myShape: FloatArray) 
             Text("$sim", fontWeight = FontWeight.Bold, fontSize = 22.sp, color = scoreColor(sim))
         }
         val grid = MaterialTheme.colorScheme.outlineVariant
-        Canvas(Modifier.fillMaxWidth().height(120.dp).padding(vertical = 8.dp)) {
+        val advice = when {
+            question && refRise && !myRise -> "Câu hỏi Yes/No: cuối câu nên lên giọng. Bạn đang xuống giọng, nghe như câu khẳng định."
+            !refRise && myRise -> "Cuối câu nên xuống giọng. Bạn đang lên giọng, nghe như đang hỏi hoặc chưa nói xong."
+            sim >= 70 -> "Giai điệu câu giống mẫu. Giữ nhịp này."
+            else -> "Nhấn mạnh từ quan trọng (to và dài hơn), lướt nhẹ các từ nhỏ như a, the, to. Nghe mẫu rồi nhại lại cả câu."
+        }
+        // The chart is a picture; a screen reader gets the advice it stands for.
+        Canvas(Modifier.fillMaxWidth().height(120.dp).padding(vertical = 8.dp).semantics { contentDescription = "Biểu đồ ngữ điệu. $advice" }) {
             val all = refShape + myShape
             val lo = all.min() - 1f; val hi = all.max() + 1f
             fun line(s: FloatArray) = Path().apply {
@@ -476,19 +524,17 @@ private fun MelodyCard(text: String, refShape: FloatArray, myShape: FloatArray) 
                 }
             }
             drawLine(grid, Offset(0f, size.height / 2), Offset(size.width, size.height / 2))
+            // Solid for the model voice, dashed for the learner: the two lines differ by more than their colour.
             drawPath(line(refShape), TitanBronze, style = Stroke(width = 5f))
-            drawPath(line(myShape), RetroTeal, style = Stroke(width = 5f))
+            drawPath(line(myShape), RetroTeal, style = Stroke(width = 5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f))))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            LineSample(TitanBronze, dashed = false)
             Text("Mẫu", color = TitanBronze, style = MaterialTheme.typography.labelMedium)
+            LineSample(RetroTeal, dashed = true)
             Text("Bạn", color = RetroTeal, style = MaterialTheme.typography.labelMedium)
         }
-        val advice = when {
-            question && refRise && !myRise -> "Câu hỏi Yes/No: cuối câu nên lên giọng. Bạn đang xuống giọng, nghe như câu khẳng định."
-            !refRise && myRise -> "Cuối câu nên xuống giọng. Bạn đang lên giọng, nghe như đang hỏi hoặc chưa nói xong."
-            sim >= 70 -> "Giai điệu câu giống mẫu. Giữ nhịp này."
-            else -> "Nhấn mạnh từ quan trọng (to và dài hơn), lướt nhẹ các từ nhỏ như a, the, to. Nghe mẫu rồi nhại lại cả câu."
-        }
+        Text("Đường cao hơn = giọng lên.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(advice, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
     }
 }
@@ -522,6 +568,7 @@ private fun PairLab() {
             }
         }
     }
+    if (busy) BusyBar()
     RecordButton("Nói \"$target\"", enabled = !busy) { pcm ->
         quiet = PcmRecorder.tooQuiet(pcm)
         if (quiet) { margin = null; return@RecordButton }

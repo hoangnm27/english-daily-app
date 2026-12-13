@@ -11,6 +11,7 @@ import com.hoangnm27.englishdaily.data.BackupRepository
 import com.hoangnm27.englishdaily.data.ContentRepository
 import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.Prefs
+import com.hoangnm27.englishdaily.data.DevicePrefs
 import com.hoangnm27.englishdaily.data.PrefsStores
 import okio.Path.Companion.toOkioPath
 import com.hoangnm27.englishdaily.data.ProfileStore
@@ -29,6 +30,7 @@ class Shared(app: EnglishDailyApp) {
     val pron = PhonemeEngine(app)
     val profiles = ProfileStore(File(app.filesDir, "profiles.json").toOkioPath())
     val platform = AndroidPlatform(app)
+    val device = DevicePrefs(PrefsStores.get(app, DevicePrefs.FILE))
 }
 
 /**
@@ -39,6 +41,7 @@ class AppContainer(app: EnglishDailyApp, shared: Shared, override val profile: L
     override val db = createAppDb(app, profile.dbName)
     override val content = shared.content
     override val prefs = Prefs(PrefsStores.get(app, profile.prefsName))
+    override val device = shared.device
     override val progress = ProgressRepository(db.dao(), content, prefs)
     override val backup = BackupRepository(db, prefs)
     override val tts = shared.tts
@@ -49,6 +52,9 @@ class AppContainer(app: EnglishDailyApp, shared: Shared, override val profile: L
     override val profiles = shared.profiles
     override val platform = shared.platform
     override val scope = app.appScope
+
+    // Once per phone: a learner onboarded before the reminder card existed does not get it (see DevicePrefs.migrate).
+    init { scope.launch { device.migrate(prefs.current().onboarded) } }
 }
 
 class EnglishDailyApp : Application() {

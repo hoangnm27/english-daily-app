@@ -73,6 +73,7 @@ class IosContainer(root: IosRootState, override val profile: LearnerProfile) : A
     override val db: AppDb = createAppDb(IosStorage.dir + "/" + profile.dbName)
     override val content: ContentRepository = root.content
     override val prefs = Prefs(PrefsStores.get(IosStorage.dir, profile.prefsName))
+    override val device = root.device
     override val progress = ProgressRepository(db.dao(), content, prefs)
     override val backup = BackupRepository(db, prefs)
     override val profiles: ProfileStore = root.profiles
@@ -81,11 +82,15 @@ class IosContainer(root: IosRootState, override val profile: LearnerProfile) : A
     override val ai = null
     override val platform: Platform = root.platform
     override val scope: CoroutineScope = root.scope
+
+    // Once per phone: a learner onboarded before the reminder card existed does not get it (see DevicePrefs.migrate).
+    init { scope.launch { device.migrate(prefs.current().onboarded) } }
 }
 
 /** Services shared by every profile, the active container, profile switching, study time and messages. */
 class IosRootState {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val device = com.hoangnm27.englishdaily.data.DevicePrefs(PrefsStores.get(IosStorage.dir, com.hoangnm27.englishdaily.data.DevicePrefs.FILE))
     val content = ContentRepository { IosStorage.bundleText(it) }
     val profiles = ProfileStore((IosStorage.dir + "/profiles.json").toPath())
     val tts = IosTts()
