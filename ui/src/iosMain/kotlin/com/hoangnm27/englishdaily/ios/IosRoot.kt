@@ -45,6 +45,7 @@ import com.hoangnm27.englishdaily.ui.kids.KidsRoot
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
 import com.hoangnm27.englishdaily.ui.platform.AppServices
 import com.hoangnm27.englishdaily.ui.platform.Platform
+import com.hoangnm27.englishdaily.ui.platform.PronPort
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,6 +81,7 @@ class IosContainer(root: IosRootState, override val profile: LearnerProfile) : A
     override val tts = root.tts
     override val audio = root.audio
     override val ai = null
+    override val pron: PronPort? = null
     override val platform: Platform = root.platform
     override val scope: CoroutineScope = root.scope
 

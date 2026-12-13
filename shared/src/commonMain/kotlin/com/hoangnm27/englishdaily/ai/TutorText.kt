@@ -1,6 +1,11 @@
 package com.hoangnm27.englishdaily.ai
 
-data class ChatMsg(val fromUser: Boolean, val text: String, val better: String? = null, val raw: String? = null)
+/**
+ * One chat message. [better] is the corrected version of the learner's sentence (on the learner's message), [raw] the
+ * model's unparsed output (Android keeps it for the next prompt), [why] a short explanation line under [better]
+ * (iOS computes it; Android never sets it).
+ */
+data class ChatMsg(val fromUser: Boolean, val text: String, val better: String? = null, val raw: String? = null, val why: String? = null)
 
 /** Text handling around the tutor model's replies: no model or platform code, so iOS reuses it. */
 object TutorText {

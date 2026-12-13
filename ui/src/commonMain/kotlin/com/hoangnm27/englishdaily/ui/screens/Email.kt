@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ai.AiStatus
+import com.hoangnm27.englishdaily.ai.unavailableLine
 import com.hoangnm27.englishdaily.data.EmailTemplate
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.ui.components.InfoCard
@@ -262,6 +263,10 @@ fun EmailScreen(id: String, back: () -> Unit) {
                                 Text(aiErrorText(AiErrorKind.Failed), style = MaterialTheme.typography.bodyMedium)
                                 TextButton(onClick = { askAi() }) { Text("Thử lại") }
                             }
+                            app.ai != null && ai is AiStatus.Unavailable -> Text(
+                                unavailableLine((ai as AiStatus.Unavailable).reason),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                             app.ai != null && ai !is AiStatus.Ready -> Text(
                                 "Cài AI tutor (Cài đặt -> AI tutor offline) để được sửa câu và góp ý giọng văn.",
                                 style = MaterialTheme.typography.bodySmall,

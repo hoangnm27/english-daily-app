@@ -12,4 +12,15 @@ sealed interface AiStatus {
     data object Loading : AiStatus
     data class Ready(val source: AiSource) : AiStatus
     data class Failed(val message: String) : AiStatus
+    /** The system's own model cannot answer now (iOS); [unavailableLine] says why. Android never reports it. */
+    data class Unavailable(val reason: TutorAvailability) : AiStatus
+}
+
+/** The line shown for [AiStatus.Unavailable]. */
+fun unavailableLine(reason: TutorAvailability): String = when (reason) {
+    TutorAvailability.DeviceNotEligible -> "Máy này không hỗ trợ Apple Intelligence, nên AI tutor không dùng được."
+    TutorAvailability.AppleIntelligenceNotEnabled -> "Bật Apple Intelligence trong Cài đặt để dùng AI tutor."
+    TutorAvailability.ModelNotReady -> "Model AI của máy đang tải, thử lại sau ít phút."
+    TutorAvailability.UnsupportedLanguage -> "Ngôn ngữ của máy chưa được Apple Intelligence hỗ trợ."
+    TutorAvailability.Other -> "AI tutor chưa dùng được lúc này, thử lại sau."
 }

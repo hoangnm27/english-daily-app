@@ -72,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ai.AiSource
 import com.hoangnm27.englishdaily.ai.AiStatus
+import com.hoangnm27.englishdaily.ai.unavailableLine
 import com.hoangnm27.englishdaily.ai.ChatMsg
 import com.hoangnm27.englishdaily.core.Scoring
 import com.hoangnm27.englishdaily.data.Profile
@@ -261,6 +262,7 @@ fun AiStatusCard(st: AiStatus, onDownload: () -> Unit, onRetry: () -> Unit) {
             }
             is AiStatus.Failed -> { Text(st.message, color = MaterialTheme.colorScheme.error); OutlinedButton(colors = appOutlinedColors(), onClick = onRetry) { Text("Thử lại") } }
             is AiStatus.Ready -> Text("Sẵn sàng")
+            is AiStatus.Unavailable -> Text(unavailableLine(st.reason))
         }
     }
 }

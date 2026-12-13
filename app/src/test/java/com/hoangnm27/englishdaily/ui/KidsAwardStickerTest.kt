@@ -69,6 +69,7 @@ class KidsAwardStickerTest {
                 override val tts: Speaker get() = error("unused")
                 override val audio: AudioClips get() = error("unused")
                 override val ai: AiPort? = null
+                override val pron: com.hoangnm27.englishdaily.ui.platform.PronPort? = null
                 override val platform: Platform get() = error("unused")
                 override val scope = scope
             }

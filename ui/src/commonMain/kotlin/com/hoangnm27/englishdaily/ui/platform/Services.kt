@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.hoangnm27.englishdaily.ai.AiStatus
+import com.hoangnm27.englishdaily.ai.ChatMsg
 import com.hoangnm27.englishdaily.core.ListenState
 import com.hoangnm27.englishdaily.core.SpeechResult
 import com.hoangnm27.englishdaily.core.VoiceOption
@@ -16,6 +17,9 @@ import com.hoangnm27.englishdaily.data.LearnerProfile
 import com.hoangnm27.englishdaily.data.Prefs
 import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
+import com.hoangnm27.englishdaily.pron.Lexicon
+import com.hoangnm27.englishdaily.pron.PronStatus
+import com.hoangnm27.englishdaily.pron.SentenceResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 
@@ -37,6 +41,8 @@ interface AppServices {
     val audio: AudioClips
     /** The on-device AI tutor, or null where the platform has none. */
     val ai: AiPort?
+    /** The pronunciation lab's engine, or null where the platform has none. */
+    val pron: PronPort?
     val platform: Platform
     /** Outlives a screen: saving a finished lesson or a setting while the screen closes. */
     val scope: CoroutineScope
@@ -74,6 +80,45 @@ interface AiPort {
     suspend fun refresh()
     suspend fun feedback(question: String, answer: String, sample: String, level: String): String
     suspend fun emailFeedback(situation: String, email: String, level: String): String
+
+    /**
+     * One conversation turn: [history] ends with the learner's message. [onPartial] may get the reply so far while it is
+     * written (an engine that cannot stream, like Android's, never calls it).
+     */
+    suspend fun chat(
+        topic: String,
+        level: String,
+        history: List<ChatMsg>,
+        persona: String? = null,
+        jobs: String? = null,
+        onPartial: (String) -> Unit = {},
+    ): ChatMsg
+
+    /** Checks the model again (after a failure, or when the system's model may have become ready). */
+    suspend fun reload()
+
+    /** Deletes the downloaded model; an engine with no file does nothing. */
+    suspend fun deleteModel()
+
+    /** True when a downloaded model file is on the device. */
+    fun modelPresent(): Boolean
+}
+
+/** What the shared pronunciation screens ask the phoneme engine. Downloading and the model file stay with the platform. */
+interface PronPort {
+    val status: StateFlow<PronStatus>
+    val lexicon: Lexicon
+    suspend fun refresh()
+    suspend fun download()
+    suspend fun deleteModel()
+    /** Frees the loaded model's memory; the next [analyze] loads it again. */
+    suspend fun release()
+    /** True when the model file has passed its check, so the kids tile may show. */
+    fun labReady(): Boolean
+    /** Scores 16 kHz mono [pcm] (already trimmed) against [text], or null when the model is not loaded. */
+    suspend fun analyze(pcm: ShortArray, text: String): SentenceResult?
+    /** Minimal pair: positive means the audio is closer to [target] than to [other]; null without a model or audio. */
+    suspend fun comparePair(pcm: ShortArray, target: String, other: String): Float?
 }
 
 /** The default of [SpeechListener.missHint]: one shared flow, never true. */

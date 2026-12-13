@@ -86,6 +86,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
                 AiStatus.Loading -> Kind.Loading
                 is AiStatus.Ready -> Kind.Ready
                 is AiStatus.Failed -> Kind.Failed
+                is AiStatus.Unavailable -> Kind.Failed // never set on Android
             }
             override val checking get() = AiStatus.Checking
             override val needDownload get() = AiStatus.NeedDownload
@@ -123,7 +124,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     /** Loads the model from its file (takes the lock). */
     suspend fun load() { slot.load() }
 
-    suspend fun reload() = ctl.reload(::nanoHandled)
+    override suspend fun reload() { ctl.reload(::nanoHandled) }
 
     /**
      * Frees the model's memory; the next completion loads it again under the same lock and shows Loading meanwhile.
@@ -139,9 +140,11 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     suspend fun download() = ctl.download()
 
     /** Deletes the model, and a download in progress; waits for a running completion or check first. */
-    suspend fun deleteModel() = ctl.deleteModel()
+    override suspend fun deleteModel() = ctl.deleteModel()
 
     fun isReady() = _status.value is AiStatus.Ready
+
+    override fun modelPresent(): Boolean = modelFile.exists()
 
     /** One completion. history is the recent conversation; the last item is the learner's message. */
     suspend fun complete(system: String, history: List<ChatMsg>): String = slot.use { llm ->
@@ -176,7 +179,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
      * Conversation turn: the model answers in two lines, "Better: ..." (a corrected version of the
      * learner's sentence, or OK) and "Reply: ..." (a short answer that ends with a question).
      */
-    suspend fun chat(topic: String, level: String, history: List<ChatMsg>, persona: String? = null, jobs: String? = null): ChatMsg {
+    override suspend fun chat(topic: String, level: String, history: List<ChatMsg>, persona: String?, jobs: String?, onPartial: (String) -> Unit): ChatMsg {
         if (persona != null) return personaTurn(level, history, persona)
         val who = "You are a friendly English speaking partner for a Vietnamese learner at CEFR level $level.\nTopic: $topic." +
             (jobs?.let { "\nThe learner works in: $it. Use examples from that work when they fit the topic." } ?: "")
