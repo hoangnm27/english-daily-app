@@ -73,7 +73,7 @@ class IosPlatform(private val root: IosRootState) : Platform {
 
     override fun listener(): SpeechListener = IosListener()
     override fun recorder(): Recorder = IosRecorder()
-    override fun pcmCapture(): PcmCapture = IosPcmCapture()
+    override fun pcmCapture(): PcmCapture = IosPcmCapture(root.bridges.log)
     override fun cacheDir(): String =
         (NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).first() as String).also {
             NSFileManager.defaultManager.createDirectoryAtPath(it, true, null, null)

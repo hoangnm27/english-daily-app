@@ -37,6 +37,40 @@ object PcmAudio {
         return peak < 2000
     }
 
+    /** The largest absolute sample. */
+    fun peak(pcm: ShortArray): Int {
+        var p = 0
+        for (s in pcm) { val v = abs(s.toInt()); if (v > p) p = v }
+        return p
+    }
+
+    /** The RMS of the loudest [windowMs] stretch of [pcm] (the whole take when it is shorter), in 16-bit sample units. */
+    fun loudestWindowRms(pcm: ShortArray, windowMs: Int = 200): Int {
+        if (pcm.isEmpty()) return 0
+        val win = minOf(pcm.size, RATE * windowMs / 1000)
+        var best = 0.0
+        var i = 0
+        while (i < pcm.size) {
+            val end = minOf(pcm.size, i + win)
+            var e = 0.0
+            for (j in i until end) e += pcm[j].toDouble() * pcm[j]
+            val rms = sqrt(e / (end - i))
+            if (end - i == win && rms > best) best = rms
+            i += win
+        }
+        return best.toInt()
+    }
+
+    /**
+     * Room noise level of the iOS capture: a take whose loudest 200 ms stretch has an RMS under 600 (about -35 dBFS). The
+     * peak rule of [tooQuiet] (2000, -24 dBFS) assumes speech has a crest factor of about 3 to 4, so it is a loudest-window RMS
+     * of about 500 to 700; a take of room noise with one loud click, or a room that the iPad's automatic gain lifted, has a peak
+     * over 2000 and an RMS far below that. Used by the iOS capture only, so Android keeps the peak rule alone.
+     */
+    const val ROOM_NOISE_RMS = 600
+
+    fun roomNoiseOnly(pcm: ShortArray): Boolean = loudestWindowRms(pcm) < ROOM_NOISE_RMS
+
     /** Zero-mean, unit-variance float samples, the normalization the wav2vec2 model was trained with. */
     fun normalize(pcm: ShortArray): FloatArray {
         val x = FloatArray(pcm.size) { pcm[it] / 32768f }

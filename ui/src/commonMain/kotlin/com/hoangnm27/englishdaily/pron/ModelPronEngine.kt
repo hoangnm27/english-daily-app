@@ -155,7 +155,7 @@ class ModelPronEngine(
         val lp = logProbs(pcm) ?: return null
         val r = withContext(Dispatchers.Default) { scorer.score(lp, text, pcm.size / PcmAudio.RATE.toFloat()) }
         // The device check (M1) reads these lines: audio length, time, and the memory still available afterwards.
-        log("pron scored ${pcm.size / PcmAudio.RATE.toFloat()} s in ${t0.elapsedNow().inWholeMilliseconds} ms, available=${(memory?.availableBytes() ?: -1L) / MB} MB")
+        log("pron scored ${pcm.size / PcmAudio.RATE.toFloat()} s in ${t0.elapsedNow().inWholeMilliseconds} ms, available=${(memory?.availableBytes() ?: -1L) / MB} MB peak=${PcmAudio.peak(pcm)} rms200=${PcmAudio.loudestWindowRms(pcm)}")
         return r
     }
 

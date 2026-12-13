@@ -35,7 +35,7 @@ import kotlin.math.pow
  * (so the samples need no resampling) with metering on. The caller has the microphone permission.
  */
 @OptIn(ExperimentalForeignApi::class)
-class IosPcmCapture : PcmCapture {
+class IosPcmCapture(private val log: ((String) -> Unit)? = null) : PcmCapture {
     private val _level = MutableStateFlow(0f)
     override val level: StateFlow<Float> = _level.asStateFlow()
     private var stopRequested = false
@@ -82,7 +82,12 @@ class IosPcmCapture : PcmCapture {
         IosStorage.delete(path)
         val audio = bytes?.let { Wav.parse(it) } ?: return@withContext null
         if (audio.sampleRate != PcmAudio.RATE) return@withContext null
-        ShortArray(audio.samples.size) { (audio.samples[it] * 32767f).toInt().coerceIn(-32768, 32767).toShort() }
+        val pcm = ShortArray(audio.samples.size) { (audio.samples[it] * 32767f).toInt().coerceIn(-32768, 32767).toShort() }
+        // The Wav reader gives samples / 32768 and this gives them back times 32767, so the scale is the Android one (16-bit units).
+        // Room noise is not speech: an empty take shows the screen's "too quiet" message instead of a score (see PcmAudio.ROOM_NOISE_RMS).
+        val noise = PcmAudio.roomNoiseOnly(pcm)
+        log?.invoke("pron capture ${pcm.size / PcmAudio.RATE.toFloat()} s peak=${PcmAudio.peak(pcm)} rms200=${PcmAudio.loudestWindowRms(pcm)} roomNoise=$noise")
+        if (noise) ShortArray(0) else pcm
     }
 
     private companion object { const val METER_MS = 50L }
