@@ -179,7 +179,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
      * Conversation turn: the model answers in two lines, "Better: ..." (a corrected version of the
      * learner's sentence, or OK) and "Reply: ..." (a short answer that ends with a question).
      */
-    override suspend fun chat(topic: String, level: String, history: List<ChatMsg>, persona: String?, jobs: String?, onPartial: (String) -> Unit): ChatMsg {
+    override suspend fun chat(topic: String, level: String, history: List<ChatMsg>, persona: String?, jobs: String?, onPartial: (String) -> Unit, onCorrection: (String, String?) -> Unit): ChatMsg {
         if (persona != null) return personaTurn(level, history, persona)
         val who = "You are a friendly English speaking partner for a Vietnamese learner at CEFR level $level.\nTopic: $topic." +
             (jobs?.let { "\nThe learner works in: $it. Use examples from that work when they fit the topic." } ?: "")

@@ -70,7 +70,7 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
     val state = remember {
         TutorChatState(
             scope,
-            chat = { history, onPartial -> ai.chat(topicNow, levelNow, history, persona?.systemPrompt, jobsNow, onPartial) },
+            chat = { history, onPartial, onFix -> ai.chat(topicNow, levelNow, history, persona?.systemPrompt, jobsNow, onPartial, onFix) },
             speak = { text -> app.tts.speak(text, voiceTag = persona?.voice) },
             onCorrection = { learner, better -> app.progress.logError("tutor", learner, better, "AI tutor sửa") },
             onReplied = { learnerTurns -> app.progress.addXp(2, if (learnerTurns >= 5) "speak" else null) },

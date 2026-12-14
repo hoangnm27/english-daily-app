@@ -90,7 +90,9 @@ interface AiPort {
 
     /**
      * One conversation turn: [history] ends with the learner's message. [onPartial] may get the reply so far while it is
-     * written (an engine that cannot stream, like Android's, never calls it).
+     * written (an engine that cannot stream, like Android's, never calls it). [onCorrection] may get the correction of the
+     * learner's message before the reply is ready (iOS fixes the sentence and writes the reply at the same time); the returned
+     * message still carries it, and an engine with one call per turn, like Android's, never calls it.
      */
     suspend fun chat(
         topic: String,
@@ -99,6 +101,7 @@ interface AiPort {
         persona: String? = null,
         jobs: String? = null,
         onPartial: (String) -> Unit = {},
+        onCorrection: (better: String, why: String?) -> Unit = { _, _ -> },
     ): ChatMsg
 
     /** Loads the model ahead of the first [chat] of a screen (the system model takes seconds on a cold call). The default does nothing. */

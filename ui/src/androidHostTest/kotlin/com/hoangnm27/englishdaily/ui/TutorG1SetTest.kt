@@ -1,5 +1,6 @@
 package com.hoangnm27.englishdaily.ui
 
+import com.hoangnm27.englishdaily.ai.TutorPrompts
 import com.hoangnm27.englishdaily.ai.WordDiff
 import com.hoangnm27.englishdaily.ai.WordDiffResult
 import kotlinx.serialization.json.Json
@@ -83,5 +84,32 @@ class TutorG1SetTest {
                 assertEquals(it0.str("learner"), hints, result.hints)
             }
         }
+    }
+
+    @Test fun theFixPromptExamplesAreNotInTheG1SetOrTheEv3Set() {
+        val g1 = norm(File(root, "docs/eval/tutor-ios-g1.json").readText())
+        val ev3 = norm(File(root, "iosApp/iosApp/AiCheck/eval-v3.json").readText())
+        val shown = TutorPrompts.FIX_EXAMPLES.flatMap { listOf(it.first, it.second) } + listOf(TutorPrompts.EMAIL_EXAMPLE.first, TutorPrompts.EMAIL_EXAMPLE.second)
+        assertTrue(shown.size >= 8)
+        shown.forEach { s ->
+            assertFalse("example is in the G1 set: $s", norm(s) in g1)
+            assertFalse("example is in eval-v3.json: $s", norm(s) in ev3)
+        }
+        // The other direction: no G1 or eval-v3 learner sentence is inside the instructions the app sends.
+        val prompts = norm(listOf(TutorPrompts.personaFix("A2"), TutorPrompts.feedback("A2"), TutorPrompts.emailRewrite("A2"), TutorPrompts.chat("Small talk", "A2", "QA tester", "Good"), TutorPrompts.personaTalk("You are Mr Brown.", "A2", "Good")).joinToString("\n"))
+        items.forEach { assertFalse(it.jsonObject.str("learner"), norm(it.jsonObject.str("learner")) in prompts) }
+        assertFalse(norm(set.getValue("persona").jsonObject.str("learner")) in prompts)
+        set.getValue("emails").jsonArray.forEach { assertFalse(norm(it.jsonObject.str("text")) in prompts) }
+    }
+
+    @Test fun theBridgeDecodesTheCorrectionsAndTheEmailRewriteGreedily() {
+        val swift = File(root, "iosApp/iosApp/FoundationModelsBridge.swift").readText()
+        val opts = swift.substringAfter("private func options(").substringBefore("// MARK: calls")
+        listOf("email_rewrite", "persona_fix", "feedback").forEach { kind ->
+            val line = opts.lines().first { "\"$kind\"" in it }
+            assertTrue("no greedy sampling for $kind: $line", "sampling: .greedy" in line)
+        }
+        assertFalse("the replies keep the default sampling", opts.lines().first { "\"persona_talk\"" in it }.contains("greedy"))
+        assertFalse(opts.lines().first { it.contains("default:") }.contains("greedy"))
     }
 }

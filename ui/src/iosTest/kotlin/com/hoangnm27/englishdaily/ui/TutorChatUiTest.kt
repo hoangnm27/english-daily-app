@@ -41,7 +41,7 @@ class TutorChatUiTest {
             state = androidx.compose.runtime.remember {
                 TutorChatState(
                     scope,
-                    chat = { _, onPartial -> for (p in partials) onPartial(p); final.await() },
+                    chat = { _, onPartial, _ -> for (p in partials) onPartial(p); final.await() },
                     speak = { spoken += it },
                 )
             }
@@ -90,7 +90,7 @@ class TutorChatUiTest {
         setContent {
             val scope = rememberCoroutineScope()
             state = androidx.compose.runtime.remember {
-                TutorChatState(scope, chat = { _, _ -> calls++; if (calls == 1) error("no answer") else ChatMsg(false, "Okay! What else?") })
+                TutorChatState(scope, chat = { _, _, _ -> calls++; if (calls == 1) error("no answer") else ChatMsg(false, "Okay! What else?") })
             }
             MaterialTheme { TutorChatContent(state) }
         }

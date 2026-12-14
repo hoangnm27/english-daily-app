@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -240,6 +241,7 @@ class TutorEngineTest {
         fake.answer(TutorKind.Chat, chatJson("Hi", "Hello there!"), partials = listOf(fieldsJson("reply" to "Hello")), gate = gate)
         val seen = mutableListOf<String>()
         val job = launch(start = CoroutineStart.UNDISPATCHED) { engine().chat("Daily life", "A2", learner("Hi"), onPartial = { seen += it }) }
+        runCurrent() // the fix call and the reply call run as children of the turn
         assertEquals(listOf("Hello"), seen)
         job.cancelAndJoin()
         assertTrue(job.isCancelled)
@@ -249,7 +251,10 @@ class TutorEngineTest {
     @Test fun theLogLineHasKindMillisecondsErrorAndTheFirstPartial() = runTest {
         fake.answer(TutorKind.Chat, chatJson("Hi", "Hello there!"), partials = listOf(fieldsJson("reply" to "Hello")))
         engine().chat("Daily life", "A2", learner("Hi"), onPartial = {})
-        assertEquals(listOf("tutor kind=persona_fix ms=0 err=none", "tutor kind=chat ms=0 err=none first=0"), logs)
+        assertEquals(
+            listOf("tutor kind=persona_fix ms=0 err=none", "tutor kind=chat ms=0 err=none first=0", "tutor turn ms=0 fix=0 reply=0 err=none"),
+            logs,
+        )
     }
 
     // ---- prewarm ----

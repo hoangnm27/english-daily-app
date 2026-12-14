@@ -61,13 +61,13 @@ final class FoundationModelsBridge: NSObject, IosTutorBridge {
 enum FMTypes {
     @Generable
     struct ChatTurn {
-        @Guide(description: "One short natural English reply of 1-2 simple sentences, under 25 words, that reacts to what the learner said and ends with exactly one easy question. Ask only one question, never two. English only, A2 level.")
+        @Guide(description: "One short natural English reply of 1-2 simple sentences, under 25 words, that reacts only to the learner's last message and ends with exactly one easy question. Ask only one question, never two. Never repeat or echo the learner's sentence. English only, A2 level.")
         var reply: String
     }
 
     @Generable
     struct Correction {
-        @Guide(description: "The learner's own sentence or answer corrected into natural English: the same words and meaning with the mistakes fixed. Never the question, never a new sentence. Copy it unchanged if it has no mistake. English only, one sentence.")
+        @Guide(description: "The learner's own sentence or answer with every mistake fixed (tense, agreement, articles including an extra the, prepositions, word order, missing words): the same words and meaning, changed only where wrong. Never the question, never a new sentence. Copy it unchanged only if it has no mistake. English only, one sentence.")
         var better: String
     }
 
@@ -129,7 +129,10 @@ final class FMEngine {
 
     private func options(_ kind: String) -> GenerationOptions {
         switch kind {
-        case "email_rewrite": return GenerationOptions(maximumResponseTokens: 800)
+        // The calls that must give the same answer for the same input (the corrections and the email rewrite) decode greedily:
+        // the iPad run of build 71 corrected one sentence in 1 of 3 runs with the default sampling.
+        case "email_rewrite": return GenerationOptions(sampling: .greedy, maximumResponseTokens: 800)
+        case "persona_fix", "feedback": return GenerationOptions(sampling: .greedy, maximumResponseTokens: 500)
         case "persona_talk": return GenerationOptions(maximumResponseTokens: 300)
         default: return GenerationOptions(maximumResponseTokens: 500)
         }
