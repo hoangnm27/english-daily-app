@@ -20,6 +20,7 @@ struct AiCheckView: View {
             ScrollView(.horizontal, showsIndicators: false) {
             HStack {
                 Button("Run tutor eval (v3)") { runTutor(mode: 2) }.buttonStyle(.borderedProminent).disabled(busy)
+                Button("Tutor lab") { runTutor(mode: 3) }.buttonStyle(.borderedProminent).disabled(busy)
                 Button("Run tutor probes") { runTutor(mode: 0) }.buttonStyle(.borderedProminent).disabled(busy)
                 Button("Run tutor probes (structured)") { runTutor(mode: 1) }.buttonStyle(.borderedProminent).disabled(busy)
                 #if AI_CHECK_ORT
@@ -72,11 +73,12 @@ struct AiCheckView: View {
         }
     }
 
-    /// mode 0 = free text probes, 1 = structured probes (round 2), 2 = unseen eval set v3 (round 3).
+    /// mode 0 = free text probes, 1 = structured probes (round 2), 2 = unseen eval set v3 (round 3), 3 = tutor lab (dev set, fix and reply variants).
     private func runTutor(mode: Int) {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
             switch mode {
+            case 3: runTask { await TutorLabProbe.runAll() }
             case 2: runTask { await EvalProbe.runAll() }
             case 1: runTask { await FmStructProbe.runAll() }
             default: runTask { await FmProbe.runAll() }

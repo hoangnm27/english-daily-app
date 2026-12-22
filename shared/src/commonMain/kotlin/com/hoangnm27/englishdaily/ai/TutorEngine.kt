@@ -18,13 +18,15 @@ private fun monotonicMs(): Long = clockOrigin.elapsedNow().inWholeMilliseconds
  * explanations. It does not call `TutorText.parseTurn`: a missing field is "no correction", never folded into the reply.
  *
  * [stream] turns streaming of the topic-chat reply on or off. [log] gets `tutor kind=<kind> ms=<n> err=<code>` lines
- * (and `first=<ms>` when partials came). [now] is a millisecond clock, replaced in tests.
+ * (and `first=<ms>` when partials came). [now] is a millisecond clock, replaced in tests. With [rulesFirst] the fix call tries
+ * [GrammarRules] first and only asks the model when no rule fires (see [RULES_FIRST]).
  */
 class TutorEngine(
     private val transport: TutorTransport,
     private val stream: Boolean = true,
     private val log: (String) -> Unit = {},
     private val now: () -> Long = ::monotonicMs,
+    private val rulesFirst: Boolean = RULES_FIRST,
 ) {
     private var lastWarm: Long? = null
 
@@ -199,8 +201,13 @@ class TutorEngine(
         }
     }
 
-    /** One call whose prompt holds the learner's sentence and nothing else (the persona-fix call); null when it failed. Topic chat, persona chat and the role-play retry all use it. */
+    /**
+     * One call whose prompt holds the learner's sentence and nothing else (the persona-fix call); null when it failed. Topic chat,
+     * persona chat and the role-play retry all use it. With [rulesFirst] a sentence that a [GrammarRules] rule corrects is answered
+     * by the rule and the model is not called; the plausibility check of [correction] applies to either answer.
+     */
     private suspend fun fixSentence(level: String, text: String): String? {
+        if (rulesFirst) GrammarRules.fix(text)?.let { return it }
         val r = try {
             call(TutorKind.PersonaFix, TutorPrompts.personaFix(level), "Learner: $text")
         } catch (e: CancellationException) {
@@ -257,6 +264,12 @@ class TutorEngine(
 
         /** The model's loaded state is kept for about this long; after it a screen prewarms again. */
         const val IDLE_MS = 5 * 60 * 1000L
+
+        /**
+         * Tutor tuning round after build 71: the fix call asks [GrammarRules] before the model. Off until the device lab
+         * (AI check, "Tutor lab", variant F1) shows it helps; the rules touch no correct sentence of the shipped content.
+         */
+        const val RULES_FIRST = false
 
         const val FAILED = "AI chưa trả lời được."
         const val NO_CHANGE = "Không có từ nào cần sửa."

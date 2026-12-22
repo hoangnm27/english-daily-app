@@ -1,0 +1,245 @@
+{
+  "note": "Dev set for the tutor tuning round (feat/ios-ai, after build 71). 24 learner sentences with exactly one A2-typical error each (8 classes x 3) and 6 correct sentences (negative controls: the correct output equals the learner sentence). Used for the AI check Tutor lab and for the rule layer; G1 (tutor-ios-g1.json) stays unseen until the final check. No sentence is in G1, in eval-v3.json or in a prompt (token Jaccard < 0.6, checked by TutorDevSetTest).",
+  "items": [
+    {
+      "id": "ed-1",
+      "class": "past -ed",
+      "topic": "family",
+      "learner": "My father cook fish for us last Sunday.",
+      "expected": "My father cooked fish for us last Sunday.",
+      "correct": false
+    },
+    {
+      "id": "ed-2",
+      "class": "past -ed",
+      "topic": "work",
+      "learner": "Yesterday I test the export button for two hours.",
+      "expected": "Yesterday I tested the export button for two hours.",
+      "correct": false
+    },
+    {
+      "id": "ed-3",
+      "class": "past -ed",
+      "topic": "travel",
+      "learner": "We arrive at the hotel very late last night.",
+      "expected": "We arrived at the hotel very late last night.",
+      "correct": false
+    },
+    {
+      "id": "irr-1",
+      "class": "irregular past",
+      "topic": "everyday",
+      "learner": "My sister go to the market this morning.",
+      "expected": "My sister went to the market this morning.",
+      "correct": false
+    },
+    {
+      "id": "irr-2",
+      "class": "irregular past",
+      "topic": "work",
+      "learner": "Yesterday I send the test results to Lan.",
+      "expected": "Yesterday I sent the test results to Lan.",
+      "correct": false
+    },
+    {
+      "id": "irr-3",
+      "class": "irregular past",
+      "topic": "travel",
+      "learner": "We take a taxi to the airport last Friday.",
+      "expected": "We took a taxi to the airport last Friday.",
+      "correct": false
+    },
+    {
+      "id": "sv-1",
+      "class": "subject-verb agreement",
+      "topic": "work",
+      "learner": "Our team lead have two children.",
+      "expected": "Our team lead has two children.",
+      "correct": false
+    },
+    {
+      "id": "sv-2",
+      "class": "subject-verb agreement",
+      "topic": "work",
+      "learner": "The test results is ready now.",
+      "expected": "The test results are ready now.",
+      "correct": false
+    },
+    {
+      "id": "sv-3",
+      "class": "subject-verb agreement",
+      "topic": "family",
+      "learner": "My parents lives in a small village.",
+      "expected": "My parents live in a small village.",
+      "correct": false
+    },
+    {
+      "id": "pl-1",
+      "class": "plural -s",
+      "topic": "family",
+      "learner": "I have two sister and one brother.",
+      "expected": "I have two sisters and one brother.",
+      "correct": false
+    },
+    {
+      "id": "pl-2",
+      "class": "plural -s",
+      "topic": "work",
+      "learner": "We need three new laptop for the team.",
+      "expected": "We need three new laptops for the team.",
+      "correct": false
+    },
+    {
+      "id": "pl-3",
+      "class": "plural -s",
+      "topic": "travel",
+      "learner": "There are many tourist at the beach today.",
+      "expected": "There are many tourists at the beach today.",
+      "correct": false
+    },
+    {
+      "id": "ma-1",
+      "class": "missing article",
+      "topic": "family",
+      "learner": "My brother is engineer in a small company.",
+      "expected": "My brother is an engineer in a small company.",
+      "correct": false
+    },
+    {
+      "id": "ma-2",
+      "class": "missing article",
+      "topic": "work",
+      "learner": "I need pen to sign this form.",
+      "expected": "I need a pen to sign this form.",
+      "correct": false
+    },
+    {
+      "id": "ma-3",
+      "class": "missing article",
+      "topic": "travel",
+      "learner": "We stay in hotel near the station.",
+      "expected": "We stay in a hotel near the station.",
+      "correct": false
+    },
+    {
+      "id": "ea-1",
+      "class": "extra article",
+      "topic": "work",
+      "learner": "On weekdays I have the lunch at my desk.",
+      "expected": "On weekdays I have lunch at my desk.",
+      "correct": false
+    },
+    {
+      "id": "ea-2",
+      "class": "extra article",
+      "topic": "everyday",
+      "learner": "My son plays the football after school.",
+      "expected": "My son plays football after school.",
+      "correct": false
+    },
+    {
+      "id": "ea-3",
+      "class": "extra article",
+      "topic": "everyday",
+      "learner": "After work I go to the home by bus.",
+      "expected": "After work I go home by bus.",
+      "correct": false
+    },
+    {
+      "id": "pr-1",
+      "class": "preposition of time/place",
+      "topic": "work",
+      "learner": "We have our team lunch in Friday.",
+      "expected": "We have our team lunch on Friday.",
+      "correct": false
+    },
+    {
+      "id": "pr-2",
+      "class": "preposition of time/place",
+      "topic": "everyday",
+      "learner": "I get up on 6 o'clock every day.",
+      "expected": "I get up at 6 o'clock every day.",
+      "correct": false
+    },
+    {
+      "id": "pr-3",
+      "class": "preposition of time/place",
+      "topic": "family",
+      "learner": "My grandparents stay in home when it rains.",
+      "expected": "My grandparents stay at home when it rains.",
+      "correct": false
+    },
+    {
+      "id": "ao-1",
+      "class": "adverb word order",
+      "topic": "everyday",
+      "learner": "Never I eat fish for breakfast.",
+      "expected": "I never eat fish for breakfast.",
+      "correct": false
+    },
+    {
+      "id": "ao-2",
+      "class": "adverb word order",
+      "topic": "travel",
+      "learner": "I take always the bus to the office.",
+      "expected": "I always take the bus to the office.",
+      "correct": false
+    },
+    {
+      "id": "ao-3",
+      "class": "adverb word order",
+      "topic": "work",
+      "learner": "My manager always is busy before a release.",
+      "expected": "My manager is always busy before a release.",
+      "correct": false
+    },
+    {
+      "id": "ok-1",
+      "class": "correct",
+      "topic": "family",
+      "learner": "My mother always cooks dinner on Sundays.",
+      "expected": "My mother always cooks dinner on Sundays.",
+      "correct": true
+    },
+    {
+      "id": "ok-2",
+      "class": "correct",
+      "topic": "work",
+      "learner": "The meeting starts at 9:30 on Monday.",
+      "expected": "The meeting starts at 9:30 on Monday.",
+      "correct": true
+    },
+    {
+      "id": "ok-3",
+      "class": "correct",
+      "topic": "everyday",
+      "learner": "Sometimes I walk to the office with my brother.",
+      "expected": "Sometimes I walk to the office with my brother.",
+      "correct": true
+    },
+    {
+      "id": "ok-4",
+      "class": "correct",
+      "topic": "work",
+      "learner": "She is never late for work.",
+      "expected": "She is never late for work.",
+      "correct": true
+    },
+    {
+      "id": "ok-5",
+      "class": "correct",
+      "topic": "travel",
+      "learner": "Last weekend we went to the beach with our cousins.",
+      "expected": "Last weekend we went to the beach with our cousins.",
+      "correct": true
+    },
+    {
+      "id": "ok-6",
+      "class": "correct",
+      "topic": "work",
+      "learner": "Please send the report to me before Friday.",
+      "expected": "Please send the report to me before Friday.",
+      "correct": true
+    }
+  ]
+}
