@@ -71,7 +71,7 @@ enum AiLog {
     /// A tutor call line ("tutor kind=... ms=... err=...") with the memory still available and the thermal state at its end,
     /// so memory (bar C5) is measured per call. Any other line is returned unchanged. AI check builds only (the log is set only there).
     static func withMemory(_ line: String) -> String {
-        (line.hasPrefix("tutor kind=") || line.hasPrefix("tutor turn ")) ? line + " avail=\(availMB())MB thermal=\(thermal())" : line
+        line.hasPrefix("tutor kind=") ? line + " avail=\(availMB())MB thermal=\(thermal())" : line
     }
 
     /// One short line: available memory (os_proc_available_memory), footprint, thermal state, memory warnings so far.

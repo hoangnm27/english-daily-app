@@ -53,8 +53,7 @@ class IosTutor(bridge: IosTutorBridge, private val scope: CoroutineScope, log: (
 
     override suspend fun chat(
         topic: String, level: String, history: List<ChatMsg>, persona: String?, jobs: String?, onPartial: (String) -> Unit,
-        onCorrection: (String, String?) -> Unit,
-    ): ChatMsg = engine.chat(topic, level, history, persona, jobs, onPartial, onCorrection)
+    ): ChatMsg = engine.chat(topic, level, history, persona, jobs, onPartial)
 
     override fun prewarmChat(topic: String, level: String, persona: String?, jobs: String?) {
         engine.prewarmChat(topic, level, persona, jobs)

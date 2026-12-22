@@ -59,15 +59,12 @@ import kotlinx.coroutines.launch
  *
  * A reply that fails (or fails its checks in the engine) keeps the learner's message and sets [failed], with a retry. The
  * correction of the learner's message ([ChatMsg.better], [ChatMsg.why]) and the spoken reply come only from the final
- * answer, never from a partial. An engine that fixes the sentence and writes the reply at the same time may call the third
- * argument of [chat] earlier: the correction then shows under the learner's message while the reply is still being written
- * (the final answer sets the same text again, and [onCorrection] runs once, with the final answer). [scope] ends with the
- * screen, which cancels the wait.
+ * answer, never from a partial. [scope] ends with the screen, which cancels the wait.
  */
 @Stable
 class TutorChatState(
     private val scope: CoroutineScope,
-    private val chat: suspend (history: List<ChatMsg>, onPartial: (String) -> Unit, onCorrection: (better: String, why: String?) -> Unit) -> ChatMsg,
+    private val chat: suspend (history: List<ChatMsg>, onPartial: (String) -> Unit) -> ChatMsg,
     private val speak: (String) -> Unit = {},
     private val onCorrection: suspend (learner: String, better: String) -> Unit = { _, _ -> },
     private val onReplied: suspend (learnerTurns: Int) -> Unit = {},
@@ -107,14 +104,9 @@ class TutorChatState(
         thinking = true
         failed = false
         partial = null
-        val asked = msgs.lastIndex
-        val askedText = msgs.getOrNull(asked)?.text
         job = scope.launch {
             val answer = try {
-                chat(msgs.toList(), { p -> partial = p }) { b, w ->
-                    val m = msgs.getOrNull(asked)
-                    if (m != null && m.fromUser && m.text == askedText) msgs[asked] = m.copy(better = b, why = w)
-                }
+                chat(msgs.toList()) { p -> partial = p }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {

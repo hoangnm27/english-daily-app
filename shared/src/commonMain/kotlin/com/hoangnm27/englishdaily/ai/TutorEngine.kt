@@ -1,8 +1,6 @@
 package com.hoangnm27.englishdaily.ai
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,7 +18,7 @@ private fun monotonicMs(): Long = clockOrigin.elapsedNow().inWholeMilliseconds
  * explanations. It does not call `TutorText.parseTurn`: a missing field is "no correction", never folded into the reply.
  *
  * [stream] turns streaming of the topic-chat reply on or off. [log] gets `tutor kind=<kind> ms=<n> err=<code>` lines
- * (and `first=<ms>` when partials came) and one `tutor turn ms=<n> fix=<ms> reply=<ms> err=<code>` line per chat turn. [now] is a millisecond clock, replaced in tests.
+ * (and `first=<ms>` when partials came). [now] is a millisecond clock, replaced in tests.
  */
 class TutorEngine(
     private val transport: TutorTransport,
@@ -59,80 +57,33 @@ class TutorEngine(
 
     /**
      * One conversation turn; [history] ends with the learner's message. Every turn is two calls, the same for topic chat and
-     * persona chat: a fix call whose prompt holds the learner's last message alone (`persona_fix`), and the reply call with
-     * the history. The two do not depend on each other, so they run at the same time (a turn took the sum of both on the iPad,
-     * build 71); [onCorrection] gets the correction as soon as the fix call is done, before the reply, and the returned message
-     * carries both. The correction is the fix call's `better` plus the computed `why`, only when `better` is valid, differs and
-     * is a plausible correction of that message; a failed fix call or a `better` that fails the check gives no correction and
-     * never loses the reply. A model that sees the whole history in one call filled `better` with the previous learner sentence
-     * on every later turn (device run, build 65), so the chat call's own `better` is ignored. The reply is told not to start
-     * with the first words of the previous reply. [onPartial] gets the reply so far (topic chat only, and only partials that
-     * pass the same checks as the final text). Logs `tutor turn ms=<wall> fix=<ms> reply=<ms>` (both measured from the start
-     * of the turn). Throws [TutorFailed].
+     * persona chat: first a fix call whose prompt holds the learner's last message alone (`persona_fix`), then the reply call
+     * with the history. The correction (on the learner's message) is the fix call's `better` plus the computed `why`, only when
+     * `better` is valid, differs and is a plausible correction of that message; a failed fix call or a `better` that fails the
+     * check gives no correction and never loses the reply. A model that sees the whole history in one call filled `better` with
+     * the previous learner sentence on every later turn (device run, build 65), so the chat call's own `better` is ignored.
+     * [onPartial] gets the reply so far (topic chat only, and only partials that pass the same checks as the final text).
+     * Throws [TutorFailed].
      */
     suspend fun chat(
         topic: String, level: String, history: List<ChatMsg>, persona: String? = null, jobs: String? = null,
-        onPartial: (String) -> Unit = {}, onCorrection: (better: String, why: String?) -> Unit = { _, _ -> },
+        onPartial: (String) -> Unit = {},
     ): ChatMsg {
-        val opener = TutorPrompts.opener(history.lastOrNull { !it.fromUser }?.text)
-        if (persona != null) {
-            val last = history.lastOrNull { it.fromUser } ?: return ChatMsg(false, "Hi!")
-            return concurrentTurn(level, last.text, onCorrection) { personaReply(level, history, persona, opener) }
-        }
-        val learner = TutorCore.turns(history, MAX_TURNS, MAX_CHARS, endWithLearner = true).lastOrNull()?.text ?: return ChatMsg(false, "Hi!")
-        return concurrentTurn(level, learner, onCorrection) { topicReply(topic, level, history, jobs, opener, onPartial) }
-    }
-
-    /** Runs the fix call and [reply] at the same time and merges them; a failed reply cancels the fix call and throws. */
-    private suspend fun concurrentTurn(
-        level: String, learner: String, onCorrection: (String, String?) -> Unit, reply: suspend () -> ChatMsg,
-    ): ChatMsg {
-        val t0 = now()
-        var fixMs: Long? = null
-        var replyMs: Long? = null
-        var err = "none"
-        try {
-            return coroutineScope {
-                val fix = async {
-                    fixedCorrection(level, learner).also { (better, why) ->
-                        fixMs = now() - t0
-                        if (better != null) onCorrection(better, why)
-                    }
-                }
-                val talk = async { reply().also { replyMs = now() - t0 } }
-                val msg = talk.await()
-                val (better, why) = fix.await()
-                msg.copy(better = better, why = why)
-            }
-        } catch (e: TutorFailed) {
-            err = e.code
-            throw e
-        } catch (e: CancellationException) {
-            err = "cancelled"
-            throw e
-        } catch (e: Throwable) {
-            err = "other"
-            throw e
-        } finally {
-            log("tutor turn ms=${now() - t0} fix=${fixMs ?: "na"} reply=${replyMs ?: "na"} err=$err")
-        }
-    }
-
-    private suspend fun topicReply(
-        topic: String, level: String, history: List<ChatMsg>, jobs: String?, opener: String?, onPartial: (String) -> Unit,
-    ): ChatMsg {
+        if (persona != null) return personaTurn(level, history, persona)
         var turns = TutorCore.turns(history, MAX_TURNS, MAX_CHARS, endWithLearner = true)
-        val instructions = TutorPrompts.chat(topic, level, jobs, opener)
+        val learner = turns.lastOrNull()?.text ?: return ChatMsg(false, "Hi!")
+        val (better, why) = fixedCorrection(level, learner)
+        val instructions = TutorPrompts.chat(topic, level, jobs)
         var r = callChat(instructions, turns, onPartial)
         if (r.error == "context") {
             turns = TutorCore.turns(history, RETRY_TURNS, RETRY_CHARS, endWithLearner = true)
             r = callChat(instructions, turns, onPartial)
         }
-        if (r.error == "context") return ChatMsg(false, TOO_LONG)
+        if (r.error == "context") return ChatMsg(false, TOO_LONG, better = better, why = why)
         val fields = parseFields(r.text ?: throw TutorFailed(r.error ?: "empty"))
         val reply = oneQuestion(fields["reply"].orEmpty().trim())
         if (!usableReply(reply)) throw TutorFailed("reply")
-        return ChatMsg(false, reply)
+        return ChatMsg(false, reply, better = better, why = why)
     }
 
     private suspend fun callChat(instructions: String, turns: List<TutorCore.Turn>, onPartial: (String) -> Unit): TutorResult {
@@ -146,20 +97,23 @@ class TutorEngine(
         }
     }
 
-    private suspend fun personaReply(level: String, history: List<ChatMsg>, persona: String, opener: String?): ChatMsg {
-        val instructions = TutorPrompts.personaTalk(persona, level, opener)
+    private suspend fun personaTurn(level: String, history: List<ChatMsg>, persona: String): ChatMsg {
+        val last = history.lastOrNull { it.fromUser } ?: return ChatMsg(false, "Hi!")
+        // The fix is one call and the in-character reply another, so a blank or wrong fix does not lose the reply.
+        val (better, why) = fixedCorrection(level, last.text)
+        val instructions = TutorPrompts.personaTalk(persona, level)
         var turns = TutorCore.turns(history, MAX_TURNS, MAX_CHARS, endWithLearner = true)
         var talk = call(TutorKind.PersonaTalk, instructions, TutorPrompts.conversation(turns, "You"))
         if (talk.error == "context") {
             turns = TutorCore.turns(history, RETRY_TURNS, RETRY_CHARS, endWithLearner = true)
             talk = call(TutorKind.PersonaTalk, instructions, TutorPrompts.conversation(turns, "You"))
         }
-        if (talk.error == "context") return ChatMsg(false, TOO_LONG)
+        if (talk.error == "context") return ChatMsg(false, TOO_LONG, better = better, why = why)
         val text = talk.text ?: throw TutorFailed(talk.error ?: "empty")
         val reply = text.lines().map { stripLabel(TutorText.englishOnly(it), persona) }.firstOrNull { it.isNotBlank() }
             ?.removePrefix("Reply:")?.trim().orEmpty().let { oneQuestion(it) }.ifBlank { "Okay. What else?" }
         if (TutorCore.isRefusal(reply)) throw TutorFailed("reply")
-        return ChatMsg(false, reply)
+        return ChatMsg(false, reply, better = better, why = why)
     }
 
     // ---- feedback and email ----
@@ -211,8 +165,7 @@ class TutorEngine(
         val tone = fields["tone"].orEmpty().trim()
         val missing = fields["missing"].orEmpty().trim()
         val out = buildList {
-            // A rewrite that is the email word for word, for a learner who wrote with mistakes, is no improvement: say so.
-            if (rewriteOk) add("Bản viết lại:\n" + if (sameWords(body, email)) NO_REWRITE_CHANGE else body)
+            if (rewriteOk) add("Bản viết lại:\n$body")
             val notes = buildList {
                 if (tone.isNotEmpty()) add("Giọng văn: $tone")
                 if (SHOW_MISSING && missing.isNotEmpty()) add("Thiếu: $missing")
@@ -257,9 +210,6 @@ class TutorEngine(
         }
         return r.text?.let { parseFields(it)["better"] }
     }
-
-    private fun sameWords(a: String, b: String): Boolean =
-        WordDiff.tokens(a).map { it.lowercase() } == WordDiff.tokens(b).map { it.lowercase() }
 
     /** A reply asks at most one question: the text is cut after the first question mark (the model sometimes asks two). */
     private fun oneQuestion(reply: String): String {
@@ -313,9 +263,6 @@ class TutorEngine(
 
         /** Shown instead of "Câu đúng hơn" when the model's corrected sentence does not belong to the learner's answer. */
         const val NO_FIX = "AI chưa đưa ra được câu sửa cho câu này. Bạn thử nói lại nhé."
-
-        /** Shown under "Bản viết lại" when the rewrite equals the email word for word. */
-        const val NO_REWRITE_CHANGE = "AI không đề xuất thay đổi nào cho email này."
         const val TOO_LONG = "Sorry, that is too long for me. Can you say it in a shorter way?"
 
         /** Hides the "Thiếu:" line: on the iPad the model did not name the missing deadline in the logged emails (bar failed); the tone line stays. */
