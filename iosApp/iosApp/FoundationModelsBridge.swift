@@ -130,6 +130,8 @@ final class FMEngine {
     private func options(_ kind: String) -> GenerationOptions {
         switch kind {
         case "email_rewrite": return GenerationOptions(maximumResponseTokens: 800)
+        // A reply is under 25 words. Once in the G1 run it did not stop by itself and took 12.8 s; this bounds it to about 4 s.
+        case "chat": return GenerationOptions(maximumResponseTokens: 150)
         case "persona_talk": return GenerationOptions(maximumResponseTokens: 300)
         default: return GenerationOptions(maximumResponseTokens: 500)
         }

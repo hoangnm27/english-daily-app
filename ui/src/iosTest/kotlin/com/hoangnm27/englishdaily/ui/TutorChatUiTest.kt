@@ -1,13 +1,20 @@
 package com.hoangnm27.englishdaily.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ai.ChatMsg
 import com.hoangnm27.englishdaily.ai.WordDiff
 import com.hoangnm27.englishdaily.ui.screens.TUTOR_TYPING_TEXT
@@ -82,6 +89,24 @@ class TutorChatUiTest {
         assertEquals(listOf("Nice! Did you see her house?"), spoken)
         assertFalse(state.thinking)
         assertEquals(2, state.msgs.size)
+    }
+
+    @Test fun inAListOneBubbleHighTheReplyIsShownAfterALongCorrection() = runComposeUiTest {
+        lateinit var state: TutorChatState
+        val hint = "Trật tự từ: thường là chủ ngữ + động từ + tân ngữ, rồi mới đến trạng từ."
+        setContent {
+            val scope = rememberCoroutineScope()
+            state = androidx.compose.runtime.remember {
+                TutorChatState(scope, chat = { _, _ -> ChatMsg(false, "What do you look for?", better = "I always check the logs before lunch.", why = "Sửa: đổi thứ tự từ\n" + hint) })
+            }
+            MaterialTheme { Box(Modifier.size(600.dp, 260.dp)) { TutorChatContent(state) } }
+        }
+        repeat(3) {
+            runOnIdle { state.send("Always I check the logs before lunch.") }
+            waitForIdle()
+        }
+        onAllNodesWithText("What do you look for?").onLast().assertIsDisplayed()
+        onAllNodesWithText("Nghe lại").onLast().assertIsDisplayed()
     }
 
     @Test fun aFailedAnswerShowsTheErrorAndARetryThatAsksAgain() = runComposeUiTest {

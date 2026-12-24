@@ -170,7 +170,12 @@ fun TutorChatContent(
     val compact = rememberCompactChat()
     LaunchedEffect(state.msgs.size, state.thinking, state.failed, compact) {
         val n = listState.layoutInfo.totalItemsCount
-        if (n > 0) listState.animateScrollToItem(chatScrollTarget(state.msgs.toList()).coerceAtMost(n - 1))
+        if (n == 0) return@LaunchedEffect
+        listState.animateScrollToItem(chatScrollTarget(state.msgs.toList()).coerceAtMost(n - 1))
+        // A long correction can fill a list that is only one bubble high and leave the reply below the edge: then the reply wins.
+        val info = listState.layoutInfo
+        val last = info.visibleItemsInfo.lastOrNull { it.index == n - 1 }
+        if (!state.thinking && (last == null || last.offset + last.size > info.viewportEndOffset - info.afterContentPadding)) listState.animateScrollToItem(n - 1)
     }
     Column(modifier) {
         LazyColumn(
