@@ -17,7 +17,7 @@ The AI tutor and the pronunciation lab come to iPhone and iPad. Android keeps it
 - The tutor, pronunciation lab and model settings screens are the same code on both platforms.
 
 ### Known limits
-- The iOS tutor still misses mistakes: on 56 unseen sentences with one mistake each it corrected about 8 in 10. Its replies can leave the topic when the learner changes subject from one message to the next.
+- The iOS tutor still misses mistakes: on 56 unseen sentences with one mistake each it corrected about 8 in 10. Its replies can leave the topic when the learner changes subject from one message to the next, and now and then a reply has a grammar mistake of its own.
 
 ## [3.22.0] - 2026-12-13
 
