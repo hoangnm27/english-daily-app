@@ -71,21 +71,16 @@ class TutorRulesFirstTest {
     }
 
     @Test fun roleplayFeedbackUsesTheRulesToo() = runTest {
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "I have lunch at my desk."))
-        val text = engine().feedback("Where do you eat?", "I have the lunch at my desk.", "A2")
-        assertEquals(TutorPrompts.feedbackPrompt("Where do you eat?", "I have lunch at my desk."), fake.calls.single().prompt)
-        assertTrue("Câu đúng hơn: I have lunch at my desk." in text, text)
-        // A made-up sentence does not lose the rule's correction and needs no second call.
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "What do you do at the weekend?"))
-        assertTrue("Câu đúng hơn: I have lunch at my desk." in engine().feedback("Where do you eat?", "I have the lunch at my desk.", "A2"))
-        assertEquals(2, fake.calls.size)
+        fixAnswers("I have lunch at my desk.")
+        assertTrue("Câu đúng hơn: I have lunch at my desk." in engine().feedback("I have the lunch at my desk.", "A2"))
+        assertEquals("Learner: I have lunch at my desk.", fake.calls.single().prompt)
+        // A made-up sentence does not lose the rule's correction.
+        fixAnswers("What do you do at the weekend?")
+        assertTrue("Câu đúng hơn: I have lunch at my desk." in engine().feedback("I have the lunch at my desk.", "A2"))
     }
 
-    @Test fun roleplayFeedbackWithoutARuleStillRetriesAMadeUpSentence() = runTest {
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "What do you do at the weekend?"))
-        fixAnswers("I have two cats.")
-        val text = engine().feedback("Do you have a pet?", "I have two cat.", "A2")
-        assertEquals(listOf(TutorKind.Feedback, TutorKind.PersonaFix), fake.calls.map { it.kind })
-        assertTrue("Câu đúng hơn: I have two cats." in text, text)
+    @Test fun roleplayFeedbackLeavesACorrectAnswerAlone() = runTest {
+        fixAnswers("I am ready for the demo.")
+        assertEquals("Câu đúng hơn: I am ready for the demo.\n" + TutorEngine.NO_CHANGE, engine().feedback("I am ready for the demo.", "A2"))
     }
 }

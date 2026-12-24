@@ -76,27 +76,19 @@ class CorrectionGuardTest {
     /** The model path alone; TutorRulesFirstTest covers the rules in front of it. */
     private fun engine() = TutorEngine(fake, true, {}, { 0L }, rulesFirst = false)
 
-    @Test fun aRoleplayAnswerWithAnEchoedQuestionIsRepairedOnceWithTheAnswerAlone() = runTest {
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "Yes. Did you find any bugs?"))
-        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Yesterday I fixed the login bug."))
-        val shown = engine().feedback("What did you do yesterday?", "Yesterday I fix the login bug.", "A2")
-        assertEquals("Câu đúng hơn: Yesterday I fixed the login bug.\nSửa: fix -> fixed\n" + WordDiff.HINT_ED, shown)
-        assertEquals("Learner: Yesterday I fix the login bug.", fake.calls.last().prompt)
-    }
-
-    @Test fun aRoleplayAnswerStillWrongAfterTheRepairShowsNoCorrectionLine() = runTest {
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "Do you need any help from the team yesterday?"))
+    @Test fun aRoleplayFeedbackThatIsAnotherSentenceShowsNoCorrectionLine() = runTest {
         fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Do you need any help from the team yesterday?"))
-        val shown = engine().feedback("Do you need help?", "I need help from QA yesterday.", "A2")
+        val shown = engine().feedback("I need help from QA yesterday.", "A2")
         assertEquals(TutorEngine.NO_FIX, shown)
         assertFalse(shown.contains("Câu đúng hơn"))
-        assertEquals(2, fake.calls.size)
+        assertEquals(1, fake.calls.size)
     }
 
-    @Test fun aGoodCorrectionCostsNoExtraCall() = runTest {
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "Yesterday I fixed the login bug."))
-        engine().feedback("Q", "Yesterday I fix the login bug.", "A2")
-        assertEquals(1, fake.calls.size)
+    @Test fun roleplayFeedbackAsksOnceWithTheAnswerAlone() = runTest {
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Yesterday I fixed the login bug."))
+        val shown = engine().feedback("Yesterday I fix the login bug.", "A2")
+        assertEquals("Câu đúng hơn: Yesterday I fixed the login bug.\nSửa: fix -> fixed\n" + WordDiff.HINT_ED, shown)
+        assertEquals("Learner: Yesterday I fix the login bug.", fake.calls.single().prompt)
     }
 
     // ---- one question per reply ----

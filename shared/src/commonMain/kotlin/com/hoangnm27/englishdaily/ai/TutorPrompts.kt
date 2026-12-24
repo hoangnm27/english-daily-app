@@ -4,8 +4,8 @@ package com.hoangnm27.englishdaily.ai
  * The instructions of the iOS tutor calls (Foundation Models). They hold the level, topic, persona and the jobs of the
  * call but no history, so a screen can build them when it opens and prewarm with the same text the first send uses. The
  * persona-fix and email prompts are the ones measured on the iPad in EV3 (plan v3.23.0, run 47); the chat prompt is variant R3 of
- * the tutor lab (build 76), which stopped the "Nice! Do you like ... too?" replies; the one-field
- * feedback prompt is the persona-fix prompt aimed at an answer. Android keeps its own prompts in `Tutor.kt`.
+ * the tutor lab (build 76), which stopped the "Nice! Do you like ... too?" replies.
+ * Android keeps its own prompts in `Tutor.kt`.
  */
 object TutorPrompts {
     fun chat(topic: String, level: String, jobs: String?): String = buildString {
@@ -28,11 +28,6 @@ object TutorPrompts {
         persona + "\nThe person you are chatting with is a Vietnamese QA tester (English level $level). " +
             "Answer only as yourself, in 1-2 short simple sentences, and end with exactly one question (never two). Never repeat a question you already asked in this conversation. Do not correct their English."
 
-    fun feedback(level: String): String =
-        "You correct the answer that a Vietnamese learner of English (CEFR $level) gave to a question.\n" +
-            "Check: verb tense, subject-verb agreement, -s endings, plurals, articles, prepositions, word order, missing words. Keep the meaning.\n" +
-            "Fill the field better with the learner's own answer, corrected: the same words and meaning with the mistakes fixed. Never write the question, and never a new sentence. If the answer is already correct, repeat it exactly."
-
     fun emailRewrite(level: String): String =
         "You are an English teacher for a Vietnamese office worker (CEFR $level).\n" +
             "Rewrite the learner's whole email in correct, natural English. Keep the meaning and every detail.\n" +
@@ -46,8 +41,6 @@ object TutorPrompts {
     /** The prompt of a conversation call: the window of turns, ending with the learner's message. [tutorLabel] names the model's own turns. */
     fun conversation(turns: List<TutorCore.Turn>, tutorLabel: String): String =
         turns.joinToString("\n") { (if (it.fromUser) "Learner: " else "$tutorLabel: ") + it.text }
-
-    fun feedbackPrompt(question: String, answer: String): String = "Question: $question\nLearner answered: $answer"
 
     fun emailPrompt(situation: String, email: String): String = "Situation: $situation\nLearner's email:\n$email"
 }

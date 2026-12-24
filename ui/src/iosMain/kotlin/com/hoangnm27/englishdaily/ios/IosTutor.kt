@@ -46,7 +46,7 @@ class IosTutor(bridge: IosTutorBridge, private val scope: CoroutineScope, log: (
 
     // `sample` is not sent: the screen shows it anyway, and a model answer in the prompt made the earlier probes easy.
     override suspend fun feedback(question: String, answer: String, sample: String, level: String): String =
-        engine.feedback(question, answer, level)
+        engine.feedback(answer, level)
 
     override suspend fun emailFeedback(situation: String, email: String, level: String): String =
         engine.emailFeedback(situation, email, level)

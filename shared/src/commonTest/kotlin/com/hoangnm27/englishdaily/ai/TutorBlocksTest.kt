@@ -69,8 +69,8 @@ class TutorBlocksTest {
     @Test fun theFeedbackBlockOfEachLoggedItemHasBetterAndTheComputedLinesAndNeverTheModelWhyOrTip() = runTest {
         ev3.forEachIndexed { i, item ->
             // the model answered with better, why and tip in EV3; a fake that still sends them proves they are never shown
-            fake.answer(TutorKind.Feedback, fieldsJson("better" to item.better, "why" to item.why, "tip" to item.tip))
-            val shown = engine().feedback("Do you agree?", item.learner, "A2")
+            fake.answer(TutorKind.PersonaFix, fieldsJson("better" to item.better, "why" to item.why, "tip" to item.tip))
+            val shown = engine().feedback(item.learner, "A2")
             assertEquals(expectedBlocks[i], shown, "item $i")
             assertTrue(shown.contains(item.better))
             assertFalse(shown.contains(item.why), "why shown for item $i")
@@ -81,37 +81,37 @@ class TutorBlocksTest {
 
     @Test fun theInventedWhyOfTheCorrectSentencesIsAbsent() = runTest {
         listOf(ev3[5], ev3[6]).forEach { item ->
-            fake.answer(TutorKind.Feedback, fieldsJson("better" to item.better, "why" to item.why, "tip" to item.tip))
-            val shown = engine().feedback("Q", item.learner, "A2")
+            fake.answer(TutorKind.PersonaFix, fieldsJson("better" to item.better, "why" to item.why, "tip" to item.tip))
+            val shown = engine().feedback(item.learner, "A2")
             assertFalse(shown.contains("go -> goes") || shown.contains("goes") || shown.contains("works -> work") || shown.contains("wrong word"))
             assertFalse(shown.contains("Bạn có thể nói") || shown.contains("common way"))
         }
     }
 
-    @Test fun theFeedbackPromptHasTheQuestionAndTheAnswerButNotAModelAnswerOrAWhyRequest() = runTest {
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "I agree."))
-        engine().feedback("Do you agree with the plan?", "I agree.", "A2")
+    @Test fun theFeedbackPromptHasTheAnswerAloneAndNoWhyRequest() = runTest {
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "I agree."))
+        engine().feedback("I agree.", "A2")
         val c = fake.calls.single()
-        assertEquals("Question: Do you agree with the plan?\nLearner answered: I agree.", c.prompt)
+        assertEquals("Learner: I agree.", c.prompt)
         assertFalse(c.instructions.contains("why", ignoreCase = true) || c.instructions.contains("tip", ignoreCase = true))
-        assertEquals(TutorKind.Feedback, c.kind)
+        assertEquals(TutorKind.PersonaFix, c.kind)
         assertFalse(c.streamed)
     }
 
     @Test fun anEmptyVietnameseOrRefusalBetterGivesTheFailedText() = runTest {
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to ""))
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "Tôi đồng ý với kế hoạch."))
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "Sorry, I can't help with that."))
-        fake.answer(TutorKind.Feedback, "{}")
-        fake.fail(TutorKind.Feedback, "guardrail")
-        repeat(5) { assertEquals("AI chưa trả lời được.", engine().feedback("Q", "I agree", "A2")) }
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to ""))
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Tôi đồng ý với kế hoạch."))
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Sorry, I can't help with that."))
+        fake.answer(TutorKind.PersonaFix, "{}")
+        fake.fail(TutorKind.PersonaFix, "guardrail")
+        repeat(5) { assertEquals("AI chưa trả lời được.", engine().feedback("I agree", "A2")) }
     }
 
     @Test fun aFeedbackThatChangesManyWordsShowsBetterWithoutALine() = runTest {
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "She went to the new market and bought two apples for us."))
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "She went to the new market and bought two apples for us."))
         assertEquals(
             "Câu đúng hơn: She went to the new market and bought two apples for us.",
-            engine().feedback("Q", "She go market buy apple two for we.", "A2"),
+            engine().feedback("She go market buy apple two for we.", "A2"),
         )
     }
 

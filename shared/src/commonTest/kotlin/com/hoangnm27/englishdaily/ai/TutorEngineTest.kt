@@ -136,7 +136,6 @@ class TutorEngineTest {
         assertTrue(!withJobs.contains("Use examples from that work"))
         assertTrue(withJobs.contains("Never repeat a sentence or a question"))
         assertTrue(TutorPrompts.personaTalk("You are Mr Brown.", "A2").contains("Never repeat a question you already asked"))
-        assertTrue(TutorPrompts.feedback("A2").contains("Never write the question"))
         assertTrue(TutorPrompts.personaFix("A2").contains("Never write a different sentence"))
     }
 
@@ -300,7 +299,7 @@ class TutorEngineTest {
         assertEquals(TutorKind.PersonaFix to TutorPrompts.personaFix("A2"), fake.prewarms.last()) // the session the fix call then uses
         clock += TutorEngine.WAKE_MS + 1
         assertTrue(e.wakeFeedback("A2"))
-        assertEquals(TutorKind.Feedback to TutorPrompts.feedback("A2"), fake.prewarms.last())
+        assertEquals(TutorKind.PersonaFix to TutorPrompts.personaFix("A2"), fake.prewarms.last())
         clock += TutorEngine.WAKE_MS + 1
         assertTrue(e.wakeEmail("A2"))
         assertEquals(TutorKind.EmailRewrite to TutorPrompts.emailRewrite("A2"), fake.prewarms.last())
@@ -312,7 +311,7 @@ class TutorEngineTest {
         assertEquals(TutorKind.PersonaFix, fake.prewarms.last().first)
         clock = TutorEngine.IDLE_MS + 1
         e.prewarmFeedback("A2")
-        assertEquals(TutorKind.Feedback, fake.prewarms.last().first)
+        assertEquals(TutorKind.PersonaFix, fake.prewarms.last().first) // role-play feedback is the fix call too
         clock += TutorEngine.IDLE_MS + 1
         e.prewarmEmail("A2")
         assertEquals(TutorKind.EmailRewrite, fake.prewarms.last().first)

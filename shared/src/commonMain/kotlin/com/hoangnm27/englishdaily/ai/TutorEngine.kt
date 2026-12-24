@@ -51,7 +51,7 @@ class TutorEngine(
     fun prewarmChat(topic: String, level: String, persona: String?, jobs: String?): Boolean =
         prewarm(TutorKind.PersonaFix, TutorPrompts.personaFix(level)) // the first call of every chat turn is the fix call
 
-    fun prewarmFeedback(level: String): Boolean = prewarm(TutorKind.Feedback, TutorPrompts.feedback(level))
+    fun prewarmFeedback(level: String): Boolean = prewarm(TutorKind.PersonaFix, TutorPrompts.personaFix(level))
 
     fun prewarmEmail(level: String): Boolean = prewarm(TutorKind.EmailRewrite, TutorPrompts.emailRewrite(level))
 
@@ -61,7 +61,7 @@ class TutorEngine(
      */
     fun wakeChat(level: String): Boolean = prewarm(TutorKind.PersonaFix, TutorPrompts.personaFix(level), WAKE_MS)
 
-    fun wakeFeedback(level: String): Boolean = prewarm(TutorKind.Feedback, TutorPrompts.feedback(level), WAKE_MS)
+    fun wakeFeedback(level: String): Boolean = prewarm(TutorKind.PersonaFix, TutorPrompts.personaFix(level), WAKE_MS)
 
     fun wakeEmail(level: String): Boolean = prewarm(TutorKind.EmailRewrite, TutorPrompts.emailRewrite(level), WAKE_MS)
 
@@ -132,26 +132,16 @@ class TutorEngine(
 
     /**
      * The feedback block of role-play and story: "Câu đúng hơn: <better>", then the computed line and hints (or "Không có từ
-     * nào cần sửa."). The model `why` and `tip` are neither asked for nor shown. Any failure, or an unusable `better`, gives
+     * nào cần sửa."). It is the fix call of the chat, on the answer alone: a prompt that also held the question made the model write
+     * another answer (iPad, build 76: "I am ready for the demo." became "I worked on the demo yesterday."). Any failure, or an unusable `better`, gives
      * [FAILED]. A cancelled call still throws [CancellationException].
      */
-    suspend fun feedback(question: String, answer: String, level: String): String {
-        val r = try {
-            call(TutorKind.Feedback, TutorPrompts.feedback(level), TutorPrompts.feedbackPrompt(question, if (rulesFirst) RuleThenModel.input(answer) else answer))
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            return FAILED
-        }
-        val field = parseFields(r.text ?: return FAILED)["better"]
-        val raw = (if (rulesFirst) RuleThenModel.merge(answer, field) else field) ?: return FAILED
-        if (raw.isBlank() || TutorText.hasVietnameseLetters(raw)) return FAILED
-        var better = TutorText.englishOnly(raw)
+    suspend fun feedback(answer: String, level: String): String {
+        val raw = fixSentence(level, answer)
+        if (raw.isNullOrBlank() || TutorText.hasVietnameseLetters(raw)) return FAILED
+        val better = TutorText.englishOnly(raw)
         if (better.isBlank() || TutorCore.isRefusal(better)) return FAILED
-        if (!WordDiff.plausibleCorrection(answer, better)) {
-            // The model answered the question or made up a sentence: ask once more with the answer alone, else show no correction.
-            better = fixSentence(level, answer)?.let { TutorText.englishOnly(it) }?.takeIf { WordDiff.plausibleCorrection(answer, it) } ?: return NO_FIX
-        }
+        if (!WordDiff.plausibleCorrection(answer, better)) return NO_FIX
         return buildString {
             append("Câu đúng hơn: ").append(better)
             when (val d = WordDiff.analyze(answer, better)) {
@@ -214,7 +204,7 @@ class TutorEngine(
 
     /**
      * One call whose prompt holds the learner's sentence and nothing else (the persona-fix call); null when it failed. Topic chat,
-     * persona chat and the role-play retry all use it. With [rulesFirst] the model reads the sentence after the [GrammarRules]
+     * persona chat and the role-play feedback all use it. With [rulesFirst] the model reads the sentence after the [GrammarRules]
      * rules ([RuleThenModel]); the plausibility check of [correction] applies to the result.
      */
     private suspend fun fixSentence(level: String, text: String): String? {
