@@ -15,7 +15,8 @@ import kotlin.test.assertNull
  */
 class TutorChatCorrectionTest {
     private val fake = FakeTutorTransport()
-    private fun engine() = TutorEngine(fake, true, {}, { 0L })
+    /** The rule layer is off: these tests pin the model calls (the rules have `TutorRulesFirstTest`). */
+    private fun engine() = TutorEngine(fake, true, {}, { 0L }, rulesFirst = false)
 
     private val fixes = mapOf(
         "We has a new tester in our team." to "We have a new tester in our team.",

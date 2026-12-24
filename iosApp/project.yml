@@ -22,8 +22,10 @@ targets:
       # Phoneme list of the pronunciation model, used by the AI check screen (Phase 0).
       - path: ../app/src/main/assets/pron/phoneme-vocab.json
         buildPhase: resources
-      # Dev set of the AI check "Tutor lab" (read from docs so git holds one copy).
+      # Dev set and blind set of the AI check "Tutor lab" (read from docs so git holds one copy).
       - path: ../docs/eval/tutor-ios-dev.json
+        buildPhase: resources
+      - path: ../docs/eval/tutor-ios-blind.json
         buildPhase: resources
       # Phòng phát âm: the pronunciation dictionary and the phoneme list, read as "pron/..." like the Android assets.
       - path: ../app/src/main/assets/pron

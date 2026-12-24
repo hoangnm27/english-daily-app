@@ -110,6 +110,21 @@ class TutorDevSetTest {
         }
     }
 
+    @Test fun theBlindSetIsWholeAndNotNearG1OrEv3() {
+        val blind = Json.parseToJsonElement(File(root, "docs/eval/tutor-ios-blind.json").readText()).jsonObject.getValue("items").jsonArray.map { it.jsonObject }
+        assertEquals(96, blind.size)
+        assertEquals(30, blind.count { it.isCorrect() })
+        classes.forEach { c -> assertEquals(c, 7, blind.count { it.str("class") == c }) }
+        val reference = sentencesOf("docs/eval/tutor-ios-g1.json") + sentencesOf("iosApp/iosApp/AiCheck/eval-v3.json")
+        blind.forEach { b ->
+            val accepted = b.getValue("accepted").jsonArray.map { it.jsonPrimitive.content }
+            assertEquals(b.str("id"), accepted.first(), b.str("expected"))
+            if (!b.isCorrect()) assertFalse(b.str("id"), b.str("learner") in accepted)
+            reference.forEach { assertTrue("'${b.str("learner")}' is too close to '$it'", jaccard(b.str("learner"), it) < 0.6) }
+            if (b.isCorrect()) assertNull(b.str("id"), GrammarRules.fix(b.str("learner")))
+        }
+    }
+
     @Test fun theLabChatScriptIsNewToo() {
         val swift = File(root, "iosApp/iosApp/AiCheck/TutorLabProbe.swift").readText()
         val block = swift.substringAfter("static let script: [String] = [").substringBefore("]")
@@ -134,7 +149,9 @@ class TutorDevSetTest {
         val hits = items.filter { !it.isCorrect() && GrammarRules.fix(it.str("learner")) != null }.groupBy { it.str("class") }.mapValues { it.value.size }
         println("RULES RECALL " + classes.joinToString(", ") { "$it ${hits[it] ?: 0}/3" })
         assertEquals(
-            mapOf("extra article" to 1, "preposition of time/place" to 2, "adverb word order" to 2),
+            mapOf(
+                "past -ed" to 3, "irregular past" to 2, "extra article" to 2, "preposition of time/place" to 2, "adverb word order" to 3,
+            ),
             hits,
         )
     }

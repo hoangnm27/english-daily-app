@@ -11,7 +11,12 @@ package com.hoangnm27.englishdaily.ai
  * - [frontedAdverb]: "Always" or "Never" + pronoun at the start -> the adverb moves behind the subject ("Never I eat" -> "I never eat").
  *   "Sometimes", "Usually" and "Often" at the start are correct English, so they are left alone.
  * - [adverbPosition]: a pronoun + verb + always / usually / often / never + more words ("I go always to work" -> "I always go
- *   to work"), and a pronoun + always / usually / often / never + am / is / are + more words ("He always is late" -> "He is always late").
+ *   to work"), and a pronoun + always / never + am / is / are + more words
+ *   ("He always is late" -> "He is always late"). "She often is late, but today ..." is correct English, so often and usually stay.
+ *   The second shape also accepts a short noun subject ("Our bus never is late").
+ * - [pastTime]: a present verb right after the subject in a one-clause statement that ends or starts with a finished past time
+ *   ("She buys a coat yesterday" -> "She bought a coat yesterday"). Closed verb list; "this morning" and "today" never count.
+ * - [sportArticle]: play + "the" + a sport ("play the tennis" -> "play tennis").
  * - [mealArticle]: have / eat + "the" + breakfast / lunch / dinner as an activity ("have the lunch at noon" -> "have lunch at noon").
  *
  * Whitespace in a corrected sentence is single spaces; punctuation, case and every other word are kept.
@@ -34,7 +39,11 @@ object GrammarRules {
 
     fun mealArticle(sentence: String): String? = transform(sentence, ::meal)
 
-    private val RULES: List<(String) -> String?> = listOf(::weekdayPreposition, ::clockPreposition, ::frontedAdverb, ::adverbPosition, ::mealArticle)
+    fun pastTime(sentence: String): String? = transform(sentence, ::presentWithPastTime)
+
+    fun sportArticle(sentence: String): String? = transform(sentence, ::sport)
+
+    private val RULES: List<(String) -> String?> = listOf(::weekdayPreposition, ::clockPreposition, ::frontedAdverb, ::adverbPosition, ::pastTime, ::sportArticle, ::mealArticle)
 
     // ---- tokens ----
 
@@ -93,6 +102,39 @@ object GrammarRules {
     private val clockAttached = Regex("^\\d{1,2}(:\\d{2})?(am|pm)$", RegexOption.IGNORE_CASE)
     private val clockBare = Regex("^(\\d|1\\d|2[0-3]):[0-5]\\d$")
     private val durationWords = setOf("minute", "minutes", "min", "mins", "hour", "hours", "second", "seconds", "sec", "secs")
+    private val possessives = setOf("my", "your", "his", "her", "our", "their")
+    private val pastUnits = setOf("night", "week", "month", "year", "weekend", "summer", "winter", "spring", "autumn") + weekdays
+    private val agoUnits = setOf("day", "days", "week", "weeks", "month", "months", "year", "years", "hour", "hours", "minute", "minutes")
+
+    /** Before a past time these words tie it to a noun ("the phone from last year"), not to the main verb. */
+    private val tiesToNoun = setOf("from", "since", "until", "till", "of", "than", "like", "as", "the", "about", "before", "after", "for", "and", "or")
+
+    /**
+     * Base form to past form of common action verbs. Left out on purpose: verbs with the same past form (put, cut, read), and
+     * verbs that often take a clause or are true now about the past (know, think, say, like, remember, need, want, have).
+     */
+    private val pastOf: Map<String, String> = (
+        "go went,take took,buy bought,eat ate,drink drank,meet met,come came,see saw,make made,give gave,get got,write wrote," +
+            "drive drove,fly flew,run ran,swim swam,speak spoke,sleep slept,wake woke,leave left,lose lost,find found,sell sold," +
+            "send sent,spend spent,pay paid,teach taught,catch caught,bring brought,break broke,begin began,wear wore,sing sang," +
+            "win won,build built,ride rode,choose chose," +
+            "cook cooked,work worked,play played,watch watched,visit visited,walk walked,talk talked,call called,clean cleaned," +
+            "wash washed,start started,finish finished,open opened,close closed,arrive arrived,travel travelled,stay stayed," +
+            "study studied,move moved,help helped,learn learned,order ordered,book booked,cancel cancelled,fix fixed,test tested," +
+            "check checked,join joined,rent rented,park parked,paint painted,plant planted,dance danced,shop shopped,stop stopped," +
+            "carry carried,try tried,miss missed,wait waited,listen listened"
+        ).split(",").associate { it.substringBefore(' ') to it.substringAfter(' ') }
+
+    private fun thirdPerson(base: String): String = when {
+        base.endsWith("y") && base[base.length - 2] !in "aeiou" -> base.dropLast(1) + "ies"
+        base == "go" || base.endsWith("s") || base.endsWith("sh") || base.endsWith("ch") || base.endsWith("x") -> base + "es"
+        else -> base + "s"
+    }
+
+    private val pastOfPresent: Map<String, String> = pastOf + pastOf.map { (b, p) -> thirdPerson(b) to p }
+    private val pastForms: Set<String> = pastOf.values.toSet() + setOf("was", "were", "had", "did", "said", "told", "felt", "heard", "held", "kept", "made", "won")
+    private val sports = setOf("football", "tennis", "badminton", "basketball", "volleyball", "golf", "soccer", "chess", "baseball")
+    private val playVerbs = setOf("play", "plays", "played", "playing")
     private val mealWords = setOf("breakfast", "lunch", "dinner")
     private val mealVerbs = setOf("have", "has", "had", "having", "eat", "eats", "ate", "eating")
 
@@ -174,17 +216,26 @@ object GrammarRules {
 
     /**
      * Subject pronoun + verb + always / usually / often / never + more words -> adverb before the verb, and subject pronoun +
-     * always / usually / often / never + am / is / are + more words -> adverb after "be". The adverb must not end the sentence
+     * always / never + am / is / are + more words -> adverb after "be". The adverb must not end the sentence
      * ("He always is." answers "Is he late?").
      */
     private fun adverbAfterVerb(t: MutableList<Tok>): Boolean {
+        // Our bus never is late -> Our bus is never late
+        if (t.size > 4 && t[0].lower in possessives && t[1].lower !in strongAdverbs && t[1].lower !in notVerbs &&
+            t[2].lower in frontable && t[3].lower in presentBe && (0..3).all { t[it].post.isEmpty() && t[it].pre.isEmpty() }
+        ) {
+            val adv = t[2]
+            t[2] = t[3]
+            t[3] = adv
+            return true
+        }
         for (i in 0 until t.size) {
             val s = t[i]
             if (s.lower !in subjects || s.post.isNotEmpty() || !clauseStart(t, i)) continue
             // He always is late -> He is always late
             val a1 = t.getOrNull(i + 1)
             val b1 = t.getOrNull(i + 2)
-            if (a1 != null && b1 != null && a1.lower in strongAdverbs && a1.pre.isEmpty() && a1.post.isEmpty() &&
+            if (a1 != null && b1 != null && a1.lower in frontable && a1.pre.isEmpty() && a1.post.isEmpty() &&
                 b1.lower in presentBe && b1.pre.isEmpty() && t.size > i + 3
             ) {
                 t[i + 1] = b1
@@ -203,6 +254,73 @@ object GrammarRules {
                 a2.core = a2.core.lowercase()
                 return true
             }
+        }
+        return false
+    }
+
+    /** The index range of a finished past time in [t] ("yesterday", "last Friday", "two weeks ago"), or null. */
+    private fun pastTimeAt(t: List<Tok>, i: Int): IntRange? {
+        val w = t[i].lower
+        return when {
+            w == "yesterday" -> if (t.getOrNull(i + 1)?.lower in setOf("morning", "afternoon", "evening")) i..i + 1 else i..i
+            w == "last" && t.getOrNull(i + 1)?.lower in pastUnits -> i..i + 1
+            t.getOrNull(i + 2)?.lower == "ago" && t[i + 1].lower in agoUnits -> i..i + 2
+            else -> null
+        }
+    }
+
+    /**
+     * One clause only: [My + noun | pronoun] + present verb + ... + past time at the end, or the past time first. Any sign of a
+     * second clause (another subject pronoun, a clause word, a comma inside, another past form, an -ed word) stops the rule,
+     * because there the present verb can be right ("I use the phone I bought last year").
+     */
+    private fun presentWithPastTime(t: MutableList<Tok>): Boolean {
+        if (t.last().post.contains('?')) return false
+        val lead = pastTimeAt(t, 0)
+        val start = if (lead != null) lead.last + 1 else 0
+        val verbAt = when (t.getOrNull(start)?.lower) {
+            in subjects -> start + 1
+            in possessives -> start + 2
+            else -> return false
+        }
+        val verb = t.getOrNull(verbAt) ?: return false
+        val past = pastOfPresent[verb.lower] ?: return false
+        if ((start until verbAt).any { t[it].post.isNotEmpty() || t[it].pre.isNotEmpty() } || verb.pre.isNotEmpty()) return false
+        var restEnd = t.size
+        if (lead == null) {
+            val tail = (verbAt + 1 until t.size).firstOrNull { i -> pastTimeAt(t, i)?.last == t.size - 1 } ?: return false
+            if (t[tail - 1].lower in tiesToNoun || t[tail].pre.isNotEmpty()) return false
+            restEnd = tail
+        }
+        if (t.last().core.contains('\'') || t.last().core.contains('\u2019')) return false
+        for (i in verbAt until restEnd) {
+            val k = t[i]
+            if (i < t.size - 1 && k.post.isNotEmpty()) return false
+            if (i == verbAt) continue
+            val w = k.lower
+            if (w == "you" || w == "it") { if (i < restEnd - 1 && t[i + 1].lower in pastOfPresent) return false; continue }
+            if (w in subjects || w in clauseStarters && w !in setOf("and", "as", "after", "before") || w in pastForms ||
+                w in beForms || w in modals || w in doForms || w in haveForms || w in setOf("who", "which", "what", "how", "why") ||
+                w.endsWith("ed") && w.length > 4
+            ) {
+                return false
+            }
+        }
+        verb.core = if (verb.core.first().isUpperCase()) capitalize(past) else past
+        return true
+    }
+
+    /** play + the + sport, when nothing but a time or place word follows ("play the football game" is left alone). */
+    private fun sport(t: MutableList<Tok>): Boolean {
+        for (i in 0 until t.size - 2) {
+            val the = t[i + 1]
+            val s = t[i + 2]
+            if (t[i].lower !in playVerbs || t[i].post.isNotEmpty() || the.lower != "the" || the.pre.isNotEmpty() || the.post.isNotEmpty()) continue
+            if (s.lower !in sports) continue
+            val next = t.getOrNull(i + 3)
+            if (next != null && s.post.isEmpty() && next.lower !in afterMeal) continue
+            t.removeAt(i + 1)
+            return true
         }
         return false
     }

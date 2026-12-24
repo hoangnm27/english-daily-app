@@ -18,8 +18,8 @@ private fun monotonicMs(): Long = clockOrigin.elapsedNow().inWholeMilliseconds
  * explanations. It does not call `TutorText.parseTurn`: a missing field is "no correction", never folded into the reply.
  *
  * [stream] turns streaming of the topic-chat reply on or off. [log] gets `tutor kind=<kind> ms=<n> err=<code>` lines
- * (and `first=<ms>` when partials came). [now] is a millisecond clock, replaced in tests. With [rulesFirst] the fix call tries
- * [GrammarRules] first and only asks the model when no rule fires (see [RULES_FIRST]).
+ * (and `first=<ms>` when partials came). [now] is a millisecond clock, replaced in tests. With [rulesFirst] the fix call
+ * shows the model the sentence after the [GrammarRules] rules (see [RULES_FIRST]).
  */
 class TutorEngine(
     private val transport: TutorTransport,
@@ -203,19 +203,19 @@ class TutorEngine(
 
     /**
      * One call whose prompt holds the learner's sentence and nothing else (the persona-fix call); null when it failed. Topic chat,
-     * persona chat and the role-play retry all use it. With [rulesFirst] a sentence that a [GrammarRules] rule corrects is answered
-     * by the rule and the model is not called; the plausibility check of [correction] applies to either answer.
+     * persona chat and the role-play retry all use it. With [rulesFirst] the model reads the sentence after the [GrammarRules]
+     * rules ([RuleThenModel]); the plausibility check of [correction] applies to the result.
      */
     private suspend fun fixSentence(level: String, text: String): String? {
-        if (rulesFirst) GrammarRules.fix(text)?.let { return it }
-        val r = try {
-            call(TutorKind.PersonaFix, TutorPrompts.personaFix(level), "Learner: $text")
+        val input = if (rulesFirst) RuleThenModel.input(text) else text
+        val better = try {
+            call(TutorKind.PersonaFix, TutorPrompts.personaFix(level), "Learner: $input").text?.let { parseFields(it)["better"] }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            return null
+            null
         }
-        return r.text?.let { parseFields(it)["better"] }
+        return if (rulesFirst) RuleThenModel.merge(text, better) else better
     }
 
     /** A reply asks at most one question: the text is cut after the first question mark (the model sometimes asks two). */
@@ -266,10 +266,11 @@ class TutorEngine(
         const val IDLE_MS = 5 * 60 * 1000L
 
         /**
-         * Tutor tuning round after build 71: the fix call asks [GrammarRules] before the model. Off until the device lab
-         * (AI check, "Tutor lab", variant F1) shows it helps; the rules touch no correct sentence of the shipped content.
+         * The fix call runs [GrammarRules] on the sentence before the model reads it ([RuleThenModel]). Rules that replaced the
+         * model scored 19 of 24 dev errors on the iPad Air 5 (build 75) against 17 and 16 without rules, but left the second
+         * mistake of a sentence in. The rules change no correct sentence of the shipped content (`GrammarRulesCorpusTest`).
          */
-        const val RULES_FIRST = false
+        const val RULES_FIRST = true
 
         const val FAILED = "AI chưa trả lời được."
         const val NO_CHANGE = "Không có từ nào cần sửa."

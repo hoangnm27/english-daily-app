@@ -17,7 +17,8 @@ class TutorEngineTest {
     private val fake = FakeTutorTransport()
     private val logs = mutableListOf<String>()
     private var clock = 0L
-    private fun engine(stream: Boolean = true) = TutorEngine(fake, stream, { logs += it }, { clock })
+    /** The rule layer is off: these tests pin the model path (the rules have `TutorRulesFirstTest`). */
+    private fun engine(stream: Boolean = true) = TutorEngine(fake, stream, { logs += it }, { clock }, rulesFirst = false)
 
     private fun chatJson(better: String, reply: String) = fieldsJson("better" to better, "reply" to reply)
 

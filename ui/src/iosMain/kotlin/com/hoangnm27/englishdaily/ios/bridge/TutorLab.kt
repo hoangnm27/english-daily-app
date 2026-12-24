@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ios.bridge
 
 import com.hoangnm27.englishdaily.ai.GrammarRules
+import com.hoangnm27.englishdaily.ai.RuleThenModel
 import com.hoangnm27.englishdaily.ai.TutorPrompts
 import com.hoangnm27.englishdaily.ai.WordDiff
 
@@ -18,6 +19,12 @@ object TutorLab {
 
     /** [GrammarRules.fix]: the corrected sentence, or null when no rule fires. */
     fun rulesFix(sentence: String): String? = GrammarRules.fix(sentence)
+
+    /** [RuleThenModel.input]: the sentence the shipped fix call shows the model. */
+    fun ruledInput(learner: String): String = RuleThenModel.input(learner)
+
+    /** [RuleThenModel.merge]: the shipped result for the model's answer, null when there is none. */
+    fun mergeFix(learner: String, modelBetter: String?): String? = RuleThenModel.merge(learner, modelBetter)
 
     /** [WordDiff.plausibleCorrection]: whether the engine would keep [better] as a correction of [answer]. */
     fun plausible(answer: String, better: String): Boolean = WordDiff.plausibleCorrection(answer, better)

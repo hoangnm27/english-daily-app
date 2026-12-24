@@ -69,7 +69,7 @@ class GrammarRulesTest {
     @Test fun anAdverbBeforeBeStaysAfterBe() {
         assertEquals("He is always late for work.", GrammarRules.adverbPosition("He always is late for work."))
         assertEquals("I am never tired on Friday.", GrammarRules.adverbPosition("I never am tired on Friday."))
-        assertEquals("They are often busy, but I am free.", GrammarRules.adverbPosition("They often are busy, but I am free."))
+        assertEquals("They are never busy, but I am free.", GrammarRules.adverbPosition("They never are busy, but I am free."))
     }
 
     @Test fun adverbRuleLeavesCorrectOrderAlone() {
@@ -108,5 +108,42 @@ class GrammarRulesTest {
         assertNull(GrammarRules.fix(""))
         assertNull(GrammarRules.fix("   "))
         assertNull(GrammarRules.fix("My sister go to school."))
+    }
+
+    // ---- (f) present verb with a finished past time ----
+
+    @Test fun presentVerbWithAFinishedPastTimeBecomesPast() {
+        assertEquals("She bought a coat yesterday.", GrammarRules.pastTime("She buys a coat yesterday."))
+        assertEquals("Yesterday I met a new client.", GrammarRules.pastTime("Yesterday I meet a new client."))
+        assertEquals("Our team finished the report last Thursday.", GrammarRules.pastTime("Our team finish the report last Thursday."))
+        assertEquals("They moved to Hue three years ago.", GrammarRules.pastTime("They move to Hue three years ago."))
+        assertEquals("He studied until late last night.", GrammarRules.pastTime("He studies until late last night."))
+        assertEquals("I went there last week", GrammarRules.pastTime("I go there last week"))
+    }
+
+    @Test fun pastTimeRuleLeavesCorrectAndUnclearSentencesAlone() {
+        listOf(
+            "I use the phone from last year.", "I drive the car I bought last year.", "I work with a man hired last week.",
+            "I know him from last summer.", "We live in a house built two years ago.", "I think he left yesterday.",
+            "Do you go there last week?", "I go to the market this morning.", "She went home last night.", "I work today.",
+            "We start again, like last year.", "I wear the shirt that arrived yesterday.", "I pay last month's bill.",
+            "They call it a day.", "My work is better than last year.", "I eat the soup she made yesterday.",
+            "He plays better than last year.", "We watch the news every day.", "I did not go there last week.",
+        ).forEach { assertNull(GrammarRules.pastTime(it), it) }
+    }
+
+    // ---- (g) sport article, noun subject before always + be ----
+
+    @Test fun sportNamesTakeNoArticleAfterPlay() {
+        assertEquals("We play tennis on Sundays.", GrammarRules.sportArticle("We play the tennis on Sundays."))
+        assertEquals("They play badminton.", GrammarRules.sportArticle("They play the badminton."))
+        listOf("They play the football game tonight.", "I play the piano.", "I play tennis.", "She plays the golf course in town.")
+            .forEach { assertNull(GrammarRules.sportArticle(it), it) }
+    }
+
+    @Test fun adverbMovesBehindBeAfterAShortNounSubject() {
+        assertEquals("Our bus is never late on Monday.", GrammarRules.adverbPosition("Our bus never is late on Monday."))
+        listOf("My sister always eats early.", "My manager is always busy today.", "Our bus always is.", "She often is late, but today she arrived early.")
+            .forEach { assertNull(GrammarRules.adverbPosition(it), it) }
     }
 }

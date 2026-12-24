@@ -28,6 +28,8 @@ def parse(path):
             if kind not in ('fix', 'reply'):
                 continue
             d = {k: v[1:-1] if v.startswith('"') else v for k, v in PAIR.findall(rest)}
+            if 'variant' not in d:
+                continue  # the "LAB fix instructions=..." header line, not a call
             d['ms'] = int(d.get('ms', 0))
             if 'pass' in d:
                 d['pass'] = int(d['pass'])

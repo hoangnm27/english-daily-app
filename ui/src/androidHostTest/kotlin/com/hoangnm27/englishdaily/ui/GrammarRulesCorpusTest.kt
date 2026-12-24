@@ -38,6 +38,8 @@ class GrammarRulesCorpusTest {
         "fronted" to GrammarRules::frontedAdverb,
         "adverb" to GrammarRules::adverbPosition,
         "meal" to GrammarRules::mealArticle,
+        "past" to GrammarRules::pastTime,
+        "sport" to GrammarRules::sportArticle,
         "all" to GrammarRules::fix,
     )
 
