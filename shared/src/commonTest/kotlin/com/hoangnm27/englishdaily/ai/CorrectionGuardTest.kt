@@ -73,7 +73,8 @@ class CorrectionGuardTest {
         // a fix call with nothing queued returns the learner's sentence unchanged: no correction
         f.responder = { kind, _, prompt -> if (kind == TutorKind.PersonaFix) fieldsJson("better" to prompt.removePrefix("Learner: ")) else null }
     }
-    private fun engine() = TutorEngine(fake, true, {}, { 0L })
+    /** The model path alone; TutorRulesFirstTest covers the rules in front of it. */
+    private fun engine() = TutorEngine(fake, true, {}, { 0L }, rulesFirst = false)
 
     @Test fun aRoleplayAnswerWithAnEchoedQuestionIsRepairedOnceWithTheAnswerAlone() = runTest {
         fake.answer(TutorKind.Feedback, fieldsJson("better" to "Yes. Did you find any bugs?"))
