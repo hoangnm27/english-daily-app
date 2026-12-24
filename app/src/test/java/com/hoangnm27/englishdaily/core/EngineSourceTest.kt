@@ -55,9 +55,9 @@ class EngineSourceTest {
             "verifier.isReady() || (!legacyChecked && modelFile.length() == MODEL_BYTES)" in pron)
     }
 
-    @Test fun theVersionIs322() {
+    @Test fun theVersionIs323() {
         val gradle = File("build.gradle.kts").readText()
-        assertTrue("versionCode = 32200" in gradle && "versionName = \"3.22.0\"" in gradle)
+        assertTrue("versionCode = 32300" in gradle && "versionName = \"3.23.0\"" in gradle)
     }
 
     @Test fun onPauseStopsTheAudioPlayerToo() {

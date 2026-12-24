@@ -2,6 +2,23 @@
 
 All notable changes to BiKid's English. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [3.23.0] - 2026-12-25
+
+The AI tutor and the pronunciation lab come to iPhone and iPad. Android keeps its models and screens; the code behind them is now shared.
+
+### Added
+- AI tutor on iOS, marked "Thử nghiệm" (experimental): free chat, chat with the six colleagues, comments on role-play and story answers, and email feedback. It uses Apple Intelligence on the device, so it needs iOS 26 or later, a supported iPhone or iPad and Apple Intelligence turned on; nothing is downloaded and nothing leaves the device. When it cannot run, the screen says why.
+- Corrections on iOS start with a small set of grammar rules (days, dates and clock times, adverb position, simple past with a finished time, a few articles), then the model reads the sentence. The "Sửa:" line and its hint are computed from the two sentences, not written by the model.
+- Phòng phát âm on iOS: the same phoneme model as Android (357 MB, downloaded once on request, checked by SHA-256), with minimal pairs and the intonation line.
+
+### Changed
+- The tutor on iOS wakes the model while you type or speak, so the answer after a pause comes in about 2 seconds.
+- Tutor chat: with the keyboard open on a wide screen the conversation gets the height of the caption and topic chips, and the list moves on to the reply when a long correction would hide it.
+- The tutor, pronunciation lab and model settings screens are the same code on both platforms.
+
+### Known limits
+- The iOS tutor still misses mistakes: on 56 unseen sentences with one mistake each it corrected about 8 in 10. Its replies can leave the topic when the learner changes subject from one message to the next.
+
 ## [3.22.0] - 2026-12-13
 
 Fixes from a self-test of the app: a crafted backup can no longer break the start-up, downloaded AI models are checked, the kids lock and extra time behave, weak lessons say so, and the screens read better at large text sizes.

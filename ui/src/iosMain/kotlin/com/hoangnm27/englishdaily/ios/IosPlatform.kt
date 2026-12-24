@@ -64,8 +64,9 @@ class IosPlatform(private val root: IosRootState) : Platform {
     @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
     override val isDebug: Boolean = kotlin.native.Platform.isDebugBinary
 
-    // The Practice badge of Phòng phát âm; the tutor has no file, so its tile has none.
+    // The Practice badges: the model state of Phòng phát âm, and "Thử nghiệm" on the tutor (it has no file to report on).
     override suspend fun practiceBadge(route: String): String? {
+        if (route == "tutor") return "Thử nghiệm"
         val pron = root.pron ?: return null
         // labReady reads the marker file, so not on the main thread.
         return if (route == "pronlab") withContext(Dispatchers.Default) { pronPracticeBadge(pron.status.value, pron.labReady()) } else null

@@ -27,6 +27,14 @@ struct ComposeView: UIViewControllerRepresentable {
 struct BiKidApp: App {
     #if AI_CHECK
     @State private var showAiCheck = false
+    #else
+    init() {
+        // Left behind by the test builds: the 357 MB model copy of the AI check screen and its log. The app's own model is elsewhere.
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        for name in ["ai-check-pron.onnx", "ai-check.log"] {
+            try? FileManager.default.removeItem(at: docs.appendingPathComponent(name))
+        }
+    }
     #endif
 
     var body: some Scene {

@@ -19,10 +19,10 @@ fun IosAiTutorGroup() {
     val ai = LocalApp.current.ai ?: return
     LaunchedEffect(Unit) { ai.refresh() }
     val st by ai.status.collectAsState()
-    SettingsGroup("AI tutor") {
+    SettingsGroup("AI tutor (thử nghiệm)") {
         val detail = when (val s = st) {
             is AiStatus.Unavailable -> unavailableLine(s.reason)
-            is AiStatus.Ready -> "Chạy bằng Apple Intelligence trên máy, không cần tải model."
+            is AiStatus.Ready -> "Chạy bằng Apple Intelligence trên máy, không cần tải model. AI có thể sửa sót hoặc trả lời lạc đề."
             else -> null
         }
         SettingsRow(Icons.Filled.SmartToy, "Trạng thái: ${aiSummary(st)}", detail, chevron = false, onClick = null)

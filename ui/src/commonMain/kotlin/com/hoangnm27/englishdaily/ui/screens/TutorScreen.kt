@@ -132,7 +132,7 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
             if (!compact) Text(
                 when (src) {
                     AiSource.GEMINI_NANO -> "Gemini Nano trên máy"
-                    AiSource.SYSTEM_MODEL -> "Apple Intelligence chạy trên máy"
+                    AiSource.SYSTEM_MODEL -> "Thử nghiệm - Apple Intelligence chạy trên máy. AI có thể sửa sót hoặc trả lời lạc đề."
                     else -> "Qwen2.5 1.5B chạy offline trên máy"
                 },
                 style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp),
