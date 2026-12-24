@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ui.screens
 
 import com.hoangnm27.englishdaily.ui.theme.levelColor
+import com.hoangnm27.englishdaily.ui.components.KeepAwake
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
@@ -57,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.hoangnm27.englishdaily.ai.AiStatus
+import com.hoangnm27.englishdaily.ai.unavailableLine
 import com.hoangnm27.englishdaily.data.EmailTemplate
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.ui.components.InfoCard
@@ -157,6 +159,8 @@ fun EmailScreen(id: String, back: () -> Unit) {
     var paid by rememberSaveable { mutableStateOf(false) }
     val saver = rememberOnceSaver(e.id)
     LaunchedEffect(Unit) { app.ai?.refresh() }
+    LaunchedEffect(ai is AiStatus.Ready, profile.level) { if (ai is AiStatus.Ready) app.ai?.prewarmEmail(profile.level) }
+    KeepAwake({ draft.takeIf { it.isNotBlank() && ai is AiStatus.Ready && !thinking } }) { app.ai?.wakeEmail(profile.level) }
     val full = "Subject: ${e.subject}\n\n" + e.body.joinToString("\n\n")
     val checks = emailChecklist(draft)
     val outcome = if (checked) emailOutcome(checks.count { it.first }, confirmed) else null
@@ -262,6 +266,10 @@ fun EmailScreen(id: String, back: () -> Unit) {
                                 Text(aiErrorText(AiErrorKind.Failed), style = MaterialTheme.typography.bodyMedium)
                                 TextButton(onClick = { askAi() }) { Text("Thử lại") }
                             }
+                            app.ai != null && ai is AiStatus.Unavailable -> Text(
+                                unavailableLine((ai as AiStatus.Unavailable).reason),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                             app.ai != null && ai !is AiStatus.Ready -> Text(
                                 "Cài AI tutor (Cài đặt -> AI tutor offline) để được sửa câu và góp ý giọng văn.",
                                 style = MaterialTheme.typography.bodySmall,

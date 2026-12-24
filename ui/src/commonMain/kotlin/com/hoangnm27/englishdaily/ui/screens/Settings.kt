@@ -113,6 +113,7 @@ fun aiSummary(st: AiStatus): String = when (st) {
     AiStatus.Loading, AiStatus.Checking, AiStatus.Verifying -> "đang kiểm tra"
     is AiStatus.Failed -> "lỗi"
     AiStatus.NeedDownload -> "chưa tải"
+    is AiStatus.Unavailable -> "không dùng được"
 }
 
 fun goalSummary(p: Profile): String = "${p.goalMinutes} phút"

@@ -66,6 +66,8 @@ The books are copyrighted, so they are not included. The lessons are original co
 
 On start the app asks ML Kit whether Gemini Nano is available to third-party apps on the device. On the test phone (a recent flagship) it tested as unavailable. When it is unavailable, the app offers a one-time download of Qwen2.5-1.5B-Instruct (about 1.6 GB, Apache-2.0) from Hugging Face (`litert-community/Qwen2.5-1.5B-Instruct`). The model runs with MediaPipe LLM Inference on CPU or GPU, chosen in Settings -> AI tutor offline. On the Android phone Ultra the CPU backend loads in about 3.6 s and answers in about 2.4 s.
 
+On iPhone and iPad (iOS 26 or later, with Apple Intelligence turned on) the tutor uses Apple's Foundation Models on the device, so there is no model to download. It is marked "Thử nghiệm" (experimental): on 56 unseen sentences with one mistake each it corrected about 8 in 10. The Pronunciation Lab runs the same phoneme model on both platforms.
+
 ## Limits
 
 - Outside the Pronunciation Lab, pronunciation is checked through speech recognition: did the recognizer hear the right words. The Lab scores individual phones and intonation, but word stress is not graded yet, and its thresholds were tuned on a small set of recordings (10 native and 3 Vietnamese speakers).

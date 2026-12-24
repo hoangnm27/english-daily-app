@@ -19,6 +19,22 @@ targets:
       - path: ../app/src/main/assets/kids
         type: folder
         buildPhase: resources
+      # Phoneme list of the pronunciation model, used by the AI check screen (Phase 0).
+      - path: ../app/src/main/assets/pron/phoneme-vocab.json
+        buildPhase: resources
+      # Dev set and blind set of the AI check "Tutor lab" (read from docs so git holds one copy).
+      - path: ../docs/eval/tutor-ios-dev.json
+        buildPhase: resources
+      - path: ../docs/eval/tutor-ios-blind.json
+        buildPhase: resources
+      # Phòng phát âm: the pronunciation dictionary and the phoneme list, read as "pron/..." like the Android assets.
+      - path: ../app/src/main/assets/pron
+        type: folder
+        buildPhase: resources
+    # Optional iosApp/ort.xcconfig (written by CI when tools/ort/ORT_PIN exists) adds the ONNX Runtime link settings.
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hoangnm27.bikid
@@ -28,13 +44,52 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../ui/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
         OTHER_LDFLAGS: "$(inherited) -framework BikidUi -lsqlite3"
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        # The hidden AI check screen (plan v3.23.0, F2): CI writes iosApp/aicheck.xcconfig, which sets this variable, for
+        # pushes and manual runs of feat/ios-** only. No other build has the screen, and ios.yml fails one that does.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) $(BIKID_DEBUG_SCREEN_FLAG)"
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../ui/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+    dependencies:
+      # Weak, so the app still starts on iOS 17-25 where the framework does not exist (the AI check reports it).
+      - sdk: FoundationModels.framework
+        weak: true
     preBuildScripts:
       - name: Compile Kotlin framework
         basedOnDependencyAnalysis: false
         script: |
           cd "$SRCROOT/.."
           ./gradlew :ui:embedAndSignAppleFrameworkForXcode
+  # The Swift ORT bridge on the CI simulator (ios.yml, full runs). It compiles OrtPhonemeBridge.swift on its own, so it
+  # needs neither the Kotlin framework nor a host app; the ORT settings come from the CI-written ort.xcconfig.
+  BiKidTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: BiKidTests
+      - path: iosApp/Pron/OrtPhonemeBridge.swift
+      - path: iosApp/AiCheck/fixture-3s.wav
+        buildPhase: resources
+      - path: iosApp/AiCheck/fixture-ref.json
+        buildPhase: resources
+      - path: ../app/src/main/assets/pron/phoneme-vocab.json
+        buildPhase: resources
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hoangnm27.bikid.tests
+        GENERATE_INFOPLIST_FILE: YES
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        # ONNX Runtime's static library needs SQLite and zlib (the app gets them through the Kotlin framework).
+        OTHER_LDFLAGS: "$(inherited) -lsqlite3 -lz"
+schemes:
+  BiKidTests:
+    build:
+      targets:
+        BiKidTests: all
+    test:
+      config: Debug
+      targets: [BiKidTests]

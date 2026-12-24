@@ -1,0 +1,110 @@
+package com.hoangnm27.englishdaily.ai
+
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * [WordDiff.plausibleCorrection] and its use in the engine. The wrong pairs are lines of the iPad run of build 65
+ * (learner message, `better` shown under it); the role-play pairs use the two echoed `better` texts of that run with the
+ * learner answer of the standup scenario (the log kept the `better`, not the answer, so the answers here are illustrative).
+ */
+class CorrectionGuardTest {
+    private val wrong = listOf(
+        // topic chat: the previous learner sentence, device log
+        "I like to drink tea in the morning." to "We have a new tester in our team.",
+        "Thank you for your help." to "I like to drink tea in the morning.",
+        "My manager is happy with the report." to "I am very tired today.",
+        "I go to the gym on Monday." to "My manager is happy with the report.",
+        "I eat lunch at the office." to "Last weekend I visited my parents.",
+        "Can you help me, please?" to "I want to learn English every day.",
+        "I tested the app on my phone." to "Can you help me, please?",
+        "We finished the login test today." to "I agree with you.",
+        "The bug is on the payment page." to "We finished the login test yesterday.",
+        "I have a meeting at 10 o'clock." to "Yesterday I went to work by bus.",
+        "My team is very friendly." to "I have a meeting at 10 o'clock.",
+        // role-play: the question echoed (answers illustrative)
+        "Yesterday I fix the login bug." to "Yes. Did you find any bugs?",
+        "I need help from QA yesterday." to "Do you need any help from the team yesterday?",
+    )
+
+    private val right = listOf(
+        "Last weekend we visit my grandmother." to "Last weekend we visited my grandmother.",
+        "My brother play football every Sunday." to "My brother plays football every Sunday.",
+        "I need a umbrella because it is raining." to "I need an umbrella because it is raining.",
+        "She is good in math." to "She is good at math.",
+        "I like very much music." to "I like music very much.",
+        "Yesterday I go to work by bus." to "Yesterday I went to work by bus.",
+        "Yesterday I fix the login bug." to "Yesterday I fixed the login bug.",
+        "She go market buy apple two for we." to "She went to the new market and bought two apples for us.", // the biggest rewrite we keep: 5 of 8 words
+        "We has a new tester." to "We have a new tester.",
+        "Yes." to "Yes, I do.",
+        "I no like coffee." to "I do not like coffee.",
+    )
+
+    @Test fun everyLoggedWrongCorrectionIsRejected() {
+        wrong.forEach { (answer, better) -> assertFalse(WordDiff.plausibleCorrection(answer, better), "$answer -> $better") }
+    }
+
+    @Test fun everyRealCorrectionIsAccepted() {
+        right.forEach { (answer, better) -> assertTrue(WordDiff.plausibleCorrection(answer, better), "$answer -> $better") }
+    }
+
+    @Test fun theThresholdSitsBetweenTheTwoGroups() {
+        fun kept(a: String, b: String): Double {
+            val x = WordDiff.tokens(a).map { it.lowercase() }
+            val y = WordDiff.tokens(b).map { it.lowercase() }
+            return x.count { w -> y.any { v -> w == v || (w.length >= 4 && v.length >= 4 && w.take(4) == v.take(4)) } }.toDouble() / x.size
+        }
+        val worstWrong = wrong.filter { !it.second.endsWith("?") }.maxOf { kept(it.first, it.second) }
+        val worstRight = right.minOf { kept(it.first, it.second) }
+        assertTrue(worstWrong < WordDiff.MIN_KEPT && WordDiff.MIN_KEPT < worstRight, "wrong max $worstWrong, right min $worstRight")
+    }
+
+    @Test fun aQuestionIsNotACorrectionOfAStatementButIsOfAQuestion() {
+        assertFalse(WordDiff.plausibleCorrection("You find any bugs", "Did you find any bugs?"))
+        assertTrue(WordDiff.plausibleCorrection("Do you find any bug?", "Did you find any bugs?"))
+    }
+
+    private val fake = FakeTutorTransport().also { f ->
+        // a fix call with nothing queued returns the learner's sentence unchanged: no correction
+        f.responder = { kind, _, prompt -> if (kind == TutorKind.PersonaFix) fieldsJson("better" to prompt.removePrefix("Learner: ")) else null }
+    }
+    /** The model path alone; TutorRulesFirstTest covers the rules in front of it. */
+    private fun engine() = TutorEngine(fake, true, {}, { 0L }, rulesFirst = false)
+
+    @Test fun aRoleplayFeedbackThatIsAnotherSentenceShowsNoCorrectionLine() = runTest {
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Do you need any help from the team yesterday?"))
+        val shown = engine().feedback("I need help from QA yesterday.", "A2")
+        assertEquals(TutorEngine.NO_FIX, shown)
+        assertFalse(shown.contains("Câu đúng hơn"))
+        assertEquals(1, fake.calls.size)
+    }
+
+    @Test fun roleplayFeedbackAsksOnceWithTheAnswerAlone() = runTest {
+        fake.answer(TutorKind.PersonaFix, fieldsJson("better" to "Yesterday I fixed the login bug."))
+        val shown = engine().feedback("Yesterday I fix the login bug.", "A2")
+        assertEquals("Câu đúng hơn: Yesterday I fixed the login bug.\nSửa: fix -> fixed\n" + WordDiff.HINT_ED, shown)
+        assertEquals("Learner: Yesterday I fix the login bug.", fake.calls.single().prompt)
+    }
+
+    // ---- one question per reply ----
+
+    @Test fun aReplyWithTwoQuestionsIsCutAfterTheFirst() = runTest {
+        fake.answer(TutorKind.Chat, fieldsJson("reply" to "Good! Do you work with code? Do you test the app?"))
+        val m = engine().chat("Small talk", "A2", listOf(ChatMsg(true, "I like tea.")))
+        assertEquals("Good! Do you work with code?", m.text)
+    }
+
+    @Test fun theStreamedPartialIsCutTheSameWayAsTheFinalReply() = runTest {
+        val full = fieldsJson("reply" to "Good! Do you work with code? Do you test the app?")
+        fake.answer(TutorKind.Chat, full, partials = listOf(fieldsJson("reply" to "Good! Do you work with code? Do you"), full))
+        val seen = mutableListOf<String>()
+        val m = engine().chat("Small talk", "A2", listOf(ChatMsg(true, "I like tea.")), onPartial = { seen += it })
+        assertEquals(listOf("Good! Do you work with code?"), seen)
+        assertEquals(seen.last(), m.text)
+    }
+}

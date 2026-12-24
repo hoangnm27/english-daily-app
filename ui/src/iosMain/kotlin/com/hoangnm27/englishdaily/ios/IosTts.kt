@@ -1,11 +1,18 @@
 package com.hoangnm27.englishdaily.ios
 
+import com.hoangnm27.englishdaily.core.AtomicFlag
 import com.hoangnm27.englishdaily.core.VoiceOption
+import com.hoangnm27.englishdaily.pron.Wav
 import com.hoangnm27.englishdaily.ui.platform.Speaker
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.cinterop.get
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
+import platform.AVFAudio.AVAudioPCMBuffer
 import platform.AVFAudio.AVSpeechBoundary
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesisVoiceGender
@@ -18,6 +25,7 @@ import platform.AVFAudio.AVSpeechUtteranceMinimumSpeechRate
 import platform.Foundation.NSLocale
 import platform.Foundation.currentLocale
 import platform.Foundation.localizedStringForCountryCode
+import platform.Foundation.writeToFile
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
@@ -156,6 +164,54 @@ class IosTts : Speaker {
     override fun stop() {
         if (synth.isSpeaking()) synth.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
         _speaking.value = false
+    }
+
+    /** A second synthesizer for writing, so rendering a reference does not interrupt speech (and the reverse). */
+    private val writer = AVSpeechSynthesizer()
+
+    /**
+     * Renders [text] in the UK or US voice (never the random one) to a 16-bit mono WAV at [path] with
+     * AVSpeechSynthesizer.write, then calls [onDone] on the main queue: true when the file holds audio. A render that
+     * never ends is given up after 15 s, so the caller is always answered.
+     */
+    override fun synthesizeToFile(text: String, path: String, onDone: (Boolean) -> Unit) {
+        val u = AVSpeechUtterance(string = text)
+        u.voice = accentVoice()
+        u.rate = systemRate(rate)
+        val chunks = mutableListOf<ShortArray>()
+        var sampleRate = 0
+        val finished = AtomicFlag()
+        fun finish(ok: Boolean) {
+            if (finished.getAndSet(true)) return
+            dispatch_async(dispatch_get_main_queue()) { onDone(ok) }
+        }
+        writer.writeUtterance(u) { b ->
+            val pcm = b as? AVAudioPCMBuffer
+            val n = pcm?.frameLength?.toInt() ?: 0
+            if (pcm == null || n == 0) {
+                // The empty buffer is the end of the render.
+                val total = chunks.sumOf { it.size }
+                if (total == 0 || sampleRate <= 0) { finish(false); return@writeUtterance }
+                val all = ShortArray(total)
+                var at = 0
+                chunks.forEach { c -> c.copyInto(all, at); at += c.size }
+                finish(Wav.encode(all, sampleRate).toNSData().writeToFile(path, true))
+                return@writeUtterance
+            }
+            sampleRate = pcm.format.sampleRate.toInt()
+            val out = ShortArray(n)
+            val i16 = pcm.int16ChannelData
+            val f32 = pcm.floatChannelData
+            if (i16 != null) {
+                val p = i16[0]!!
+                for (i in 0 until n) out[i] = p[i]
+            } else if (f32 != null) {
+                val p = f32[0]!!
+                for (i in 0 until n) out[i] = (p[i] * 32767f).toInt().coerceIn(-32768, 32767).toShort()
+            }
+            chunks += out
+        }
+        MainScope().launch { delay(15_000); finish(false) }
     }
 
     override fun voicesFor(country: String): List<VoiceOption> {

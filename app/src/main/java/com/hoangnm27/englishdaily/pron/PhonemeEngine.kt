@@ -5,14 +5,17 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.util.Log
+import com.hoangnm27.englishdaily.core.JavaFileModelFiles
 import com.hoangnm27.englishdaily.core.Kind
 import com.hoangnm27.englishdaily.core.LockedModel
 import com.hoangnm27.englishdaily.core.ModelController
+import com.hoangnm27.englishdaily.core.ModelPins
 import com.hoangnm27.englishdaily.core.ModelDownloader
-import com.hoangnm27.englishdaily.core.ModelFile
 import com.hoangnm27.englishdaily.core.StatusOps
+import com.hoangnm27.englishdaily.core.sha256Of
 import com.hoangnm27.englishdaily.core.ModelVerifier
 import com.hoangnm27.englishdaily.data.DevicePrefs
+import com.hoangnm27.englishdaily.ui.platform.PronPort
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,28 +28,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.FloatBuffer
 
-sealed interface PronStatus {
-    data object NeedDownload : PronStatus
-    data class Downloading(val percent: Int) : PronStatus
-    data object Verifying : PronStatus
-    data object Loading : PronStatus
-    data object Ready : PronStatus
-    data class Failed(val message: String) : PronStatus
-}
-
-/** One word of a scored sentence. phones is empty when the word is not in the dictionary. */
-data class WordResult(val word: String, val phones: List<Gop.PhoneScore>, val verdicts: List<PhoneVerdict>, val known: Boolean)
-
-data class SentenceResult(val words: List<WordResult>, val score: Int, val seconds: Float) {
-    val tooShort get() = seconds < 0.4f
-    /** Bad phones first, then weak ones, each phone kind once. */
-    val problems: List<Pair<Gop.PhoneScore, PhoneVerdict>>
-        get() = words.flatMap { w -> w.phones.zip(w.verdicts) }
-            .filter { it.second == PhoneVerdict.BAD || it.second == PhoneVerdict.WEAK }
-            .sortedWith(compareBy({ it.second != PhoneVerdict.BAD }, { it.first.gop }))
-            .distinctBy { it.first.phone }
-}
-
 /**
  * Phoneme-level pronunciation scoring, fully on the phone.
  *
@@ -54,9 +35,9 @@ data class SentenceResult(val words: List<WordResult>, val score: Int, val secon
  * read by learners), exported to ONNX int8 (Apache-2.0, 357 MB). It is downloaded once into the app's
  * own storage and checked by SHA-256 before use.
  */
-class PhonemeEngine(private val context: Context, device: DevicePrefs) {
+class PhonemeEngine(private val context: Context, device: DevicePrefs) : PronPort {
     private val _status = MutableStateFlow<PronStatus>(PronStatus.NeedDownload)
-    val status: StateFlow<PronStatus> = _status.asStateFlow()
+    override val status: StateFlow<PronStatus> = _status.asStateFlow()
 
     /** The ONNX session with the environment it was made in. The environment is process-wide; only the session is closed. */
     private class Loaded(val env: OrtEnvironment, val session: OrtSession)
@@ -90,7 +71,7 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
     /** Where a download writes before the check and the rename to [modelFile]. */
     val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
 
-    private val verifier = ModelVerifier(modelFile, MODEL_BYTES, MODEL_SHA256)
+    private val verifier = ModelVerifier(JavaFileModelFiles, modelFile.absolutePath, MODEL_BYTES, MODEL_SHA256)
     private val downloader = ModelDownloader(
         context, device, "pron", verifier, partFile, MODEL_URL,
         "BiKid's English - pronunciation model", "Phoneme scoring model (357 MB)", MODEL_BYTES,
@@ -103,14 +84,14 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
      * Whether the kids tile for Phòng phát âm may show. The marker decides; until the start-up check has finished, a
      * correctly sized file without a marker also counts (today's rule), so the tile never vanishes after the update.
      */
-    fun labReady(): Boolean = ModelFile.isReady(modelFile) || (!legacyChecked && modelFile.length() == MODEL_BYTES)
+    override fun labReady(): Boolean = verifier.isReady() || (!legacyChecked && modelFile.length() == MODEL_BYTES)
 
     val classes: Gop.Classes by lazy {
         val text = context.assets.open("pron/phoneme-vocab.json").bufferedReader().use { it.readText() }
         Gop.Classes(Json.parseToJsonElement(text).jsonObject.mapValues { it.value.jsonPrimitive.int })
     }
 
-    val lexicon: Lexicon by lazy { context.assets.open("pron/cmudict.txt").bufferedReader().use { Lexicon.parse(it.lineSequence()) } }
+    override val lexicon: Lexicon by lazy { context.assets.open("pron/cmudict.txt").bufferedReader().use { Lexicon.parse(it.lineSequence()) } }
 
     fun isReady() = _status.value is PronStatus.Ready
 
@@ -136,7 +117,7 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
         verifier, slot, downloader,
     )
 
-    suspend fun refresh() = ctl.refresh()
+    override suspend fun refresh() = ctl.refresh()
 
     /**
      * Start-up job for an install from before the marker existed (see [ModelController.migrateLegacy]). Nothing is
@@ -157,25 +138,25 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
      * Frees the session's memory; the next scoring call loads it again under the same lock and shows Loading meanwhile.
      * Called from the application's onTrimMemory, in the app scope.
      */
-    suspend fun release() = slot.release()
+    override suspend fun release() = slot.release()
 
     /**
      * One-time download through the system DownloadManager, then a SHA-256 check, then load. One job per model: called
      * while a download or a check is running it returns at once; after a restart it follows the job that is still
      * running (see [ModelDownloader]).
      */
-    suspend fun download() = ctl.download()
+    override suspend fun download() = ctl.download()
 
     /** Deletes the model, and a download in progress; waits for a running scoring call or check first. */
-    suspend fun deleteModel() = ctl.deleteModel()
+    override suspend fun deleteModel() = ctl.deleteModel()
 
     /** Frame log-probabilities per phone class for a recording, or null when the model is not loaded. */
     suspend fun logProbs(pcm: ShortArray): Array<FloatArray>? = slot.use { loaded ->
         withContext(Dispatchers.Default) {
             val s = loaded?.session ?: return@withContext null // never loaded, or a failed reload: the status says which
             val e = loaded.env
-            val x = PcmRecorder.normalize(pcm)
-            if (x.size < PcmRecorder.RATE / 5) return@withContext Array(0) { FloatArray(0) }
+            val x = PcmAudio.normalize(pcm)
+            if (x.size < PcmAudio.RATE / 5) return@withContext Array(0) { FloatArray(0) }
             OnnxTensor.createTensor(e, FloatBuffer.wrap(x), longArrayOf(1, x.size.toLong())).use { input ->
                 s.run(mapOf("input_values" to input)).use { res ->
                     @Suppress("UNCHECKED_CAST")
@@ -187,57 +168,32 @@ class PhonemeEngine(private val context: Context, device: DevicePrefs) {
     }
 
     /** Scores how [pcm] (16 kHz, already trimmed) pronounces [text], phone by phone. */
-    suspend fun analyze(pcm: ShortArray, text: String): SentenceResult? {
+    override suspend fun analyze(pcm: ShortArray, text: String): SentenceResult? {
         val lp = logProbs(pcm) ?: return null
-        return withContext(Dispatchers.Default) { score(lp, text, pcm.size / PcmRecorder.RATE.toFloat()) }
+        return withContext(Dispatchers.Default) { score(lp, text, pcm.size / PcmAudio.RATE.toFloat()) }
     }
 
-    fun score(lp: Array<FloatArray>, text: String, seconds: Float): SentenceResult {
-        val words = Lexicon.words(text)
-        val known = words.map { w -> w to lexicon.lookup(w) }
-        if (lp.isEmpty() || known.none { it.second.isNotEmpty() }) {
-            return SentenceResult(words.map { WordResult(it, emptyList(), emptyList(), lexicon.contains(it)) }, 0, seconds)
-        }
-        // Pick, word by word, the dictionary pronunciation that best fits the audio ("the" as DH AH or DH IY).
-        val chosen = known.map { it.second.firstOrNull().orEmpty() }.toMutableList()
-        known.forEachIndexed { i, (_, variants) ->
-            if (variants.size > 1) {
-                chosen[i] = variants.maxBy { v ->
-                    val seq = chosen.toMutableList().also { it[i] = v }.flatten().mapNotNull { classes.index[it] }.toIntArray()
-                    Gop.pathScore(lp, seq, classes.blank)
-                }
-            }
-        }
-        val scored = Gop.score(lp, classes, words.zip(chosen))
-        val verdicts = Judge.verdicts(scored)
-        val byWord = words.indices.map { wi ->
-            val idx = scored.indices.filter { scored[it].wordIndex == wi }
-            WordResult(words[wi], idx.map { scored[it] }, idx.map { verdicts[it] }, chosen[wi].isNotEmpty())
-        }
-        return SentenceResult(byWord, Judge.wordScore(byWord.filter { it.known }.map { it.verdicts }), seconds)
-    }
+    private val scorer by lazy { PhonemeScorer(classes, lexicon) }
+
+    fun score(lp: Array<FloatArray>, text: String, seconds: Float): SentenceResult = scorer.score(lp, text, seconds)
 
     /**
      * Minimal pair: did the learner say [target] or [other] ("think" or "sink")? Compares the best
      * alignment score of both phone sequences on the same audio. Returns the margin per frame: positive
      * means closer to [target].
      */
-    suspend fun comparePair(pcm: ShortArray, target: String, other: String): Float? {
+    override suspend fun comparePair(pcm: ShortArray, target: String, other: String): Float? {
         val lp = logProbs(pcm) ?: return null
-        if (lp.isEmpty()) return null
-        fun ids(w: String) = lexicon.lookup(w).firstOrNull().orEmpty().mapNotNull { classes.index[it] }.toIntArray()
-        val a = Gop.pathScore(lp, ids(target), classes.blank)
-        val b = Gop.pathScore(lp, ids(other), classes.blank)
-        return (a - b) / lp.size
+        return scorer.pairMargin(lp, target, other)
     }
 
     companion object {
-        const val MODEL_FILE = "phoneme-en-v1.int8.onnx"
+        const val MODEL_FILE = ModelPins.PronOnnx.FILE
         /** Pinned to one commit of the Hugging Face repo, so the file cannot change under the hash below. */
-        const val MODEL_URL = "https://huggingface.co/asingingbird/buddy-pronunciation-onnx/resolve/bbc37113ff91fdda6b2b1a79f44fbb78bdc4c588/en/v1/model.int8.onnx"
-        const val MODEL_BYTES = 357_382_272L
-        const val MODEL_SHA256 = "616794bd723a99e00ed9d1ce5360e7fad9bf66a539ff2d843d4a58c0e5125e70"
+        const val MODEL_URL = ModelPins.PronOnnx.URL
+        const val MODEL_BYTES = ModelPins.PronOnnx.BYTES
+        const val MODEL_SHA256 = ModelPins.PronOnnx.SHA256
 
-        fun sha256(f: File): String = ModelFile.sha256(f)
+        fun sha256(f: File): String = sha256Of(JavaFileModelFiles, f.absolutePath)
     }
 }

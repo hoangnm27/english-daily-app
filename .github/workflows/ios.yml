@@ -3,8 +3,17 @@ name: iOS
 on:
   push:
     branches: [main, 'feat/ios-**']
+    # The ONNX Runtime build and the plan do not change the app.
+    paths-ignore: ['tools/ort/ios_settings.json', 'docs/**', '.github/workflows/ort-ios.yml']
   pull_request:
+    # A PR that changes none of these cannot change the app: no 70-100 minute macOS run for docs or other workflows.
+    paths: ['ui/**', 'shared/**', 'app/**', 'iosApp/**', 'gradle/**', 'gradle.properties', '*.kts', 'tools/ort/ORT_PIN', '.github/workflows/ios.yml']
   workflow_dispatch:
+    inputs:
+      quick:
+        description: 'Quick: skip the shared UI tests and the simulator and iPad smoke tests (build + unsigned IPA only)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -15,7 +24,11 @@ jobs:
     # A feat/ios-* branch runs once, on push (its IPA comes from that run); any other branch once, on its pull request.
     if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'feat/ios-')
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 150
+    env:
+      # Quick = build and IPA only. Pushes to feat/ios-* are quick (their IPA is what gets installed on the iPad);
+      # main, pull requests and a manual run without the box keep the full run.
+      QUICK: ${{ (inputs.quick || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/ios-'))) && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -41,10 +54,122 @@ jobs:
           V=$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"(.*)".*/\1/')
           echo "VERSION=$V" >> "$GITHUB_ENV"
           echo "iOS app version $V, build ${{ github.run_number }}"
+      - name: Build kind (AI check screen)
+        # The hidden AI check screen (the "AI" chip, plan v3.23.0 F2) is in pushes and manual runs of feat/ios-** only.
+        # Every other ref - main, any tag (v*), release/** (also as the head of a pull request), any other branch - is
+        # a "release" build and must not have it. The kind is the one place that decides; the guards below check it.
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/heads/feat/ios-*) KIND=aicheck ;;
+            *) KIND=release ;;
+          esac
+          echo "BUILD_KIND=$KIND" >> "$GITHUB_ENV"
+          echo "build kind: $KIND (ref $REF, head ${{ github.head_ref }})"
+          if [ "$KIND" = aicheck ]; then
+            echo 'BIKID_DEBUG_SCREEN_FLAG = AI_CHECK' > iosApp/aicheck.xcconfig
+          else
+            rm -f iosApp/aicheck.xcconfig
+          fi
       - name: Shared UI tests (iOS simulator)
-        run: ./gradlew --no-daemon :ui:iosSimulatorArm64Test
+        if: env.QUICK != 'true'
+        # :shared tests carry the moved model-manager tests, Sha256 and WordDiff, which must also pass on iOS.
+        run: ./gradlew --no-daemon :shared:iosSimulatorArm64Test :ui:iosSimulatorArm64Test
+      - name: ONNX Runtime xcframework
+        # Only when tools/ort/ORT_PIN exists (tag, asset name and sha256 of a release built by ort-ios.yml).
+        # Writes iosApp/ort.xcconfig, which turns on the AI_CHECK_ORT Swift condition and the link settings.
+        if: hashFiles('tools/ort/ORT_PIN') != ''
+        run: |
+          set -e
+          . tools/ort/ORT_PIN
+          mkdir -p iosApp/ort && cd iosApp/ort
+          curl -fL --retry 3 -o ort.zip "https://github.com/${{ github.repository }}/releases/download/$tag/$asset"
+          echo "$sha256  ort.zip" | shasum -a 256 -c -
+          unzip -q ort.zip
+          ls onnxruntime.xcframework
+          mkdir -p iphoneos iphonesimulator
+          cp -R onnxruntime.xcframework/ios-arm64/onnxruntime.framework iphoneos/onnxruntime.framework
+          cp -R onnxruntime.xcframework/ios-arm64-simulator/onnxruntime.framework iphonesimulator/onnxruntime.framework
+          du -sh iphoneos/onnxruntime.framework/onnxruntime iphonesimulator/onnxruntime.framework/onnxruntime
+          cd ..
+          cat > ort.xcconfig <<'XC'
+          SWIFT_OBJC_BRIDGING_HEADER = iosApp/Bridging.h
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) AI_CHECK_ORT ORT_LINKED
+          FRAMEWORK_SEARCH_PATHS = $(inherited) $(SRCROOT)/ort/$(PLATFORM_NAME)
+          HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/ort/$(PLATFORM_NAME)/onnxruntime.framework/Headers
+          OTHER_LDFLAGS = $(inherited) -framework onnxruntime -framework Foundation -framework Network -framework Security -framework SystemConfiguration -lc++
+          XC
+          cat ort.xcconfig
       - name: Generate Xcode project
         run: cd iosApp && xcodegen generate
+      - name: AI check guard (sources)
+        # A release build fails if the flag is in project.yml, in any xcconfig or in the generated project; an
+        # aicheck build fails if the flag did not reach the generated project (the chip would silently go).
+        run: |
+          set -e
+          if [ "$BUILD_KIND" = release ]; then
+            if grep -nw AI_CHECK iosApp/project.yml iosApp/*.xcconfig iosApp/BiKid.xcodeproj/project.pbxproj; then
+              echo "::error::AI_CHECK is set in a build of $GITHUB_REF; only feat/ios-** builds may carry the AI check screen"
+              exit 1
+            fi
+            if [ -e iosApp/aicheck.xcconfig ]; then echo "::error::aicheck.xcconfig exists in a release build"; exit 1; fi
+            echo "no AI_CHECK in project.yml, xcconfigs or the generated project"
+          else
+            grep -qw AI_CHECK iosApp/aicheck.xcconfig
+            grep -q 'BIKID_DEBUG_SCREEN_FLAG' iosApp/project.yml
+            echo "aicheck build: the AI chip stays (iosApp/aicheck.xcconfig)"
+          fi
+      - name: Build the Swift ORT bridge test
+        # Compiles OrtPhonemeBridge.swift and its test against the real ORT headers on every run, so a Swift error shows
+        # in a quick run too; running it needs the model (next steps, full runs only).
+        if: hashFiles('tools/ort/ORT_PIN') != ''
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project iosApp/BiKid.xcodeproj -scheme BiKidTests -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd-test \
+            CODE_SIGNING_ALLOWED=NO > build-test.log 2>&1 || { grep -E ": error:|Undefined symbol|ld: " build-test.log | sort -u | head -60; tail -40 build-test.log; exit 1; }
+          tail -3 build-test.log
+      - name: Pron model pins
+        if: env.QUICK != 'true' && hashFiles('tools/ort/ORT_PIN') != ''
+        # One source of truth: the pins the app ships (ModelPins.PronOnnx), not a copy in this file.
+        run: |
+          P=shared/src/commonMain/kotlin/com/hoangnm27/englishdaily/core/ModelPins.kt
+          BLOCK=$(sed -n '/object PronOnnx/,/^    }/p' "$P")
+          echo "PRON_SHA=$(echo "$BLOCK" | grep -oE 'SHA256 = "[0-9a-f]{64}"' | grep -oE '[0-9a-f]{64}')" >> "$GITHUB_ENV"
+          echo "PRON_URL=$(echo "$BLOCK" | grep -oE 'URL = "[^"]+"' | sed -E 's/URL = "(.*)"/\1/')" >> "$GITHUB_ENV"
+      - name: Pron model cache
+        if: env.QUICK != 'true' && hashFiles('tools/ort/ORT_PIN') != ''
+        id: pron-model-cache
+        uses: actions/cache@v4
+        with:
+          path: ort-model
+          # Keyed by the model's sha256, so a new pin downloads once and the old file is never reused.
+          key: pron-model-${{ env.PRON_SHA }}
+      - name: Pron model download
+        if: env.QUICK != 'true' && hashFiles('tools/ort/ORT_PIN') != '' && steps.pron-model-cache.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          mkdir -p ort-model
+          curl -fL --retry 3 -o ort-model/model.onnx "$PRON_URL"
+          echo "$PRON_SHA  ort-model/model.onnx" | shasum -a 256 -c -
+      - name: Swift ORT bridge test (simulator)
+        if: env.QUICK != 'true' && hashFiles('tools/ort/ORT_PIN') != ''
+        # fixture-3s.wav against fixture-ref.json: same shape, edit distance <= 1; the session is released and loads again.
+        run: |
+          set -o pipefail
+          echo "$PRON_SHA  ort-model/model.onnx" | shasum -a 256 -c -
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          TEST_RUNNER_BIKID_ORT_MODEL="$PWD/ort-model/model.onnx" xcodebuild test-without-building \
+            -project iosApp/BiKid.xcodeproj -scheme BiKidTests -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd-test \
+            CODE_SIGNING_ALLOWED=NO > test-bridge.log 2>&1 || { tail -80 test-bridge.log; exit 1; }
+          grep -E "BIKIDTEST|Test [Cc]ase .*(passed|failed|skipped)|Executed" test-bridge.log || true
+          # A skipped test (no model path) is not a pass.
+          if grep -qiE "Test case .*skipped" test-bridge.log; then echo "::error::a bridge test was skipped"; exit 1; fi
+          test "$(grep -ciE "Test case .*passed" test-bridge.log)" -ge 5
       - name: Build for simulator
         run: |
           set -o pipefail
@@ -54,6 +179,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build > build-sim.log 2>&1 || { grep -E ": error:|Undefined symbol|ld: |e: " build-sim.log | sort -u | head -60; tail -40 build-sim.log; exit 1; }
           tail -3 build-sim.log
       - name: Smoke test in simulator
+        if: env.QUICK != 'true'
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$UDID" || true
@@ -66,7 +192,10 @@ jobs:
           xcrun simctl io "$UDID" screenshot screen-onboarding.png
           tail -30 launch.log
           grep -E "BIKID ready content=13 home=0" launch.log
+          ORT=absent; if [ -f tools/ort/ORT_PIN ]; then ORT=present; fi
+          grep -E "BIKID ai fm=(available|unavailable:[^ ]+) ort=$ORT" launch.log
       - name: Smoke test in iPad simulator
+        if: env.QUICK != 'true'
         run: |
           xcrun simctl shutdown all || true
           read -r UDID NAME < <(xcrun simctl list devices available -j | python3 -c "
@@ -90,6 +219,43 @@ jobs:
           xcrun simctl io "$UDID" screenshot screen-ipad-onboarding.png
           tail -30 launch-ipad.log
           grep -E "BIKID ready content=13 home=0" launch-ipad.log
+          ORT=absent; if [ -f tools/ort/ORT_PIN ]; then ORT=present; fi
+          grep -E "BIKID ai fm=(available|unavailable:[^ ]+) ort=$ORT" launch-ipad.log
+      - name: Smoke test on an older simulator (FoundationModels is weak-linked)
+        if: env.QUICK != 'true'
+        # The app must start on an iOS below 26, where FoundationModels.framework does not exist. Runs only when the
+        # runner has such a runtime; otherwise it says so (unverified). It cannot hide the steps after it.
+        continue-on-error: true
+        run: |
+          xcrun simctl shutdown all || true
+          xcrun simctl list runtimes
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']
+          best = None
+          for k, v in d.items():
+              m = re.search(r'iOS-(\d+)-(\d+)', k)
+              if not m or int(m.group(1)) >= 26:
+                  continue
+              phones = [x['udid'] for x in v if x['name'].startswith('iPhone')]
+              if phones and (best is None or (int(m.group(1)), int(m.group(2))) > best[0]):
+                  best = ((int(m.group(1)), int(m.group(2))), phones[-1])
+          print(best[1] if best else '')
+          ")
+          if [ -z "$UDID" ]; then
+            echo "::notice::older-simulator smoke is unverified: this runner has no iOS runtime below 26"
+            exit 0
+          fi
+          echo "older simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/dd/Build/Products -path '*iphonesimulator*' -name 'BiKid.app' | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          (xcrun simctl launch --console-pty "$UDID" com.hoangnm27.bikid > launch-old.log 2>&1 &)
+          for i in $(seq 1 45); do grep -q "BIKID ready" launch-old.log && break; sleep 2; done
+          tail -20 launch-old.log
+          grep -E "BIKID ready content=13 home=0" launch-old.log
+          grep -E "BIKID ai fm=unavailable:" launch-old.log
       - name: Device build and unsigned IPA
         run: |
           set -o pipefail
@@ -106,6 +272,24 @@ jobs:
           (cd out && zip -qry "BiKids-English-$VERSION-unsigned.ipa" Payload)
           du -sh "$APP" out/*.ipa
           find build/dd -name '*.dSYM' -maxdepth 6 -exec cp -R {} out/ \; || true
+      - name: AI check guard (binary)
+        # The built apps, not the sources: a release build must not contain the AI check marker string, an aicheck build
+        # must. The whole bundle is searched, because a Debug simulator build keeps the code in BiKid.debug.dylib.
+        run: |
+          set -e
+          MARK='AICHECK ---- build with the AI check screen'
+          APPS=$(find build/dd/Build/Products -name 'BiKid.app' -type d)
+          test -n "$APPS"
+          for APP in $APPS; do
+            if grep -raqF "$MARK" "$APP"; then FOUND=yes; else FOUND=no; fi
+            echo "$APP: marker $FOUND (build kind $BUILD_KIND)"
+            if [ "$BUILD_KIND" = release ] && [ "$FOUND" = yes ]; then
+              echo "::error::$APP carries the AI check screen in a build of $GITHUB_REF"; exit 1
+            fi
+            if [ "$BUILD_KIND" = aicheck ] && [ "$FOUND" = no ]; then
+              echo "::error::$APP lost the AI check screen in a feat/ios-** build"; exit 1
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -117,5 +301,9 @@ jobs:
             screen-ipad-onboarding.png
             launch.log
             launch-ipad.log
+            launch-old.log
             build-sim.log
+            build-test.log
+            test-bridge.log
             build-dev.log
+            iosApp/ort.xcconfig

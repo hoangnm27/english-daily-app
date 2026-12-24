@@ -1,0 +1,982 @@
+{
+ "note": "Blind set for the tutor tuning round: written by an author who had not seen the rules, the prompts, G1 or the dev set. 56 sentences with one A2 error (8 classes x 7), 10 with two errors, 30 correct ones chosen to be tricky for a rule. Measured once unseen (build 76): 44 and 46 of 56 single errors with rules then model, 43 and 40 with the model alone. Its misses were read after that and led to the date, never and very-much rules, so it is a second dev set from then on.",
+ "items": [
+  {
+   "id": "b-1",
+   "class": "past -ed",
+   "learner": "Yesterday my sister cook noodles for the whole family.",
+   "expected": "Yesterday my sister cooked noodles for the whole family.",
+   "accepted": [
+    "Yesterday my sister cooked noodles for the whole family."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-2",
+   "class": "past -ed",
+   "learner": "We walk to the market two hours ago.",
+   "expected": "We walked to the market two hours ago.",
+   "accepted": [
+    "We walked to the market two hours ago."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-3",
+   "class": "past -ed",
+   "learner": "Last night I watch a funny movie with Nam.",
+   "expected": "Last night I watched a funny movie with Nam.",
+   "accepted": [
+    "Last night I watched a funny movie with Nam."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-4",
+   "class": "past -ed",
+   "learner": "The doctor check my throat last Monday.",
+   "expected": "The doctor checked my throat last Monday.",
+   "accepted": [
+    "The doctor checked my throat last Monday."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-5",
+   "class": "past -ed",
+   "learner": "Did you see that Lan finish her report yesterday afternoon?",
+   "expected": "Did you see that Lan finished her report yesterday afternoon?",
+   "accepted": [
+    "Did you see that Lan finished her report yesterday afternoon?"
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-6",
+   "class": "past -ed",
+   "learner": "In 2019, our family travel to Da Lat by bus.",
+   "expected": "In 2019, our family travelled to Da Lat by bus.",
+   "accepted": [
+    "In 2019, our family travelled to Da Lat by bus.",
+    "In 2019, our family traveled to Da Lat by bus."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-7",
+   "class": "past -ed",
+   "learner": "She call her mother when she arrived at the airport.",
+   "expected": "She called her mother when she arrived at the airport.",
+   "accepted": [
+    "She called her mother when she arrived at the airport."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-8",
+   "class": "irregular past",
+   "learner": "I buyed a new jacket last weekend.",
+   "expected": "I bought a new jacket last weekend.",
+   "accepted": [
+    "I bought a new jacket last weekend."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-9",
+   "class": "irregular past",
+   "learner": "My father drive us to the beach last summer.",
+   "expected": "My father drove us to the beach last summer.",
+   "accepted": [
+    "My father drove us to the beach last summer."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-10",
+   "class": "irregular past",
+   "learner": "Minh eat too much seafood at the party yesterday.",
+   "expected": "Minh ate too much seafood at the party yesterday.",
+   "accepted": [
+    "Minh ate too much seafood at the party yesterday."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-11",
+   "class": "irregular past",
+   "learner": "We taked many photos during our trip to Hue.",
+   "expected": "We took many photos during our trip to Hue.",
+   "accepted": [
+    "We took many photos during our trip to Hue."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-12",
+   "class": "irregular past",
+   "learner": "The meeting begin late this morning, so I left early.",
+   "expected": "The meeting began late this morning, so I left early.",
+   "accepted": [
+    "The meeting began late this morning, so I left early."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-13",
+   "class": "irregular past",
+   "learner": "Hoa goed to the dentist three days ago.",
+   "expected": "Hoa went to the dentist three days ago.",
+   "accepted": [
+    "Hoa went to the dentist three days ago."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-14",
+   "class": "irregular past",
+   "learner": "Did you know that I losed my keys on the train?",
+   "expected": "Did you know that I lost my keys on the train?",
+   "accepted": [
+    "Did you know that I lost my keys on the train?"
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-15",
+   "class": "subject-verb agreement",
+   "learner": "My brother work at a small bank in Hanoi.",
+   "expected": "My brother works at a small bank in Hanoi.",
+   "accepted": [
+    "My brother works at a small bank in Hanoi.",
+    "My brother worked at a small bank in Hanoi."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-16",
+   "class": "subject-verb agreement",
+   "learner": "She don't like spicy food very much.",
+   "expected": "She doesn't like spicy food very much.",
+   "accepted": [
+    "She doesn't like spicy food very much.",
+    "She does not like spicy food very much."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-17",
+   "class": "subject-verb agreement",
+   "learner": "The shops near my house opens at eight every day.",
+   "expected": "The shops near my house open at eight every day.",
+   "accepted": [
+    "The shops near my house open at eight every day.",
+    "The shop near my house opens at eight every day."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-18",
+   "class": "subject-verb agreement",
+   "learner": "Does your parents live in the countryside?",
+   "expected": "Do your parents live in the countryside?",
+   "accepted": [
+    "Do your parents live in the countryside?"
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-19",
+   "class": "subject-verb agreement",
+   "learner": "There is many people at the bus station today.",
+   "expected": "There are many people at the bus station today.",
+   "accepted": [
+    "There are many people at the bus station today."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-20",
+   "class": "subject-verb agreement",
+   "learner": "Tuan always play badminton after work.",
+   "expected": "Tuan always plays badminton after work.",
+   "accepted": [
+    "Tuan always plays badminton after work.",
+    "Tuan always played badminton after work."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-21",
+   "class": "subject-verb agreement",
+   "learner": "My coworkers is very friendly to new people.",
+   "expected": "My coworkers are very friendly to new people.",
+   "accepted": [
+    "My coworkers are very friendly to new people.",
+    "My coworker is very friendly to new people."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-22",
+   "class": "plural -s",
+   "learner": "I have two cat and a small dog.",
+   "expected": "I have two cats and a small dog.",
+   "accepted": [
+    "I have two cats and a small dog."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-23",
+   "class": "plural -s",
+   "learner": "We stayed in Nha Trang for five day.",
+   "expected": "We stayed in Nha Trang for five days.",
+   "accepted": [
+    "We stayed in Nha Trang for five days."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-24",
+   "class": "plural -s",
+   "learner": "She bought some new shoe for her children.",
+   "expected": "She bought some new shoes for her children.",
+   "accepted": [
+    "She bought some new shoes for her children."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-25",
+   "class": "plural -s",
+   "learner": "There are many good restaurant on this street.",
+   "expected": "There are many good restaurants on this street.",
+   "accepted": [
+    "There are many good restaurants on this street."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-26",
+   "class": "plural -s",
+   "learner": "My manager has three meeting every Friday.",
+   "expected": "My manager has three meetings every Friday.",
+   "accepted": [
+    "My manager has three meetings every Friday."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-27",
+   "class": "plural -s",
+   "learner": "You should drink eight glass of water every day.",
+   "expected": "You should drink eight glasses of water every day.",
+   "accepted": [
+    "You should drink eight glasses of water every day."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-28",
+   "class": "plural -s",
+   "learner": "One of my friend collects old coins.",
+   "expected": "One of my friends collects old coins.",
+   "accepted": [
+    "One of my friends collects old coins."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-29",
+   "class": "missing article",
+   "learner": "My mother is teacher at a primary school.",
+   "expected": "My mother is a teacher at a primary school.",
+   "accepted": [
+    "My mother is a teacher at a primary school."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-30",
+   "class": "missing article",
+   "learner": "I need to see doctor about my back.",
+   "expected": "I need to see a doctor about my back.",
+   "accepted": [
+    "I need to see a doctor about my back.",
+    "I need to see the doctor about my back."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-31",
+   "class": "missing article",
+   "learner": "Can you open window, please?",
+   "expected": "Can you open the window, please?",
+   "accepted": [
+    "Can you open the window, please?",
+    "Can you open a window, please?"
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-32",
+   "class": "missing article",
+   "learner": "Linh wants to buy new phone next month.",
+   "expected": "Linh wants to buy a new phone next month.",
+   "accepted": [
+    "Linh wants to buy a new phone next month."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-33",
+   "class": "missing article",
+   "learner": "We had wonderful time on our holiday.",
+   "expected": "We had a wonderful time on our holiday.",
+   "accepted": [
+    "We had a wonderful time on our holiday."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-34",
+   "class": "missing article",
+   "learner": "My cousin has job at a hotel in Hoi An.",
+   "expected": "My cousin has a job at a hotel in Hoi An.",
+   "accepted": [
+    "My cousin has a job at a hotel in Hoi An."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-35",
+   "class": "missing article",
+   "learner": "Sun was very hot at the beach yesterday.",
+   "expected": "The sun was very hot at the beach yesterday.",
+   "accepted": [
+    "The sun was very hot at the beach yesterday."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-36",
+   "class": "extra article",
+   "learner": "I usually have the breakfast with my husband.",
+   "expected": "I usually have breakfast with my husband.",
+   "accepted": [
+    "I usually have breakfast with my husband."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-37",
+   "class": "extra article",
+   "learner": "She goes to the work by motorbike.",
+   "expected": "She goes to work by motorbike.",
+   "accepted": [
+    "She goes to work by motorbike."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-38",
+   "class": "extra article",
+   "learner": "My son likes playing the football with his friends.",
+   "expected": "My son likes playing football with his friends.",
+   "accepted": [
+    "My son likes playing football with his friends."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-39",
+   "class": "extra article",
+   "learner": "The Vietnam is a great place for food lovers.",
+   "expected": "Vietnam is a great place for food lovers.",
+   "accepted": [
+    "Vietnam is a great place for food lovers."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-40",
+   "class": "extra article",
+   "learner": "We are going to visit the my grandmother tonight.",
+   "expected": "We are going to visit my grandmother tonight.",
+   "accepted": [
+    "We are going to visit my grandmother tonight."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-41",
+   "class": "extra article",
+   "learner": "Mai speaks the English very well at the office.",
+   "expected": "Mai speaks English very well at the office.",
+   "accepted": [
+    "Mai speaks English very well at the office."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-42",
+   "class": "extra article",
+   "learner": "I go to the bed early when I feel sick.",
+   "expected": "I go to bed early when I feel sick.",
+   "accepted": [
+    "I go to bed early when I feel sick."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-43",
+   "class": "preposition of time/place",
+   "learner": "The class starts on seven o'clock.",
+   "expected": "The class starts at seven o'clock.",
+   "accepted": [
+    "The class starts at seven o'clock."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-44",
+   "class": "preposition of time/place",
+   "learner": "My birthday is in the fifth of June.",
+   "expected": "My birthday is on the fifth of June.",
+   "accepted": [
+    "My birthday is on the fifth of June."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-45",
+   "class": "preposition of time/place",
+   "learner": "We often go camping on the summer.",
+   "expected": "We often go camping in the summer.",
+   "accepted": [
+    "We often go camping in the summer.",
+    "We often go camping during the summer."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-46",
+   "class": "preposition of time/place",
+   "learner": "Phong was born at 1995 in Can Tho.",
+   "expected": "Phong was born in 1995 in Can Tho.",
+   "accepted": [
+    "Phong was born in 1995 in Can Tho."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-47",
+   "class": "preposition of time/place",
+   "learner": "I will meet you in Saturday morning.",
+   "expected": "I will meet you on Saturday morning.",
+   "accepted": [
+    "I will meet you on Saturday morning."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-48",
+   "class": "preposition of time/place",
+   "learner": "My aunt is staying on London this week.",
+   "expected": "My aunt is staying in London this week.",
+   "accepted": [
+    "My aunt is staying in London this week."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-49",
+   "class": "preposition of time/place",
+   "learner": "There is a big clock in the wall of our office.",
+   "expected": "There is a big clock on the wall of our office.",
+   "accepted": [
+    "There is a big clock on the wall of our office."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-50",
+   "class": "adverb word order",
+   "learner": "I like very much Vietnamese coffee.",
+   "expected": "I like Vietnamese coffee very much.",
+   "accepted": [
+    "I like Vietnamese coffee very much.",
+    "I very much like Vietnamese coffee."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-51",
+   "class": "adverb word order",
+   "learner": "He goes always to the gym after dinner.",
+   "expected": "He always goes to the gym after dinner.",
+   "accepted": [
+    "He always goes to the gym after dinner."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-52",
+   "class": "adverb word order",
+   "learner": "My boss is late never for meetings.",
+   "expected": "My boss is never late for meetings.",
+   "accepted": [
+    "My boss is never late for meetings."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-53",
+   "class": "adverb word order",
+   "learner": "She speaks very well Japanese.",
+   "expected": "She speaks Japanese very well.",
+   "accepted": [
+    "She speaks Japanese very well."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-54",
+   "class": "adverb word order",
+   "learner": "We eat often pho on Sunday mornings.",
+   "expected": "We often eat pho on Sunday mornings.",
+   "accepted": [
+    "We often eat pho on Sunday mornings."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-55",
+   "class": "adverb word order",
+   "learner": "I have visited never Japan with my family.",
+   "expected": "I have never visited Japan with my family.",
+   "accepted": [
+    "I have never visited Japan with my family."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-56",
+   "class": "adverb word order",
+   "learner": "Thu reads every night carefully the news.",
+   "expected": "Thu reads the news carefully every night.",
+   "accepted": [
+    "Thu reads the news carefully every night.",
+    "Thu carefully reads the news every night.",
+    "Every night Thu carefully reads the news."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-57",
+   "class": "two errors",
+   "learner": "Yesterday I buyed two new book at the mall.",
+   "expected": "Yesterday I bought two new books at the mall.",
+   "accepted": [
+    "Yesterday I bought two new books at the mall."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-58",
+   "class": "two errors",
+   "learner": "My sister work as nurse in a big hospital.",
+   "expected": "My sister works as a nurse in a big hospital.",
+   "accepted": [
+    "My sister works as a nurse in a big hospital.",
+    "My sister worked as a nurse in a big hospital."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-59",
+   "class": "two errors",
+   "learner": "Last Sunday we visit our uncle on Da Nang.",
+   "expected": "Last Sunday we visited our uncle in Da Nang.",
+   "accepted": [
+    "Last Sunday we visited our uncle in Da Nang."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-60",
+   "class": "two errors",
+   "learner": "He drink always coffee before he starts work.",
+   "expected": "He always drinks coffee before he starts work.",
+   "accepted": [
+    "He always drinks coffee before he starts work."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-61",
+   "class": "two errors",
+   "learner": "I have the lunch with my team in noon.",
+   "expected": "I have lunch with my team at noon.",
+   "accepted": [
+    "I have lunch with my team at noon."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-62",
+   "class": "two errors",
+   "learner": "She goed to Japan for three week.",
+   "expected": "She went to Japan for three weeks.",
+   "accepted": [
+    "She went to Japan for three weeks."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-63",
+   "class": "two errors",
+   "learner": "My parents has small garden behind their house.",
+   "expected": "My parents have a small garden behind their house.",
+   "accepted": [
+    "My parents have a small garden behind their house."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-64",
+   "class": "two errors",
+   "learner": "Last week Binh cook the dinner for us twice.",
+   "expected": "Last week Binh cooked dinner for us twice.",
+   "accepted": [
+    "Last week Binh cooked dinner for us twice."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-65",
+   "class": "two errors",
+   "learner": "The train to Sapa leave on nine every night.",
+   "expected": "The train to Sapa leaves at nine every night.",
+   "accepted": [
+    "The train to Sapa leaves at nine every night.",
+    "The train to Sapa left at nine every night."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-66",
+   "class": "two errors",
+   "learner": "I like very much these new dress.",
+   "expected": "I like these new dresses very much.",
+   "accepted": [
+    "I like these new dresses very much.",
+    "I very much like these new dresses.",
+    "I like this new dress very much.",
+    "I very much like this new dress."
+   ],
+   "correct": false
+  },
+  {
+   "id": "b-67",
+   "class": "correct",
+   "learner": "I think the flight we booked last week leaves at noon.",
+   "expected": "I think the flight we booked last week leaves at noon.",
+   "accepted": [
+    "I think the flight we booked last week leaves at noon."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-68",
+   "class": "correct",
+   "learner": "The man who sold me this bike yesterday lives next door.",
+   "expected": "The man who sold me this bike yesterday lives next door.",
+   "accepted": [
+    "The man who sold me this bike yesterday lives next door."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-69",
+   "class": "correct",
+   "learner": "My doctor said that walking helps people sleep better.",
+   "expected": "My doctor said that walking helps people sleep better.",
+   "accepted": [
+    "My doctor said that walking helps people sleep better."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-70",
+   "class": "correct",
+   "learner": "Do you still remember what we ate last Christmas?",
+   "expected": "Do you still remember what we ate last Christmas?",
+   "accepted": [
+    "Do you still remember what we ate last Christmas?"
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-71",
+   "class": "correct",
+   "learner": "Never leave your passport in the hotel lobby.",
+   "expected": "Never leave your passport in the hotel lobby.",
+   "accepted": [
+    "Never leave your passport in the hotel lobby."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-72",
+   "class": "correct",
+   "learner": "I have never been so tired in my life.",
+   "expected": "I have never been so tired in my life.",
+   "accepted": [
+    "I have never been so tired in my life."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-73",
+   "class": "correct",
+   "learner": "Always check the price before you pay.",
+   "expected": "Always check the price before you pay.",
+   "accepted": [
+    "Always check the price before you pay."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-74",
+   "class": "correct",
+   "learner": "Sometimes I miss the food my grandmother made years ago.",
+   "expected": "Sometimes I miss the food my grandmother made years ago.",
+   "accepted": [
+    "Sometimes I miss the food my grandmother made years ago."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-75",
+   "class": "correct",
+   "learner": "She often is late, but today she arrived early.",
+   "expected": "She often is late, but today she arrived early.",
+   "accepted": [
+    "She often is late, but today she arrived early."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-76",
+   "class": "correct",
+   "learner": "We talked about it in the morning on the first day.",
+   "expected": "We talked about it in the morning on the first day.",
+   "accepted": [
+    "We talked about it in the morning on the first day."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-77",
+   "class": "correct",
+   "learner": "On the night of the party, nobody slept at all.",
+   "expected": "On the night of the party, nobody slept at all.",
+   "accepted": [
+    "On the night of the party, nobody slept at all."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-78",
+   "class": "correct",
+   "learner": "The shop is closed at the moment but opens in an hour.",
+   "expected": "The shop is closed at the moment but opens in an hour.",
+   "accepted": [
+    "The shop is closed at the moment but opens in an hour."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-79",
+   "class": "correct",
+   "learner": "My uncle plays the piano better than he did last year.",
+   "expected": "My uncle plays the piano better than he did last year.",
+   "accepted": [
+    "My uncle plays the piano better than he did last year."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-80",
+   "class": "correct",
+   "learner": "The dinner she cooked for us on Friday was delicious.",
+   "expected": "The dinner she cooked for us on Friday was delicious.",
+   "accepted": [
+    "The dinner she cooked for us on Friday was delicious."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-81",
+   "class": "correct",
+   "learner": "We had dinner early and then played chess until midnight.",
+   "expected": "We had dinner early and then played chess until midnight.",
+   "accepted": [
+    "We had dinner early and then played chess until midnight."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-82",
+   "class": "correct",
+   "learner": "Does the bus you took yesterday stop near the hospital?",
+   "expected": "Does the bus you took yesterday stop near the hospital?",
+   "accepted": [
+    "Does the bus you took yesterday stop near the hospital?"
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-83",
+   "class": "correct",
+   "learner": "Lan told me she was busy and couldn't come on Sunday.",
+   "expected": "Lan told me she was busy and couldn't come on Sunday.",
+   "accepted": [
+    "Lan told me she was busy and couldn't come on Sunday."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-84",
+   "class": "correct",
+   "learner": "He asked whether the museum opens on public holidays.",
+   "expected": "He asked whether the museum opens on public holidays.",
+   "accepted": [
+    "He asked whether the museum opens on public holidays."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-85",
+   "class": "correct",
+   "learner": "I put the milk in the fridge before I left.",
+   "expected": "I put the milk in the fridge before I left.",
+   "accepted": [
+    "I put the milk in the fridge before I left."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-86",
+   "class": "correct",
+   "learner": "Every time my boss visited, we cut the meeting short.",
+   "expected": "Every time my boss visited, we cut the meeting short.",
+   "accepted": [
+    "Every time my boss visited, we cut the meeting short."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-87",
+   "class": "correct",
+   "learner": "Everyone in my family likes what I bought last weekend.",
+   "expected": "Everyone in my family likes what I bought last weekend.",
+   "accepted": [
+    "Everyone in my family likes what I bought last weekend."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-88",
+   "class": "correct",
+   "learner": "One of my colleagues runs marathons in her free time.",
+   "expected": "One of my colleagues runs marathons in her free time.",
+   "accepted": [
+    "One of my colleagues runs marathons in her free time."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-89",
+   "class": "correct",
+   "learner": "The news about the new tax is really surprising.",
+   "expected": "The news about the new tax is really surprising.",
+   "accepted": [
+    "The news about the new tax is really surprising."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-90",
+   "class": "correct",
+   "learner": "Please don't call me at night unless it is urgent.",
+   "expected": "Please don't call me at night unless it is urgent.",
+   "accepted": [
+    "Please don't call me at night unless it is urgent."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-91",
+   "class": "correct",
+   "learner": "What time did you get to work this morning?",
+   "expected": "What time did you get to work this morning?",
+   "accepted": [
+    "What time did you get to work this morning?"
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-92",
+   "class": "correct",
+   "learner": "I rarely used to exercise, but now I run daily.",
+   "expected": "I rarely used to exercise, but now I run daily.",
+   "accepted": [
+    "I rarely used to exercise, but now I run daily."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-93",
+   "class": "correct",
+   "learner": "She works in the hospital where I was born in 1998.",
+   "expected": "She works in the hospital where I was born in 1998.",
+   "accepted": [
+    "She works in the hospital where I was born in 1998."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-94",
+   "class": "correct",
+   "learner": "Let your sister choose the movie we watch tonight.",
+   "expected": "Let your sister choose the movie we watch tonight.",
+   "accepted": [
+    "Let your sister choose the movie we watch tonight."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-95",
+   "class": "correct",
+   "learner": "Two years ago is when I started to love gardening.",
+   "expected": "Two years ago is when I started to love gardening.",
+   "accepted": [
+    "Two years ago is when I started to love gardening."
+   ],
+   "correct": true
+  },
+  {
+   "id": "b-96",
+   "class": "correct",
+   "learner": "Tom hurt his knee on Monday, so he rests at home now.",
+   "expected": "Tom hurt his knee on Monday, so he rests at home now.",
+   "accepted": [
+    "Tom hurt his knee on Monday, so he rests at home now."
+   ],
+   "correct": true
+  }
+ ]
+}

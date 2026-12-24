@@ -24,12 +24,16 @@ import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.data.nowMillis
 import com.hoangnm27.englishdaily.ui.NotifStatus
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.screens.ModelsDialog
+import com.hoangnm27.englishdaily.ui.screens.ModelsOverlay
+import com.hoangnm27.englishdaily.ui.screens.ModelsSheet
 import com.hoangnm27.englishdaily.ui.screens.RowDivider
 import com.hoangnm27.englishdaily.ui.screens.SETTINGS_DIALOG_TIME
 import com.hoangnm27.englishdaily.ui.screens.SettingsExtras
 import com.hoangnm27.englishdaily.ui.screens.SettingsGroup
 import com.hoangnm27.englishdaily.ui.screens.SettingsRow
 import com.hoangnm27.englishdaily.ui.screens.SwitchRow
+import com.hoangnm27.englishdaily.ui.screens.modelsGroup
 import com.hoangnm27.englishdaily.ui.screens.reminderTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -82,6 +86,7 @@ fun iosSettingsExtras(): SettingsExtras {
     val launchers = IosSettingsLaunchers()
     return SettingsExtras(
         afterVoice = { host ->
+            item(key = "aitutor") { IosAiTutorGroup() }
             item(key = "reminder") {
                 val app = LocalApp.current
                 val p by app.prefs.profile.collectAsState(initial = Profile())
@@ -103,7 +108,9 @@ fun iosSettingsExtras(): SettingsExtras {
                 }
             }
         },
-        afterLook = { _ ->
+        afterLook = { host ->
+            // The AI row is IosAiTutorGroup (the system model has no file); the pron model gets the shared row and sheet.
+            modelsGroup(host, showAi = false)
             item(key = "backup") {
                 SettingsGroup("Sao lưu tiến độ") {
                     SettingsRow(
@@ -118,8 +125,11 @@ fun iosSettingsExtras(): SettingsExtras {
                 }
             }
         },
+        sheet = { key, host -> ModelsSheet(key, host) },
+        dialog = { key, host -> ModelsDialog(key, host) },
         overlay = { host ->
             val app = LocalApp.current
+            ModelsOverlay()
             val scope = rememberCoroutineScope()
             var pendingImport by remember { mutableStateOf<BackupFile?>(null) }
             launchers.export = {

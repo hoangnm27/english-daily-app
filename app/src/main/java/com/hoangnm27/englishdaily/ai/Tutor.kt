@@ -5,9 +5,11 @@ import android.util.Log
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.prompt.Generation
+import com.hoangnm27.englishdaily.core.JavaFileModelFiles
 import com.hoangnm27.englishdaily.core.Kind
 import com.hoangnm27.englishdaily.core.LockedModel
 import com.hoangnm27.englishdaily.core.ModelController
+import com.hoangnm27.englishdaily.core.ModelPins
 import com.hoangnm27.englishdaily.core.ModelDownloader
 import com.hoangnm27.englishdaily.core.StatusOps
 import com.hoangnm27.englishdaily.core.ModelVerifier
@@ -65,7 +67,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     /** Where a download writes before it is renamed to [modelFile]. */
     val partFile: File get() = File(modelFile.parentFile, "$MODEL_FILE.part")
 
-    private val verifier = ModelVerifier(modelFile, MODEL_BYTES, MODEL_SHA256)
+    private val verifier = ModelVerifier(JavaFileModelFiles, modelFile.absolutePath, MODEL_BYTES, MODEL_SHA256)
     private val downloader = ModelDownloader(
         context, device, "tutor", verifier, partFile, MODEL_URL,
         "BiKid's English - AI tutor model", "Qwen2.5 1.5B Instruct (1.6 GB)", MODEL_BYTES,
@@ -84,6 +86,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
                 AiStatus.Loading -> Kind.Loading
                 is AiStatus.Ready -> Kind.Ready
                 is AiStatus.Failed -> Kind.Failed
+                is AiStatus.Unavailable -> Kind.Failed // never set on Android
             }
             override val checking get() = AiStatus.Checking
             override val needDownload get() = AiStatus.NeedDownload
@@ -121,7 +124,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     /** Loads the model from its file (takes the lock). */
     suspend fun load() { slot.load() }
 
-    suspend fun reload() = ctl.reload(::nanoHandled)
+    override suspend fun reload() { ctl.reload(::nanoHandled) }
 
     /**
      * Frees the model's memory; the next completion loads it again under the same lock and shows Loading meanwhile.
@@ -134,12 +137,14 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
      * called while a download or a check is running it returns at once; after a restart it follows the job that is
      * still running (see [ModelDownloader]).
      */
-    suspend fun download() = ctl.download()
+    override suspend fun download() = ctl.download()
 
     /** Deletes the model, and a download in progress; waits for a running completion or check first. */
-    suspend fun deleteModel() = ctl.deleteModel()
+    override suspend fun deleteModel() = ctl.deleteModel()
 
     fun isReady() = _status.value is AiStatus.Ready
+
+    override fun modelPresent(): Boolean = modelFile.exists()
 
     /** One completion. history is the recent conversation; the last item is the learner's message. */
     suspend fun complete(system: String, history: List<ChatMsg>): String = slot.use { llm ->
@@ -148,7 +153,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
                 AiSource.GEMINI_NANO -> {
                     val prompt = buildString {
                         append(system).append("\n\n")
-                        history.takeLast(8).forEach { append(if (it.fromUser) "Learner: " else "Tutor: ").append(it.text).append("\n") }
+                        TutorCore.turns(history, maxTurns = 8).forEach { append(if (it.fromUser) "Learner: " else "Tutor: ").append(it.text).append("\n") }
                         append("Tutor:")
                     }
                     Generation.getClient().generateContent(prompt).candidates.firstOrNull()?.text?.trim().orEmpty()
@@ -157,15 +162,15 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
                     val engine = llm ?: return@withContext "" // a failed reload: the status now says Failed
                     val prompt = buildString {
                         append("<|im_start|>system\n").append(system).append("<|im_end|>\n")
-                        history.takeLast(6).forEach {
+                        TutorCore.turns(history, maxTurns = 6, maxChars = 400, preferRaw = true).forEach {
                             append(if (it.fromUser) "<|im_start|>user\n" else "<|im_start|>assistant\n")
-                            append((it.raw ?: it.text).take(400)).append("<|im_end|>\n")
+                            append(it.text).append("<|im_end|>\n")
                         }
                         append("<|im_start|>assistant\n")
                     }
                     engine.generateResponse(prompt).replace("<|im_end|>", "").trim()
                 }
-                AiSource.NONE -> ""
+                AiSource.NONE, AiSource.SYSTEM_MODEL -> "" // SYSTEM_MODEL is iOS only
             }
         }
     }
@@ -174,7 +179,7 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
      * Conversation turn: the model answers in two lines, "Better: ..." (a corrected version of the
      * learner's sentence, or OK) and "Reply: ..." (a short answer that ends with a question).
      */
-    suspend fun chat(topic: String, level: String, history: List<ChatMsg>, persona: String? = null, jobs: String? = null): ChatMsg {
+    override suspend fun chat(topic: String, level: String, history: List<ChatMsg>, persona: String?, jobs: String?, onPartial: (String) -> Unit): ChatMsg {
         if (persona != null) return personaTurn(level, history, persona)
         val who = "You are a friendly English speaking partner for a Vietnamese learner at CEFR level $level.\nTopic: $topic." +
             (jobs?.let { "\nThe learner works in: $it. Use examples from that work when they fit the topic." } ?: "")
@@ -269,11 +274,11 @@ class Tutor(private val context: Context, device: DevicePrefs) : com.hoangnm27.e
     }
 
     companion object {
-        const val MODEL_FILE = "qwen2.5-1.5b-instruct-q8.task"
+        const val MODEL_FILE = ModelPins.TutorTask.FILE
         /** Pinned to one commit of the Hugging Face repo, so the file cannot change under the hash below. */
-        const val MODEL_URL = "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task"
-        const val MODEL_BYTES = 1_597_913_616L
-        const val MODEL_SHA256 = "8d867a7c93a6acf2892f08e0174e2f6f351ad256b7e3cfb6d6cd9c89794b42e0"
+        const val MODEL_URL = ModelPins.TutorTask.URL
+        const val MODEL_BYTES = ModelPins.TutorTask.BYTES
+        const val MODEL_SHA256 = ModelPins.TutorTask.SHA256
         const val MIN_MODEL_BYTES = 1_500_000_000L
 
         fun englishOnly(text: String): String = TutorText.englishOnly(text)

@@ -35,6 +35,9 @@ import com.hoangnm27.englishdaily.data.ProfileStore
 import com.hoangnm27.englishdaily.data.ProgressRepository
 import com.hoangnm27.englishdaily.data.createAppDb
 import com.hoangnm27.englishdaily.data.today
+import com.hoangnm27.englishdaily.ai.aiSmokeLine
+import com.hoangnm27.englishdaily.ai.tutorFeatureOn
+import com.hoangnm27.englishdaily.ios.bridge.IosBridges
 import com.hoangnm27.englishdaily.ui.App
 import com.hoangnm27.englishdaily.ui.LocalStudyActivity
 import com.hoangnm27.englishdaily.ui.LocalStudyClock
@@ -43,8 +46,10 @@ import com.hoangnm27.englishdaily.ui.SessionClock
 import com.hoangnm27.englishdaily.ui.reminderKey
 import com.hoangnm27.englishdaily.ui.kids.KidsRoot
 import com.hoangnm27.englishdaily.ui.components.LocalProfileSwitcher
+import com.hoangnm27.englishdaily.ui.platform.AiPort
 import com.hoangnm27.englishdaily.ui.platform.AppServices
 import com.hoangnm27.englishdaily.ui.platform.Platform
+import com.hoangnm27.englishdaily.ui.platform.PronPort
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +84,8 @@ class IosContainer(root: IosRootState, override val profile: LearnerProfile) : A
     override val profiles: ProfileStore = root.profiles
     override val tts = root.tts
     override val audio = root.audio
-    override val ai = null
+    override val ai: AiPort? = root.tutor
+    override val pron: PronPort? = root.pron
     override val platform: Platform = root.platform
     override val scope: CoroutineScope = root.scope
 
@@ -88,13 +94,18 @@ class IosContainer(root: IosRootState, override val profile: LearnerProfile) : A
 }
 
 /** Services shared by every profile, the active container, profile switching, study time and messages. */
-class IosRootState {
+class IosRootState(val bridges: IosBridges = IosBridges()) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val device = com.hoangnm27.englishdaily.data.DevicePrefs(PrefsStores.get(IosStorage.dir, com.hoangnm27.englishdaily.data.DevicePrefs.FILE))
     val content = ContentRepository { IosStorage.bundleText(it) }
     val profiles = ProfileStore((IosStorage.dir + "/profiles.json").toPath())
+    /** The pronunciation engine: one for every profile, as on Android; null in a build without ONNX Runtime. */
+    val pron: PronPort? = IosPron.create(bridges, scope)
     val tts = IosTts()
     val audio = IosAudio()
+    // The system model decides at start whether the tutor exists at all (a device that can never run it has none);
+    // a transient reason (not ready, not enabled) keeps it, and the screen shows the reason with a retry.
+    val tutor: IosTutor? = bridges.tutor?.let { b -> IosTutor(b, scope, bridges.log).takeIf { tutorFeatureOn(it.availability()) } }
     val platform = IosPlatform(this)
     val container = MutableStateFlow(IosContainer(this, profiles.state.value.active))
     val message = MutableStateFlow<String?>(null)
@@ -188,6 +199,8 @@ fun IosRoot(root: IosRootState) {
         val n = root.warmUp()
         // home=1: the learner has finished onboarding, so the app opens on Home; 0: it opens on onboarding.
         val onboarded = runCatching { c.prefs.profile.first().onboarded }.getOrDefault(false)
+        // Before the ready line, so a smoke test that waits for "BIKID ready" always finds it (plan v3.23.0, F2).
+        println(aiSmokeLine(root.bridges.tutor?.availability(), root.bridges.phoneme != null))
         println("BIKID ready content=$n home=${if (onboarded) 1 else 0}")
     }
     DisposableEffect(Unit) { IosReminders.install(); root.startClock(); onDispose { } }
@@ -215,7 +228,10 @@ fun IosRoot(root: IosRootState) {
     Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalProfileSwitcher provides switcher, LocalStudyClock provides root.clock, LocalStudyActivity provides root.activity) {
             // A new composition per profile: a fresh back stack, as the new activity gives on Android.
-            key(c.profile.id) { if (c.profile.age.isKid) KidsRoot(c) else App(c, settingsExtras) }
+            key(c.profile.id) {
+                if (c.profile.age.isKid) KidsRoot(c, iosPronKidsRoutes, pronLabReady = { c.pron?.labReady() == true })
+                else App(c, settingsExtras, iosAllRoutes)
+            }
         }
         AnimatedVisibility(
             message != null, enter = fadeIn(), exit = fadeOut(),
@@ -230,8 +246,8 @@ fun IosRoot(root: IosRootState) {
 
 /** Entry point called from Swift. */
 @OptIn(ExperimentalForeignApi::class)
-fun MainViewController(): UIViewController {
-    val root = IosRootState()
+fun MainViewController(bridges: IosBridges): UIViewController {
+    val root = IosRootState(bridges)
     CrashHook.install(root.platform.versionName)
     // Compose Multiplatform 1.11 turns the left-edge back swipe on by default; it pops the navigation back stack
     // and reaches PlatformBackHandler, as Android's back gesture does.

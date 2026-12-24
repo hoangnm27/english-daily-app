@@ -1,0 +1,105 @@
+name: ORT iOS
+
+# Builds ONNX Runtime from the official source as a static xcframework (iphoneos arm64 + iphonesimulator arm64,
+# CPU execution provider only, every operator) and publishes it as a release asset on a prerelease tag. No third-party
+# binary. The release revision comes from tools/ort/ORT_REV; the source commit is checked against tools/ort/ORT_COMMIT.
+on:
+  # A push to a feat/ios-* branch that changes the build settings or this file builds the framework. (GitHub only lists a
+  # workflow_dispatch workflow that exists on the default branch, so the push trigger is also how this workflow starts
+  # from a feature branch.) The pin files are edited by hand and do not start a build.
+  push:
+    branches: ['feat/ios-**']
+    paths: ['tools/ort/ios_settings.json', '.github/workflows/ort-ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    # Measured: the build takes 29 minutes.
+    timeout-minutes: 150
+    env:
+      ASSET: onnxruntime-1.32.0-full-xcframework.zip
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release revision and source pin
+        run: |
+          . tools/ort/ORT_REV
+          . tools/ort/ORT_COMMIT
+          echo "REV=$rev" >> "$GITHUB_ENV"
+          echo "TAG=deps-ort-1.32.0-r$rev" >> "$GITHUB_ENV"
+          echo "ORT_TAG=$tag" >> "$GITHUB_ENV"
+          echo "ORT_COMMIT=$commit" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/onnxruntime
+          ref: ${{ env.ORT_TAG }}
+          path: ort-src
+          fetch-depth: 1
+      - name: Check the source commit
+        run: |
+          GOT=$(git -C ort-src rev-parse HEAD)
+          echo "ORT commit: $GOT (pinned $ORT_COMMIT)"
+          if [ "$GOT" != "$ORT_COMMIT" ]; then
+            echo "::error::$ORT_TAG is at $GOT, not the pinned $ORT_COMMIT (tools/ort/ORT_COMMIT)"
+            exit 1
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          cmake --version
+          python3 --version
+          python3 -m pip install --upgrade pip
+          python3 -m pip install numpy packaging wheel flatbuffers
+          echo "T_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Build xcframework
+        run: |
+          set -o pipefail
+          T0=$(date +%s)
+          python3 ort-src/tools/ci_build/github/apple/build_apple_framework.py \
+            --build_dir "$PWD/ort-build" "$PWD/tools/ort/ios_settings.json" 2>&1 | tee ort-build.log | tail -n 40
+          echo "BUILD_SECONDS=$(( $(date +%s) - T0 ))" >> "$GITHUB_ENV"
+      - name: Package
+        run: |
+          OUT="$PWD/ort-build/framework_out"
+          ls -la "$OUT"
+          (cd "$OUT" && zip -qry "$GITHUB_WORKSPACE/$ASSET" onnxruntime.xcframework Headers LICENSE)
+          shasum -a 256 "$ASSET" | tee "$ASSET.sha256"
+          {
+            echo "## ORT $ORT_TAG full, revision r$REV"
+            echo "- ORT commit: $(git -C ort-src rev-parse HEAD)"
+            echo "- build wall time: $BUILD_SECONDS s ($(( BUILD_SECONDS / 60 )) min); job so far: $(( $(date +%s) - T_START )) s"
+            echo "- zip: $(stat -f%z "$ASSET") bytes"
+            echo "- sha256: $(cut -d' ' -f1 "$ASSET.sha256")"
+            echo '```'
+            find "$OUT/onnxruntime.xcframework" -name onnxruntime -type f -exec ls -l {} \;
+            du -sh "$OUT/onnxruntime.xcframework"/*
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ort-full-r${{ env.REV }}
+          path: |
+            ${{ env.ASSET }}
+            ${{ env.ASSET }}.sha256
+            ort-build.log
+      - name: Publish release asset
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "ORT 1.32.0 iOS (dependency build r$REV)" \
+              --notes "Static onnxruntime.xcframework built from microsoft/onnxruntime $ORT_TAG by .github/workflows/ort-ios.yml. Not an app release." || sleep 5
+          fi
+          # Never replace a published asset: the app pins its sha256 (tools/ort/ORT_PIN). A new build needs a new revision.
+          if gh release view "$TAG" --json assets -q '.assets[].name' | grep -qx "$ASSET"; then
+            echo "::error::$ASSET already exists on $TAG. Bump tools/ort/ORT_REV instead of overwriting the pinned binary."
+            exit 1
+          fi
+          gh release upload "$TAG" "$ASSET" "$ASSET.sha256"

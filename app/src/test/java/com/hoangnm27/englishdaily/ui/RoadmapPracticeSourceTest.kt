@@ -52,7 +52,8 @@ class RoadmapPracticeSourceTest {
         val iosFiles = java.io.File("../ui/src/iosMain").walkTopDown().filter { it.extension == "kt" }.toList()
         assertTrue("no iOS sources found", iosFiles.size >= 3)
         val ios = iosFiles.joinToString("\n") { it.readText() }
-        assertFalse("iOS has no badge", "practiceBadge" in ios)
+        // iOS gives the pron lab tile a badge (plan v3.23.0, E4) and none to the tutor, which has no file.
+        assertTrue("iOS badges the pron lab", "route == \"pronlab\"" in ios && "pronPracticeBadge(" in ios)
     }
 
     @Test fun roadmapWaitsForTestsAndSpeakRowIsOneStop() {

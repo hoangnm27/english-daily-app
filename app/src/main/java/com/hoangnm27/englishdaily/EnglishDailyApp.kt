@@ -58,7 +58,7 @@ class AppContainer(app: EnglishDailyApp, shared: Shared, override val profile: L
     override val audio = shared.audio
     val tutor = shared.tutor
     override val ai: AiPort get() = tutor
-    val pron = shared.pron
+    override val pron: PhonemeEngine = shared.pron
     override val profiles = shared.profiles
     override val platform = shared.platform
     override val scope = app.appScope

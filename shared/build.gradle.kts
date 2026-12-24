@@ -11,6 +11,7 @@ room { schemaDirectory("$projectDir/schemas") }
 // Platform-free core shared by the Android app and, from phase 4, the iOS app:
 // content models, scoring, spaced repetition, the daily plan and the pronunciation maths.
 kotlin {
+    compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
     androidLibrary {
         namespace = "com.hoangnm27.englishdaily.shared"
         compileSdk = 36

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import com.hoangnm27.englishdaily.ui.platform.PcmCapture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,17 +18,17 @@ import kotlin.math.sqrt
  * Raw 16 kHz mono microphone capture, the input the phoneme model expects. The caller checks the
  * RECORD_AUDIO permission first.
  */
-class PcmRecorder {
+class PcmRecorder : PcmCapture {
     private val _level = MutableStateFlow(0f)
     /** Input loudness 0..1 for the on-screen meter. */
-    val level: StateFlow<Float> = _level.asStateFlow()
+    override val level: StateFlow<Float> = _level.asStateFlow()
     @Volatile private var stopRequested = false
 
-    fun stop() { stopRequested = true }
+    override fun stop() { stopRequested = true }
 
     /** Records until [stop] or [maxSeconds]; returns the samples, or null if the microphone could not open. */
     @SuppressLint("MissingPermission")
-    suspend fun record(maxSeconds: Int = 12): ShortArray? = withContext(Dispatchers.IO) {
+    override suspend fun record(maxSeconds: Int): ShortArray? = withContext(Dispatchers.IO) {
         stopRequested = false
         val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (min <= 0) return@withContext null
@@ -58,48 +59,15 @@ class PcmRecorder {
     }
 
     companion object {
-        const val RATE = 16000
+        const val RATE = PcmAudio.RATE
 
         /** Cuts leading and trailing silence, keeping a short margin, so alignment starts at the speech. */
-        fun trim(pcm: ShortArray, margin: Int = RATE / 10): ShortArray {
-            if (pcm.isEmpty()) return pcm
-            val win = RATE / 50
-            var peak = 0
-            for (s in pcm) if (kotlin.math.abs(s.toInt()) > peak) peak = kotlin.math.abs(s.toInt())
-            val gate = maxOf(300, peak / 12)
-            fun loud(i: Int): Boolean {
-                var m = 0
-                for (j in i until minOf(pcm.size, i + win)) m = maxOf(m, kotlin.math.abs(pcm[j].toInt()))
-                return m > gate
-            }
-            var a = 0
-            while (a < pcm.size && !loud(a)) a += win
-            var b = pcm.size - win
-            while (b > a && !loud(b)) b -= win
-            if (a >= pcm.size) return ShortArray(0)
-            return pcm.copyOfRange(maxOf(0, a - margin), minOf(pcm.size, b + win + margin))
-        }
+        fun trim(pcm: ShortArray, margin: Int = RATE / 10): ShortArray = PcmAudio.trim(pcm, margin)
 
-        /**
-         * True when the loudest part is under about -24 dBFS. Speech close to a phone microphone peaks far
-         * above that; quieter input is room noise or a distant voice, and scoring it gives meaningless results.
-         */
-        fun tooQuiet(pcm: ShortArray): Boolean {
-            var peak = 0
-            for (s in pcm) { val v = kotlin.math.abs(s.toInt()); if (v > peak) peak = v }
-            return peak < 2000
-        }
+        /** True when the loudest part is under about -24 dBFS (room noise or a distant voice). */
+        fun tooQuiet(pcm: ShortArray): Boolean = PcmAudio.tooQuiet(pcm)
 
         /** Zero-mean, unit-variance float samples, the normalization the wav2vec2 model was trained with. */
-        fun normalize(pcm: ShortArray): FloatArray {
-            val x = FloatArray(pcm.size) { pcm[it] / 32768f }
-            if (x.isEmpty()) return x
-            val mean = x.average().toFloat()
-            var v = 0.0
-            for (s in x) v += (s - mean) * (s - mean).toDouble()
-            val std = (sqrt(v / x.size) + 1e-7).toFloat()
-            for (i in x.indices) x[i] = (x[i] - mean) / std
-            return x
-        }
+        fun normalize(pcm: ShortArray): FloatArray = PcmAudio.normalize(pcm)
     }
 }

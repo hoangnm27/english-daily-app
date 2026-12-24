@@ -27,7 +27,7 @@ class PracticeOnboardingSourceTest {
     }
 
     @Test fun tutorAndEmailTextFieldsReportStudyActivity() {
-        listOf("ui/screens/TutorScreen.kt", "ui/screens/Email.kt").forEach { f ->
+        listOf("ui/screens/TutorChat.kt", "ui/screens/Email.kt").forEach { f ->
             val src = code(f)
             val fields = Regex("""OutlinedTextField\(""").findAll(src).count()
             assertTrue("$f has no text field", fields >= 1)
@@ -36,7 +36,7 @@ class PracticeOnboardingSourceTest {
     }
 
     @Test fun noAiExceptionTextReachesTheLearner() {
-        listOf("ui/screens/TutorScreen.kt", "ui/screens/Email.kt").forEach { f ->
+        listOf("ui/screens/TutorScreen.kt", "ui/screens/TutorChat.kt", "ui/screens/Email.kt").forEach { f ->
             val src = code(f)
             assertFalse("$f shows it.message", Regex("""\bit\.message\b""").containsMatchIn(src))
             assertFalse("$f shows e.message", Regex("""\be\.message\b""").containsMatchIn(src))
@@ -112,7 +112,7 @@ class PracticeOnboardingSourceTest {
         assertTrue("undo is not limited to the phrase after the hidden one", "idx == hiddenAt + 1" in vien)
         assertTrue("the last hide leaves the earlier snackbar up", Regex("""hiddenLast = true[^\n]*\n\s*snackbar\.dismiss\(\)""").containsMatchIn(vien))
         val tutor = code("ui/screens/TutorScreen.kt")
-        assertTrue("firstMessage depends on typed text", "val firstMessage = msgs.isEmpty()\n" in tutor.replace("\r", ""))
+        assertTrue("firstMessage depends on typed text", "val firstMessage = state.msgs.isEmpty()\n" in tutor.replace("\r", ""))
         assertFalse("a mic result is sent at once", Regex("""res -> send\(""").containsMatchIn(tutor))
         val profiles = code("ui/screens/Profiles.kt")
         assertTrue("the avatar row is not a selectable group", "FlowRow(Modifier.selectableGroup()" in profiles)

@@ -13,7 +13,7 @@ class StudyActivitySourceTest {
     private fun code(path: String) = UiSources.read(path).lines().filterNot { it.trimStart().startsWith("//") || it.trimStart().startsWith("*") }.joinToString("\n")
 
     @Test fun theLessonTextFieldsInTheAppModuleReportActivity() {
-        listOf("ui/screens/PronLab.kt", "ui/screens/TutorScreen.kt").forEach { f ->
+        listOf("ui/screens/PronLab.kt", "ui/screens/TutorChat.kt").forEach { f ->
             assertEquals("$f text fields", Regex("""OutlinedTextField\(""").findAll(code(f)).count(), Regex("""studyInput\s*\{""").findAll(code(f)).count())
         }
     }

@@ -117,7 +117,7 @@ val LocalApp = staticCompositionLocalOf<AppServices> { error("AppServices not pr
 
 /** The AI status where the platform has no AI tutor ([AppServices.ai] is null). */
 val noAi: kotlinx.coroutines.flow.StateFlow<com.hoangnm27.englishdaily.ai.AiStatus> =
-    kotlinx.coroutines.flow.MutableStateFlow(com.hoangnm27.englishdaily.ai.AiStatus.NeedDownload)
+    kotlinx.coroutines.flow.MutableStateFlow(com.hoangnm27.englishdaily.ai.AiStatus.Unavailable(com.hoangnm27.englishdaily.ai.TutorAvailability.DeviceNotEligible))
 
 /**
  * Opens the adult Settings from inside a drill. Provided only by AppNav, so Kids mode (no adult Settings without the
