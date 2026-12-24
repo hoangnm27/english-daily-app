@@ -3,7 +3,8 @@ package com.hoangnm27.englishdaily.ai
 /**
  * The instructions of the iOS tutor calls (Foundation Models). They hold the level, topic, persona and the jobs of the
  * call but no history, so a screen can build them when it opens and prewarm with the same text the first send uses. The
- * chat, persona-fix and email prompts are the ones measured on the iPad in EV3 (plan v3.23.0, run 47); the one-field
+ * persona-fix and email prompts are the ones measured on the iPad in EV3 (plan v3.23.0, run 47); the chat prompt is variant R3 of
+ * the tutor lab (build 76), which stopped the "Nice! Do you like ... too?" replies; the one-field
  * feedback prompt is the persona-fix prompt aimed at an answer. Android keeps its own prompts in `Tutor.kt`.
  */
 object TutorPrompts {
@@ -12,8 +13,10 @@ object TutorPrompts {
         append("Topic: ").append(topic).append(".\n")
         if (jobs != null) append("The learner works in: ").append(jobs).append(". Talk about that work only when the learner brings it up; otherwise stay on the topic and on what the learner said.\n")
         append("Do not correct the learner's English: another step does that.\n")
-        append("In reply, write 1-2 short simple sentences (under 25 words) that react to what the learner said last (the last line that starts with \"Learner:\") and end with exactly one easy question about what the learner said. Ask only one question, never two. Never repeat a sentence or a question you already wrote in this conversation.\n")
-        append("Example: learner says \"She work in a bank.\" -> reply \"Cool! Does she like her job?\"")
+        append("Look at the last line that starts with \"Learner:\". In reply, write two short simple sentences, under 25 words in all. ")
+        append("First: if that line asks a question, answer it; if not, say something about its main fact, using one of its words. ")
+        append("Second: one easy question that starts with What, Where, When, Who, Why or How and asks for a new detail of that fact. ")
+        append("Ask only one question, never two. Never repeat a sentence or a question you already wrote in this conversation.")
     }
 
     fun personaFix(level: String): String =

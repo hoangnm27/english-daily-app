@@ -36,12 +36,12 @@ class TutorEngine(
     // ---- prewarm ----
 
     /**
-     * Loads the model ahead of the first call, unless it was prewarmed or used within the last [IDLE_MS]. Returns true when
+     * Loads the model ahead of the first call, unless it was prewarmed or used within the last [idleMs]. Returns true when
      * it did call the transport. Call it when a tutor screen opens and now and then while the screen stays open.
      */
-    fun prewarm(kind: TutorKind, instructions: String): Boolean {
+    fun prewarm(kind: TutorKind, instructions: String, idleMs: Long = IDLE_MS): Boolean {
         val last = lastWarm
-        if (last != null && now() - last <= IDLE_MS) return false
+        if (last != null && now() - last <= idleMs) return false
         lastWarm = now()
         log("tutor prewarm kind=${kind.wire}")
         transport.prewarm(kind, instructions)
@@ -54,6 +54,16 @@ class TutorEngine(
     fun prewarmFeedback(level: String): Boolean = prewarm(TutorKind.Feedback, TutorPrompts.feedback(level))
 
     fun prewarmEmail(level: String): Boolean = prewarm(TutorKind.EmailRewrite, TutorPrompts.emailRewrite(level))
+
+    /**
+     * Wakes a loaded model while the learner is writing or speaking. After about 20 s without a call the next one takes 2.2 s
+     * instead of 1.05 s with a prewarm 0.5 to 10 s before it (tutor lab, iPad Air 5, build 76, 4 rounds).
+     */
+    fun wakeChat(level: String): Boolean = prewarm(TutorKind.PersonaFix, TutorPrompts.personaFix(level), WAKE_MS)
+
+    fun wakeFeedback(level: String): Boolean = prewarm(TutorKind.Feedback, TutorPrompts.feedback(level), WAKE_MS)
+
+    fun wakeEmail(level: String): Boolean = prewarm(TutorKind.EmailRewrite, TutorPrompts.emailRewrite(level), WAKE_MS)
 
     // ---- chat ----
 
@@ -127,13 +137,14 @@ class TutorEngine(
      */
     suspend fun feedback(question: String, answer: String, level: String): String {
         val r = try {
-            call(TutorKind.Feedback, TutorPrompts.feedback(level), TutorPrompts.feedbackPrompt(question, answer))
+            call(TutorKind.Feedback, TutorPrompts.feedback(level), TutorPrompts.feedbackPrompt(question, if (rulesFirst) RuleThenModel.input(answer) else answer))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             return FAILED
         }
-        val raw = parseFields(r.text ?: return FAILED)["better"] ?: return FAILED
+        val field = parseFields(r.text ?: return FAILED)["better"]
+        val raw = (if (rulesFirst) RuleThenModel.merge(answer, field) else field) ?: return FAILED
         if (raw.isBlank() || TutorText.hasVietnameseLetters(raw)) return FAILED
         var better = TutorText.englishOnly(raw)
         if (better.isBlank() || TutorCore.isRefusal(better)) return FAILED
@@ -264,6 +275,9 @@ class TutorEngine(
 
         /** The model's loaded state is kept for about this long; after it a screen prewarms again. */
         const val IDLE_MS = 5 * 60 * 1000L
+
+        /** A model used or prewarmed within this time still answers at full speed. */
+        const val WAKE_MS = 8_000L
 
         /**
          * The fix call runs [GrammarRules] on the sentence before the model reads it ([RuleThenModel]). Rules that replaced the

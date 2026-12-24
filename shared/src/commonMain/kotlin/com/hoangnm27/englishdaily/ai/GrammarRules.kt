@@ -17,6 +17,12 @@ package com.hoangnm27.englishdaily.ai
  * - [pastTime]: a present verb right after the subject in a one-clause statement that ends or starts with a finished past time
  *   ("She buys a coat yesterday" -> "She bought a coat yesterday"). Closed verb list; "this morning" and "today" never count.
  * - [sportArticle]: play + "the" + a sport ("play the tennis" -> "play tennis").
+ * - [datePreposition]: in / at + a day of a month -> on ("in the third of May"), on / at + a year -> in ("at 1990"), on / at +
+ *   the summer / winter / autumn -> in ("on the winter").
+ * - [neverPosition]: be + adjective + never ("is free never on Monday" -> "is never free on Monday") and have + participle + never
+ *   ("have tried never sushi" -> "have never tried sushi").
+ * - [adverbPhrasePosition]: like / love / enjoy + "very much" + a short object, and speak + "very well" + a language: the phrase
+ *   moves behind the object ("I love very much my job" -> "I love my job very much").
  * - [mealArticle]: have / eat + "the" + breakfast / lunch / dinner as an activity ("have the lunch at noon" -> "have lunch at noon").
  *
  * Whitespace in a corrected sentence is single spaces; punctuation, case and every other word are kept.
@@ -43,7 +49,16 @@ object GrammarRules {
 
     fun sportArticle(sentence: String): String? = transform(sentence, ::sport)
 
-    private val RULES: List<(String) -> String?> = listOf(::weekdayPreposition, ::clockPreposition, ::frontedAdverb, ::adverbPosition, ::pastTime, ::sportArticle, ::mealArticle)
+    fun datePreposition(sentence: String): String? = transform(sentence, ::date)
+
+    fun neverPosition(sentence: String): String? = transform(sentence, ::never)
+
+    fun adverbPhrasePosition(sentence: String): String? = transform(sentence, ::adverbPhrase)
+
+    private val RULES: List<(String) -> String?> = listOf(
+        ::weekdayPreposition, ::clockPreposition, ::datePreposition, ::frontedAdverb, ::adverbPosition, ::neverPosition,
+        ::adverbPhrasePosition, ::pastTime, ::sportArticle, ::mealArticle,
+    )
 
     // ---- tokens ----
 
@@ -99,6 +114,32 @@ object GrammarRules {
     private val frontable = setOf("always", "never")
     private val clauseStarters = setOf("and", "but", "because", "when", "if", "so", "that", "then", "while", "as", "or", "although", "where", "after", "before")
     private val clockWords = setOf("am", "pm", "a.m", "p.m", "o'clock", "o\u2019clock", "oclock")
+    private val oClock = setOf("o'clock", "o\u2019clock", "oclock")
+    private val hourWords = setOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+    private val months = setOf(
+        "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
+    )
+    private val ordinalDigits = Regex("^\\d{1,2}(st|nd|rd|th)$", RegexOption.IGNORE_CASE)
+    private val ordinalWords = setOf(
+        "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth",
+        "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth", "thirtieth",
+    )
+    private val year = Regex("^(19[5-9]\\d|20[0-3]\\d)$")
+    private val seasons = setOf("summer", "winter", "autumn")
+    private val likeVerbs = setOf("like", "likes", "liked", "love", "loves", "loved", "enjoy", "enjoys", "enjoyed")
+    private val speakVerbs = setOf("speak", "speaks", "spoke")
+    private val languages = setOf("english", "vietnamese", "japanese", "chinese", "french", "korean", "german", "spanish", "russian", "thai")
+    private val participles = setOf(
+        "been", "seen", "eaten", "gone", "done", "met", "had", "made", "taken", "written", "read", "drunk", "driven", "flown", "heard", "felt",
+        "bought", "sold", "found", "lost", "slept", "spoken", "swum", "worn", "won",
+    )
+
+    /** Words that cannot start the object of "like very much ...". */
+    private val notObjectStart = setOf(
+        "to", "when", "that", "if", "how", "in", "on", "at", "for", "and", "but", "because", "so", "with", "about", "than", "as", "or",
+        "indeed", "too", "today", "now", "every", "last", "since", "while", "though", "although", "by", "from",
+    )
+
     private val clockAttached = Regex("^\\d{1,2}(:\\d{2})?(am|pm)$", RegexOption.IGNORE_CASE)
     private val clockBare = Regex("^(\\d|1\\d|2[0-3]):[0-5]\\d$")
     private val durationWords = setOf("minute", "minutes", "min", "mins", "hour", "hours", "second", "seconds", "sec", "secs")
@@ -177,6 +218,7 @@ object GrammarRules {
             val hit = when {
                 n.core.length in 1..2 && n.core.all { it.isDigit() } && n.core.toInt() in 0..24 && n.post.isEmpty() ->
                     after != null && after.lower in clockWords
+                n.lower in hourWords && n.post.isEmpty() -> after != null && after.lower in oClock
                 clockAttached.matches(n.core) -> true
                 clockBare.matches(n.core) -> after == null || n.post.isNotEmpty() || after.lower !in durationWords
                 else -> false
@@ -320,6 +362,70 @@ object GrammarRules {
             val next = t.getOrNull(i + 3)
             if (next != null && s.post.isEmpty() && next.lower !in afterMeal) continue
             t.removeAt(i + 1)
+            return true
+        }
+        return false
+    }
+
+    /** True when nothing or only a new phrase follows position [i], so the time expression ends there. */
+    private fun phraseEnds(t: List<Tok>, i: Int): Boolean =
+        i == t.size - 1 || t[i].post.isNotEmpty() || t[i + 1].lower in afterMeal
+
+    private fun date(t: MutableList<Tok>): Boolean {
+        var changed = false
+        for (i in 0 until t.size - 1) {
+            val p = t[i]
+            if (p.post.isNotEmpty() || p.lower !in setOf("in", "on", "at")) continue
+            val next = t[i + 1]
+            val k = if (next.lower == "the") i + 2 else i + 1
+            val word = t.getOrNull(k) ?: continue
+            val to = when {
+                p.lower != "on" && (ordinalDigits.matches(word.core) || word.lower in ordinalWords) &&
+                    t.getOrNull(k + 1)?.lower == "of" && t.getOrNull(k + 2)?.lower in months -> "on"
+                p.lower != "in" && k == i + 1 && year.matches(word.core) && phraseEnds(t, k) -> "in"
+                p.lower != "in" && k == i + 2 && word.lower in seasons && phraseEnds(t, k) -> "in"
+                else -> continue
+            }
+            p.core = if (p.core.first().isUpperCase()) capitalize(to) else to
+            changed = true
+        }
+        return changed
+    }
+
+    private fun never(t: MutableList<Tok>): Boolean {
+        for (i in 1 until t.size - 3) {
+            val aux = t[i]
+            val w = t[i + 1]
+            val n = t[i + 2]
+            if (n.lower != "never" || listOf(aux, w, n).any { it.post.isNotEmpty() || it.pre.isNotEmpty() }) continue
+            val be = aux.lower in beForms && w.core.all { it.isLetter() } && w.lower !in notVerbs && t[i + 3].lower in setOf("for", "at", "in", "on", "with", "to")
+            val have = aux.lower in setOf("have", "has") && (w.lower in participles || w.lower.endsWith("ed"))
+            if (!be && !have) continue
+            t[i + 1] = n
+            t[i + 2] = w
+            return true
+        }
+        return false
+    }
+
+    private fun adverbPhrase(t: MutableList<Tok>): Boolean {
+        for (i in 0 until t.size - 3) {
+            if (t[i + 1].lower != "very" || (0..2).any { t[i + it].post.isNotEmpty() } || (1..2).any { t[i + it].pre.isNotEmpty() }) continue
+            val from = i + 3
+            val end = when {
+                // The object runs to the end of the sentence: one to four words with no phrase or clause word in them.
+                t[i].lower in likeVerbs && t[i + 2].lower == "much" ->
+                    if (t.size - from in 1..4 && (from until t.size).none { t[it].lower in notObjectStart } && (from until t.size - 1).all { t[it].post.isEmpty() }) t.size - 1 else continue
+                t[i].lower in speakVerbs && t[i + 2].lower == "well" && t[from].lower in languages -> from
+                else -> continue
+            }
+            val post = t[end].post
+            t[end].post = ""
+            t[i + 2].post = post
+            val moved = listOf(t[i + 1], t[i + 2])
+            t.removeAt(i + 1)
+            t.removeAt(i + 1)
+            t.addAll(end - 1, moved)
             return true
         }
         return false

@@ -146,4 +146,34 @@ class GrammarRulesTest {
         listOf("My sister always eats early.", "My manager is always busy today.", "Our bus always is.", "She often is late, but today she arrived early.")
             .forEach { assertNull(GrammarRules.adverbPosition(it), it) }
     }
+
+    // ---- (h) dates, never, "very much" / "very well" ----
+
+    @Test fun datesTakeTheRightPreposition() {
+        assertEquals("The party is on the third of May.", GrammarRules.datePreposition("The party is in the third of May."))
+        assertEquals("We fly on the 21st of August.", GrammarRules.datePreposition("We fly at the 21st of August."))
+        assertEquals("He moved here in 2018.", GrammarRules.datePreposition("He moved here on 2018."))
+        assertEquals("It snows there in the winter.", GrammarRules.datePreposition("It snows there on the winter."))
+        assertEquals("I wake up at five o'clock.", GrammarRules.clockPreposition("I wake up in five o'clock."))
+        listOf(
+            "We flew at 2000 metres.", "He won in the first of three games.", "It was on the summer menu.", "She was born in 1990.",
+            "We meet on the second of June.", "He sat on 12 chairs.", "I am in one of the photos.", "We stay in the summer house.",
+        ).forEach { assertNull(GrammarRules.datePreposition(it), it); assertNull(GrammarRules.clockPreposition(it), it) }
+    }
+
+    @Test fun neverStandsBeforeTheAdjectiveOrParticiple() {
+        assertEquals("My dentist is never free on Monday.", GrammarRules.neverPosition("My dentist is free never on Monday."))
+        assertEquals("We have never tried Korean food.", GrammarRules.neverPosition("We have tried never Korean food."))
+        listOf("She is never late for class.", "I have never eaten sushi.", "It is now or never for us.", "They have friends never seen here.")
+            .forEach { assertNull(GrammarRules.neverPosition(it), it) }
+    }
+
+    @Test fun veryMuchAndVeryWellStandBehindTheObject() {
+        assertEquals("I love my job very much.", GrammarRules.adverbPhrasePosition("I love very much my job."))
+        assertEquals("He speaks French very well at work.", GrammarRules.adverbPhrasePosition("He speaks very well French at work."))
+        listOf(
+            "I like it very much.", "I like very much to swim.", "She speaks very well in meetings.", "I love very much how she sings.",
+            "He speaks English very well.", "We enjoy very much every summer.",
+        ).forEach { assertNull(GrammarRules.adverbPhrasePosition(it), it) }
+    }
 }

@@ -40,6 +40,9 @@ class GrammarRulesCorpusTest {
         "meal" to GrammarRules::mealArticle,
         "past" to GrammarRules::pastTime,
         "sport" to GrammarRules::sportArticle,
+        "date" to GrammarRules::datePreposition,
+        "never" to GrammarRules::neverPosition,
+        "phrase" to GrammarRules::adverbPhrasePosition,
         "all" to GrammarRules::fix,
     )
 

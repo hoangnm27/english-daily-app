@@ -62,4 +62,10 @@ class IosTutor(bridge: IosTutorBridge, private val scope: CoroutineScope, log: (
     override fun prewarmFeedback(level: String) { engine.prewarmFeedback(level) }
 
     override fun prewarmEmail(level: String) { engine.prewarmEmail(level) }
+
+    override fun wakeChat(level: String) { engine.wakeChat(level) }
+
+    override fun wakeFeedback(level: String) { engine.wakeFeedback(level) }
+
+    override fun wakeEmail(level: String) { engine.wakeEmail(level) }
 }

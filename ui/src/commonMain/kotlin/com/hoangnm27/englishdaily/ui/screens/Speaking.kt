@@ -84,6 +84,7 @@ import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.data.QuickQ
 import com.hoangnm27.englishdaily.ui.components.InfoCard
 import com.hoangnm27.englishdaily.ui.components.LocalApp
+import com.hoangnm27.englishdaily.ui.components.KeepAwake
 import com.hoangnm27.englishdaily.ui.components.MicButton
 import com.hoangnm27.englishdaily.ui.components.Pill
 import com.hoangnm27.englishdaily.ui.components.Screen
@@ -207,6 +208,7 @@ fun RoleplayScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
     var round by remember(id) { mutableIntStateOf(0) } // "Làm lại" starts a new round, which pays again as before
     LaunchedEffect(Unit) { app.ai?.refresh() }
     LaunchedEffect(aiStatus is AiStatus.Ready, profile.level) { if (aiStatus is AiStatus.Ready) app.ai?.prewarmFeedback(profile.level) }
+    KeepAwake({ answer.takeIf { aiStatus is AiStatus.Ready } }) { app.ai?.wakeFeedback(profile.level) }
     val n = r.turns.size
     // Created outside the completion branch: a branch that leaves and comes back must not get a fresh saver and pay again.
     val saver = rememberOnceSaver(id, round)
@@ -339,6 +341,7 @@ fun StoryScreen(id: String, back: () -> Unit, goNext: (String) -> Unit) {
     var retellAi by remember(id) { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { app.ai?.refresh() }
     LaunchedEffect(aiStatus is AiStatus.Ready, profile.level) { if (aiStatus is AiStatus.Ready) app.ai?.prewarmFeedback(profile.level) }
+    KeepAwake({ retell.takeIf { aiStatus is AiStatus.Ready && retellAi == null } }) { app.ai?.wakeFeedback(profile.level) }
     val nq = s.questions.size
     // Created outside the completion branch: a branch that leaves and comes back must not get a fresh saver and pay again.
     val saver = rememberOnceSaver(id)

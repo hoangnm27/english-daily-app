@@ -70,12 +70,22 @@ class TutorRulesFirstTest {
         assertTrue(m.why!!.startsWith("Sửa:"))
     }
 
-    @Test fun theRoleplayRetryUsesTheRulesToo() = runTest {
-        // The first feedback answer is a made-up sentence; the retry with the answer alone is the fix call.
-        fake.answer(TutorKind.Feedback, fieldsJson("better" to "What do you do at the weekend?"))
-        fixAnswers("I have lunch at my desk.")
+    @Test fun roleplayFeedbackUsesTheRulesToo() = runTest {
+        fake.answer(TutorKind.Feedback, fieldsJson("better" to "I have lunch at my desk."))
         val text = engine().feedback("Where do you eat?", "I have the lunch at my desk.", "A2")
-        assertEquals(listOf(TutorKind.Feedback, TutorKind.PersonaFix), fake.calls.map { it.kind })
+        assertEquals(TutorPrompts.feedbackPrompt("Where do you eat?", "I have lunch at my desk."), fake.calls.single().prompt)
         assertTrue("Câu đúng hơn: I have lunch at my desk." in text, text)
+        // A made-up sentence does not lose the rule's correction and needs no second call.
+        fake.answer(TutorKind.Feedback, fieldsJson("better" to "What do you do at the weekend?"))
+        assertTrue("Câu đúng hơn: I have lunch at my desk." in engine().feedback("Where do you eat?", "I have the lunch at my desk.", "A2"))
+        assertEquals(2, fake.calls.size)
+    }
+
+    @Test fun roleplayFeedbackWithoutARuleStillRetriesAMadeUpSentence() = runTest {
+        fake.answer(TutorKind.Feedback, fieldsJson("better" to "What do you do at the weekend?"))
+        fixAnswers("I have two cats.")
+        val text = engine().feedback("Do you have a pet?", "I have two cat.", "A2")
+        assertEquals(listOf(TutorKind.Feedback, TutorKind.PersonaFix), fake.calls.map { it.kind })
+        assertTrue("Câu đúng hơn: I have two cats." in text, text)
     }
 }

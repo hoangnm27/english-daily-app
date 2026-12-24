@@ -39,6 +39,7 @@ import com.hoangnm27.englishdaily.core.ListenState
 import com.hoangnm27.englishdaily.data.Profile
 import com.hoangnm27.englishdaily.data.Tracks
 import com.hoangnm27.englishdaily.ui.components.InfoCard
+import com.hoangnm27.englishdaily.ui.components.KeepAwake
 import com.hoangnm27.englishdaily.ui.components.LocalApp
 import com.hoangnm27.englishdaily.ui.components.MicBlockedNotice
 import com.hoangnm27.englishdaily.ui.components.MicButton
@@ -88,6 +89,14 @@ fun TutorScreen(back: () -> Unit, go: (String) -> Unit, personaId: String? = nul
             delay(PREWARM_CHECK_MS)
         }
     }
+
+    KeepAwake(
+        activity = {
+            val listening = listenState == ListenState.LISTENING || listenState == ListenState.HEARING
+            if (status is AiStatus.Ready && !state.thinking && (listening || state.input.isNotBlank())) listening to state.input else null
+        },
+        wake = { ai.wakeChat(profile.level) },
+    )
 
     fun send(text: String) {
         if (text.isBlank() || state.thinking) return

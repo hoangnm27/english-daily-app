@@ -110,6 +110,15 @@ interface AiPort {
     /** As [prewarmChat], for the screen that asks [emailFeedback]. */
     fun prewarmEmail(level: String) {}
 
+    /** Wakes a model that is loaded but idle, called while the learner writes or speaks the next [chat] message. The default does nothing. */
+    fun wakeChat(level: String) {}
+
+    /** As [wakeChat], before a [feedback] call. */
+    fun wakeFeedback(level: String) {}
+
+    /** As [wakeChat], before an [emailFeedback] call. */
+    fun wakeEmail(level: String) {}
+
     /** Checks the model again (after a failure, or when the system's model may have become ready). */
     suspend fun reload()
 

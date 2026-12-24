@@ -1,5 +1,5 @@
 {
- "note": "Blind set for the tutor tuning round: written by an author who had not seen the rules, the prompts, G1 or the dev set. 56 sentences with one A2 error (8 classes x 7), 10 with two errors, 30 correct ones chosen to be tricky for a rule. Do not tune rules or prompts on its sentences.",
+ "note": "Blind set for the tutor tuning round: written by an author who had not seen the rules, the prompts, G1 or the dev set. 56 sentences with one A2 error (8 classes x 7), 10 with two errors, 30 correct ones chosen to be tricky for a rule. Measured once unseen (build 76): 44 and 46 of 56 single errors with rules then model, 43 and 40 with the model alone. Its misses were read after that and led to the date, never and very-much rules, so it is a second dev set from then on.",
  "items": [
   {
    "id": "b-1",

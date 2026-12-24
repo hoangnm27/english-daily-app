@@ -1,6 +1,7 @@
 package com.hoangnm27.englishdaily.ui.screens
 
 import com.hoangnm27.englishdaily.ui.theme.levelColor
+import com.hoangnm27.englishdaily.ui.components.KeepAwake
 import com.hoangnm27.englishdaily.ui.components.rememberHowTo
 import com.hoangnm27.englishdaily.ui.studyInput
 import com.hoangnm27.englishdaily.ui.components.HowToCard
@@ -159,6 +160,7 @@ fun EmailScreen(id: String, back: () -> Unit) {
     val saver = rememberOnceSaver(e.id)
     LaunchedEffect(Unit) { app.ai?.refresh() }
     LaunchedEffect(ai is AiStatus.Ready, profile.level) { if (ai is AiStatus.Ready) app.ai?.prewarmEmail(profile.level) }
+    KeepAwake({ draft.takeIf { it.isNotBlank() && ai is AiStatus.Ready && !thinking } }) { app.ai?.wakeEmail(profile.level) }
     val full = "Subject: ${e.subject}\n\n" + e.body.joinToString("\n\n")
     val checks = emailChecklist(draft)
     val outcome = if (checked) emailOutcome(checks.count { it.first }, confirmed) else null

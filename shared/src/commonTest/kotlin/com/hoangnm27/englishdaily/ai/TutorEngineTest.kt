@@ -290,6 +290,22 @@ class TutorEngineTest {
         assertEquals(TutorPrompts.chat("Job interview", "B1", null), chatCalls().single().instructions)
     }
 
+    @Test fun writingWakesAModelThatWasIdleForAFewSecondsButNotABusyOne() = runTest {
+        val e = engine()
+        e.prewarmChat("Daily life", "A2", null, null)
+        clock = TutorEngine.WAKE_MS
+        assertFalse(e.wakeChat("A2"))
+        clock = TutorEngine.WAKE_MS + 1
+        assertTrue(e.wakeChat("A2"))
+        assertEquals(TutorKind.PersonaFix to TutorPrompts.personaFix("A2"), fake.prewarms.last()) // the session the fix call then uses
+        clock += TutorEngine.WAKE_MS + 1
+        assertTrue(e.wakeFeedback("A2"))
+        assertEquals(TutorKind.Feedback to TutorPrompts.feedback("A2"), fake.prewarms.last())
+        clock += TutorEngine.WAKE_MS + 1
+        assertTrue(e.wakeEmail("A2"))
+        assertEquals(TutorKind.EmailRewrite to TutorPrompts.emailRewrite("A2"), fake.prewarms.last())
+    }
+
     @Test fun eachScreenPrewarmsTheKindOfItsFirstCall() {
         val e = engine()
         e.prewarmChat("x", "A2", persona, null)
